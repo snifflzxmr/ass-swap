@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { keccak256 } from 'ethers'
@@ -281,6 +282,13 @@ test('the offline bill renderer uses the steel-engraved plates and drops serial 
   assert.match(draw, /renderShadedNumeral/)
   assert.match(draw, /measureText\(text\)/)
   assert.match(app, /measureText\(text\)/)
+  assert.equal(draw.includes('images.mascot'), false)
+  assert.equal(draw.includes('MASCOT_BOX'), false)
+  assert.equal(draw.includes('leprechaun-swap.png'), false)
+  assert.equal(app.includes('images.mascot'), false)
+  assert.equal(app.includes('assets.mascot'), false)
+  assert.equal(layout.includes('MASCOT_BOX'), false)
+  assert.equal(layout.includes('leprechaun-swap.png'), false)
   assert.match(readFileSync(new URL('../src/lib/paper-wallet/denom-shade.ts', import.meta.url), 'utf8'), /24k|255, 226, 120/)
   assert.equal(draw.includes('payload.serial'), false)
   assert.equal(draw.includes('TREASURY_MOTTO'), false)
@@ -300,7 +308,6 @@ test('paper wallet plate and logo assets are present for every theme', () => {
     'tor-sovereign-back.webp',
     'monero-official.png',
     'tor-official.png',
-    'leprechaun-swap.png',
     'cannabis-7blade.png',
     'fonts/Cinzel-ExtraBold.woff2',
     'fonts/PlayfairDisplay-ExtraBold.woff2',
@@ -311,6 +318,16 @@ test('paper wallet plate and logo assets are present for every theme', () => {
   for (const file of files) {
     const bytes = readFileSync(new URL(`../public/paper-wallet/${file}`, import.meta.url))
     assert.ok(bytes.length > 1000, file)
+  }
+  const frontHashes = {
+    'us-mint-classic-front.webp': 'f37a2c381491d1053151bdf1aa7fb2832837bb4ecc8a1b4746fe16eecf0ee1b5',
+    'leprechaun-reserve-front.webp': 'c97c915e5759354309d429bc8c60eb73ac2596a7c4434f94eddf20e30781a839',
+    'monero-obsidian-front.webp': 'f47ffcce82670ebfc02341cb7ca01a6f12c5df1e715910660c553d7f6c62a081',
+    'tor-sovereign-front.webp': '99fcdb298982bb1143cc7620fbb186c5904f9a87b3d10e1cf296f176ab2c7699'
+  }
+  for (const [file, hash] of Object.entries(frontHashes)) {
+    const bytes = readFileSync(new URL(`../public/paper-wallet/${file}`, import.meta.url))
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), hash, file)
   }
 })
 

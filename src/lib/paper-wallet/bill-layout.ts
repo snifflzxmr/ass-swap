@@ -29,8 +29,6 @@ export const BACK_HEADER_PLAQUE = {
   spacing: 3
 }
 
-export const MASCOT_BOX = { x: 894.5, y: 178, w: 306, h: 440 }
-
 export const MONERO_SEAL = { x: 406, y: 360, w: 80, h: 80, cx: 446, cy: 400 }
 export const TOR_SEAL = { x: 1584, y: 379, w: 104, h: 42, cx: 1636, cy: 400 }
 export const SEAL_ARC_RADIUS = 56
@@ -90,7 +88,6 @@ export const PLATE_FILES = {
 } as const
 
 export const LOGO_FILES = {
-  mascot: 'leprechaun-swap.png',
   monero: 'monero-official.png',
   tor: 'tor-official.png',
   cannabis: 'cannabis-7blade.png'

@@ -17,7 +17,6 @@ import {
   FRONT_TITLE,
   FRONT_TITLE_PLAQUE,
   LOGO_FILES,
-  MASCOT_BOX,
   MONERO_SEAL,
   PLATE_FILES,
   RESTORE_POS,
@@ -57,7 +56,6 @@ export type BillPayload = {
 
 export type BillImages = {
   plates: Partial<Record<`${BillThemeId}-${BillSide}`, CanvasImageSource | null>>
-  mascot?: CanvasImageSource | null
   monero?: CanvasImageSource | null
   tor?: CanvasImageSource | null
   cannabis?: CanvasImageSource | null
@@ -466,7 +464,6 @@ function drawFront(
   fillInkCentered(ctx, SIGNATURES.leftRole.text, SIGNATURES.leftRole.x, SIGNATURES.leftRole.y, 1.5)
   fillInkCentered(ctx, SIGNATURES.rightRole.text, SIGNATURES.rightRole.x, SIGNATURES.rightRole.y, 1.5)
 
-  drawImageBox(ctx, images.mascot, MASCOT_BOX.x, MASCOT_BOX.y, MASCOT_BOX.w, MASCOT_BOX.h)
   drawImageBox(ctx, images.monero, MONERO_SEAL.x, MONERO_SEAL.y, MONERO_SEAL.w, MONERO_SEAL.h)
   drawImageBox(ctx, images.tor, TOR_SEAL.x, TOR_SEAL.y, TOR_SEAL.w, TOR_SEAL.h)
 
@@ -677,14 +674,13 @@ export function loadBillImages(): Promise<BillImages> {
         )
       }
     }
-    const [mascot, monero, tor, cannabis] = await Promise.all([
-      loadImage(`/paper-wallet/${LOGO_FILES.mascot}`),
+    const [monero, tor, cannabis] = await Promise.all([
       loadImage(`/paper-wallet/${LOGO_FILES.monero}`),
       loadImage(`/paper-wallet/${LOGO_FILES.tor}`),
       loadImage(`/paper-wallet/${LOGO_FILES.cannabis}`),
       ...jobs
     ])
-    return { plates, mascot, monero, tor, cannabis }
+    return { plates, monero, tor, cannabis }
   })()
   return imageCache
 }

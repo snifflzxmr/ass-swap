@@ -198,7 +198,7 @@ export function PaperWalletStudio() {
   }
 
   async function downloadOffline() {
-    const loaded = images.mascot ? images : await loadBillImages()
+    const loaded = images.monero ? images : await loadBillImages()
     const plates: Record<string, string> = {}
     for (const [key, image] of Object.entries(loaded.plates)) {
       const url = imageToDataUrl(image)
@@ -207,7 +207,6 @@ export function PaperWalletStudio() {
     downloadTextFile(
       buildOfflineHtml({
         plates,
-        mascot: imageToDataUrl(loaded.mascot),
         monero: imageToDataUrl(loaded.monero),
         tor: imageToDataUrl(loaded.tor),
         cannabis: imageToDataUrl(loaded.cannabis),
