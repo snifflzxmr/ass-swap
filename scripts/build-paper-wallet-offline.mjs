@@ -32,7 +32,6 @@ const fonts = {
 
 const assets = {
   plates,
-  mascot: dataUrl('leprechaun-swap.png', 'image/png'),
   monero: dataUrl('monero-official.png', 'image/png'),
   tor: dataUrl('tor-official.png', 'image/png'),
   cannabis: dataUrl('cannabis-7blade.png', 'image/png'),

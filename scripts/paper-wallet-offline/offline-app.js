@@ -618,7 +618,6 @@
     fillInkCentered('RESERVE KEEPER', 470, 228, 1.5)
     fillInkCentered('PRIVACY MINT', 1630, 258, 1.5)
 
-    drawImageBox(images.mascot, 894.5, 178, 306, 440)
     drawImageBox(images.monero, 406, 360, 80, 80)
     drawImageBox(images.tor, 1584, 379, 104, 42)
 
@@ -798,7 +797,6 @@
     await Promise.all(Object.keys(plates).map(async key => {
       images.plates[key] = await loadImage(plates[key])
     }))
-    images.mascot = await loadImage(assets.mascot)
     images.monero = await loadImage(assets.monero)
     images.tor = await loadImage(assets.tor)
     images.cannabis = await loadImage(assets.cannabis)

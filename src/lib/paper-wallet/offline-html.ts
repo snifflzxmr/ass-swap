@@ -2,7 +2,6 @@ import { OFFLINE_RUNTIME_SOURCE } from '@/lib/paper-wallet/offline-runtime-sourc
 
 export type OfflineAssetMap = {
   plates: Record<string, string>
-  mascot: string | null
   monero: string | null
   tor: string | null
   cannabis: string | null
