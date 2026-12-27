@@ -15,6 +15,7 @@ import { Asset } from '@/components/swap/asset'
 import { DepositChannel } from '@/components/swap/instant-swap-dialog'
 import { SwapAddressWarning } from '@/components/swap/swap-address-warning'
 import { useSyncTransactions } from '@/hooks/use-sync-transactions'
+import { depositQrDataUrl, depositQrPayload } from '@/lib/deposit-qr'
 import { isPrivateProvider } from '@/lib/private-provider'
 import { toXrpXAddress } from '@/lib/swap-helpers'
 import { xmrDepositNote, xmrSendDescription } from '@/lib/xmr-deposit'
@@ -125,12 +126,34 @@ const DepositDetails = ({ assetFrom, assetTo, channel, isTracked, now }: SwapMem
   const isXmr = isXmrChain(assetFrom.chain) || isXmrAssetId(assetFrom.identifier)
   const isZano = isZanoChain(assetFrom.chain) || isZanoAssetId(assetFrom.identifier)
   const isLTC = !isPrivate && (assetFrom.ticker === 'LTC' || assetTo.ticker === 'LTC')
+  // Memoless swaps match on the exact amount. Older history entries have no flag,
+  // so a non-private deposit with no required memo is treated the same way.
+  const memoless = !!channel.memoless || (!isPrivate && channel.provider !== 'NEAR' && !channel.memo)
+  const opReturnMemo = memoless && !isXmr ? channel.opReturnMemo?.trim() : undefined
   // A private deposit tag (an XRP destination tag, or a comment the venue requires) is how the venue tells this deposit from every
   // other one paid to the same address: without it the funds cannot be credited. The user confirms before seeing it.
   const needsMemoAck = isPrivate && !!channel.memo
   // For a wallet with no tag field (OKX Wallet's XRP send): the same deposit, tag included in the address.
-  const xAddress = isPrivate && channel.memo && assetFrom.chain === Chain.Ripple ? toXrpXAddress(channel.address, channel.memo) : undefined
+  const depositAddress = depositQrPayload(channel.address)
+  const xAddress = isPrivate && channel.memo && assetFrom.chain === Chain.Ripple ? toXrpXAddress(depositAddress, channel.memo) : undefined
+  const qrTarget = xAddress || depositAddress
+  const [qrCodeData, setQrCodeData] = useState(channel.qrCodeData)
   const isBlurred = (!isPrivate && !warningChecked) || (isLTC && !warningCheckedLTC) || (needsMemoAck && !memoAcknowledged)
+
+  // History can reopen a deposit whose stored QR was a payment URI. Repaint from
+  // the address so a scan still pastes a bare address.
+  useEffect(() => {
+    if (!qrTarget) return
+    let cancelled = false
+    void depositQrDataUrl(qrTarget)
+      .then(url => {
+        if (!cancelled) setQrCodeData(url)
+      })
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [qrTarget])
 
   return (
     <>
@@ -165,6 +188,13 @@ const DepositDetails = ({ assetFrom, assetTo, channel, isTracked, now }: SwapMem
         />
       )}
       <div className="flex flex-col items-center space-y-4 rounded-xl border p-4 md:p-6">
+        {memoless && (
+          <div className="border-jacob/40 bg-jacob/10 w-full rounded-xl border p-3 text-left">
+            <p className="text-txt-high-contrast text-sm font-semibold">{t('instant.exactAmountTitle')}</p>
+            <p className="text-txt-label-small mt-1 text-sm leading-relaxed">{t('instant.exactAmountWarning')}</p>
+          </div>
+        )}
+
         <div className="flex items-center gap-2">
           <span className="text-txt-high-contrast text-xl font-semibold">
             {channel.value} {assetFrom.ticker}
@@ -174,8 +204,8 @@ const DepositDetails = ({ assetFrom, assetTo, channel, isTracked, now }: SwapMem
 
         <div className="flex flex-col items-center gap-2">
           <div className="flex items-center gap-2">
-            <div className={cn('text-txt-label-small text-sm font-semibold break-all', { 'blur-xs': isBlurred })}>{channel.address}</div>
-            {!isBlurred && <CopyButton text={channel.address} />}
+            <div className={cn('text-txt-label-small text-sm font-semibold break-all', { 'blur-xs': isBlurred })}>{depositAddress}</div>
+            {!isBlurred && <CopyButton text={depositAddress} />}
           </div>
 
           <div className="text-gray border-gray rounded-full border px-1.5 text-[10px] font-semibold">{chainLabel(assetFrom.chain)}</div>
@@ -201,9 +231,20 @@ const DepositDetails = ({ assetFrom, assetTo, channel, isTracked, now }: SwapMem
           </div>
         )}
 
+        {opReturnMemo && (
+          <details className="border-stroke-swap-bloc w-full rounded-xl border p-3 text-left">
+            <summary className="text-txt-high-contrast cursor-pointer text-sm font-semibold">{t('instant.showOpReturnMemo')}</summary>
+            <p className="text-txt-label-small mt-2 text-xs leading-relaxed">{t('instant.opReturnMemoNote')}</p>
+            <div className="mt-2 flex items-start gap-2">
+              <div className={cn('text-txt-high-contrast min-w-0 flex-1 text-sm font-semibold break-all', { 'blur-xs': isBlurred })}>{opReturnMemo}</div>
+              {!isBlurred && <CopyButton text={opReturnMemo} />}
+            </div>
+          </details>
+        )}
+
         <div className="size-50 overflow-hidden rounded-4xl bg-white p-3">
           <Image
-            src={channel.qrCodeData}
+            src={qrCodeData}
             alt={t('instant.qrCodeAlt')}
             className={cn('h-full w-full', { 'blur-sm': isBlurred })}
             width={200}

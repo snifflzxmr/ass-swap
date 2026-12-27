@@ -19,6 +19,7 @@ import { fetchRoutedHopQuote, useRoutedQuote } from '@/hooks/use-routed-quote'
 import { useAssetFrom, useAssetTo } from '@/hooks/use-swap'
 import { useAccounts } from '@/hooks/use-wallets'
 import { getQuotes } from '@/lib/api'
+import { depositQrDataUrl, depositQrPayload } from '@/lib/deposit-qr'
 import { readableError } from '@/lib/errors'
 import { loadUSwap } from '@/lib/load-uswap'
 import { addressProblemMessage, validateRoutedAddress, validateRoutedAddresses } from '@/lib/routed-address'
@@ -239,8 +240,7 @@ export const RoutedSwapDialog = ({ isOpen, onOpenChange, resume }: RoutedSwapDia
   const sellAccount = accounts.find(account => account.network === assetFrom?.chain)
 
   const paintQr = async (text: string) => {
-    const { toDataURL } = await import('qrcode')
-    setQr(await toDataURL(text, { margin: 1, errorCorrectionLevel: 'M', width: 280 }))
+    setQr(await depositQrDataUrl(text))
   }
 
   const startSetup = () => {
@@ -336,7 +336,7 @@ export const RoutedSwapDialog = ({ isOpen, onOpenChange, resume }: RoutedSwapDia
         providers
       })
       setHopQuote(quoted)
-      if (quoted.inboundAddress) await paintQr(quoted.inboundAddress)
+      if (quoted.inboundAddress) await paintQr(depositQrPayload(quoted.inboundAddress))
       const next = advanceRoutedSession(current, { hop2Amount: sellAmount, expectedBuyAmount: quoted.expectedBuyAmount })
       setSession(next)
       persist(next)
@@ -417,7 +417,7 @@ export const RoutedSwapDialog = ({ isOpen, onOpenChange, resume }: RoutedSwapDia
           provider: hopQuote.privateHop?.provider
         })
         setHopQuote(order)
-        if (order.inboundAddress) await paintQr(order.inboundAddress)
+        if (order.inboundAddress) await paintQr(depositQrPayload(order.inboundAddress))
         recordHop(session, hop, undefined, order)
         return
       }
@@ -551,7 +551,7 @@ export const RoutedSwapDialog = ({ isOpen, onOpenChange, resume }: RoutedSwapDia
                   {hopQuote.privateHop && (
                     <p className="text-txt-label-small text-xs leading-relaxed">{t('routed.privateHopNote', { provider: hopQuote.privateHop.provider })}</p>
                   )}
-                  {hopQuote.inboundAddress && <CopyRow label={t('routed.depositAddress')} value={hopQuote.inboundAddress} />}
+                  {hopQuote.inboundAddress && <CopyRow label={t('routed.depositAddress')} value={depositQrPayload(hopQuote.inboundAddress)} />}
                   {hopQuote.memo && <CopyRow label={t('instant.memoRequired')} value={hopQuote.memo} />}
                   <CopyRow label={t('routed.sendAmount')} value={`${hopQuote.sellAmount} ${hopTicker(session, hopNumber - 1)}`} />
                   {qr && hopQuote.inboundAddress && (
@@ -580,7 +580,7 @@ export const RoutedSwapDialog = ({ isOpen, onOpenChange, resume }: RoutedSwapDia
               </p>
               {hopTx?.hash && <CopyRow label={t('routed.txHash')} value={hopTx.hash} />}
               {hopQuote?.inboundAddress && session.hopProtocols?.[hopNumber - 1] === 'private' && (
-                <CopyRow label={t('routed.depositAddress')} value={hopQuote.inboundAddress} />
+                <CopyRow label={t('routed.depositAddress')} value={depositQrPayload(hopQuote.inboundAddress)} />
               )}
               <p className="text-txt-high-contrast text-sm font-semibold">{hopTx?.status || 'pending'}</p>
               {hopNumber < hopCount && (

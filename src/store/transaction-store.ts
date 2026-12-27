@@ -27,6 +27,9 @@ interface BaseTransaction {
   qrCodeData?: string
   // A memo/tag the deposit must carry (a provider's deposit tag), shown with the QR code.
   depositMemo?: string
+  // Memoless deposits match on the exact amount. The registered swap memo is optional.
+  memoless?: boolean
+  opReturnMemo?: string
   expiration?: number
   limitSwapMemo?: string
   limitPrice?: string

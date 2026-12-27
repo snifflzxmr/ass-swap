@@ -15,10 +15,10 @@ import { useSwapRates } from '@/hooks/use-rates'
 import { useAssetFrom, useAssetTo, useSwap } from '@/hooks/use-swap'
 import { ensureAggregatorClient } from '@/lib/aggregator'
 import { quoteAddressMismatch } from '@/lib/quote-address'
-import { moneroPaymentUri, xmrDeposit } from '@/lib/xmr-deposit'
+import { depositQrDataUrl, depositQrPayload } from '@/lib/deposit-qr'
+import { xmrDeposit } from '@/lib/xmr-deposit'
 import { isXmrAssetId, isXmrChain } from '@/lib/xmr'
-import { isZanoAssetId, isZanoChain, showZanoAmount, tokenIsZano } from '@/lib/zano'
-import { zanoPaymentUri } from '@/lib/zano-deposit'
+import { isZanoChain, showZanoAmount, tokenIsZano } from '@/lib/zano'
 import { isPrivateProvider, privateMeta } from '@/lib/private-provider'
 import { resolvePriceImpact, toXrpXAddress } from '@/lib/swap-helpers'
 import { generateId } from '@/lib/utils'
@@ -43,6 +43,9 @@ export interface DepositChannel {
   txUid?: string
   // Set for an XMR deposit: Monero confirmations THORChain asked for. There is no memo to show.
   confirmationBlocks?: number
+  // Memoless deposits match on the exact amount. The registered swap memo is optional.
+  memoless?: boolean
+  opReturnMemo?: string
 }
 
 export const InstantSwapDialog = ({ provider, isOpen, onOpenChange }: InstantSwapDialogProps) => {
@@ -55,7 +58,7 @@ export const InstantSwapDialog = ({ provider, isOpen, onOpenChange }: InstantSwa
   const limitSwapBuyAmount = useLimitSwapBuyAmount()
   const { rateFrom, rateTo } = useSwapRates()
 
-  const [quote, setQuote] = useState<(QuoteResponseRoute & { qrCodeDataURL?: string }) | undefined>(undefined)
+  const [quote, setQuote] = useState<QuoteResponseRoute | undefined>(undefined)
   const [channel, setChannel] = useState<DepositChannel | undefined>(undefined)
   const [creatingChannel, setCreatingChannel] = useState(false)
   const [error, setError] = useState<Error | undefined>()
@@ -75,7 +78,8 @@ export const InstantSwapDialog = ({ provider, isOpen, onOpenChange }: InstantSwa
     value: string,
     expiration?: number,
     memo?: string,
-    confirmationBlocks?: number
+    confirmationBlocks?: number,
+    extras?: { memoless?: boolean; opReturnMemo?: string }
   ) => {
     const uid = generateId()
     setChannel({
@@ -86,7 +90,9 @@ export const InstantSwapDialog = ({ provider, isOpen, onOpenChange }: InstantSwa
       memo,
       provider,
       txUid: uid,
-      confirmationBlocks
+      confirmationBlocks,
+      memoless: extras?.memoless,
+      opReturnMemo: extras?.opReturnMemo
     })
 
     const sentAmount = new USwapNumber(value)
@@ -106,6 +112,8 @@ export const InstantSwapDialog = ({ provider, isOpen, onOpenChange }: InstantSwa
       status: 'not_started',
       qrCodeData,
       depositMemo: memo,
+      memoless: extras?.memoless,
+      opReturnMemo: extras?.opReturnMemo,
       expiration,
       limitSwapMemo: isLimitSwap ? quote.memo : undefined,
       limitPrice:
@@ -130,22 +138,19 @@ export const InstantSwapDialog = ({ provider, isOpen, onOpenChange }: InstantSwa
       }
       const memo = isPrivateProvider(provider) ? quote.memo : undefined
       const sellingXmr = isXmrChain(assetFrom.chain) || isXmrAssetId(assetFrom.identifier)
-      const sellingZano = isZanoChain(assetFrom.chain) || isZanoAssetId(assetFrom.identifier)
-      const encoded = memo && assetFrom.chain === Chain.Ripple ? toXrpXAddress(quote.inboundAddress, memo) : undefined
-      // XMR has no wallet on this site. The QR is a monero: URI that carries the amount.
-      // ZANO uses the documented zano: send link. A deposit payment id stays on the screen.
-      const qrText = sellingXmr
-        ? moneroPaymentUri(quote.inboundAddress, quote.sellAmount)
-        : sellingZano
-          ? zanoPaymentUri(quote.inboundAddress, quote.sellAmount)
-          : encoded || quote.inboundAddress!
+      const inboundAddress = depositQrPayload(quote.inboundAddress)
+      if (!inboundAddress) {
+        setError(new Error(t('error.preflightRequest')))
+        return
+      }
+      const encoded = memo && assetFrom.chain === Chain.Ripple ? toXrpXAddress(inboundAddress, memo) : undefined
+      // Scan the address itself. Payment URIs (`litecoin:…?amount=`) fail wallets
+      // that paste the QR text into the address field. Amount, memo, and tag stay
+      // on the screen. An XRP X-address still carries the destination tag.
+      const qrText = encoded || inboundAddress
       const open = (qr: string) =>
-        createChannel(quote, qr, quote.inboundAddress!, quote.sellAmount, quote.expiration ? Number(quote.expiration) : undefined, sellingXmr ? undefined : memo)
-      const paint =
-        !sellingXmr && !sellingZano && quote.qrCodeDataURL
-          ? Promise.resolve(quote.qrCodeDataURL)
-          : import('qrcode').then(({ toDataURL }) => toDataURL(qrText, { margin: 1, errorCorrectionLevel: 'M', width: 280 }))
-      void paint.then(open).catch(() => setError(new Error(t('error.preflightRequest'))))
+        createChannel(quote, qr, inboundAddress, quote.sellAmount, quote.expiration ? Number(quote.expiration) : undefined, sellingXmr ? undefined : memo)
+      void depositQrDataUrl(qrText).then(open).catch(() => setError(new Error(t('error.preflightRequest'))))
       return
     }
 
@@ -186,27 +191,31 @@ export const InstantSwapDialog = ({ provider, isOpen, onOpenChange }: InstantSwa
         }))
       })
       .then(async preflight => {
-        if (!preflight.data.inbound_address) throw new Error(t('error.preflightRequest'))
+        const inboundAddress = depositQrPayload(preflight.data.inbound_address || '')
+        if (!inboundAddress) throw new Error(t('error.preflightRequest'))
         const sellingXmr = isXmrChain(assetFrom.chain) || isXmrAssetId(assetFrom.identifier)
         const blocks = (quote as { inboundConfirmationBlocks?: number }).inboundConfirmationBlocks
-        let qr = preflight.data.qr_code_data_url
-        // XMR cannot carry the swap memo. The registered reference is the amount, and the QR is a monero: URI.
+        // The memoless API QR is a payment URI with the amount. Wallets that paste
+        // the scan as an address reject that, so the code is the inbound address.
         if (sellingXmr) {
-          const deposit = xmrDeposit(preflight.data.inbound_address, preflight.suggested_in_asset_amount, blocks)
+          const deposit = xmrDeposit(inboundAddress, preflight.suggested_in_asset_amount, blocks)
           if (!deposit) throw new Error(t('error.preflightRequest'))
-          const { toDataURL } = await import('qrcode')
-          qr = await toDataURL(deposit.uri, { margin: 1, errorCorrectionLevel: 'M', width: 280 })
         }
-        if (!qr) throw new Error(t('error.preflightRequest'))
+        const qr = await depositQrDataUrl(inboundAddress)
 
         createChannel(
           quote,
           qr,
-          preflight.data.inbound_address,
+          inboundAddress,
           preflight.suggested_in_asset_amount,
           preflight.data.seconds_remaining ? new Date().getTime() / 1000 + preflight.data.seconds_remaining : undefined,
           undefined,
-          sellingXmr ? blocks : undefined
+          sellingXmr ? blocks : undefined,
+          {
+            memoless: true,
+            // XMR has no memo field. Other chains can attach the registered swap memo.
+            opReturnMemo: sellingXmr ? undefined : quote.memo
+          }
         )
       })
       .catch(err => {
