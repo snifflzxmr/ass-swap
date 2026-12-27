@@ -15,6 +15,7 @@ import { Asset } from '@/components/swap/asset'
 import { DepositChannel } from '@/components/swap/instant-swap-dialog'
 import { SwapAddressWarning } from '@/components/swap/swap-address-warning'
 import { useSyncTransactions } from '@/hooks/use-sync-transactions'
+import { depositPaymentUri, depositQrPayload, depositQrText, encodeDepositQr, type DepositQrMode } from '@/lib/deposit-qr'
 import { isPrivateProvider } from '@/lib/private-provider'
 import { toXrpXAddress } from '@/lib/swap-helpers'
 import { xmrDepositNote, xmrSendDescription } from '@/lib/xmr-deposit'
@@ -125,12 +126,45 @@ const DepositDetails = ({ assetFrom, assetTo, channel, isTracked, now }: SwapMem
   const isXmr = isXmrChain(assetFrom.chain) || isXmrAssetId(assetFrom.identifier)
   const isZano = isZanoChain(assetFrom.chain) || isZanoAssetId(assetFrom.identifier)
   const isLTC = !isPrivate && (assetFrom.ticker === 'LTC' || assetTo.ticker === 'LTC')
+  // Memoless swaps match on the exact amount. Older history entries have no flag,
+  // so a non-private deposit with no required memo is treated the same way.
+  const memoless = !!channel.memoless || (!isPrivate && channel.provider !== 'NEAR' && !channel.memo)
+  const opReturnMemo = memoless && !isXmr ? channel.opReturnMemo?.trim() : undefined
   // A private deposit tag (an XRP destination tag, or a comment the venue requires) is how the venue tells this deposit from every
   // other one paid to the same address: without it the funds cannot be credited. The user confirms before seeing it.
   const needsMemoAck = isPrivate && !!channel.memo
   // For a wallet with no tag field (OKX Wallet's XRP send): the same deposit, tag included in the address.
-  const xAddress = isPrivate && channel.memo && assetFrom.chain === Chain.Ripple ? toXrpXAddress(channel.address, channel.memo) : undefined
+  const depositAddress = depositQrPayload(channel.address)
+  const xAddress = isPrivate && channel.memo && assetFrom.chain === Chain.Ripple ? toXrpXAddress(depositAddress, channel.memo) : undefined
+  const qrTarget = xAddress || depositAddress
+  const paymentUri = depositPaymentUri({
+    chain: isXmr ? 'XMR' : isZano ? 'ZANO' : assetFrom.chain,
+    address: qrTarget,
+    amount: channel.value,
+    decimals: assetFrom.decimals,
+    identifier: assetFrom.identifier,
+    memo: isPrivate ? channel.memo : undefined
+  })
+  const [qrMode, setQrMode] = useState<DepositQrMode>('address')
+  const qrPayload = depositQrText(qrTarget, qrMode, paymentUri)
+  const [qrCodeData, setQrCodeData] = useState(channel.qrCodeData)
   const isBlurred = (!isPrivate && !warningChecked) || (isLTC && !warningCheckedLTC) || (needsMemoAck && !memoAcknowledged)
+
+  // Default is the bare address. Address + amount is opt-in for wallets that
+  // understand payment URIs. History can reopen an older stored image, so the
+  // screen always repaints from the current mode.
+  useEffect(() => {
+    if (!qrPayload) return
+    let cancelled = false
+    void encodeDepositQr(qrPayload)
+      .then(url => {
+        if (!cancelled) setQrCodeData(url)
+      })
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [qrPayload])
 
   return (
     <>
@@ -165,6 +199,13 @@ const DepositDetails = ({ assetFrom, assetTo, channel, isTracked, now }: SwapMem
         />
       )}
       <div className="flex flex-col items-center space-y-4 rounded-xl border p-4 md:p-6">
+        {memoless && (
+          <div className="border-jacob/40 bg-jacob/10 w-full rounded-xl border p-3 text-left">
+            <p className="text-txt-high-contrast text-sm font-semibold">{t('instant.exactAmountTitle')}</p>
+            <p className="text-txt-label-small mt-1 text-sm leading-relaxed">{t('instant.exactAmountWarning')}</p>
+          </div>
+        )}
+
         <div className="flex items-center gap-2">
           <span className="text-txt-high-contrast text-xl font-semibold">
             {channel.value} {assetFrom.ticker}
@@ -174,8 +215,8 @@ const DepositDetails = ({ assetFrom, assetTo, channel, isTracked, now }: SwapMem
 
         <div className="flex flex-col items-center gap-2">
           <div className="flex items-center gap-2">
-            <div className={cn('text-txt-label-small text-sm font-semibold break-all', { 'blur-xs': isBlurred })}>{channel.address}</div>
-            {!isBlurred && <CopyButton text={channel.address} />}
+            <div className={cn('text-txt-label-small text-sm font-semibold break-all', { 'blur-xs': isBlurred })}>{depositAddress}</div>
+            {!isBlurred && <CopyButton text={depositAddress} />}
           </div>
 
           <div className="text-gray border-gray rounded-full border px-1.5 text-[10px] font-semibold">{chainLabel(assetFrom.chain)}</div>
@@ -201,15 +242,36 @@ const DepositDetails = ({ assetFrom, assetTo, channel, isTracked, now }: SwapMem
           </div>
         )}
 
+        {opReturnMemo && (
+          <details className="border-stroke-swap-bloc w-full rounded-xl border p-3 text-left">
+            <summary className="text-txt-high-contrast cursor-pointer text-sm font-semibold">{t('instant.showOpReturnMemo')}</summary>
+            <p className="text-txt-label-small mt-2 text-xs leading-relaxed">{t('instant.opReturnMemoNote')}</p>
+            <div className="mt-2 flex items-start gap-2">
+              <div className={cn('text-txt-high-contrast min-w-0 flex-1 text-sm font-semibold break-all', { 'blur-xs': isBlurred })}>{opReturnMemo}</div>
+              {!isBlurred && <CopyButton text={opReturnMemo} />}
+            </div>
+          </details>
+        )}
+
         <div className="size-50 overflow-hidden rounded-4xl bg-white p-3">
           <Image
-            src={channel.qrCodeData}
+            src={qrCodeData}
             alt={t('instant.qrCodeAlt')}
             className={cn('h-full w-full', { 'blur-sm': isBlurred })}
             width={200}
             height={200}
           />
         </div>
+
+        {paymentUri && (
+          <div className="flex w-full flex-col items-center gap-2">
+            <div role="tablist" aria-label={t('instant.qrCodeAlt')} className="bg-swap-bloc flex items-center rounded-full border p-1">
+              <QrModeButton active={qrMode === 'address'} label={t('instant.qrModeAddress')} onClick={() => setQrMode('address')} />
+              <QrModeButton active={qrMode === 'amount'} label={t('instant.qrModeAmount')} onClick={() => setQrMode('amount')} />
+            </div>
+            <p className="text-txt-label-small text-center text-xs leading-relaxed">{t('instant.qrModeHint')}</p>
+          </div>
+        )}
 
         {channel.expiration && (
           <div className="text-jacob text-xs font-semibold">
@@ -229,6 +291,21 @@ const DepositDetails = ({ assetFrom, assetTo, channel, isTracked, now }: SwapMem
     </>
   )
 }
+
+const QrModeButton = ({ active, label, onClick }: { active: boolean; label: string; onClick: () => void }) => (
+  <button
+    type="button"
+    role="tab"
+    aria-selected={active}
+    onClick={onClick}
+    className={cn(
+      'cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition-colors duration-200',
+      active ? 'bg-modal text-txt-high-contrast border' : 'text-txt-label-small hover:text-txt-high-contrast border border-transparent'
+    )}
+  >
+    {label}
+  </button>
+)
 
 // Tracking otherwise only runs while History is open, so the screen polls while it waits for the
 // deposit - and only then: once the deposit is seen this unmounts and History takes over.

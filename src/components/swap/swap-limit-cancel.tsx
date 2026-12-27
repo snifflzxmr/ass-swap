@@ -27,6 +27,7 @@ import { useIsLimitSwapPaused, useIsMemolessHalted, useLimitSwapMaxBlocks } from
 import { useLiveBlockCount } from '@/hooks/use-block-time'
 import { useSelectedAccount } from '@/hooks/use-wallets'
 import { ensureAggregatorClient } from '@/lib/aggregator'
+import { depositQrDataUrl, depositQrPayload } from '@/lib/deposit-qr'
 import { getInboundAddresses, getLimitSwaps, getTxStatus } from '@/lib/api'
 import { placeLimitOrder } from '@/lib/place-limit-order'
 import { readableError } from '@/lib/errors'
@@ -405,21 +406,25 @@ export const SwapLimitCancel = ({ isOpen, onOpenChange, mode, transaction }: Swa
           amount: reg.suggested_in_asset_amount
         })
 
-        if (!preflight.data.qr_code_data_url || !preflight.data.inbound_address) {
+        const inboundAddress = depositQrPayload(preflight.data.inbound_address || '')
+        if (!inboundAddress) {
           throw new Error(t('error.preflightMemoless'))
         }
 
         const expiration = preflight.data.seconds_remaining ? new Date().getTime() / 1000 + preflight.data.seconds_remaining : undefined
+        const qrCodeData = await depositQrDataUrl(inboundAddress)
 
         if (!isReplacing) onOpenChange(false)
         openDialog(InstantSwapChannelDialog, {
           assetFrom,
           assetTo,
           channel: {
-            qrCodeData: preflight.data.qr_code_data_url,
-            address: preflight.data.inbound_address,
+            qrCodeData,
+            address: inboundAddress,
             value: reg.suggested_in_asset_amount,
-            expiration
+            expiration,
+            memoless: true,
+            opReturnMemo: memo
           }
         })
         toast.success(

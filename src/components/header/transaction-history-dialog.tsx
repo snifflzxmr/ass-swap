@@ -164,7 +164,9 @@ export const TransactionHistoryDialog = ({ isOpen, onOpenChange }: HistoryDialog
                   expiration: tx.expiration,
                   memo: tx.depositMemo,
                   provider: tx.provider,
-                  txUid: tx.uid
+                  txUid: tx.uid,
+                  memoless: tx.memoless,
+                  opReturnMemo: tx.opReturnMemo
                 }
 
                 openDialog(InstantSwapChannelDialog, { assetFrom: tx.assetFrom, assetTo: tx.assetTo, channel: channel })

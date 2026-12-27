@@ -1,13 +1,15 @@
 import { create } from 'qrcode'
+import { depositQrPayload } from '@/lib/deposit-qr'
 
-// The deposit QR is the inbound address alone. The memo is not encoded: a
-// wallet that scanned a payment URI would send without it, and the swap flow
-// shows the memo beside the code for that reason.
+// The no-js deposit QR is the inbound address alone. This page has no toggle,
+// and a wallet that scanned a payment URI would send without the memo. The
+// JavaScript swap screen defaults to the same bare address and can switch to
+// Address + amount when the wallet understands payment URIs.
 //
 // The drawing is built from the module grid. The address never appears in the
 // markup, so nothing here is filtered with a tag pattern.
 export function inboundQrSvg(address: string): string {
-  const symbol = create(address, { errorCorrectionLevel: 'M' })
+  const symbol = create(depositQrPayload(address), { errorCorrectionLevel: 'M' })
   const count = symbol.modules.size
   const margin = 1
   const dim = count + margin * 2
