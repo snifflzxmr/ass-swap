@@ -19,7 +19,7 @@ import { fetchRoutedHopQuote, useRoutedQuote } from '@/hooks/use-routed-quote'
 import { useAssetFrom, useAssetTo } from '@/hooks/use-swap'
 import { useAccounts } from '@/hooks/use-wallets'
 import { getQuotes } from '@/lib/api'
-import { depositQrDataUrl, depositQrPayload } from '@/lib/deposit-qr'
+import { depositPaymentUri, depositQrPayload, depositQrText, encodeDepositQr, type DepositQrMode } from '@/lib/deposit-qr'
 import { readableError } from '@/lib/errors'
 import { loadUSwap } from '@/lib/load-uswap'
 import { addressProblemMessage, validateRoutedAddress, validateRoutedAddresses } from '@/lib/routed-address'
@@ -136,6 +136,7 @@ export const RoutedSwapDialog = ({ isOpen, onOpenChange, resume }: RoutedSwapDia
   const [hopQuote, setHopQuote] = useState<HopQuote | undefined>()
   const [sdkRoute, setSdkRoute] = useState<QuoteResponseRoute | undefined>()
   const [qr, setQr] = useState<string | undefined>()
+  const [qrMode, setQrMode] = useState<DepositQrMode>('address')
 
   const hopCount = session ? sessionHopCount(session) : 2
   const hopNumber = session ? currentHopNumber(session.step) : undefined
@@ -239,8 +240,35 @@ export const RoutedSwapDialog = ({ isOpen, onOpenChange, resume }: RoutedSwapDia
 
   const sellAccount = accounts.find(account => account.network === assetFrom?.chain)
 
+  const hopPaymentUri =
+    hopQuote?.inboundAddress && session && hopNumber
+      ? depositPaymentUri({
+          chain: hopSellAsset(session, hopNumber).split('.')[0] || '',
+          address: hopQuote.inboundAddress,
+          amount: hopQuote.sellAmount,
+          identifier: hopSellAsset(session, hopNumber)
+        })
+      : undefined
+
+  useEffect(() => {
+    if (!hopQuote?.inboundAddress) {
+      setQr(undefined)
+      return
+    }
+    let cancelled = false
+    void encodeDepositQr(depositQrText(hopQuote.inboundAddress, qrMode, hopPaymentUri))
+      .then(url => {
+        if (!cancelled) setQr(url)
+      })
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [hopQuote?.inboundAddress, hopQuote?.sellAmount, hopPaymentUri, qrMode])
+
   const paintQr = async (text: string) => {
-    setQr(await depositQrDataUrl(text))
+    setQrMode('address')
+    setQr(await encodeDepositQr(depositQrPayload(text)))
   }
 
   const startSetup = () => {
@@ -558,6 +586,31 @@ export const RoutedSwapDialog = ({ isOpen, onOpenChange, resume }: RoutedSwapDia
                     <div className="mx-auto size-50 overflow-hidden rounded-4xl bg-white p-3">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={qr} alt={t('instant.qrCodeAlt')} className="h-full w-full" width={200} height={200} />
+                    </div>
+                  )}
+                  {qr && hopQuote.inboundAddress && hopPaymentUri && (
+                    <div className="flex flex-col items-center gap-2">
+                      <div role="tablist" aria-label={t('instant.qrCodeAlt')} className="bg-swap-bloc flex items-center rounded-full border p-1">
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={qrMode === 'address'}
+                          onClick={() => setQrMode('address')}
+                          className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold ${qrMode === 'address' ? 'bg-modal text-txt-high-contrast' : 'text-txt-label-small border-transparent'}`}
+                        >
+                          {t('instant.qrModeAddress')}
+                        </button>
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={qrMode === 'amount'}
+                          onClick={() => setQrMode('amount')}
+                          className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold ${qrMode === 'amount' ? 'bg-modal text-txt-high-contrast' : 'text-txt-label-small border-transparent'}`}
+                        >
+                          {t('instant.qrModeAmount')}
+                        </button>
+                      </div>
+                      <p className="text-txt-label-small text-center text-xs leading-relaxed">{t('instant.qrModeHint')}</p>
                     </div>
                   )}
                   {session.step === 'hop1' && !sellAccount && session.hop1Protocol !== 'private' && (

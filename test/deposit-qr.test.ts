@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { depositQrPayload } from '../src/lib/deposit-qr.ts'
+import { depositPaymentUri, depositQrPayload, depositQrText } from '../src/lib/deposit-qr.ts'
 import { inboundQrSvg } from '../src/lib/nojs/qr.ts'
 
 const LTC = 'ltc1qszlynyyzug0ddj6wdnfmeczcchvyppv394ws0s'
@@ -19,6 +19,16 @@ test('deposit QR payload is the trimmed address with no payment URI', () => {
   assert.equal(depositQrPayload('zano:action=send&address=Zxabc&amount=100.5'), 'Zxabc')
   assert.equal(depositQrPayload(''), '')
   assert.equal(depositQrPayload('   '), '')
+})
+
+test('address-plus-amount mode encodes the payment URI with the exact deposit amount', () => {
+  const uri = depositPaymentUri({ chain: 'LTC', address: LTC, amount: '1.18001709' })
+  assert.equal(uri, `litecoin:${LTC}?amount=1.18001709`)
+  assert.equal(depositQrText(LTC, 'address', uri), LTC)
+  assert.equal(depositQrText(LTC, 'amount', uri), uri)
+  assert.equal(depositPaymentUri({ chain: 'BTC', address: BTC, amount: '0.5' }), `bitcoin:${BTC}?amount=0.5`)
+  assert.equal(depositPaymentUri({ chain: 'ETH', address: '0xabc', amount: '1.5', decimals: 18 }), 'ethereum:0xabc?value=1500000000000000000')
+  assert.equal(depositPaymentUri({ chain: 'XMR', address: '4' + 'a'.repeat(94), amount: '1.00020002' }), `monero:4${'a'.repeat(94)}?tx_amount=1.00020002`)
 })
 
 test('a payment-URI address draws the same no-js QR as the bare address', () => {
@@ -46,9 +56,27 @@ test('swap deposit screens encode the bare address, not an aggregator payment QR
     assert.doesNotMatch(source, /deposit\.uri/)
   }
 
-  assert.match(helper, /trimmed address alone/)
+  assert.match(helper, /no `scheme:` prefix/)
   assert.match(screen, /CopyButton text=\{depositAddress\}/)
   assert.match(screen, /CopyButton text=\{channel\.memo\}/)
+})
+
+test('deposit QR toggle defaults to address only and can switch to address plus amount', () => {
+  const screen = read('src/components/swap/instant-swap.tsx')
+  const routed = read('src/components/swap/routed-swap-dialog.tsx')
+  const en = read('src/i18n/messages/en.json')
+
+  assert.match(en, /"qrModeAddress": "Address only"/)
+  assert.match(en, /"qrModeAmount": "Address \+ amount"/)
+  assert.match(en, /use Address only for THORWallet/)
+
+  for (const source of [screen, routed]) {
+    assert.match(source, /qrModeAddress/)
+    assert.match(source, /qrModeAmount/)
+    assert.match(source, /qrModeHint/)
+    assert.match(source, /useState<DepositQrMode>\('address'\)/)
+    assert.match(source, /depositQrText/)
+  }
 })
 
 test('memoless deposit screen warns about the exact amount and can reveal the swap memo', () => {

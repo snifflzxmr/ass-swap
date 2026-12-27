@@ -15,7 +15,7 @@ import { Asset } from '@/components/swap/asset'
 import { DepositChannel } from '@/components/swap/instant-swap-dialog'
 import { SwapAddressWarning } from '@/components/swap/swap-address-warning'
 import { useSyncTransactions } from '@/hooks/use-sync-transactions'
-import { depositQrDataUrl, depositQrPayload } from '@/lib/deposit-qr'
+import { depositPaymentUri, depositQrPayload, depositQrText, encodeDepositQr, type DepositQrMode } from '@/lib/deposit-qr'
 import { isPrivateProvider } from '@/lib/private-provider'
 import { toXrpXAddress } from '@/lib/swap-helpers'
 import { xmrDepositNote, xmrSendDescription } from '@/lib/xmr-deposit'
@@ -137,15 +137,26 @@ const DepositDetails = ({ assetFrom, assetTo, channel, isTracked, now }: SwapMem
   const depositAddress = depositQrPayload(channel.address)
   const xAddress = isPrivate && channel.memo && assetFrom.chain === Chain.Ripple ? toXrpXAddress(depositAddress, channel.memo) : undefined
   const qrTarget = xAddress || depositAddress
+  const paymentUri = depositPaymentUri({
+    chain: isXmr ? 'XMR' : isZano ? 'ZANO' : assetFrom.chain,
+    address: qrTarget,
+    amount: channel.value,
+    decimals: assetFrom.decimals,
+    identifier: assetFrom.identifier,
+    memo: isPrivate ? channel.memo : undefined
+  })
+  const [qrMode, setQrMode] = useState<DepositQrMode>('address')
+  const qrPayload = depositQrText(qrTarget, qrMode, paymentUri)
   const [qrCodeData, setQrCodeData] = useState(channel.qrCodeData)
   const isBlurred = (!isPrivate && !warningChecked) || (isLTC && !warningCheckedLTC) || (needsMemoAck && !memoAcknowledged)
 
-  // History can reopen a deposit whose stored QR was a payment URI. Repaint from
-  // the address so a scan still pastes a bare address.
+  // Default is the bare address. Address + amount is opt-in for wallets that
+  // understand payment URIs. History can reopen an older stored image, so the
+  // screen always repaints from the current mode.
   useEffect(() => {
-    if (!qrTarget) return
+    if (!qrPayload) return
     let cancelled = false
-    void depositQrDataUrl(qrTarget)
+    void encodeDepositQr(qrPayload)
       .then(url => {
         if (!cancelled) setQrCodeData(url)
       })
@@ -153,7 +164,7 @@ const DepositDetails = ({ assetFrom, assetTo, channel, isTracked, now }: SwapMem
     return () => {
       cancelled = true
     }
-  }, [qrTarget])
+  }, [qrPayload])
 
   return (
     <>
@@ -252,6 +263,16 @@ const DepositDetails = ({ assetFrom, assetTo, channel, isTracked, now }: SwapMem
           />
         </div>
 
+        {paymentUri && (
+          <div className="flex w-full flex-col items-center gap-2">
+            <div role="tablist" aria-label={t('instant.qrCodeAlt')} className="bg-swap-bloc flex items-center rounded-full border p-1">
+              <QrModeButton active={qrMode === 'address'} label={t('instant.qrModeAddress')} onClick={() => setQrMode('address')} />
+              <QrModeButton active={qrMode === 'amount'} label={t('instant.qrModeAmount')} onClick={() => setQrMode('amount')} />
+            </div>
+            <p className="text-txt-label-small text-center text-xs leading-relaxed">{t('instant.qrModeHint')}</p>
+          </div>
+        )}
+
         {channel.expiration && (
           <div className="text-jacob text-xs font-semibold">
             {t('instant.expiresIn')} &nbsp;
@@ -270,6 +291,21 @@ const DepositDetails = ({ assetFrom, assetTo, channel, isTracked, now }: SwapMem
     </>
   )
 }
+
+const QrModeButton = ({ active, label, onClick }: { active: boolean; label: string; onClick: () => void }) => (
+  <button
+    type="button"
+    role="tab"
+    aria-selected={active}
+    onClick={onClick}
+    className={cn(
+      'cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition-colors duration-200',
+      active ? 'bg-modal text-txt-high-contrast border' : 'text-txt-label-small hover:text-txt-high-contrast border border-transparent'
+    )}
+  >
+    {label}
+  </button>
+)
 
 // Tracking otherwise only runs while History is open, so the screen polls while it waits for the
 // deposit - and only then: once the deposit is seen this unmounts and History takes over.
