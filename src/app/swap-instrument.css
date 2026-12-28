@@ -500,7 +500,6 @@ button.swap-cta:disabled,
 }
 
 .swap-side-coins,
-.swap-side-chains,
 .swap-side-history {
   display: flex;
   flex-direction: column;
@@ -508,6 +507,63 @@ button.swap-cta:disabled,
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.swap-side-coins li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--txt-high-contrast);
+}
+
+.swap-side-icon {
+  width: 2rem;
+  height: 2rem;
+}
+
+.swap-side-coin-copy {
+  min-width: 0;
+}
+
+.swap-side-coin-head strong {
+  font-size: 0.95rem;
+}
+
+.swap-side-coin-head span {
+  font-size: 0.95rem;
+}
+
+.swap-side-chain {
+  margin: 0.1rem 0 0;
+}
+
+.swap-side-coin-copy p.is-up {
+  color: #8fdfb0;
+}
+
+.swap-side-coin-copy p.is-down {
+  color: #e7a0a0;
+}
+
+.swap-side-coins li.is-paused .swap-side-chain {
+  color: var(--jacob, #e0b15a);
+}
+
+.swap-side-spark {
+  width: 4.5rem;
+  height: 1.75rem;
+}
+
+.swap-side-spark polyline {
+  stroke: var(--lp-gold-bright);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.swap-side-spark[data-dir='down'] polyline {
+  stroke: #e7a0a0;
 }
 
 .swap-side-coin-head,
@@ -653,7 +709,7 @@ button.swap-cta:disabled,
   .home .swap-stage {
     display: grid;
     grid-template-columns: minmax(34rem, 1.18fr) minmax(20rem, 0.82fr);
-    align-items: start;
+    align-items: stretch;
     gap: 1.1rem 1.5rem;
     width: min(1280px, calc(100% - 2.5rem));
     margin: 0 auto;
@@ -704,6 +760,7 @@ button.swap-cta:disabled,
     grid-column: 2;
     grid-row: 2;
     gap: 0.55rem;
+    height: 100%;
     padding: 0;
   }
 
@@ -717,12 +774,33 @@ button.swap-cta:disabled,
 
   .home .swap-side-board {
     display: flex;
+    flex: 1;
     flex-direction: column;
     gap: 0.55rem;
+    min-height: 0;
   }
 
-  .home .swap-side-panel {
-    padding: 0.58rem 0.75rem;
+  .home .swap-side-market {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0.7rem 0.8rem 0.75rem;
+  }
+
+  .home .swap-side-market .swap-side-coins {
+    flex: 1;
+    justify-content: center;
+    gap: 0.85rem;
+  }
+
+  .home .swap-routes.is-empty {
+    padding-top: 0.55rem;
+    padding-bottom: 0.55rem;
+  }
+
+  .home .swap-routes.is-empty .swap-routes-head {
+    margin-bottom: 0;
   }
 
   .home .swap-window-col .swap-quote-error,

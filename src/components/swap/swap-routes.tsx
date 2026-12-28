@@ -35,7 +35,6 @@ export function SwapRoutes() {
             {t('stealth')}
           </button>
         </div>
-        <p className="text-txt-label-small text-xs leading-relaxed">{t('stealthHint')}</p>
       </section>
     )
   }
