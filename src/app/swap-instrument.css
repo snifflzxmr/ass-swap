@@ -353,10 +353,32 @@
   letter-spacing: -0.04em;
 }
 
-.swap-amount,
-.swap-quote-rate {
+.swap-amount {
   font-size: clamp(1.7rem, 6.8vw, 2.5rem);
   text-align: center;
+}
+
+.swap-quote-rate {
+  display: block;
+  min-width: 0;
+  font-size: clamp(0.95rem, 2.6vw, 1.15rem);
+  line-height: 1.35;
+  text-align: left;
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+
+.swap-quote-status {
+  margin-top: 0.45rem;
+  color: var(--txt-high-contrast);
+  font-size: 0.95rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.swap-quote-plaque {
+  min-height: 5.6rem;
 }
 
 .swap-amount:disabled,
@@ -394,10 +416,9 @@
   margin-top: 0.55rem;
 }
 
-.swap-window-route .swap-quote-strip,
-.swap-side .swap-quote-strip,
-.swap-routes,
-.swap-side .swap-quote-plaque {
+.swap-window-route .swap-quote-strip .swap-quote-plaque,
+.swap-side .swap-quote-strip .swap-quote-plaque,
+.swap-routes {
   border-radius: 0.95rem;
   border: 1px solid color-mix(in oklab, var(--gold-edge) 28%, transparent);
   background: color-mix(in oklab, black 18%, transparent);
@@ -449,6 +470,198 @@ button.swap-cta:disabled,
   gap: 0.75rem;
   width: 100%;
   padding: 0.75rem 0.45rem 0;
+}
+
+.swap-side-board {
+  display: none;
+}
+
+.swap-side-panel {
+  border-radius: 0.95rem;
+  border: 1px solid color-mix(in oklab, var(--gold-edge) 28%, transparent);
+  background: color-mix(in oklab, black 18%, transparent);
+  padding: 0.75rem 0.85rem;
+}
+
+.swap-side-panel h2 {
+  margin: 0 0 0.55rem;
+  color: var(--txt-high-contrast);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.swap-side-panel p,
+.swap-side-chains span,
+.swap-side-history span,
+.swap-side-queue {
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.swap-side-coins,
+.swap-side-history {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.swap-side-coins li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) 6.4rem 4.5rem;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--txt-high-contrast);
+}
+
+.swap-side-market.is-roomy .swap-side-coins li {
+  grid-template-columns: 2rem minmax(0, 1fr) 6.4rem;
+}
+
+.swap-side-price {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.swap-side-spark-slot {
+  width: 4.5rem;
+  height: 1.75rem;
+}
+
+.swap-side-chart {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0.7rem 0 0;
+}
+
+.swap-side-chart figcaption {
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.swap-side-chart svg {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+
+.swap-side-chart polygon {
+  fill: color-mix(in oklab, var(--lp-gold-bright) 18%, transparent);
+}
+
+.swap-side-chart polyline {
+  stroke: var(--lp-gold-bright);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.swap-side-chart[data-dir='down'] polygon {
+  fill: color-mix(in oklab, #e7a0a0 16%, transparent);
+}
+
+.swap-side-chart[data-dir='down'] polyline {
+  stroke: #e7a0a0;
+}
+
+.swap-side-icon {
+  width: 2rem;
+  height: 2rem;
+}
+
+.swap-side-coin-copy {
+  min-width: 0;
+}
+
+.swap-side-coin-head strong {
+  font-size: 0.95rem;
+}
+
+.swap-side-coin-head span {
+  font-size: 0.95rem;
+}
+
+.swap-side-chain {
+  margin: 0.1rem 0 0;
+}
+
+.swap-side-coin-copy p.is-up {
+  color: #8fdfb0;
+}
+
+.swap-side-coin-copy p.is-down {
+  color: #e7a0a0;
+}
+
+.swap-side-coins li.is-paused .swap-side-chain {
+  color: var(--jacob, #e0b15a);
+}
+
+.swap-side-spark {
+  width: 4.5rem;
+  height: 1.75rem;
+}
+
+.swap-side-spark polyline {
+  stroke: var(--lp-gold-bright);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.swap-side-spark[data-dir='down'] polyline {
+  stroke: #e7a0a0;
+}
+
+.swap-side-history li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--txt-high-contrast);
+}
+
+.swap-side-chains li {
+  align-items: flex-start;
+}
+
+.swap-side-chains span {
+  text-align: right;
+}
+
+.swap-side-chains li.is-paused,
+.swap-side-chains li.is-paused span {
+  color: var(--jacob, #e0b15a);
+}
+
+.swap-side-notice {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.swap-quote-rescue {
+  display: inline-block;
+  margin-top: 0.35rem;
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.swap-side-history strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
 }
 
 .swap-quote-route,
@@ -549,7 +762,7 @@ button.swap-cta:disabled,
   .home .swap-stage {
     display: grid;
     grid-template-columns: minmax(34rem, 1.18fr) minmax(20rem, 0.82fr);
-    align-items: start;
+    align-items: stretch;
     gap: 1.1rem 1.5rem;
     width: min(1280px, calc(100% - 2.5rem));
     margin: 0 auto;
@@ -573,6 +786,11 @@ button.swap-cta:disabled,
     font-size: clamp(1.7rem, 2.4vw, 2.35rem);
   }
 
+  .home .hero .monero-mark {
+    margin-left: 0;
+    margin-right: auto;
+  }
+
   .home .hero-sub {
     display: block;
     max-width: 38rem;
@@ -594,7 +812,47 @@ button.swap-cta:disabled,
   .home .swap-side {
     grid-column: 2;
     grid-row: 2;
+    gap: 0.55rem;
+    height: 0;
+    min-height: 100%;
+    overflow: hidden;
     padding: 0;
+  }
+
+  .home .swap-side .swap-quote-strip,
+  .home .swap-side .swap-routes,
+  .home .swap-side-panel {
+    background:
+      linear-gradient(180deg, color-mix(in oklab, white 8%, transparent), transparent 46%),
+      color-mix(in oklab, var(--surface-top) 82%, black);
+  }
+
+  .home .swap-side-board {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.55rem;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .home .swap-side-market {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    padding: 0.7rem 0.8rem 0.75rem;
+  }
+
+  .home .swap-side-market .swap-side-coins {
+    gap: 0.7rem;
+  }
+
+  .home .swap-window-col .swap-quote-error,
+  .home .swap-window-col .swap-halt,
+  .home .swap-window-col .swap-halt-note {
+    display: none;
   }
 
   .home .swap-window-route {
@@ -628,7 +886,9 @@ button.swap-cta:disabled,
 @media (max-width: 1023px) {
   .home .hero,
   .home .swap-tagline,
-  .home .swap-side-quote {
+  .home .swap-side-quote,
+  .home .swap-side-board,
+  .swap-routes.is-empty {
     display: none;
   }
 

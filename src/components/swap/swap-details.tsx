@@ -1,7 +1,7 @@
 import { USwapNumber } from '@tcswap/core'
 import { Icon } from '@/components/icons'
 import { useQuote } from '@/hooks/use-quote'
-import { useAssetFrom, useAssetTo, useSlippage } from '@/hooks/use-swap'
+import { useAssetFrom, useAssetTo, useSlippage, useSwap } from '@/hooks/use-swap'
 import { useTranslations } from 'next-intl'
 import { privateMeta } from '@/lib/private-provider'
 import { isXmrAssetId, isXmrChain } from '@/lib/xmr'
@@ -9,6 +9,7 @@ import { isZanoAssetId, isZanoChain, showZanoAmount } from '@/lib/zano'
 import { groupedAmount } from '@/components/swap/swap-coin-seal'
 import { formatExpiration, providerLabel } from '@/lib/swap-helpers'
 import { cn } from '@/lib/utils'
+import { SiteAnchor } from '@/components/site-link'
 import { useIsPrivateSend } from '@/store/limit-swap-store'
 import { ProviderName } from '@tcswap/helpers'
 
@@ -19,11 +20,13 @@ function venueName(provider: string | undefined, exchange: string | undefined, p
   return providerLabel(provider as ProviderName)
 }
 
-export function SwapDetails() {
+export function SwapDetails({ placeholder = false, reason, rescue = false }: { placeholder?: boolean; reason?: string; rescue?: boolean }) {
   const assetFrom = useAssetFrom()
   const assetTo = useAssetTo()
   const slippage = useSlippage()
-  const { quote } = useQuote()
+  const { valueFrom } = useSwap()
+  const { quote, isLoading, error, stealth, setStealth } = useQuote()
+  const privacy = useTranslations('privacy')
   // A send's "1 BTC = 0.98 BTC" reads as a loss, not a rate; Recipient Gets already shows the payout.
   const t = useTranslations('swap')
   const isPrivateSend = useIsPrivateSend()
@@ -31,7 +34,50 @@ export function SwapDetails() {
 
   const estimatedTime = quote?.estimatedTime
 
-  if (!assetFrom || !assetTo || !quote) return null
+  if (!quote) {
+    if (!placeholder) return null
+    const status =
+      reason ??
+      (!assetFrom || !assetTo || isLoading
+        ? t('button.quoting')
+        : valueFrom.eqValue(0)
+          ? t('button.enterAmount')
+          : error instanceof Error
+            ? error.message
+            : t('button.noValidQuotes'))
+    return (
+      <div className="swap-quote-strip">
+        <div className="swap-quote-plaque text-txt-high-contrast">
+          <div className="swap-quote-route">
+            <span className="swap-quote-leg">{assetFrom?.ticker ?? '—'}</span>
+            {!isPrivateSend && <span className="swap-quote-arrow" aria-hidden="true" />}
+            {!isPrivateSend && <span className="swap-quote-leg">{assetTo?.ticker ?? '—'}</span>}
+            <button
+              type="button"
+              role="switch"
+              aria-checked={stealth}
+              title={privacy('stealthHint')}
+              className={cn(
+                'swap-stealth ms-auto rounded-full border px-3 py-1 text-xs font-semibold',
+                stealth ? 'bg-green-default text-txt-green-default border-transparent' : 'border-[var(--surface-border)] text-txt-high-contrast'
+              )}
+              onClick={() => setStealth(!stealth)}
+            >
+              {privacy('stealth')}
+            </button>
+          </div>
+          <p className="swap-quote-status">{status}</p>
+          {rescue && (
+            <SiteAnchor href="/rescue" className="swap-quote-rescue">
+              {t('error.rescueLink')}
+            </SiteAnchor>
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  if (!assetFrom || !assetTo) return null
 
   // Add buy-asset fees back to the expected output to get the pool price
   const buyAssetFees = (quote.fees ?? []).filter(fee => fee.asset.toUpperCase() === quote.buyAsset.toUpperCase()).map(fee => fee.amount)
@@ -61,9 +107,9 @@ export function SwapDetails() {
         {!isPrivateSend && <span className="swap-quote-leg">{assetTo.ticker}</span>}
         {venue && <span className="swap-quote-venue">{venue}</span>}
       </div>
-      <div className="flex min-w-0 items-center justify-between gap-2">
+      <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
         {!isPrivateSend && (
-          <span className="swap-quote-rate min-w-0 truncate" title={`1 ${assetFrom.ticker} = ${priceText} ${assetTo.ticker}`}>
+          <span className="swap-quote-rate min-w-0 flex-1">
             1 {assetFrom.ticker} = {priceText} {assetTo.ticker}
           </span>
         )}

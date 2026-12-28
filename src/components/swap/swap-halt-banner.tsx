@@ -14,7 +14,7 @@ export const SwapHaltBanner = ({ chains, details }: { chains: string[]; details:
   }
 
   return (
-    <div className="border-jacob flex items-center gap-3 rounded-xl border p-4">
+    <div className="swap-halt border-jacob flex items-center gap-3 rounded-xl border p-4">
       <AlertTriangle className="text-jacob size-5 shrink-0" />
       <div className="space-y-1 text-sm">
         <p className="text-txt-high-contrast font-semibold">{t('halted.title')}</p>
