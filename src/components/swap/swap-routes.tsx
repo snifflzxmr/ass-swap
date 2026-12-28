@@ -16,7 +16,29 @@ export function SwapRoutes() {
   const t = useTranslations('privacy')
   const markNote = useTranslations('footer')('moneroNote')
   const { ranked, stealth, setStealth } = useQuote()
-  if (!ranked?.ordered.length || !ranked.selected) return null
+  if (!ranked?.ordered.length || !ranked.selected) {
+    return (
+      <section className="swap-routes is-empty" aria-label={t('title')}>
+        <div className="swap-routes-head mb-2 flex items-center justify-between gap-3">
+          <h2 className="text-txt-high-contrast text-sm font-semibold">{t('title')}</h2>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={stealth}
+            title={t('stealthHint')}
+            className={cn(
+              'swap-stealth rounded-full border px-3 py-1 text-xs font-semibold',
+              stealth ? 'bg-green-default text-txt-green-default border-transparent' : 'border-[var(--surface-border)] text-txt-high-contrast'
+            )}
+            onClick={() => setStealth(!stealth)}
+          >
+            {t('stealth')}
+          </button>
+        </div>
+        <p className="text-txt-label-small text-xs leading-relaxed">{t('stealthHint')}</p>
+      </section>
+    )
+  }
 
   const { ordered, selected, bestRate } = ranked
   const hasPrivacyCoin = ordered.some(item => item.privacy.factors.some(factor => factor.id === 'xmr' || factor.id === 'zecShielded'))

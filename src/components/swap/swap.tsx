@@ -311,7 +311,7 @@ export const Swap = () => {
       <aside className="swap-side">
         {!routedQuote && (
           <div className="swap-side-quote">
-            <SwapDetails />
+            <SwapDetails placeholder />
           </div>
         )}
         {!isPrivateTab && !routedQuote && <SwapCompare />}
