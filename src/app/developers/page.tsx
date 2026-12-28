@@ -16,6 +16,8 @@ import {
 import { SDK_PACKAGES } from '@/lib/agent/sdks'
 import { NonceScript } from '@/components/nonce-script'
 import { jsonForInlineScript } from '@/lib/json-script'
+import { canonicalUrl } from '@/lib/site-hosts'
+import { requestSiteHref } from '@/lib/site-href'
 
 export const metadata: Metadata = {
   title: 'Leprechaun Swap Developer Resources | Swap API Docs, MCP Server & Agent Tools',
@@ -23,13 +25,13 @@ export const metadata: Metadata = {
     'Developer resources for the swap interface: public REST API with OpenAPI description, MCP server for AI agents, JSON error format, rate limits, and stagenet sandbox.',
   keywords: ['Developer resources', 'THORChain API', 'Leprechaun Swap API', 'THORChain MCP server', 'cross-chain swap API'],
   alternates: {
-    canonical: `${AppConfig.baseUrl}/developers`,
-    types: { 'text/markdown': `${AppConfig.baseUrl}/developers.md` }
+    canonical: `${canonicalUrl('/developers')}`,
+    types: { 'text/markdown': `${canonicalUrl('/developers.md')}` }
   },
   openGraph: {
     title: 'Leprechaun Swap Developer Resources | Swap API Docs & MCP Server',
     description: 'Developer resources: API docs, MCP server, agent tools, and sandbox for the swap interface.',
-    url: `${AppConfig.baseUrl}/developers`,
+    url: `${canonicalUrl('/developers')}`,
     siteName: 'Leprechaun Swap',
     type: 'website'
   }
@@ -40,9 +42,9 @@ const developersJsonLd = {
   '@graph': [
     {
       '@type': 'WebPage',
-      '@id': `${AppConfig.baseUrl}/developers#webpage`,
+      '@id': `${canonicalUrl('/developers')}#webpage`,
       name: 'Leprechaun Swap Developer Resources',
-      url: `${AppConfig.baseUrl}/developers`,
+      url: `${canonicalUrl('/developers')}`,
       description:
         'Developer resources for the swap interface: REST API, OpenAPI description, MCP server for AI agents, anonymous access, and sandbox.',
       isPartOf: { '@id': `${AppConfig.baseUrl}/#website` },
@@ -50,15 +52,15 @@ const developersJsonLd = {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Leprechaun Swap', item: AppConfig.baseUrl },
-          { '@type': 'ListItem', position: 2, name: 'Developer Resources', item: `${AppConfig.baseUrl}/developers` }
+          { '@type': 'ListItem', position: 2, name: 'Developer Resources', item: `${canonicalUrl('/developers')}` }
         ]
       }
     },
     {
       '@type': 'WebAPI',
-      '@id': `${AppConfig.baseUrl}/developers#webapi`,
+      '@id': `${canonicalUrl('/developers')}#webapi`,
       name: 'Leprechaun Swap Public API',
-      url: `${AppConfig.baseUrl}/developers`,
+      url: `${canonicalUrl('/developers')}`,
       documentation: `${AppConfig.baseUrl}/.well-known/openapi.json`,
       termsOfService: AppConfig.tosLink,
       provider: { '@id': `${AppConfig.baseUrl}/#organization` }
@@ -83,7 +85,19 @@ function Code({ children }: { children: React.ReactNode }) {
   )
 }
 
-export default function DevelopersPage() {
+export default async function DevelopersPage() {
+  const href = {
+    markdown: await requestSiteHref('/developers.md'),
+    mcp: await requestSiteHref('/developers/mcp'),
+    sdks: await requestSiteHref('/developers/sdks'),
+    auth: await requestSiteHref('/developers/auth')
+  }
+  const topicHrefs = Object.fromEntries(await Promise.all(developerTopicLinks.map(async link => [link.path, await requestSiteHref(link.path)] as const)))
+  const discoveryHrefs = Object.fromEntries(
+    await Promise.all(
+      developerDiscoveryLinks.map(async link => [link.path, link.path.startsWith('http') ? link.path : await requestSiteHref(link.path)] as const)
+    )
+  )
   return (
     <main className="bg-body min-h-screen">
       <PlainSiteHeader />
@@ -94,8 +108,8 @@ export default function DevelopersPage() {
         <p className="text-txt-med-contrast mt-4 text-sm leading-relaxed">
           Developer resources for the swap interface — API docs, OpenAPI spec, auth docs, and MCP server — for Leprechaun Swap, the public
           web interface for native cross-chain swaps. Everything on this page is also available as markdown at{' '}
-          <a className="underline" href="/developers.md">
-            /developers.md
+          <a className="underline" href={href.markdown}>
+            {href.markdown}
           </a>
           .
         </p>
@@ -107,7 +121,7 @@ export default function DevelopersPage() {
           <ul className="list-disc space-y-1 pl-5">
             {developerTopicLinks.map(link => (
               <li key={link.path}>
-                <Link className="underline" href={link.path}>
+                <Link className="underline" href={topicHrefs[link.path]}>
                   {link.title}
                 </Link>{' '}
                 — {link.description}
@@ -164,8 +178,8 @@ export default function DevelopersPage() {
               server-card mirror
             </a>{' '}
             serves that live card. The full integration reference lives at{' '}
-            <Link className="underline" href="/developers/mcp">
-              /developers/mcp
+            <Link className="underline" href={href.mcp}>
+              {href.mcp}
             </Link>
             .
           </p>
@@ -204,8 +218,8 @@ export default function DevelopersPage() {
           </ul>
           <p>
             Full reference:{' '}
-            <Link className="underline" href="/developers/sdks">
-              /developers/sdks
+            <Link className="underline" href={href.sdks}>
+              {href.sdks}
             </Link>
             .
           </p>
@@ -260,8 +274,8 @@ export default function DevelopersPage() {
           </p>
           <p>
             See{' '}
-            <Link className="underline" href="/developers/auth">
-              /developers/auth
+            <Link className="underline" href={href.auth}>
+              {href.auth}
             </Link>{' '}
             and{' '}
             <a className="underline" href="/auth.md">
@@ -337,8 +351,8 @@ export default function DevelopersPage() {
           <ul className="list-disc space-y-1 pl-5">
             {developerDiscoveryLinks.map(link => (
               <li key={link.path}>
-                <a className="underline" href={link.path}>
-                  {link.path}
+                <a className="underline" href={discoveryHrefs[link.path]}>
+                  {discoveryHrefs[link.path]}
                 </a>{' '}
                 — {link.summary}
               </li>

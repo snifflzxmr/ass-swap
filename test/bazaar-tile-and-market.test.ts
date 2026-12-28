@@ -6,7 +6,7 @@ const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.ur
 
 test('the About menu tile uses the transparent uncropped main logo', () => {
   const menu = read('src/components/global-menu/global-menu.tsx')
-  assert.match(menu, /imageSrc: '\/about-tile\.webp', imageFallback: '\/about-tile\.png', href: '\/leprechaun'/)
+  assert.match(menu, /imageSrc: '\/about-tile\.webp', imageFallback: '\/about-tile\.png', href: hrefFor\('\/leprechaun'\)/)
   assert.equal(menu.includes("imageSrc: '/menu-about.svg'"), false)
   const tile = readFileSync(new URL('../public/about-tile.png', import.meta.url))
   assert.equal(tile.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])), true)
@@ -20,7 +20,7 @@ test('the About menu tile uses the transparent uncropped main logo', () => {
 
 test('the menu tile uses a transparent uncropped Bazaar mark', () => {
   const menu = read('src/components/global-menu/global-menu.tsx')
-  assert.match(menu, /imageSrc: '\/bazaar-tile\.webp', imageFallback: '\/bazaar-tile\.png', href: '\/bazaar'/)
+  assert.match(menu, /imageSrc: '\/bazaar-tile\.webp', imageFallback: '\/bazaar-tile\.png', href: hrefFor\('\/bazaar'\)/)
   assert.equal(menu.includes("imageSrc: '/bazaar-logo.png'"), false)
   const tile = readFileSync(new URL('../public/bazaar-tile.png', import.meta.url))
   assert.equal(tile.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])), true)
@@ -47,9 +47,9 @@ test('pages without the main header link to the Market', () => {
     assert.match(source, /PlainSiteHeader/, `${path} should use the plain site header`)
   }
   const header = read('src/components/plain-site-header.tsx')
-  assert.match(header, /href="\/"/)
+  assert.match(header, /requestSiteHref\('\/'\)/)
   assert.match(header, />\s*Swap\s*</)
-  assert.match(header, /href="\/bazaar"/)
+  assert.match(header, /requestSiteHref\('\/bazaar'\)/)
   assert.match(header, />\s*Market\s*</)
   const widget = read('src/app/widget/page.tsx')
   assert.equal(widget.includes('Market'), false)
@@ -69,8 +69,8 @@ test('the main header puts Swap beside Market with current-page styling', () => 
   const swapAt = header.indexOf("{t('swap')}")
   const marketAt = header.indexOf("{t('market')}")
   assert.equal(swapAt > 0 && marketAt > swapAt, true)
-  assert.match(header, /href="\/"/)
-  assert.match(header, /href="\/bazaar"/)
+  assert.match(header, /href=\{homeHref\}/)
+  assert.match(header, /href=\{marketHref\}/)
   assert.match(header, /site-masthead-tab/)
   assert.match(header, /aria-current=\{swap \? 'page' : undefined\}/)
   assert.match(header, /aria-current=\{bazaar \? 'page' : undefined\}/)

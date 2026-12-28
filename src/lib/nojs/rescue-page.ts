@@ -1,6 +1,6 @@
-import { AppConfig } from '@/config'
 import { documentPage, escapeHtml, themeLinks, type NojsTheme } from '@/lib/nojs/html'
 import type { RescueView } from '@/lib/rescue/types'
+import { canonicalUrl } from '@/lib/site-hosts'
 
 function header(theme: NojsTheme): string {
   return `<header class="top">
@@ -65,7 +65,7 @@ ${error}
   return documentPage({
     title: 'Stuck swap rescue — Leprechaun Swap',
     description: 'Read a THORChain inbound hash and see why a swap is stuck. No account, no keys, no fee. Server-rendered, no scripts.',
-    canonical: `${AppConfig.baseUrl}/rescue`,
+    canonical: `${canonicalUrl('/rescue')}`,
     theme: input.theme,
     body
   })

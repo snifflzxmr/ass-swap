@@ -13,6 +13,7 @@ import { deploymentBuild, publicSourceRepo, shortCommit } from '@/lib/deployment
 import { verifyMarkdown } from '@/lib/verify-copy'
 import { hasHitRate } from '@/lib/signals/calibration'
 import { parseSignalAsset, signalAsset, type SignalAssetId } from '@/lib/signals/asset'
+import { canonicalUrl } from '@/lib/site-hosts'
 
 // Markdown twins for HTML pages: appending .md to any content page URL returns
 // the markdown representation of that page (/ -> /index.md, /developers ->
@@ -61,7 +62,7 @@ A full, unpruned Monero node published as a Tor onion service. Leprechaun Swap d
 - Restricted RPC: \`${MONERO_NODE_ONION}:${MONERO_NODE_RPC_PORT}\`
 - Status page: ${moneroNodeStatusUrl()}
 - Node list: ${MONERO_FAIL_HOME}
-- Page: ${AppConfig.baseUrl}/node
+- Page: ${canonicalUrl('/node')}
 - No JavaScript: ${AppConfig.baseUrl}/nojs/node
 - Launch tracker: ${AppConfig.baseUrl}/monero
 
@@ -84,14 +85,14 @@ Educational reading of the public Monero price. Not financial advice, and not a 
 
 Leprechaun Swap cannot swap XMR. This page does not place an order.
 
-- Page: ${AppConfig.baseUrl}/signals
+- Page: ${canonicalUrl('/signals')}
 - No-JavaScript snapshot: ${AppConfig.baseUrl}/nojs/signals
-- Bitcoin signals: ${AppConfig.baseUrl}/signals/btc
-- All coins: ${AppConfig.baseUrl}/signals/all
-- RSS: ${AppConfig.baseUrl}/signals/xmr/feed.xml
-- Atom: ${AppConfig.baseUrl}/signals/xmr/feed.atom
-- Combined feed: ${AppConfig.baseUrl}/signals/feed.xml
-- Swap time machine: ${AppConfig.baseUrl}/time-machine
+- Bitcoin signals: ${canonicalUrl('/signals/btc')}
+- All coins: ${canonicalUrl('/signals/all')}
+- RSS: ${canonicalUrl('/signals/xmr/feed.xml')}
+- Atom: ${canonicalUrl('/signals/xmr/feed.atom')}
+- Combined feed: ${canonicalUrl('/signals/feed.xml')}
+- Swap time machine: ${canonicalUrl('/time-machine')}
 
 The score blends moving averages, momentum, RSI, MACD, volatility, drawdown, support and resistance, and volume. The points are listed. On daily swing and position, confidence is the shrunk hit rate of similar past calls from 2019 through 2024, not a promise about the next move. The scalp setting keeps an agreement gauge because that count was not fit. Risk, timeframe, and the spot planner stay in the browser. The server is asked for the currency.
 
@@ -106,15 +107,15 @@ Educational reading of the public Bitcoin price. Not financial advice, and not a
 
 This page does not place an order.
 
-- Page: ${AppConfig.baseUrl}/signals/btc
+- Page: ${canonicalUrl('/signals/btc')}
 - No-JavaScript snapshot: ${AppConfig.baseUrl}/nojs/signals/btc
-- Monero signals: ${AppConfig.baseUrl}/signals
-- All coins: ${AppConfig.baseUrl}/signals/all
-- RSS: ${AppConfig.baseUrl}/signals/btc/feed.xml
-- Atom: ${AppConfig.baseUrl}/signals/btc/feed.atom
-- Combined feed: ${AppConfig.baseUrl}/signals/feed.xml
-- Share card: ${AppConfig.baseUrl}/signals/btc/card
-- Swap time machine: ${AppConfig.baseUrl}/time-machine
+- Monero signals: ${canonicalUrl('/signals')}
+- All coins: ${canonicalUrl('/signals/all')}
+- RSS: ${canonicalUrl('/signals/btc/feed.xml')}
+- Atom: ${canonicalUrl('/signals/btc/feed.atom')}
+- Combined feed: ${canonicalUrl('/signals/feed.xml')}
+- Share card: ${canonicalUrl('/signals/btc/card')}
+- Swap time machine: ${canonicalUrl('/time-machine')}
 
 The score blends moving averages, momentum, RSI, MACD, volatility, drawdown, support and resistance, and volume. The points are listed. On daily swing and position, confidence is the shrunk hit rate of similar past BTC-USD calls from 2019 through 2024, not a promise about the next move. The scalp setting keeps an agreement gauge because that count was not fit. Risk, timeframe, and the spot planner stay in the browser. The server is asked for the currency.
 
@@ -129,12 +130,12 @@ Educational swing readings for the coins on this page. Not financial advice, and
 
 Leprechaun Swap cannot swap XMR. This page does not place an order. ZANO on the swap form is a third-party route via kyc.rip, not a THORChain swap.
 
-- Page: ${AppConfig.baseUrl}/signals/all
+- Page: ${canonicalUrl('/signals/all')}
 - No-JavaScript snapshot: ${AppConfig.baseUrl}/nojs/signals/all
-- Monero signals: ${AppConfig.baseUrl}/signals
-- Bitcoin signals: ${AppConfig.baseUrl}/signals/btc
-- RSS: ${AppConfig.baseUrl}/signals/feed.xml
-- Atom: ${AppConfig.baseUrl}/signals/feed.atom
+- Monero signals: ${canonicalUrl('/signals')}
+- Bitcoin signals: ${canonicalUrl('/signals/btc')}
+- RSS: ${canonicalUrl('/signals/feed.xml')}
+- Atom: ${canonicalUrl('/signals/feed.atom')}
 
 The table is the normal swing reading in USD. Confidence is the counted 2019–2024 hit rate where that coin has a fit, and an agreement gauge where it does not.
 `
@@ -157,13 +158,13 @@ ${order}
 
 - Page: ${AppConfig.baseUrl}${asset.pagePath}${swap}
 - No-JavaScript snapshot: ${AppConfig.baseUrl}${asset.nojsPath}
-- All coins: ${AppConfig.baseUrl}/signals/all
-- Monero signals: ${AppConfig.baseUrl}/signals
-- Bitcoin signals: ${AppConfig.baseUrl}/signals/btc
-- Share card: ${AppConfig.baseUrl}${asset.cardPath}
-- RSS: ${AppConfig.baseUrl}/signals/${id}/feed.xml
-- Atom: ${AppConfig.baseUrl}/signals/${id}/feed.atom
-- Combined feed: ${AppConfig.baseUrl}/signals/feed.xml
+- All coins: ${canonicalUrl('/signals/all')}
+- Monero signals: ${canonicalUrl('/signals')}
+- Bitcoin signals: ${canonicalUrl('/signals/btc')}
+- Share card: ${canonicalUrl(asset.cardPath)}
+- RSS: ${canonicalUrl(`/signals/${id}/feed.xml`)}
+- Atom: ${canonicalUrl(`/signals/${id}/feed.atom`)}
+- Combined feed: ${canonicalUrl('/signals/feed.xml')}
 
 The score blends moving averages, momentum, RSI, MACD, volatility, drawdown, support and resistance, and volume. The points are listed. ${confidence} The scalp setting keeps an agreement gauge because that count was not fit. Risk, timeframe, and the spot planner stay in the browser. The server is asked for the currency.
 
@@ -177,7 +178,7 @@ const payMarkdown = `# Monero pay link — Leprechaun Swap
 
 Create a payment request for a mainnet Monero address, share the link, and later check a transaction key. No account. The address, amount, note, and proof stay in the URL fragment after #, so this server does not receive them.
 
-- Page: ${AppConfig.baseUrl}/pay
+- Page: ${canonicalUrl('/pay')}
 - No JavaScript: ${AppConfig.baseUrl}/nojs/pay
 
 The recipient enters a standard address (4…) or a subaddress (8…). Integrated addresses are not used. The amount in XMR and a short note are optional. The live XMR/USD price is an estimate only.
@@ -193,7 +194,7 @@ const paperWalletMarkdown = `# Monero paper wallet — Leprechaun Swap
 
 Generate a real Monero mainnet paper wallet in the browser and mint a printable double-sided Treasury-style bill. The front is the public deposit side. The back is the vault side with the 25-word seed and private keys.
 
-- Page: ${AppConfig.baseUrl}/paper-wallet
+- Page: ${canonicalUrl('/paper-wallet')}
 
 Keys are created with the browser CSPRNG and optional local entropy. The page does not send keys, write them to storage, or ask for an account. Disconnect from the internet, or download the offline HTML file, before generating a bill you will fund.
 
@@ -204,7 +205,7 @@ const rescueMarkdown = `# Stuck swap rescue — Leprechaun Swap
 
 Paste an inbound transaction hash, or the deposit address, memo, and amount. The page reads the public THORChain record and explains the usual reasons a swap sits still.
 
-- Page: ${AppConfig.baseUrl}/rescue
+- Page: ${canonicalUrl('/rescue')}
 - No JavaScript: ${AppConfig.baseUrl}/nojs/rescue
 
 It covers a deposit that is not observed yet, confirmations still counting, an amount under the dust threshold or the outbound fee, a missing or unusable memo, a price-limit refund, a refund to the sending address, a halted chain, paused outbound signing, an outbound in the queue or the delay window, a streaming swap still running, a retired vault address, a refund that returned to an exchange, an Ethereum-style router deposit, and an asset with no available pool.
@@ -220,9 +221,9 @@ Hypothetical comparison of a past swap against holding the original asset. Fees 
 
 Leprechaun Swap cannot swap XMR. A link to the swap form is shown only for pairs the site can open today.
 
-- Page: ${AppConfig.baseUrl}/time-machine
+- Page: ${canonicalUrl('/time-machine')}
 - No-JavaScript version: ${AppConfig.baseUrl}/nojs/time-machine
-- Share card: ${AppConfig.baseUrl}/time-machine/card?amount=500&from=ETH&to=XMR&date=2025-12-08
+- Share card: ${canonicalUrl('/time-machine/card?amount=500&from=ETH&to=XMR&date=2025-12-08')}
 
 The result is the query string. Nothing about the comparison is written to an application log.
 
@@ -233,10 +234,10 @@ const poolsMarkdown = `# THORChain pool stats — Leprechaun Swap
 
 Depth, 24 hour volume, APR, APY, earnings, saver deposits, and synth supply for the pools public Midgard or THORNode published.
 
-- Page: ${AppConfig.baseUrl}/pools
+- Page: ${canonicalUrl('/pools')}
 - No JavaScript: ${AppConfig.baseUrl}/nojs/pools
 - JSON: ${AppConfig.baseUrl}/api/v1/pools
-- Network status: ${AppConfig.baseUrl}/status
+- Network status: ${canonicalUrl('/status')}
 - Add or withdraw liquidity: ${AppConfig.baseUrl}/pool
 
 The page is cached for about a minute. Midgard supplies 24 hour volume, APR, APY, and earnings. When Midgard does not answer, depth, status, savers, and synth supply still come from THORNode, and the missing columns stay blank. Nothing is invented.
@@ -252,8 +253,8 @@ const statusMarkdown = `# Track a swap — Leprechaun Swap
 
 Look up a swap by the transaction hash from your wallet or a block explorer.
 
-- Form: ${AppConfig.baseUrl}/status
-- A shareable result is ${AppConfig.baseUrl}/status/<hash>
+- Form: ${canonicalUrl('/status')}
+- A shareable result is ${canonicalUrl('/status/<hash>')}
 - Add \`?network=maya\` to read the Maya record, or \`?network=private\` for a private order id
 
 The page reports pending, confirming, completed, refunded, or failed, with the amounts, assets, shortened addresses, and block-explorer links the public record exposes. It does not publish a live rate.
@@ -265,7 +266,7 @@ const swapIndexMarkdown = `# Swap pairs — Leprechaun Swap
 
 Curated pages for pairs the swap form can open with the assets already selected. USDC and USDT on these pages are the Ethereum tokens. Each page includes the form and does not publish a rate, a fee, or a settlement time.
 
-XMR pairs open the Private tab. They are routes through exchanges kyc.rip rates no-KYC and no-logs. See ${AppConfig.baseUrl}/guides. They are not THORChain swaps. Native THORChain Monero swaps are not live. ZANO stays on the Private tab and is not in this list.
+XMR pairs open the Private tab. They are routes through exchanges kyc.rip rates no-KYC and no-logs. See ${canonicalUrl('/guides')}. They are not THORChain swaps. Native THORChain Monero swaps are not live. ZANO stays on the Private tab and is not in this list.
 
 ${PAIR_PAGES.map(page => `- [${page.title}](${AppConfig.baseUrl}/swap/${page.slug}) — ${page.blurb}`).join('\n')}
 `
@@ -321,7 +322,7 @@ Swapping costs protocol-level fees (inbound gas, outbound fee, liquidity fee), i
 
 - Swap interface: ${AppConfig.baseUrl}/${slug}
 - Agent guidance: ${AppConfig.baseUrl}/AGENTS.md
-- Developer resources: ${AppConfig.baseUrl}/developers.md
+- Developer resources: ${canonicalUrl('/developers.md')}
 - Agent index: ${AppConfig.baseUrl}/llms.txt
 `
 }
@@ -379,7 +380,7 @@ export async function markdownForPage(pathname: string): Promise<string | null> 
 
 A non-custodial Monero marketplace on Leprechaun Swap. Sellers list goods and services priced in XMR. Buyers pay the seller's address. Payment proofs are checked against the Leprechaun Monero Node.
 
-- Page: ${AppConfig.baseUrl}/bazaar
+- Page: ${canonicalUrl('/bazaar')}
 - Need XMR: ${AppConfig.baseUrl}/
 `
   }

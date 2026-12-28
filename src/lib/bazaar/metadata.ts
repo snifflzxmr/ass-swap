@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { AppConfig } from '@/config'
+import { canonicalUrl } from '@/lib/site-hosts'
 import { listingImagesFromStored, publicListingImage } from './image'
 import { getListing, sellerProfile } from './service'
 
@@ -45,7 +46,7 @@ export function bazaarShareMetadata(input: {
         ...(input.imageType ? { type: input.imageType } : {})
       }
     : bazaarOgImage
-  const url = `${AppConfig.baseUrl}${input.path}`
+  const url = canonicalUrl(input.path)
   return {
     title: input.title,
     description: input.description,

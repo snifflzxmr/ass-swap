@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
-import { AppConfig } from '@/config'
 import { NO_STORE_HEADERS } from '@/lib/cdn-cache'
+import { canonicalUrl } from '@/lib/site-hosts'
 
 // Structured JSON error body for the public /api/* endpoints. `error` keeps the
 // original human-readable string for existing clients; `code` and `hint` give
@@ -15,7 +15,7 @@ export function apiError(status: number, code: string, message: string, hint: st
     if (cacheControl.includes('no-store')) responseHeaders.set('Vercel-CDN-Cache-Control', NO_STORE_HEADERS['Vercel-CDN-Cache-Control'])
   }
   return NextResponse.json(
-    { error: message, code, hint, documentation: `${AppConfig.baseUrl}/developers` },
+    { error: message, code, hint, documentation: `${canonicalUrl('/developers')}` },
     { status, headers: responseHeaders }
   )
 }

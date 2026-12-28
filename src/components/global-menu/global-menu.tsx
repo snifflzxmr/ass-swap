@@ -10,8 +10,10 @@ import { ThemeSwitchButton } from '@/components/header/theme-switch-button'
 import { LanguageSwitchButton } from '@/components/header/language-switch-button'
 import { OnionSiteButton } from '@/components/onion-site'
 import { TelegramSupportButton } from '@/components/telegram-support-button'
-import { AppConfig, officialChannels, PRIMARY_HOST, SUBDOMAIN_ROUTES } from '@/config'
+import { AppConfig, officialChannels } from '@/config'
 import { logoHref } from '@/lib/onion'
+import { useSiteHost } from '@/components/site-host'
+import { siteHref } from '@/lib/site-hosts'
 import { MONERO_NODE_LOGO_PNG, MONERO_NODE_LOGO_WEBP } from '@/lib/monero-node'
 
 const SOCIAL_ICONS: Record<string, string> = {
@@ -97,53 +99,39 @@ interface SendMemoMenuProps {
   onOpenChange: (open: boolean) => void
 }
 
-const SUBDOMAIN_HOSTS: Record<string, string> = {
-  '/': PRIMARY_HOST,
-  ...Object.fromEntries(SUBDOMAIN_ROUTES.map(({ path, host }) => [path, host]))
-}
-
-function resolveHref(path: string): string {
-  if (typeof window === 'undefined') return path
-  const [pathname, search = ''] = path.split('?')
-  const host = SUBDOMAIN_HOSTS[pathname]
-  if (host && window.location.hostname.endsWith('.thorchain.org')) {
-    const suffix = search ? `?${search}` : ''
-    return `https://${host}/${suffix}`
-  }
-  return path
-}
-
 export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
   const t = useTranslations('menu')
   const home = useTranslations('home')
   const footer = useTranslations('footer')
+  const host = useSiteHost()
+  const hrefFor = (path: string) => siteHref(path, host)
 
   const closeMenu = () => onOpenChange(false)
 
   const tiles: TileProps[] = [
-    { label: t('swap'), imageSrc: '/menu-swap.svg', framed: true, href: resolveHref('/'), onClick: closeMenu, delay: 40 },
-    { label: t('track'), imageSrc: '/menu-track.svg', href: '/track', onClick: closeMenu, delay: 80 },
-    { label: t('rescue'), imageSrc: '/menu-rescue.svg', href: '/rescue', onClick: closeMenu, delay: 85 },
-    { label: t('pay'), imageSrc: '/menu-pay.svg', href: '/pay', onClick: closeMenu, delay: 87 },
-    { label: t('paperWallet'), imageSrc: '/monero-symbol.svg', framed: true, href: '/paper-wallet', onClick: closeMenu, delay: 88 },
-    { label: t('signals'), imageSrc: '/menu-signals.svg', href: '/signals', onClick: closeMenu, delay: 90 },
-    { label: t('pools'), imageSrc: '/networks/thor.svg', framed: true, href: '/pools', onClick: closeMenu, delay: 91 },
-    { label: t('monero'), imageSrc: '/monero-symbol.svg', framed: true, href: '/monero', onClick: closeMenu, delay: 92 },
-    { label: t('bazaar'), imageSrc: '/bazaar-tile.webp', imageFallback: '/bazaar-tile.png', href: '/bazaar', onClick: closeMenu, delay: 94 },
-    { label: t('node'), imageSrc: MONERO_NODE_LOGO_WEBP, imageFallback: MONERO_NODE_LOGO_PNG, href: '/node', onClick: closeMenu, delay: 93 },
-    { label: t('timeMachine'), imageSrc: '/menu-time.svg', href: '/time-machine', onClick: closeMenu, delay: 95 },
-    { label: t('noJs'), imageSrc: '/menu-nojs.svg', href: '/nojs', onClick: closeMenu, delay: 100 },
-    { label: t('pairs'), imageSrc: '/menu-pairs.svg', href: '/swap', onClick: closeMenu, delay: 120 },
-    { label: home('aboutEyebrow'), imageSrc: '/about-tile.webp', imageFallback: '/about-tile.png', href: '/leprechaun', onClick: closeMenu, delay: 160 },
-    { label: t('faq'), imageSrc: '/menu-faq.svg', href: '/faq', onClick: closeMenu, delay: 200 },
-    { label: footer('privacyProof'), imageSrc: '/menu-proof.svg', href: '/privacy-proof', onClick: closeMenu, delay: 240 },
-    { label: footer('developers'), imageSrc: '/menu-dev.svg', href: '/developers', onClick: closeMenu, delay: 280 }
+    { label: t('swap'), imageSrc: '/menu-swap.svg', framed: true, href: hrefFor('/'), onClick: closeMenu, delay: 40 },
+    { label: t('track'), imageSrc: '/menu-track.svg', href: hrefFor('/track'), onClick: closeMenu, delay: 80 },
+    { label: t('rescue'), imageSrc: '/menu-rescue.svg', href: hrefFor('/rescue'), onClick: closeMenu, delay: 85 },
+    { label: t('pay'), imageSrc: '/menu-pay.svg', href: hrefFor('/pay'), onClick: closeMenu, delay: 87 },
+    { label: t('paperWallet'), imageSrc: '/monero-symbol.svg', framed: true, href: hrefFor('/paper-wallet'), onClick: closeMenu, delay: 88 },
+    { label: t('signals'), imageSrc: '/menu-signals.svg', href: hrefFor('/signals'), onClick: closeMenu, delay: 90 },
+    { label: t('pools'), imageSrc: '/networks/thor.svg', framed: true, href: hrefFor('/pools'), onClick: closeMenu, delay: 91 },
+    { label: t('monero'), imageSrc: '/monero-symbol.svg', framed: true, href: hrefFor('/monero'), onClick: closeMenu, delay: 92 },
+    { label: t('bazaar'), imageSrc: '/bazaar-tile.webp', imageFallback: '/bazaar-tile.png', href: hrefFor('/bazaar'), onClick: closeMenu, delay: 94 },
+    { label: t('node'), imageSrc: MONERO_NODE_LOGO_WEBP, imageFallback: MONERO_NODE_LOGO_PNG, href: hrefFor('/node'), onClick: closeMenu, delay: 93 },
+    { label: t('timeMachine'), imageSrc: '/menu-time.svg', href: hrefFor('/time-machine'), onClick: closeMenu, delay: 95 },
+    { label: t('noJs'), imageSrc: '/menu-nojs.svg', href: hrefFor('/nojs'), onClick: closeMenu, delay: 100 },
+    { label: t('pairs'), imageSrc: '/menu-pairs.svg', href: hrefFor('/swap'), onClick: closeMenu, delay: 120 },
+    { label: home('aboutEyebrow'), imageSrc: '/about-tile.webp', imageFallback: '/about-tile.png', href: hrefFor('/leprechaun'), onClick: closeMenu, delay: 160 },
+    { label: t('faq'), imageSrc: '/menu-faq.svg', href: hrefFor('/faq'), onClick: closeMenu, delay: 200 },
+    { label: footer('privacyProof'), imageSrc: '/menu-proof.svg', href: hrefFor('/privacy-proof'), onClick: closeMenu, delay: 240 },
+    { label: footer('developers'), imageSrc: '/menu-dev.svg', href: hrefFor('/developers'), onClick: closeMenu, delay: 280 }
   ]
 
   const legal = [
-    { href: '/privacy', label: 'Privacy' },
-    { href: '/terms', label: 'Terms' },
-    { href: '/contact', label: 'Contact' }
+    { href: hrefFor('/privacy'), label: 'Privacy' },
+    { href: hrefFor('/terms'), label: 'Terms' },
+    { href: hrefFor('/contact'), label: 'Contact' }
   ]
 
   return (
@@ -184,7 +172,7 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
 
               <div className="flex items-center gap-2.5">
                 <a
-                  href={resolveHref('/')}
+                  href={hrefFor('/')}
                   onClick={closeMenu}
                   className="group menu-launch bg-green-default h-menu-launch desktop:px-6 desktop:py-5 flex items-center gap-2.5 rounded-full border border-black p-3.75 text-base font-medium text-black transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >

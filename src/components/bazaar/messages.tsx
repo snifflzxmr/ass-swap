@@ -1,5 +1,8 @@
 'use client'
 
+import { useSiteHost } from '@/components/site-host'
+import { siteHref } from '@/lib/site-hosts'
+
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
@@ -30,6 +33,8 @@ type ThreadView = {
 }
 
 export function BazaarMessages() {
+  const siteHost = useSiteHost()
+  const hrefFor = (path: string) => siteHref(path, siteHost)
   const params = useSearchParams()
   const initialTo = (params.get('to') ?? '').trim().toLowerCase()
   const listingId = (params.get('listing') ?? '').trim()
@@ -112,7 +117,7 @@ export function BazaarMessages() {
   if (!me.user) {
     return (
       <p className="text-sm">
-        <Link className="underline" href="/bazaar/login">
+        <Link className="underline" href={hrefFor('/bazaar/login')}>
           Sign in
         </Link>{' '}
         to send encrypted messages.
@@ -155,7 +160,7 @@ export function BazaarMessages() {
             {listingId ? (
               <p className="mt-2 text-sm">
                 About listing{' '}
-                <Link className="underline" href={`/bazaar/listing/${listingId}`}>
+                <Link className="underline" href={hrefFor(`/bazaar/listing/${listingId}`)}>
                   {listingId}
                 </Link>
               </p>

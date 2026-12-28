@@ -3,14 +3,14 @@ import { getTranslations } from 'next-intl/server'
 import { Footer } from '@/components/footer/footer'
 import { Header } from '@/components/header/header'
 import { PayPanel } from '@/components/pay/pay-panel'
-import { AppConfig } from '@/config'
 import { buildPageMetadata } from '@/lib/page-metadata'
+import { canonicalUrl } from '@/lib/site-hosts'
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('pay')
   const title = t('metaTitle')
   const description = t('metaDescription')
-  const canonical = `${AppConfig.baseUrl}/pay`
+  const canonical = `${canonicalUrl('/pay')}`
   const metadata = buildPageMetadata({ title, description })
   return {
     ...metadata,

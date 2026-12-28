@@ -5,6 +5,7 @@ import { PlainSiteHeader } from '@/components/plain-site-header'
 import { AppConfig, officialChannels } from '@/config'
 import { NonceScript } from '@/components/nonce-script'
 import { jsonForInlineScript } from '@/lib/json-script'
+import { requestSiteHref } from '@/lib/site-href'
 
 export const metadata: Metadata = {
   title: 'Contact Leprechaun Swap',
@@ -29,7 +30,8 @@ const contactJsonLd = {
   mainEntity: { '@id': `${AppConfig.baseUrl}/#organization` }
 }
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const developers = await requestSiteHref('/developers')
   return (
     <main lang="en" className="bg-body min-h-screen">
       <PlainSiteHeader />
@@ -74,7 +76,7 @@ export default function ContactPage() {
                 </a>
               </li>
               <li>
-                <Link className="underline" href="/developers">
+                <Link className="underline" href={developers}>
                   Developer resources
                 </Link>
               </li>

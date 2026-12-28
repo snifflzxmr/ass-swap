@@ -6,6 +6,8 @@ import { useTranslations } from 'next-intl'
 import { GenericButton } from '@/components/generic-button'
 import { Input } from '@/components/ui/input'
 import type { StatusNetwork } from '@/lib/swap-status'
+import { useSiteHost } from '@/components/site-host'
+import { siteHref } from '@/lib/site-hosts'
 
 const NETWORKS: StatusNetwork[] = ['auto', 'maya', 'private']
 
@@ -18,8 +20,13 @@ export function StatusLookupForm() {
   const t = useTranslations('status')
   const router = useRouter()
   const pathname = usePathname()
+  const host = useSiteHost()
   const searchParams = useSearchParams()
-  const currentHash = pathname.startsWith('/status/') ? decodeURIComponent(pathname.slice('/status/'.length)) : ''
+  const currentHash = pathname.startsWith('/status/')
+    ? decodeURIComponent(pathname.slice('/status/'.length))
+    : pathname !== '/' && !pathname.slice(1).includes('/')
+      ? decodeURIComponent(pathname.slice(1))
+      : ''
   const currentNetwork = networkFrom(searchParams.get('network'))
   const currentSecret = searchParams.get('secret') ?? ''
   const [hash, setHash] = useState(currentHash)
@@ -42,7 +49,7 @@ export function StatusLookupForm() {
     if (network !== 'auto') params.set('network', network)
     if (network === 'private' && secret.trim()) params.set('secret', secret.trim())
     const query = params.size ? `?${params}` : ''
-    const path = `/status/${encodeURIComponent(next)}${query}`
+    const path = siteHref(`/status/${encodeURIComponent(next)}${query}`, host)
     const here = `${window.location.pathname}${window.location.search}`
     if (here === path) {
       router.refresh()

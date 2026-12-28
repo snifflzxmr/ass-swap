@@ -1,4 +1,5 @@
 import { AppConfig, officialChannels } from '@/config'
+import { canonicalUrl } from '@/lib/site-hosts'
 
 export const aboutMarkdown = `# About Leprechaun Swap
 
@@ -10,7 +11,7 @@ Connected-wallet transactions are signed locally by the user. Memoless swaps let
 
 ## Open Integrations
 
-- Developer resources: ${AppConfig.baseUrl}/developers
+- Developer resources: ${canonicalUrl('/developers')}
 - Agent guidance: ${AppConfig.baseUrl}/AGENTS.md
 - Source code: https://github.com/snifflzxmr/leprechaun-swap
 - Contact and support: ${AppConfig.baseUrl}/contact
@@ -22,7 +23,7 @@ export const contactMarkdown = `# Contact Leprechaun Swap
 
 - Email: ${AppConfig.supportEmail}
 - GitHub issues: https://github.com/snifflzxmr/leprechaun-swap/issues
-- Developer resources: ${AppConfig.baseUrl}/developers
+- Developer resources: ${canonicalUrl('/developers')}
 
 ## Community
 

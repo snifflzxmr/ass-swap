@@ -2,6 +2,7 @@ import { AppConfig } from '@/config'
 import { CORE_MCP, CORE_MCP_TOOLS } from '@/lib/agent/core-mcp'
 import { DEVELOPER_TOPICS } from '@/lib/agent/developer-topics'
 import { SDK_PACKAGES } from '@/lib/agent/sdks'
+import { canonicalUrl } from '@/lib/site-hosts'
 
 // Single source of truth for the developer portal content. Rendered as HTML at
 // /developers and served verbatim as markdown at /developers.md.
@@ -85,15 +86,15 @@ export const errorExample = `{
   "error": "Too many requests",
   "code": "rate_limited",
   "hint": "Retry after the number of seconds in the Retry-After header.",
-  "documentation": "${AppConfig.baseUrl}/developers"
+  "documentation": "${canonicalUrl('/developers')}"
 }`
 
 export const developersMarkdown = `# Leprechaun Swap Developer Resources
 
 Developer resources for the swap interface — API docs, OpenAPI spec, auth docs, and MCP server — for Leprechaun Swap (${AppConfig.baseUrl}), the public web interface for native cross-chain swaps.
 
-- HTML version: ${AppConfig.baseUrl}/developers
-- Markdown version: ${AppConfig.baseUrl}/developers.md
+- HTML version: ${canonicalUrl('/developers')}
+- Markdown version: ${canonicalUrl('/developers.md')}
 
 ## Named Developer Resources
 
@@ -130,7 +131,7 @@ Use the canonical ${CORE_MCP.title} server, registered as [\`${CORE_MCP.registry
 - Live server card: ${CORE_MCP.serverCard}
 - This site's live card mirror: ${AppConfig.baseUrl}/.well-known/mcp/server-card.json (includes THORChain branding)
 - Core source: ${CORE_MCP.repository}
-- Full integration reference: ${AppConfig.baseUrl}/developers/mcp
+- Full integration reference: ${canonicalUrl('/developers/mcp')}
 
 Selected read-only tools (a subset; call \`tools/list\` for the complete live inventory):
 
@@ -150,7 +151,7 @@ The server never holds keys, signs, or submits transactions.
 
 ${SDK_PACKAGES.map(pkg => `- **${pkg.language}** — \`${pkg.name}\` (${pkg.ecosystem}): ${pkg.source}. ${pkg.status}`).join('\n')}
 
-Full reference: ${AppConfig.baseUrl}/developers/sdks
+Full reference: ${canonicalUrl('/developers/sdks')}
 
 ## REST API
 
@@ -172,7 +173,7 @@ This site runs no authorization server and issues no tokens: there is no \`/.wel
 
 The aggregator quote API (\`https://api.thorchain.org/v1\`) is a different system: it takes an \`x-api-key\`, not issued by this site.
 
-Details: ${AppConfig.baseUrl}/developers/auth and ${AppConfig.baseUrl}/auth.md
+Details: ${canonicalUrl('/developers/auth')} and ${AppConfig.baseUrl}/auth.md
 
 ## Errors
 

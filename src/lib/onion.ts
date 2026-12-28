@@ -33,7 +33,23 @@ export function hostnameIsOnion(hostname: string): boolean {
 }
 
 // The public clearnet names. Kept beside PRIMARY_HOST in src/config.ts.
-const CLEARNET_SITE_HOSTS = new Set(['www.leprechaunswap.io', 'leprechaunswap.io'])
+const SECTION_HOST_PATHS: Record<string, string> = {
+  'market.leprechaunswap.io': '/bazaar',
+  'pay.leprechaunswap.io': '/pay',
+  'paper.leprechaunswap.io': '/paper-wallet',
+  'signals.leprechaunswap.io': '/signals',
+  'node.leprechaunswap.io': '/node',
+  'status.leprechaunswap.io': '/status',
+  'developers.leprechaunswap.io': '/developers',
+  'guides.leprechaunswap.io': '/guides',
+  'pools.leprechaunswap.io': '/pools',
+  'time-machine.leprechaunswap.io': '/time-machine',
+  'track.leprechaunswap.io': '/track',
+  'rescue.leprechaunswap.io': '/rescue',
+  'verify.leprechaunswap.io': '/verify'
+}
+
+const CLEARNET_SITE_HOSTS = new Set(['www.leprechaunswap.io', 'leprechaunswap.io', ...Object.keys(SECTION_HOST_PATHS)])
 
 export function requestHostname(hostHeader: string | null | undefined): string {
   const raw = (hostHeader ?? '').split(',')[0]?.trim().toLowerCase() ?? ''
@@ -88,7 +104,20 @@ export function inPagePath(href: string): string | null {
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return null
   const host = url.hostname.replace(/\.$/, '').toLowerCase()
   if (!isAllowlistedSiteHost(host)) return null
-  return allowlistedPath(url)
+  const path = allowlistedPath(url)
+  if (!path) return null
+  // Onion stays path-based. A production section URL maps back to the internal path.
+  const section = SECTION_HOST_PATHS[host]
+  if (!section) return path
+  const hashIndex = path.indexOf('#')
+  const hash = hashIndex >= 0 ? path.slice(hashIndex) : ''
+  const withoutHash = hashIndex >= 0 ? path.slice(0, hashIndex) : path
+  const queryIndex = withoutHash.indexOf('?')
+  const search = queryIndex >= 0 ? withoutHash.slice(queryIndex) : ''
+  const pathname = (queryIndex >= 0 ? withoutHash.slice(0, queryIndex) : withoutHash) || '/'
+  if (pathname === '/' || pathname === '') return `${section}${search}${hash}`
+  if (pathname === section || pathname.startsWith(`${section}/`)) return `${pathname}${search}${hash}`
+  return `${section}${pathname}${search}${hash}`
 }
 
 // Same script as src/lib/tor-context.ts. Kept as a copy so this module stays

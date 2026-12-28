@@ -6,6 +6,7 @@ import { pricingMarkdown } from '@/lib/agent/pricing'
 import { CORE_MCP, CORE_MCP_TOOLS } from '@/lib/agent/core-mcp'
 import { DEVELOPER_DOCS } from '@/lib/agent/developer-docs'
 import { buildOpenApiDocument } from '@/lib/agent/openapi'
+import { canonicalUrl } from '@/lib/site-hosts'
 
 // Static discovery files by path, served by src/proxy.ts ahead of the
 // filesystem routes. Add new surfaces here; only dynamic endpoints
@@ -39,14 +40,14 @@ const agentsJson = json({
   apis: {
     openapi: `${AppConfig.baseUrl}/openapi.json`,
     catalog: `${AppConfig.baseUrl}/.well-known/api-catalog`,
-    reference: `${AppConfig.baseUrl}/developers/api`,
-    sdks: `${AppConfig.baseUrl}/developers/sdks`
+    reference: `${canonicalUrl('/developers/api')}`,
+    sdks: `${canonicalUrl('/developers/sdks')}`
   },
   auth: {
     model: 'anonymous',
     summary: 'No credential of any kind is required or accepted by this site. Aggregator API keys come from the affiliate program.',
     aggregatorApiKeys: 'not issued by this site',
-    documentation: `${AppConfig.baseUrl}/developers/auth`
+    documentation: `${canonicalUrl('/developers/auth')}`
   },
   discovery: {
     ard: `${AppConfig.baseUrl}/.well-known/ard.json`,
@@ -60,7 +61,7 @@ const agentsJson = json({
     auth: `${AppConfig.baseUrl}/auth.md`,
     pricing: `${AppConfig.baseUrl}/pricing.md`,
     agentMode: `${AppConfig.baseUrl}/?mode=agent`,
-    developerDocs: DEVELOPER_DOCS.map(doc => `${AppConfig.baseUrl}/developers/${doc.slug}`)
+    developerDocs: DEVELOPER_DOCS.map(doc => canonicalUrl(`/developers/${doc.slug}`))
   }
 })
 
@@ -118,7 +119,7 @@ const apiCatalog = json({
       ],
       'service-doc': [
         {
-          href: `${AppConfig.baseUrl}/developers.md`,
+          href: `${canonicalUrl('/developers.md')}`,
           type: 'text/markdown',
           title: 'Leprechaun Swap developer portal'
         },
@@ -128,7 +129,7 @@ const apiCatalog = json({
           title: 'Leprechaun Swap authentication model'
         },
         ...DEVELOPER_DOCS.map(doc => ({
-          href: `${AppConfig.baseUrl}/developers/${doc.slug}.md`,
+          href: canonicalUrl(`/developers/${doc.slug}.md`),
           type: 'text/markdown',
           title: doc.navTitle
         }))
@@ -206,7 +207,7 @@ const aiCatalog = json({
   specVersion: '1.0',
   host: {
     displayName: 'Leprechaun Swap',
-    documentationUrl: `${AppConfig.baseUrl}/developers`,
+    documentationUrl: `${canonicalUrl('/developers')}`,
     logoUrl: `${AppConfig.baseUrl}/logo.png`,
     trustManifest: trustManifest(CUSTODY_CLAIMS)
   },
@@ -274,7 +275,7 @@ const developerLlmsTxt = `# Leprechaun Swap Developer Resources
 
 ## Guides
 
-${DEVELOPER_DOCS.map(doc => `- [${doc.navTitle}](${AppConfig.baseUrl}/developers/${doc.slug}.md): ${doc.description}`).join('\n')}
+${DEVELOPER_DOCS.map(doc => `- [${doc.navTitle}](${canonicalUrl(`/developers/${doc.slug}.md`)}): ${doc.description}`).join('\n')}
 
 ## Machine-readable references
 
@@ -293,16 +294,16 @@ Leprechaun Swap is the public swap interface for native cross-chain swaps.
 ## Public Pages
 
 - [Swap interface](${AppConfig.baseUrl}/)
-- [Pool stats](${AppConfig.baseUrl}/pools)
-- [Signal feeds](${AppConfig.baseUrl}/signals/feed.xml)
+- [Pool stats](${canonicalUrl('/pools')})
+- [Signal feeds](${canonicalUrl('/signals/feed.xml')})
 - [About Leprechaun Swap](${AppConfig.baseUrl}/about)
 - [Contact and support](${AppConfig.baseUrl}/contact)
 
 ## Developer Resources
 
-- [Developer portal](${AppConfig.baseUrl}/developers)
-- [Developer portal (markdown)](${AppConfig.baseUrl}/developers.md)
-${DEVELOPER_DOCS.map(doc => `- [Leprechaun Swap ${doc.navTitle}](${AppConfig.baseUrl}/developers/${doc.slug})`).join('\n')}
+- [Developer portal](${canonicalUrl('/developers')})
+- [Developer portal (markdown)](${canonicalUrl('/developers.md')})
+${DEVELOPER_DOCS.map(doc => `- [Leprechaun Swap ${doc.navTitle}](${canonicalUrl(`/developers/${doc.slug}`)})`).join('\n')}
 - [Pricing](${AppConfig.baseUrl}/pricing.md)
 - [Source code](https://github.com/snifflzxmr/leprechaun-swap)
 

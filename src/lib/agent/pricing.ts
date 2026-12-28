@@ -1,5 +1,6 @@
 import { AppConfig } from '@/config'
 import { CORE_MCP } from '@/lib/agent/core-mcp'
+import { canonicalUrl } from '@/lib/site-hosts'
 
 // Machine-readable pricing, served at /pricing.md and summarised in the
 // ?mode=agent view. Leprechaun Swap sells nothing: the plans below exist so
@@ -60,7 +61,7 @@ Call the \`quote_swap\` tool on the canonical core MCP server at ${CORE_MCP.endp
 
 ## More
 
-- Developer portal: ${AppConfig.baseUrl}/developers (markdown: ${AppConfig.baseUrl}/developers.md)
+- Developer portal: ${canonicalUrl('/developers')} (markdown: ${canonicalUrl('/developers.md')})
 - Authentication model: ${AppConfig.baseUrl}/auth.md
 - Agent index: ${AppConfig.baseUrl}/llms.txt
 `

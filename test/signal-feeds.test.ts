@@ -54,7 +54,7 @@ test('rss and atom escape text and keep a stable guid', () => {
   assert.match(rss, /cannot swap XMR/)
   assert.doesNotMatch(rss, /<script/)
   assert.match(atom, /<feed xmlns="http:\/\/www.w3.org\/2005\/Atom">/)
-  assert.match(atom, /<link href="https:\/\/www\.leprechaunswap\.io\/signals\/xmr\/feed\.atom" rel="self"\/>/)
+  assert.match(atom, /<link href="https:\/\/signals\.leprechaunswap\.io\/xmr\/feed\.atom" rel="self"\/>/)
   assert.match(atom, /<id>tag:leprechaunswap\.io,2026:signal:xmr:/)
 
   const hostile = signalFeedEntries([{ asset: 'btc', at: NOW, signal: 'HOLD', score: 1, price: 1 }], { now: NOW })
@@ -75,7 +75,7 @@ test('a zano item names the private route and does not call it a THORChain swap'
   assert.match(entries[0]?.summary ?? '', /not a THORChain swap/)
   assert.equal(/swaps are live/i.test(entries[0]?.summary ?? ''), false)
   const rss = renderRss(feedChannel('zano', entries, 'rss', NOW))
-  assert.match(rss, /signals\/zano/)
+  assert.match(rss, /signals\.leprechaunswap\.io\/zano/)
   assert.match(rss, /kyc\.rip/)
 })
 

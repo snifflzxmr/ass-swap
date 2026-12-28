@@ -1,10 +1,16 @@
+'use client'
+
 import { TIME_ASSETS } from '@/lib/time-machine/assets'
 import { TimeChart } from '@/components/time-machine/time-chart'
 import { CopyLink } from '@/components/time-machine/copy-link'
 import { addDays, addMonths, datePresets, formatLongDate, utcToday } from '@/lib/time-machine/dates'
 import { DISCLAIMER, LOG_NOTE, formatPct, formatQty, formatUsd, resultQuery, shareText, timeSharePage, timeShareStamp, xShareUrl } from '@/lib/time-machine/format'
+import { publicAbsoluteUrl } from '@/lib/site-hosts'
 import { failureMessage, type LoadedComparison } from '@/lib/time-machine/load'
 import type { RawQuery } from '@/lib/time-machine/query'
+import { SiteAnchor } from '@/components/site-link'
+import { useSiteHost } from '@/components/site-host'
+import { siteHref } from '@/lib/site-hosts'
 
 const fieldClass =
   'border-[var(--gold-edge)] bg-[var(--inset)] text-txt-high-contrast min-h-12 w-full rounded-xl border px-3 text-base'
@@ -59,14 +65,17 @@ export function TimeMachineView({
         holdUsd: result.result.holdUsd
       })
     : ''
-  const pageUrl = result ? timeSharePage(linkOrigin, query, stamp) : `${linkOrigin}/time-machine?${query}`
-  const unfurlUrl = result ? timeSharePage(origin, query, stamp) : `${origin}/time-machine?${query}`
-  const cardUrl = `/time-machine/card?${query}`
+  const pageUrl = result ? timeSharePage(linkOrigin, query, stamp) : publicAbsoluteUrl(`/time-machine?${query}`, linkOrigin)
+  const unfurlUrl = result ? timeSharePage(origin, query, stamp) : publicAbsoluteUrl(`/time-machine?${query}`, origin)
+  const host = useSiteHost()
+  const cardUrl = siteHref(`/time-machine/card?${query}`, host)
+  const formAction = siteHref('/time-machine', host)
   const involvesXmr = form.from === 'XMR' || form.to === 'XMR' || result?.from.ticker === 'XMR' || result?.to.ticker === 'XMR'
 
   return (
     <div>
-      <form key={`${form.amount}|${form.from}|${form.to}|${form.date}`} method="get" action="/time-machine" className="mt-6 rounded-3xl border border-[var(--hairline)] bg-[var(--lawrence)] p-4 sm:p-6">
+      <form key={`${form.amount}|${form.from}|${form.to}|${form.date}`} method="get" action={formAction.split('?')[0]} className="mt-6 rounded-3xl border border-[var(--hairline)] bg-[var(--lawrence)] p-4 sm:p-6">
+        {host.previewName ? <input type="hidden" name="__subdomain" value={host.previewName} /> : null}
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="text-txt-high-contrast grid gap-1.5 text-sm font-medium sm:col-span-2">
             USD amount
@@ -94,14 +103,14 @@ export function TimeMachineView({
         </button>
         <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
           {presets.map(preset => (
-            <a
+            <SiteAnchor
               key={preset.id}
               href={`/time-machine?${resultQuery({ amount: form.amount || '500', from: form.from, to: form.to, date: preset.date })}`}
               title={preset.hint}
               className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-[var(--gold-edge)] px-3 text-sm text-[var(--leah)]"
             >
               {preset.label}
-            </a>
+            </SiteAnchor>
           ))}
         </div>
         <p className="text-txt-med-contrast mt-3 text-xs leading-relaxed">Dates are UTC. The presets only change the date. {DISCLAIMER}</p>

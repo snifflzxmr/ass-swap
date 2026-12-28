@@ -1,5 +1,8 @@
 'use client'
 
+import { useSiteHost } from '@/components/site-host'
+import { siteHref } from '@/lib/site-hosts'
+
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { bazaarDelete, bazaarGet, bazaarPost } from './api'
@@ -50,6 +53,8 @@ function formFromProfile(profile: Mediator | null, username: string): ProfileFor
 }
 
 export function BazaarMediators() {
+  const siteHost = useSiteHost()
+  const hrefFor = (path: string) => siteHref(path, siteHost)
   const [mediators, setMediators] = useState<Mediator[]>([])
   const [mine, setMine] = useState<Mediator | null>(null)
   const [signedIn, setSignedIn] = useState(false)
@@ -160,7 +165,7 @@ export function BazaarMediators() {
             <p className="mt-1 text-sm">{mediator.blurb}</p>
             <p className="text-txt-med-contrast mt-2 text-xs">
               {mediator.fee_note} · {mediator.region} · {mediator.languages} ·{' '}
-              <Link className="underline" href={`/bazaar/seller/${mediator.username}`}>
+              <Link className="underline" href={hrefFor(`/bazaar/seller/${mediator.username}`)}>
                 {mediator.username}
               </Link>
               {mediator.pgp_fingerprint ? ` · PGP ${mediator.pgp_fingerprint}` : ''}

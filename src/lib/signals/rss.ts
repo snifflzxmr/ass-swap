@@ -1,7 +1,7 @@
-import { AppConfig } from '@/config'
 import { signalAsset, type SignalAssetId } from '@/lib/signals/asset'
 import { formatPrice } from '@/lib/signals/format'
 import type { SignalSide } from '@/lib/signals/types'
+import { canonicalUrl } from '@/lib/site-hosts'
 
 const DAY_MS = 86_400_000
 
@@ -66,7 +66,7 @@ function entryFrom(stamp: SignalStamp): FeedEntry {
     asset: stamp.asset,
     ticker,
     name: asset.name,
-    pageUrl: `${AppConfig.baseUrl}${asset.pagePath}`,
+    pageUrl: canonicalUrl(asset.pagePath),
     at: stamp.at,
     signal: stamp.signal,
     score: stamp.score,
@@ -114,11 +114,11 @@ export function signalFeedEntries(stamps: SignalStamp[], options?: { days?: numb
 
 export function feedChannel(id: SignalAssetId | 'all', entries: FeedEntry[], kind: 'rss' | 'atom', now = Date.now()): FeedChannel {
   const paths = signalFeedPaths(id)
-  const self = `${AppConfig.baseUrl}${kind === 'atom' ? paths.atom : paths.rss}`
+  const self = canonicalUrl(kind === 'atom' ? paths.atom : paths.rss)
   if (id === 'all') {
     return {
       title: 'Leprechaun Swap signals',
-      link: `${AppConfig.baseUrl}/signals/all`,
+      link: canonicalUrl('/signals/all'),
       self,
       description:
         'Educational buy, sell, and hold readings for the coins on Leprechaun Swap. Not financial advice. Leprechaun Swap cannot swap XMR. ZANO on the swap form is a third-party route via kyc.rip, not a THORChain swap.',
@@ -129,7 +129,7 @@ export function feedChannel(id: SignalAssetId | 'all', entries: FeedEntry[], kin
   const asset = signalAsset(id)
   return {
     title: `${asset.pageTitle} — Leprechaun Swap`,
-    link: `${AppConfig.baseUrl}${asset.pagePath}`,
+    link: canonicalUrl(asset.pagePath),
     self,
     description: `${asset.pageDescription} Items appear when the swing call changes.`,
     updated: entries[0]?.at ?? now,

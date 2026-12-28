@@ -55,7 +55,7 @@ test('bazaar chat stays signed-in only and rejects unsafe posts', { concurrency:
     assert.match(accountUi, /\/bazaar\/seller\/\$\{encodeURIComponent\(me\.user\.username\)\}/)
     assert.match(shellUi, />\s*Profile\s*</)
     assert.match(shellUi, /\/bazaar\/seller\/\$\{encodeURIComponent\(me\.user\.username\)\}/)
-    assert.match(shellUi, /href="\/bazaar\/chat"/)
+    assert.match(shellUi, /href=\{hrefFor\('\/bazaar\/chat'\)\}/)
     const schema = readFileSync(new URL('../src/lib/bazaar/db.ts', import.meta.url), 'utf8')
     assert.match(schema, /create table if not exists bazaar_chat_messages/)
     assert.match(schema, /bazaar_chat_messages_created_idx/)

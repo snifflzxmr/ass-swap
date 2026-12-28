@@ -9,6 +9,8 @@ import { AppConfig } from '@/config'
 import { GUIDES, guideBySlug, guidePath, type GuidePage } from '@/lib/guides'
 import { jsonForInlineScript } from '@/lib/json-script'
 import { buildPageMetadata } from '@/lib/page-metadata'
+import { canonicalUrl } from '@/lib/site-hosts'
+import { requestSiteHref } from '@/lib/site-href'
 
 type GuideRouteProps = { params: Promise<{ slug: string }> }
 
@@ -22,7 +24,7 @@ export async function generateMetadata({ params }: GuideRouteProps): Promise<Met
   const { slug } = await params
   const page = guideBySlug(slug)
   if (!page) return {}
-  const canonical = `${AppConfig.baseUrl}${guidePath(page)}`
+  const canonical = canonicalUrl(guidePath(page))
   const metadata = buildPageMetadata({ title: page.title, description: page.description })
   return {
     ...metadata,
@@ -35,8 +37,8 @@ function faqJsonLd(page: GuidePage) {
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    '@id': `${AppConfig.baseUrl}${guidePath(page)}#faq`,
-    url: `${AppConfig.baseUrl}${guidePath(page)}`,
+    '@id': `${canonicalUrl(guidePath(page))}#faq`,
+    url: canonicalUrl(guidePath(page)),
     isPartOf: { '@id': `${AppConfig.baseUrl}/#website` },
     mainEntity: page.faqs.map(faq => ({
       '@type': 'Question',
@@ -68,8 +70,12 @@ export default async function GuideArticlePage({ params }: GuideRouteProps) {
   if (!page) notFound()
 
   const related = page.related.map(item => guideBySlug(item)).filter((item): item is GuidePage => !!item)
-  const formActions = page.actions.filter(action => !action.href.startsWith('http'))
+  const formActions = await Promise.all(
+    page.actions.filter(action => !action.href.startsWith('http')).map(async action => ({ ...action, href: await requestSiteHref(action.href) }))
+  )
   const textActions = page.actions.filter(action => action.href.startsWith('http'))
+  const guidesHref = await requestSiteHref('/guides')
+  const relatedHrefs = Object.fromEntries(await Promise.all(related.map(async item => [item.slug, await requestSiteHref(guidePath(item))] as const)))
 
   return (
     <main lang="en" className="bg-body min-h-screen">
@@ -77,7 +83,7 @@ export default async function GuideArticlePage({ params }: GuideRouteProps) {
       <Header />
       <article className="mx-auto w-full max-w-3xl px-4 py-8 pb-28">
         <p className="text-txt-label-small text-xs">
-          <Link className="underline" href="/guides">
+          <Link className="underline" href={guidesHref}>
             All guides
           </Link>
         </p>
@@ -129,7 +135,7 @@ export default async function GuideArticlePage({ params }: GuideRouteProps) {
           <ul className="mt-4 grid gap-3 sm:grid-cols-2">
             {related.map(item => (
               <li key={item.slug}>
-                <Link href={guidePath(item)} className="bg-modal hover:border-menu-gold block rounded-2xl border px-4 py-3 text-sm transition-colors">
+                <Link href={relatedHrefs[item.slug]} className="bg-modal hover:border-menu-gold block rounded-2xl border px-4 py-3 text-sm transition-colors">
                   <span className="text-txt-high-contrast font-semibold">{item.title}</span>
                   <span className="text-txt-med-contrast mt-1 block">{item.blurb}</span>
                 </Link>

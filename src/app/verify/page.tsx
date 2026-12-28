@@ -2,17 +2,17 @@ import type { ReactNode } from 'react'
 import type { Metadata } from 'next'
 import { Footer } from '@/components/footer/footer'
 import { Header } from '@/components/header/header'
-import { AppConfig } from '@/config'
 import { deploymentBuild, publicSourceRepo } from '@/lib/deployment'
 import { buildPageMetadata } from '@/lib/page-metadata'
 import { verifySections, type VerifyBlock } from '@/lib/verify-copy'
+import { canonicalUrl } from '@/lib/site-hosts'
 
 export const metadata: Metadata = {
   ...buildPageMetadata({
     title: 'Verify this build',
     description: 'How to check that the JavaScript this site serves matches a rebuild of the published commit, and what that check cannot prove.'
   }),
-  alternates: { canonical: `${AppConfig.baseUrl}/verify` }
+  alternates: { canonical: `${canonicalUrl('/verify')}` }
 }
 
 function isHttps(url: string): boolean {

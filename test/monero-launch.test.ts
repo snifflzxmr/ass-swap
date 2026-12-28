@@ -602,9 +602,9 @@ test('the page, card, nav, and markdown stay honest and wired to the gate', asyn
   const menu = readFileSync(new URL('../src/components/global-menu/global-menu.tsx', import.meta.url), 'utf8')
   assert.match(robots, /\/monero\/card/)
   assert.match(sitemap, /\/monero/)
-  assert.match(footer, /href: '\/monero'/)
+  assert.match(footer, /requestSiteHref\('\/monero'\)/)
   assert.match(footer, /Powered by/)
-  assert.match(menu, /href: '\/monero'/)
+  assert.match(menu, /hrefFor\('\/monero'\)/)
 
   const { markdownForPage } = await import('../src/lib/agent/markdown-pages.ts')
   const md = await markdownForPage('/monero')

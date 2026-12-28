@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import type { NetworkHealth } from '@/lib/network-health'
+import { SiteAnchor } from '@/components/site-link'
 
 function money(value: number) {
   if (value >= 1_000_000_000) return `$${(value / 1_000_000_000).toFixed(2)}b`
@@ -39,13 +40,13 @@ export function NetworkHealthPanel() {
 
   const links = (
     <p className="text-sm">
-      <a className="text-green-contrast underline underline-offset-2" href="/rescue">
+      <SiteAnchor className="text-green-contrast underline underline-offset-2" href="/rescue">
         Chain paused or a swap stuck? Open rescue
-      </a>
+      </SiteAnchor>
       <span className="text-txt-label-small"> · </span>
-      <a className="text-green-contrast underline underline-offset-2" href="/pools">
+      <SiteAnchor className="text-green-contrast underline underline-offset-2" href="/pools">
         All pool stats
-      </a>
+      </SiteAnchor>
     </p>
   )
 

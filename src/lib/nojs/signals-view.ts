@@ -10,6 +10,7 @@ import type { NewsPayload, SignalMarket, SignalReading } from '@/lib/signals/typ
 import type { ThreatReport } from '@/lib/signals/threat'
 import { documentPage, escapeHtml, themeLinks, type NojsTheme } from '@/lib/nojs/html'
 import { signalFeedPaths } from '@/lib/signals/rss'
+import { canonicalUrl } from '@/lib/site-hosts'
 
 function spark(values: number[]): string {
   if (values.length < 2) return ''
@@ -194,7 +195,7 @@ ${input.rows
     body,
     description: 'Educational signal snapshot for every coin on this page. Not financial advice. Leprechaun Swap cannot swap XMR. ZANO on the swap form is a third-party route via kyc.rip, not a THORChain swap.',
     canonical: `${AppConfig.baseUrl}/nojs/signals/all`,
-    head: `<link rel="alternate" type="application/rss+xml" title="All signals" href="${AppConfig.baseUrl}/signals/feed.xml">
-<link rel="alternate" type="application/atom+xml" title="All signals" href="${AppConfig.baseUrl}/signals/feed.atom">`
+    head: `<link rel="alternate" type="application/rss+xml" title="All signals" href="${canonicalUrl('/signals/feed.xml')}">
+<link rel="alternate" type="application/atom+xml" title="All signals" href="${canonicalUrl('/signals/feed.atom')}">`
   })
 }

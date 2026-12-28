@@ -2,15 +2,17 @@ import type { Metadata } from 'next'
 import { Footer } from '@/components/footer/footer'
 import { Header } from '@/components/header/header'
 import { LiveTracker } from '@/components/track/live-tracker'
-import { AppConfig } from '@/config'
+import { canonicalUrl } from '@/lib/site-hosts'
+import { requestSiteHref } from '@/lib/site-href'
 
 export const metadata: Metadata = {
   title: 'Track a swap',
   description: 'Paste a THORChain inbound hash and follow every stage. The link is the record. Nothing is stored.',
-  alternates: { canonical: `${AppConfig.baseUrl}/track` }
+  alternates: { canonical: `${canonicalUrl('/track')}` }
 }
 
-export default function TrackPage() {
+export default async function TrackPage() {
+  const rescue = await requestSiteHref('/rescue')
   return (
     <main className="bg-body min-h-screen">
       <noscript>
@@ -33,7 +35,7 @@ export default function TrackPage() {
           <a className="text-green-contrast underline underline-offset-2" href="/nojs/status">
             Track a hash without JavaScript
           </a>
-          <a className="text-green-contrast underline underline-offset-2" href="/rescue">
+          <a className="text-green-contrast underline underline-offset-2" href={rescue}>
             Diagnose a stuck swap
           </a>
         </p>

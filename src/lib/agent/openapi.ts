@@ -1,4 +1,5 @@
 import { AppConfig } from '@/config'
+import { canonicalUrl } from '@/lib/site-hosts'
 
 const errorContent = {
   'application/json': {
@@ -18,13 +19,13 @@ export function buildOpenApiDocument() {
         'Public support endpoints exposed by the Leprechaun Swap web interface. All error responses are JSON objects with a machine-readable code, a human-readable message, and a resolution hint.\n\nVersioning: the API is versioned in the URL path (/api/v1/). The unversioned /api/* paths are stable aliases of the newest major version. Breaking changes ship as a new /api/vN prefix with at least six months of overlap; deprecated endpoints signal retirement with Deprecation and Sunset response headers and are documented on the developer portal.',
       contact: {
         name: 'Leprechaun Swap',
-        url: `${AppConfig.baseUrl}/developers`,
+        url: `${canonicalUrl('/developers')}`,
         email: AppConfig.supportEmail
       }
     },
     externalDocs: {
       description: 'Leprechaun Swap developer portal',
-      url: `${AppConfig.baseUrl}/developers`
+      url: `${canonicalUrl('/developers')}`
     },
     servers: [{ url: AppConfig.baseUrl }],
     // Every endpoint described here is anonymous and rate limited.

@@ -3,6 +3,7 @@ import { developerEndpoints } from '@/lib/agent/developer-portal'
 import { DEVELOPER_TOPICS } from '@/lib/agent/developer-topics'
 import { CORE_MCP, CORE_MCP_TOOLS } from '@/lib/agent/core-mcp'
 import { pricingPlans } from '@/lib/agent/pricing'
+import { canonicalUrl } from '@/lib/site-hosts'
 
 // The ?mode=agent view of the homepage: capabilities, endpoints, auth, and
 // pricing as data instead of the client-rendered swap UI. Served by
@@ -48,13 +49,13 @@ const capabilities = [
   {
     id: 'pool-stats',
     summary: 'Read THORChain pool depth, 24h volume, APR, and chain pauses published by this site.',
-    access: `GET ${AppConfig.baseUrl}/api/v1/pools or ${AppConfig.baseUrl}/pools`,
+    access: `GET ${AppConfig.baseUrl}/api/v1/pools or ${canonicalUrl('/pools')}`,
     authentication: 'none'
   },
   {
     id: 'signal-feeds',
     summary: 'Read educational signal changes as RSS or Atom. Items use a stable guid of asset, date, and call.',
-    access: `${AppConfig.baseUrl}/signals/feed.xml and ${AppConfig.baseUrl}/signals/<asset>/feed.xml`,
+    access: `${canonicalUrl('/signals/feed.xml')} and ${canonicalUrl('/signals/<asset>/feed.xml')}`,
     authentication: 'none'
   }
 ]
@@ -125,13 +126,13 @@ const agentModeValue = {
     llms: `${AppConfig.baseUrl}/llms.txt`,
     llms_full: `${AppConfig.baseUrl}/llms-full.md`,
     agents: `${AppConfig.baseUrl}/AGENTS.md`,
-    developers: `${AppConfig.baseUrl}/developers.md`,
+    developers: `${canonicalUrl('/developers.md')}`,
     pricing: `${AppConfig.baseUrl}/pricing.md`,
     auth: `${AppConfig.baseUrl}/auth.md`,
     api_catalog: `${AppConfig.baseUrl}/.well-known/api-catalog`,
     agent_card: `${AppConfig.baseUrl}/.well-known/agent-card.json`,
     agent_skills: `${AppConfig.baseUrl}/.well-known/agent-skills/index.json`,
-    developer_docs: DEVELOPER_TOPICS.map(topic => `${AppConfig.baseUrl}/developers/${topic.slug}`).join(', '),
+    developer_docs: DEVELOPER_TOPICS.map(topic => canonicalUrl(`/developers/${topic.slug}`)).join(', '),
     source: 'https://github.com/snifflzxmr/leprechaun-swap'
   }
 }
@@ -158,7 +159,7 @@ ${agentModeValue.authentication.summary}
 
 No authorization server, no tokens: a client that probes for OAuth metadata finds none and connects directly. This site does not issue aggregator API keys.
 
-Details: ${AppConfig.baseUrl}/auth.md and ${AppConfig.baseUrl}/developers/auth
+Details: ${AppConfig.baseUrl}/auth.md and ${canonicalUrl('/developers/auth')}
 
 ## Endpoints
 

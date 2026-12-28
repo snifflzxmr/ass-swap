@@ -7,6 +7,7 @@ import { GroveLight } from '@/components/home/grove-light'
 import { HomePitch, NetworkStat } from '@/components/home/home-pitch'
 import { Swap } from '@/components/swap/swap'
 import { TelegramSupportButton } from '@/components/telegram-support-button'
+import { requestSiteHref } from '@/lib/site-href'
 
 export async function SwapPage() {
   const t = await getTranslations('home')
@@ -83,7 +84,7 @@ export async function SwapPage() {
             <h3 className="text-txt-high-contrast text-lg font-semibold">Developer and AI integrations</h3>
             <p className="mt-2">
               Developers and AI agents: see the{' '}
-              <a className="text-[var(--eyebrow)] underline underline-offset-2" href="/developers">
+              <a className="text-[var(--eyebrow)] underline underline-offset-2" href={await requestSiteHref('/developers')}>
                 Leprechaun Swap developer portal
               </a>{' '}
               for API documentation, the public MCP server with swap-quote, pool, and network tools, and{' '}

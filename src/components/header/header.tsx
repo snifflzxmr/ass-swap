@@ -16,8 +16,11 @@ import { ReplacementOrderWatcher } from '@/components/swap/replacement-order-wat
 import { TelegramSupportButton } from '@/components/telegram-support-button'
 import { XmrTicker } from '@/components/xmr-ticker'
 import { logoHref } from '@/lib/onion'
+import { useSiteHost, useSiteHref } from '@/components/site-host'
+import { subdomainRouteByHost } from '@/lib/site-hosts'
 
-function isBazaarPath(pathname: string | null): boolean {
+function isBazaarPath(pathname: string | null, routingHost: string): boolean {
+  if (subdomainRouteByHost(routingHost)?.path === '/bazaar') return true
   return pathname === '/bazaar' || Boolean(pathname?.startsWith('/bazaar/'))
 }
 
@@ -29,8 +32,11 @@ export function Header() {
   const t = useTranslations('header')
   const { openDialog } = useDialog()
   const pathname = usePathname()
-  const bazaar = isBazaarPath(pathname)
-  const swap = isSwapPath(pathname)
+  const site = useSiteHost()
+  const bazaar = isBazaarPath(pathname, site.routingHost)
+  const swap = isSwapPath(pathname) && subdomainRouteByHost(site.routingHost) == null
+  const homeHref = useSiteHref('/')
+  const marketHref = useSiteHref('/bazaar')
 
   return (
     <>
@@ -38,7 +44,7 @@ export function Header() {
       <AnnouncementBanner />
       <header className="site-header site-masthead sticky inset-x-0 top-0 z-50">
         <div className="site-header-inner site-masthead-inner">
-          <a href={bazaar ? '/bazaar' : logoHref()} className="site-brand">
+          <a href={bazaar ? marketHref : logoHref()} className="site-brand">
             {bazaar ? (
               <Image
                 src="/bazaar-logo.png"
@@ -76,10 +82,10 @@ export function Header() {
 
           <div className="site-masthead-end">
             <nav className="site-masthead-pages" aria-label={t('swap')}>
-              <a href="/" className="site-masthead-tab" aria-current={swap ? 'page' : undefined}>
+              <a href={homeHref} className="site-masthead-tab" aria-current={swap ? 'page' : undefined}>
                 {t('swap')}
               </a>
-              <a href="/bazaar" className="site-masthead-tab" aria-current={bazaar ? 'page' : undefined}>
+              <a href={marketHref} className="site-masthead-tab" aria-current={bazaar ? 'page' : undefined}>
                 {t('market')}
               </a>
             </nav>

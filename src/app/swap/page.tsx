@@ -5,6 +5,7 @@ import { Header } from '@/components/header/header'
 import { AppConfig } from '@/config'
 import { buildPageMetadata } from '@/lib/page-metadata'
 import { PAIR_PAGES, pairPath } from '@/lib/pair-pages'
+import { requestSiteHref } from '@/lib/site-href'
 
 const title = 'Swap pairs'
 const description =
@@ -18,7 +19,8 @@ export const metadata: Metadata = {
   openGraph: { ...pairIndexMetadata.openGraph, url: canonical }
 }
 
-export default function SwapPairsPage() {
+export default async function SwapPairsPage() {
+  const guides = await requestSiteHref('/guides')
   return (
     <main lang="en" className="bg-body min-h-screen">
       <Header />
@@ -28,7 +30,7 @@ export default function SwapPairsPage() {
           Each page below opens the swap form with that pair already selected. Standard pairs use the native protocols. XMR pairs open the Private tab
           and use exchanges kyc.rip rates no-KYC and no-logs. Those XMR routes are not THORChain swaps. USDC and USDT on these pages are the Ethereum
           tokens. You do not create an account or pass an identity check. The quote for an amount lives on the form. ZANO stays on the Private tab and
-          is explained in the <Link className="underline" href="/guides">guides</Link>.
+          is explained in the <Link className="underline" href={guides}>guides</Link>.
         </p>
         <ul className="mt-8 space-y-3">
           {PAIR_PAGES.map(page => (

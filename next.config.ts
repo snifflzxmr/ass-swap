@@ -110,34 +110,25 @@ const nextConfig: NextConfig = {
     return [
       // NIP-05 forbids redirects on /.well-known/nostr.json. Every other apex
       // path still canonicalizes to www, including /api and /_next which the
-      // proxy matcher does not see.
+      // proxy matcher does not see. Section paths skip www and land on their host.
+      ...SUBDOMAIN_ROUTES.flatMap(({ host, path }) => [
+        { source: path, has: apexHost, destination: `https://${host}/`, permanent: true },
+        { source: `${path}/:nested*`, has: apexHost, destination: `https://${host}/:nested*`, permanent: true }
+      ]),
       { source: '/', has: apexHost, destination: `https://${PRIMARY_HOST}/`, permanent: true },
       {
         source: '/:path((?!\\.well-known/nostr\\.json$).*)',
         has: apexHost,
         destination: `https://${PRIMARY_HOST}/:path`,
         permanent: true
-      },
-      { source: '/docs', destination: '/developers', permanent: false },
-      { source: '/api-docs', destination: '/developers/api', permanent: false },
-      { source: '/documentation', destination: '/developers', permanent: false },
-      { source: '/developer', destination: '/developers', permanent: false },
-      { source: '/sdk', destination: '/developers/sdks', permanent: false },
-      { source: '/sdks', destination: '/developers/sdks', permanent: false },
-      { source: '/quickstart', destination: '/developers/quickstart', permanent: false }
+      }
+      // Developer aliases (/docs, /quickstart, …) are handled in src/proxy.ts
+      // so they land on the public developers-host path instead of looping
+      // through /developers/quickstart.
     ]
   },
-  async rewrites() {
-    return {
-      beforeFiles: SUBDOMAIN_ROUTES.map(({ host, path }) => ({
-        source: '/',
-        has: [{ type: 'host', value: host }],
-        destination: path
-      })),
-      afterFiles: [],
-      fallback: []
-    }
-  }
+  // Subdomain path mapping lives in src/proxy.ts so nested routes, preview
+  // overrides, and query strings stay in one place.
 }
 
 export default withNextIntl(nextConfig)

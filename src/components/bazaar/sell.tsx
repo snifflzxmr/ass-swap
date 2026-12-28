@@ -1,5 +1,8 @@
 'use client'
 
+import { useSiteHost } from '@/components/site-host'
+import { siteHref } from '@/lib/site-hosts'
+
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -41,6 +44,8 @@ const emptyForm = {
 }
 
 export function BazaarSell() {
+  const siteHost = useSiteHost()
+  const hrefFor = (path: string) => siteHref(path, siteHost)
   const router = useRouter()
   const [me, setMe] = useState<Me | null>(null)
   const [categories, setCategories] = useState<BazaarCategory[]>([])
@@ -102,7 +107,7 @@ export function BazaarSell() {
   if (me && !me.user) {
     return (
       <p className="text-sm">
-        <Link className="underline" href="/bazaar/login">
+        <Link className="underline" href={hrefFor('/bazaar/login')}>
           Sign in
         </Link>{' '}
         to create a listing.
@@ -124,7 +129,7 @@ export function BazaarSell() {
           }
           const action = editingId
             ? bazaarPatch(`listings/${editingId}`, payload)
-            : bazaarPost<{ id: string }>('listings', payload).then(data => router.push(`/bazaar/listing/${data.id}`))
+            : bazaarPost<{ id: string }>('listings', payload).then(data => router.push(hrefFor(`/bazaar/listing/${data.id}`)))
           void action
             .then(() => {
               if (editingId) {
@@ -204,11 +209,11 @@ export function BazaarSell() {
               <li key={listing.id} className="rounded-2xl border border-[var(--hairline)] p-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-start gap-3">
-                    <Link href={`/bazaar/listing/${listing.id}`} className="shrink-0">
+                    <Link href={hrefFor(`/bazaar/listing/${listing.id}`)} className="shrink-0">
                       <ListingThumb compact image={listing.image} title={listing.title} photoCount={listing.photoCount} />
                     </Link>
                     <div>
-                    <Link className="font-semibold underline" href={`/bazaar/listing/${listing.id}`}>
+                    <Link className="font-semibold underline" href={hrefFor(`/bazaar/listing/${listing.id}`)}>
                       {listing.title}
                     </Link>
                     <p className="text-txt-med-contrast mt-1 text-xs">
@@ -265,11 +270,11 @@ export function BazaarSell() {
               .map(order => (
               <li key={order.id} className="rounded-xl border border-[var(--hairline)] p-3">
                 <div className="flex items-start gap-3">
-                  <Link href={`/bazaar/orders/${order.id}`} className="shrink-0">
+                  <Link href={hrefFor(`/bazaar/orders/${order.id}`)} className="shrink-0">
                     <ListingThumb compact image={listingCoverSrc(order.listing_id)} title={order.title} />
                   </Link>
                   <div>
-                    <Link className="underline" href={`/bazaar/orders/${order.id}`}>
+                    <Link className="underline" href={hrefFor(`/bazaar/orders/${order.id}`)}>
                       {order.title}
                     </Link>
                     <p className="text-txt-med-contrast mt-1 text-xs">

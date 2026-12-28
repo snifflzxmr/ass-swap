@@ -5,6 +5,8 @@ import { CoinPicker } from '@/components/signals/coin-picker'
 import { getSignalBoard } from '@/lib/signals/board'
 import { signalFeedPaths } from '@/lib/signals/rss'
 import { AppConfig } from '@/config'
+import { canonicalUrl } from '@/lib/site-hosts'
+import { requestSiteHref } from '@/lib/site-href'
 
 export const runtime = 'nodejs'
 
@@ -15,16 +17,16 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: {
-    canonical: `${AppConfig.baseUrl}/signals/all`,
+    canonical: `${canonicalUrl('/signals/all')}`,
     types: {
-      'application/rss+xml': `${AppConfig.baseUrl}${signalFeedPaths('all').rss}`,
-      'application/atom+xml': `${AppConfig.baseUrl}${signalFeedPaths('all').atom}`
+      'application/rss+xml': canonicalUrl(signalFeedPaths('all').rss),
+      'application/atom+xml': canonicalUrl(signalFeedPaths('all').atom)
     }
   },
   openGraph: {
     title: 'All signals — educational, not advice',
     description,
-    url: `${AppConfig.baseUrl}/signals/all`,
+    url: `${canonicalUrl('/signals/all')}`,
     siteName: AppConfig.appName,
     type: 'website',
     images: [{ url: `${AppConfig.baseUrl}/og-image.png`, width: 1200, height: 630, alt: 'Leprechaun Swap', type: 'image/png' }]
@@ -90,15 +92,15 @@ export default async function AllSignalsPage() {
             No-JavaScript snapshot
           </a>
           <span className="text-txt-med-contrast"> · </span>
-          <a className="text-[var(--eyebrow)] underline underline-offset-2" href="/signals/all.md">
+          <a className="text-[var(--eyebrow)] underline underline-offset-2" href={await requestSiteHref('/signals/all.md')}>
             Markdown
           </a>
           <span className="text-txt-med-contrast"> · </span>
-          <a className="text-[var(--eyebrow)] underline underline-offset-2" href={signalFeedPaths('all').rss}>
+          <a className="text-[var(--eyebrow)] underline underline-offset-2" href={await requestSiteHref(signalFeedPaths('all').rss)}>
             RSS
           </a>
           <span className="text-txt-med-contrast"> · </span>
-          <a className="text-[var(--eyebrow)] underline underline-offset-2" href={signalFeedPaths('all').atom}>
+          <a className="text-[var(--eyebrow)] underline underline-offset-2" href={await requestSiteHref(signalFeedPaths('all').atom)}>
             Atom
           </a>
         </p>

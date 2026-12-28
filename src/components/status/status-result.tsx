@@ -5,6 +5,7 @@ import { SwapReceipt } from '@/components/swap/swap-receipt'
 import { FortuneButton } from '@/components/fortune-card'
 import { truncate } from '@/lib/utils'
 import type { StatusAmount, StatusLink, StatusLookup } from '@/lib/swap-status'
+import { requestSiteHref } from '@/lib/site-href'
 
 const badgeClass: Record<string, string> = {
   pending: 'text-txt-high-contrast border-menu-gold',
@@ -69,10 +70,10 @@ export async function StatusResult({ lookup }: { lookup: StatusLookup }) {
       </div>
       {swap.inbound?.hash && (
         <p className="flex flex-wrap gap-4 text-sm">
-          <a className="text-green-contrast underline" href={`/track/${encodeURIComponent(swap.inbound.hash)}`}>
+          <a className="text-green-contrast underline" href={await requestSiteHref(`/track/${encodeURIComponent(swap.inbound.hash)}`)}>
             Live stages
           </a>
-          <a className="text-green-contrast underline" href={`/rescue#${encodeURIComponent(swap.inbound.hash)}`}>
+          <a className="text-green-contrast underline" href={await requestSiteHref(`/rescue#${encodeURIComponent(swap.inbound.hash)}`)}>
             Diagnose a stuck swap
           </a>
         </p>
