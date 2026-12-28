@@ -3,13 +3,13 @@ import { useTranslations } from 'next-intl'
 import { USwapNumber } from '@tcswap/core'
 import { DecimalInput } from '@/components/decimal/decimal-input'
 import { PriceImpact } from '@/components/swap/price-impact'
-import { amountScale, groupedAmount } from '@/components/swap/swap-coin-seal'
+import { amountScale } from '@/components/swap/swap-coin-seal'
 import { SwapQuoteTimer } from '@/components/swap/swap-quote-timer'
 import { Tooltip } from '@/components/tooltip'
 import { useQuote } from '@/hooks/use-quote'
 import { useRoutedQuote } from '@/hooks/use-routed-quote'
 import { useSwapRates } from '@/hooks/use-rates'
-import { useAssetTo, useSlippage } from '@/hooks/use-swap'
+import { useAssetTo } from '@/hooks/use-swap'
 import { useIsLimitSwap, useIsPrivateSend, useLimitSwapBuyAmount } from '@/store/limit-swap-store'
 import { coinGlow } from '@/lib/coin-glow'
 import { cn, toCurrencyFixed } from '@/lib/utils'
@@ -21,7 +21,6 @@ export const SwapInputTo = ({ priceImpact }: { priceImpact?: USwapNumber }) => {
   const { quote, isLoading, refetch } = useQuote()
   const { quote: routedQuote, isLoading: routedLoading } = useRoutedQuote()
   const { rateTo } = useSwapRates()
-  const slippage = useSlippage()
   const isLimitSwap = useIsLimitSwap()
   const limitSwapBuyAmount = useLimitSwapBuyAmount()
   const isPrivateSend = useIsPrivateSend()
@@ -44,19 +43,6 @@ export const SwapInputTo = ({ priceImpact }: { priceImpact?: USwapNumber }) => {
         : ''
 
   const fiatValueTo = rateTo && value ? value.mul(rateTo) : undefined
-  const minAmount = (() => {
-    if (quote?.expectedBuyAmountMaxSlippage) {
-      return tokenIsZano(assetTo ?? {})
-        ? showZanoAmount(quote.expectedBuyAmountMaxSlippage)
-        : groupedAmount(new USwapNumber(quote.expectedBuyAmountMaxSlippage).toSignificant())
-    }
-    if (!value || slippage === undefined || isLimitSwap) return undefined
-    const protection = new USwapNumber(slippage)
-    const residual = priceImpact ? protection.sub(priceImpact) : protection
-    const tolerance = residual.gt(0) ? residual : new USwapNumber(0)
-    return groupedAmount(value.mul(new USwapNumber(100).sub(tolerance)).div(100).toSignificant())
-  })()
-
   const [landed, setLanded] = useState(false)
   const wasLoading = useRef(false)
 
@@ -102,22 +88,22 @@ export const SwapInputTo = ({ priceImpact }: { priceImpact?: USwapNumber }) => {
           {(isLoading || routedLoading) && <div className="quote-shimmer absolute left-0 w-36 max-w-full" aria-hidden="true" />}
         </div>
         <div className="swap-fiat text-txt-label-small text-sm font-medium">
-          {fiatValueTo ? toCurrencyFixed(fiatValueTo.toCurrency('$', { trimTrailingZeros: false })) : '\u00a0'}
+          <span>{fiatValueTo ? toCurrencyFixed(fiatValueTo.toCurrency('$', { trimTrailingZeros: false })) : '\u00a0'}</span>
+          {priceImpact && (
+            <Tooltip content={t('confirm.priceImpact')}>
+              <span className="swap-impact text-xs font-semibold">
+                (<PriceImpact priceImpact={priceImpact} />)
+              </span>
+            </Tooltip>
+          )}
         </div>
       </div>
 
-      <div className="swap-field-tools">
-        <span className="swap-quote-hint text-txt-label-small text-xs font-semibold">
-          {minAmount && assetTo ? t('quote.min', { amount: minAmount, ticker: assetTo.ticker }) : t('input.quoted')}
-        </span>
-        {priceImpact && (
-          <Tooltip content={t('confirm.priceImpact')}>
-            <span className="text-txt-label-small shrink-0 text-xs font-semibold">
-              (<PriceImpact priceImpact={priceImpact} />)
-            </span>
-          </Tooltip>
-        )}
-      </div>
+      {isLimitSwap && (
+        <div className="swap-field-tools">
+          <span className="swap-quote-hint text-txt-label-small text-xs font-semibold">{t('input.quoted')}</span>
+        </div>
+      )}
     </div>
   )
 }

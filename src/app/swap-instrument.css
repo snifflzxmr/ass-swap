@@ -135,8 +135,7 @@
 
 .site-masthead .site-nav button,
 .site-masthead .site-nav a,
-.site-masthead .onion-pill-header,
-.site-masthead .support-btn-header {
+.site-masthead .onion-pill-header {
   min-height: 2.15rem;
   border: 0 !important;
   border-radius: 0.45rem !important;
@@ -146,17 +145,8 @@
 }
 
 .site-masthead .site-nav button:hover,
-.site-masthead .onion-pill-header:hover,
-.site-masthead .support-btn-header:hover {
+.site-masthead .onion-pill-header:hover {
   background: color-mix(in oklab, var(--lp-gold-bright) 12%, transparent) !important;
-}
-
-.site-masthead .support-btn-header {
-  color: var(--lp-emerald-bright) !important;
-}
-
-.site-masthead .support-header {
-  display: inline-flex;
 }
 
 .plain-site-header {
@@ -201,15 +191,20 @@
 .swap-window.swap-card.bg-modal.rounded-20 {
   overflow: hidden;
   isolation: isolate;
-  padding: 0.8rem 0.75rem 0.9rem;
-  border-radius: 1.45rem;
-  border: 1px solid color-mix(in oklab, var(--gold-edge) 70%, transparent);
+  padding: 0.9rem 0.85rem 1rem;
+  border-radius: 1.55rem;
+  border: 1px solid color-mix(in oklab, var(--gold-edge) 82%, transparent);
   background:
-    radial-gradient(90% 46% at 50% -8%, color-mix(in oklab, var(--lp-gold-bright) 16%, transparent), transparent 52%),
-    linear-gradient(180deg, var(--surface-top), var(--surface-bot));
+    radial-gradient(90% 46% at 50% -8%, color-mix(in oklab, var(--lp-gold-bright) 22%, transparent), transparent 52%),
+    linear-gradient(180deg, color-mix(in oklab, var(--surface-top) 88%, white), var(--surface-bot));
   box-shadow:
-    inset 0 1px 0 color-mix(in oklab, white 18%, transparent),
-    0 30px 70px -28px rgba(0, 0, 0, 0.78);
+    inset 0 1px 0 color-mix(in oklab, white 28%, transparent),
+    0 34px 80px -26px rgba(0, 0, 0, 0.86),
+    0 0 0 1px color-mix(in oklab, var(--lp-emerald-bright) 16%, transparent);
+}
+
+.swap-window .swap-reliquary-mark {
+  display: none;
 }
 
 .swap-window-rail {
@@ -296,13 +291,13 @@
 }
 
 .coin-seal-well {
-  width: 4.5rem;
-  height: 4.5rem;
+  width: 5.1rem;
+  height: 5.1rem;
 }
 
 .coin-seal-face {
-  width: 3.4rem;
-  height: 3.4rem;
+  width: 3.9rem;
+  height: 3.9rem;
 }
 
 .coin-seal-face img,
@@ -347,17 +342,44 @@
   letter-spacing: 0.16em;
 }
 
-.swap-amount {
+.swap-amount,
+.swap-limit .swap-amount,
+.deposit-amount,
+.swap-quote-rate {
   color: var(--txt-high-contrast);
-  font-family: var(--font-fraunces), Georgia, serif;
-  font-size: clamp(1.55rem, 6.4vw, 2.35rem);
-  font-weight: 600;
-  letter-spacing: -0.045em;
+  font-family: var(--font-dm), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.04em;
+}
+
+.swap-amount,
+.swap-quote-rate {
+  font-size: clamp(1.7rem, 6.8vw, 2.5rem);
   text-align: center;
 }
 
+.swap-amount:disabled,
+.swap-amount[disabled] {
+  opacity: 1;
+  color: var(--txt-high-contrast);
+  -webkit-text-fill-color: var(--txt-high-contrast);
+}
+
+.swap-limit .swap-amount {
+  text-align: left;
+}
+
 .swap-fiat {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.4rem;
   color: var(--ink-muted);
+}
+
+.swap-impact {
+  color: var(--txt-high-contrast);
 }
 
 .swap-chip {
@@ -513,6 +535,16 @@ button.swap-cta:disabled,
   }
 }
 
+@media (min-width: 1100px) {
+  .home .support-inline {
+    display: none;
+  }
+
+  .site-masthead .support-header {
+    display: inline-flex;
+  }
+}
+
 @media (min-width: 1024px) {
   .home .swap-stage {
     display: grid;
@@ -549,10 +581,6 @@ button.swap-cta:disabled,
     font-size: 0.98rem;
   }
 
-  .home .support-inline {
-    display: none;
-  }
-
   .home .swap-shell {
     display: contents;
   }
@@ -578,13 +606,13 @@ button.swap-cta:disabled,
   }
 
   .home .coin-seal-well {
-    width: 5.3rem;
-    height: 5.3rem;
+    width: 5.8rem;
+    height: 5.8rem;
   }
 
   .home .coin-seal-face {
-    width: 4.05rem;
-    height: 4.05rem;
+    width: 4.45rem;
+    height: 4.45rem;
   }
 
   .home .swap-amount {
@@ -599,10 +627,15 @@ button.swap-cta:disabled,
 
 @media (max-width: 1023px) {
   .home .hero,
-  .home .support-inline,
   .home .swap-tagline,
   .home .swap-side-quote {
     display: none;
+  }
+
+  .home .support-inline {
+    display: flex;
+    justify-content: center;
+    padding: 0.45rem 0.75rem 0.15rem;
   }
 
   .home .swap-stage {
@@ -619,13 +652,17 @@ button.swap-cta:disabled,
   }
 
   .swap-window .coin-seal-well {
-    width: 3.9rem;
-    height: 3.9rem;
+    width: 4.35rem;
+    height: 4.35rem;
   }
 
   .swap-window .coin-seal-face {
-    width: 2.95rem;
-    height: 2.95rem;
+    width: 3.3rem;
+    height: 3.3rem;
+  }
+
+  .swap-bay {
+    padding: 0.8rem 0.45rem 0.75rem;
   }
 
   .swap-side {
@@ -653,9 +690,14 @@ button.swap-cta:disabled,
   .site-masthead .xmr-name,
   .site-masthead .xmr-spark-slot,
   .site-masthead .xmr-change,
-  .site-masthead .xmr-live,
-  .site-masthead .xmr-mark {
+  .site-masthead .xmr-live {
     display: none;
+  }
+
+  .site-masthead .xmr-mark {
+    display: inline-flex;
+    width: 0.95rem;
+    height: 0.95rem;
   }
 
   .site-masthead .xmr-price {
@@ -677,14 +719,13 @@ button.swap-cta:disabled,
     gap: 0.04rem;
   }
 
-  .site-masthead .site-nav button,
-  .site-masthead .support-btn-header {
+  .site-masthead .site-nav button {
     width: 2rem;
     min-width: 2rem;
     padding: 0;
   }
 
-  .site-masthead .support-btn-label {
+  .site-masthead .support-header {
     display: none;
   }
 }
@@ -709,6 +750,45 @@ html.psilocybin .home .swap-hall {
     radial-gradient(42% 34% at 78% 8%, color-mix(in oklab, var(--lp-gold-bright) 16%, transparent), transparent 62%),
     radial-gradient(34% 28% at 8% 18%, color-mix(in oklab, var(--lp-emerald-bright) 10%, transparent), transparent 58%),
     var(--body);
+}
+
+.address-dialog [data-slot='checkbox'],
+.swap-disclosure [data-slot='checkbox'],
+.deposit-panel [data-slot='checkbox'],
+.address-dialog label [data-slot='checkbox'] {
+  width: 1.35rem;
+  height: 1.35rem;
+  border: 2px solid var(--lp-gold-bright) !important;
+  background: color-mix(in oklab, var(--lp-night-card) 70%, black) !important;
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--lp-gold-bright) 28%, transparent);
+}
+
+.address-dialog [data-slot='checkbox'][data-state='checked'],
+.swap-disclosure [data-slot='checkbox'][data-state='checked'] {
+  background: var(--lp-gold-bright) !important;
+  color: #1a1204 !important;
+}
+
+.address-dialog label,
+.deposit-panel label,
+.address-dialog .swap-address-warning {
+  align-items: flex-start;
+}
+
+.deposit-amount {
+  font-size: clamp(1.7rem, 7vw, 2.2rem);
+  line-height: 1.05;
+}
+
+.deposit-qr {
+  width: min(13.5rem, 68vw);
+  height: min(13.5rem, 68vw);
+}
+
+.address-dialog .deposit-panel img,
+.history-dialog .deposit-panel img {
+  width: 100%;
+  height: 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {

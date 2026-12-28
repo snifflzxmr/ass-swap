@@ -382,12 +382,10 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
           {quoteError && <SwapError error={quoteError} />}
         </div>
 
-        {isMobile && <div className="pt-2 pb-4">{nextButton}</div>}
-
         <div className="from-modal pointer-events-none absolute inset-x-0 -bottom-px h-4 bg-linear-to-t to-transparent" />
       </ScrollArea>
 
-      {!isMobile && <div className="p-8 pt-2">{nextButton}</div>}
+      <div className={isMobile ? 'px-4 pt-2 pb-4' : 'p-8 pt-2'}>{nextButton}</div>
     </>
   )
 }

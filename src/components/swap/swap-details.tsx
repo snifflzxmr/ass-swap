@@ -95,12 +95,12 @@ export function SwapDetails() {
       </div>
     </div>
     {info && (
-      <p className={cn('text-txt-label-small px-2 text-xs leading-relaxed', involvesXmr || involvesZano ? 'pb-1' : 'pb-1')}>
-        {t('confirm.privateRoute', { provider: info.provider })}
-      </p>
+      <details className="swap-fold swap-route-notes px-2 pb-1">
+        <summary className="text-txt-label-small cursor-pointer text-xs font-semibold">{t('confirm.privateRoute', { provider: info.provider })}</summary>
+        {involvesXmr && <p className="text-txt-label-small mt-1 text-xs leading-relaxed">{t('confirm.xmrPrivate')}</p>}
+        {involvesZano && <p className="text-txt-label-small mt-1 text-xs leading-relaxed">{t('confirm.zanoPrivate')}</p>}
+      </details>
     )}
-    {info && involvesXmr && <p className="text-txt-label-small px-2 pb-1 text-xs leading-relaxed">{t('confirm.xmrPrivate')}</p>}
-    {info && involvesZano && <p className="text-txt-label-small px-2 pb-1 text-xs leading-relaxed">{t('confirm.zanoPrivate')}</p>}
     </div>
   )
 }

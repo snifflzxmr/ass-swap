@@ -262,16 +262,20 @@ export const Swap = () => {
           )}
           {mode === 'swap' && <SwapStreaming />}
           {isLimitSwap && <SwapLimit quote={quote} />}
-          {isPrivateTab && (isXmrChain(assetFrom?.chain) || isXmrAssetId(assetFrom?.identifier) || isXmrChain(assetTo?.chain) || isXmrAssetId(assetTo?.identifier)) && (
-            <p className="swap-note text-txt-label-small px-2 text-xs leading-relaxed">{t('private.xmrNote')}</p>
+          {isPrivateTab && !quote && (isXmrChain(assetFrom?.chain) || isXmrAssetId(assetFrom?.identifier) || isXmrChain(assetTo?.chain) || isXmrAssetId(assetTo?.identifier)) && (
+            <details className="swap-note swap-fold px-2 text-xs leading-relaxed">
+              <summary className="cursor-pointer font-semibold">{t('private.guideLink')}</summary>
+              <p className="mt-1">{t('private.xmrNote')}</p>
+            </details>
           )}
-          {isPrivateTab && (isZanoChain(assetFrom?.chain) || isZanoAssetId(assetFrom?.identifier) || isZanoChain(assetTo?.chain) || isZanoAssetId(assetTo?.identifier)) && (
-            <p className="swap-note text-txt-label-small px-2 text-xs leading-relaxed">
-              {t('private.zanoNote')}{' '}
-              <a className="underline underline-offset-2" href="/signals/zano">
+          {isPrivateTab && !quote && (isZanoChain(assetFrom?.chain) || isZanoAssetId(assetFrom?.identifier) || isZanoChain(assetTo?.chain) || isZanoAssetId(assetTo?.identifier)) && (
+            <details className="swap-note swap-fold px-2 text-xs leading-relaxed">
+              <summary className="cursor-pointer font-semibold">{t('private.guideLink')}</summary>
+              <p className="mt-1">{t('private.zanoNote')}</p>
+              <a className="mt-1 inline-block underline underline-offset-2" href="/signals/zano">
                 {menu('signals')}
               </a>
-            </p>
+            </details>
           )}
           {isPrivateTab && <SwapPrivateDisclaimer />}
           <SwapButton instantSwapSupported={instantSwapSupported} instantSwapAvailable={!memolessError} />
