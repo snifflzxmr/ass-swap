@@ -7,6 +7,7 @@ import { GroveLight } from '@/components/home/grove-light'
 import { HomePitch, NetworkStat } from '@/components/home/home-pitch'
 import { Swap } from '@/components/swap/swap'
 import { TelegramSupportButton } from '@/components/telegram-support-button'
+import { CannabisLeaf } from '@/components/cannabis-leaf'
 
 export async function SwapPage() {
   const t = await getTranslations('home')
@@ -24,7 +25,7 @@ export async function SwapPage() {
         </div>
       </noscript>
       <Header />
-      <div className="stage">
+      <div className="stage swap-hall">
         <GroveLight />
         <div className="stage-copy">
           <div className="swap-stage">
@@ -35,6 +36,7 @@ export async function SwapPage() {
                 {t('heroLead')} <span className="text-gold-emerald whitespace-nowrap">{t('heroAccent')}</span> {t('heroTail')}
               </h1>
               <p className="hero-sub mt-2 hidden max-w-lg text-base leading-relaxed text-[var(--ink-muted)] sm:mt-4 sm:block sm:text-lg">{t('heroSub')}</p>
+              <CannabisLeaf className="hero-leaf" />
             </section>
             <div className="support-inline">
               <TelegramSupportButton tone="inline" />
@@ -45,7 +47,7 @@ export async function SwapPage() {
           </div>
         </div>
       </div>
-      <div className="mx-auto w-full max-w-6xl px-4 pt-2 pb-4">
+      <div className="home-marquee mx-auto w-full max-w-6xl px-4 pt-2 pb-4">
         <Suspense fallback={<div className="marquee py-2" aria-hidden="true" />}>
           <CoinMarquee />
         </Suspense>

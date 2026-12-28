@@ -181,15 +181,14 @@ export const Swap = () => {
 
   return (
     <div className="swap-shell flex flex-col items-center justify-center px-3 pt-2 pb-5 sm:px-4 sm:pt-4 sm:pb-6">
-      <div className="w-full max-w-[640px]">
+      <div className="swap-window-col w-full max-w-[640px]">
         <p className="swap-tagline text-txt-label-small mb-2 flex h-5 items-center justify-center gap-1.5 text-xs">
           <CannabisLeaf className="text-green-contrast size-3.5" />
           <span className="truncate">{t('luckyTagline')}</span>
         </p>
-        {!isPrivateTab && <ChainStatusStrip />}
         <XmrBanner />
         <div
-          className="swap-card bg-modal rounded-20 relative space-y-2 border p-2.5 sm:p-3"
+          className="swap-card swap-window bg-modal rounded-20 relative space-y-2 border p-2.5 sm:p-3"
           style={
             {
               '--from-glow': coinGlow(assetFrom?.ticker, assetFrom?.chain),
@@ -200,7 +199,7 @@ export const Swap = () => {
           <span className="swap-reliquary-mark" aria-hidden="true">
             <CannabisLeaf className="size-16" />
           </span>
-          <div className="swap-card-lid flex items-center justify-between gap-2 px-0.5 pt-0.5">
+          <div className="swap-card-lid swap-window-rail flex items-center justify-between gap-2 px-0.5 pt-0.5">
             <div className="swap-modes flex items-center text-sm font-semibold" role="tablist" aria-label={t('tab.swap')}>
               <button
                 type="button"
@@ -238,6 +237,7 @@ export const Swap = () => {
               <SwapSettings />
             </div>
           </div>
+          {!isPrivateTab && <ChainStatusStrip />}
           {isPrivateTab && <SwapPrivateMode />}
           <SwapCrossingStage />
           <div className="swap-chambers">
@@ -272,12 +272,6 @@ export const Swap = () => {
           <p className="text-txt-label-small px-4 pt-2 text-xs leading-relaxed">{haltedNotices.join(' ')}</p>
         )}
 
-        {!isPrivateTab && !routedQuote && <SwapCompare />}
-        {!routedQuote && <SwapRoutes />}
-        {!isPrivateTab && <RoutedSwapResume />}
-        {!isPrivateTab && <RoutedSwapPanel />}
-        <ClearnetTip />
-
         {memolessError && (
           <div className="px-4 pt-2">
             <SwapError error={memolessError} />
@@ -294,6 +288,11 @@ export const Swap = () => {
           </div>
         )}
       </div>
+      {!isPrivateTab && !routedQuote && <SwapCompare />}
+      {!routedQuote && <SwapRoutes />}
+      {!isPrivateTab && <RoutedSwapResume />}
+      {!isPrivateTab && <RoutedSwapPanel />}
+      <ClearnetTip />
     </div>
   )
 }

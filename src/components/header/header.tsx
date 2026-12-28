@@ -35,19 +35,19 @@ export function Header() {
     <>
       <ReplacementOrderWatcher />
       <AnnouncementBanner />
-      <header className="site-header sticky inset-x-0 top-11 z-50 flex h-[80px] items-center border-b border-[var(--hairline)] bg-[var(--body)] backdrop-blur-xl md:h-[114px]">
-        <div className="mx-auto flex h-full w-full max-w-[1200px] items-center justify-between gap-2 px-3 sm:px-4">
-          <a href={bazaar ? '/bazaar' : logoHref()} className="flex shrink-0 items-center gap-2.5">
+      <header className="site-header sticky inset-x-0 top-10 z-50 flex h-[64px] items-center border-b border-[var(--hairline)] bg-[var(--body)] backdrop-blur-xl md:h-[76px]">
+        <div className="site-header-inner mx-auto flex h-full w-full max-w-[1240px] items-center justify-between gap-2 px-3 sm:px-5">
+          <a href={bazaar ? '/bazaar' : logoHref()} className="site-brand flex shrink-0 items-center gap-2.5">
             {bazaar ? (
               <Image
                 src="/bazaar-logo.png"
                 alt="Leprechaun Bazaar"
                 width={512}
                 height={512}
-                sizes="(min-width: 768px) 90px, 60px"
+                sizes="52px"
                 quality={80}
                 priority
-                className="size-[52px] shrink-0 object-contain sm:size-[60px] md:size-[90px]"
+                className="site-brand-mark is-bazaar size-[52px] shrink-0 object-contain md:size-[68px]"
               />
             ) : (
               <>
@@ -59,17 +59,17 @@ export function Header() {
                   alt="Leprechaun Swap"
                   width={256}
                   height={256}
-                  sizes="(min-width: 768px) 90px, 60px"
+                  sizes="52px"
                   quality={80}
                   priority
-                  className="size-[52px] shrink-0 object-cover sm:size-[60px] md:size-[90px]"
+                  className="site-brand-mark size-[44px] shrink-0 object-cover md:size-[52px]"
                 />
-                <span className="footer-name text-txt-high-contrast hidden text-lg leading-none sm:inline md:text-xl">Leprechaun Swap</span>
+                <span className="footer-name text-txt-high-contrast hidden text-lg leading-none sm:inline">Leprechaun Swap</span>
               </>
             )}
           </a>
 
-          <div className="flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-1 min-[390px]:gap-1.5 sm:gap-3">
+          <div className="site-nav flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-1 min-[390px]:gap-1.5 sm:gap-2">
             {/* Onion and theme also live in the menu. Below 640px Swap and Market
                 need that room so the logo stays fully visible on a 375px screen.
                 Under 390px the control gap is one step tighter. */}

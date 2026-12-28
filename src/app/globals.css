@@ -6974,3 +6974,465 @@ html.psilocybin .swap-card.bg-modal.rounded-20 {
     linear-gradient(180deg, color-mix(in oklab, white 12%, transparent), transparent 24%),
     linear-gradient(180deg, var(--surface-top), var(--surface-bot));
 }
+
+/* Grove Hall: the swap screen, shared chrome, and dialogs as one window. */
+
+.xmr-ticker-bar {
+  height: 2.5rem;
+  padding: 0;
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--gold-edge) 16%, transparent), transparent 72%),
+    color-mix(in oklab, var(--body) 88%, #03110c);
+  border-bottom: 1px solid color-mix(in oklab, var(--gold-edge) 55%, transparent);
+}
+
+.xmr-tape {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  width: min(1240px, 100%);
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.xmr-tape-kicker {
+  display: none;
+  color: var(--eyebrow);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.xmr-ticker {
+  height: 1.85rem;
+  padding: 0 0.7rem 0 0.4rem;
+  border-radius: 0.55rem;
+  border-color: color-mix(in oklab, var(--gold-edge) 72%, transparent);
+  background:
+    linear-gradient(180deg, color-mix(in oklab, white 12%, transparent), transparent 58%),
+    color-mix(in oklab, var(--inset) 70%, #06140f);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 30%, transparent),
+    0 0 22px -12px color-mix(in oklab, var(--gold-edge) 90%, transparent);
+}
+
+.site-header {
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--gold-edge) 10%, transparent), transparent 78%),
+    color-mix(in oklab, var(--body) 92%, #04110c);
+  box-shadow:
+    inset 0 -1px 0 color-mix(in oklab, var(--gold-edge) 52%, transparent),
+    0 18px 36px -28px rgba(0, 0, 0, 0.75);
+}
+
+.site-brand-mark {
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 1.5px color-mix(in oklab, var(--gold-edge) 78%, transparent),
+    0 0 0 4px color-mix(in oklab, var(--lp-emerald-bright) 16%, transparent),
+    0 10px 18px -12px rgba(0, 0, 0, 0.7);
+}
+
+.site-brand-mark.is-bazaar {
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.site-nav {
+  padding: 0.2rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--inset) 42%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold-edge) 22%, transparent);
+}
+
+.site-header .footer-name {
+  letter-spacing: -0.03em;
+}
+
+.plain-site-header {
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--gold-edge) 10%, transparent), transparent 80%),
+    color-mix(in oklab, var(--body) 94%, #04110c);
+  border-color: color-mix(in oklab, var(--gold-edge) 40%, var(--hairline));
+}
+
+.site-footer {
+  background-color: color-mix(in oklab, var(--footer) 86%, #03110c);
+  background-image:
+    linear-gradient(90deg, transparent, color-mix(in oklab, var(--gold-edge) 80%, transparent), transparent),
+    radial-gradient(70% 80% at 50% 0%, color-mix(in oklab, var(--lp-emerald-bright) 12%, transparent), transparent 62%);
+  background-size: 100% 1px, auto;
+  background-repeat: no-repeat;
+}
+
+.footer-brand img {
+  border-radius: 999px;
+  object-fit: cover;
+  object-position: top;
+  box-shadow:
+    0 0 0 1.5px color-mix(in oklab, var(--gold-edge) 70%, transparent),
+    0 12px 24px -16px rgba(0, 0, 0, 0.6);
+}
+
+.home .swap-hall,
+.home .stage {
+  background:
+    radial-gradient(62% 46% at 8% 0%, color-mix(in oklab, var(--lp-emerald-bright) 20%, transparent), transparent 58%),
+    radial-gradient(48% 38% at 96% 4%, color-mix(in oklab, var(--gold-edge) 14%, transparent), transparent 54%),
+    radial-gradient(40% 30% at 50% 100%, color-mix(in oklab, #04110c 55%, transparent), transparent 70%);
+}
+
+.home .hero {
+  position: relative;
+}
+
+.home .hero .eyebrow {
+  letter-spacing: 0.18em;
+}
+
+.hero-leaf {
+  display: none;
+}
+
+.swap-window.swap-card.bg-modal.rounded-20 {
+  overflow: hidden;
+  isolation: isolate;
+  padding: 0.7rem 0.7rem 0.85rem;
+  border-radius: 28px;
+  border-color: color-mix(in oklab, var(--gold-edge) 62%, var(--surface-border));
+  background-image:
+    radial-gradient(90% 50% at 0% 0%, color-mix(in oklab, var(--lp-emerald-bright) 20%, transparent), transparent 50%),
+    radial-gradient(70% 40% at 100% 0%, color-mix(in oklab, var(--gold-edge) 16%, transparent), transparent 48%),
+    linear-gradient(180deg, color-mix(in oklab, white 14%, transparent), transparent 26%),
+    linear-gradient(180deg, var(--surface-top), var(--surface-bot));
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 46%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--gold-edge) 26%, transparent),
+    0 36px 70px -28px rgba(0, 0, 0, 0.68),
+    0 0 50px -28px color-mix(in oklab, var(--lp-emerald-bright) 40%, transparent);
+}
+
+.swap-window-rail {
+  margin: -0.15rem -0.05rem 0.2rem;
+  padding: 0.28rem 0.28rem 0.32rem;
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, color-mix(in oklab, white 8%, transparent), transparent 70%),
+    color-mix(in oklab, var(--inset) 55%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold-edge) 24%, transparent);
+}
+
+.swap-modes {
+  gap: 0.15rem;
+  padding: 0.12rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, black 18%, transparent);
+}
+
+.swap-mode-tab {
+  border-radius: 999px;
+  padding: 0.42rem 0.78rem;
+}
+
+.swap-mode-tab[data-active='true'] {
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--gold-edge) 28%, var(--green-default)), var(--green-default));
+  color: #042016;
+  box-shadow: inset 0 1px 0 color-mix(in oklab, white 35%, transparent);
+}
+
+.swap-window-status,
+.swap-card .chain-status {
+  margin: 0.1rem 0 0.15rem;
+  border-radius: 14px;
+  border-color: color-mix(in oklab, var(--gold-edge) 30%, var(--surface-border));
+  background:
+    linear-gradient(180deg, color-mix(in oklab, white 7%, transparent), transparent 55%),
+    color-mix(in oklab, var(--inset) 78%, transparent);
+}
+
+.swap-chambers {
+  gap: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold-edge) 22%, transparent);
+}
+
+.swap-window .swap-field {
+  border: 0;
+  border-radius: 0;
+  padding: 0.85rem 0.85rem 0.75rem;
+  background-image:
+    radial-gradient(80% 70% at 100% 0%, color-mix(in oklab, var(--coin-glow, var(--lp-emerald-bright)) 22%, transparent), transparent 58%),
+    linear-gradient(180deg, color-mix(in oklab, white 6%, transparent), transparent 40%),
+    color-mix(in oklab, var(--inset) 72%, transparent);
+  box-shadow: none;
+}
+
+.swap-window .swap-field-from {
+  box-shadow: inset -1px 0 0 color-mix(in oklab, var(--gold-edge) 28%, transparent);
+}
+
+.swap-kicker-row {
+  min-height: 1.45rem;
+}
+
+.swap-fiat {
+  min-height: 1.2rem;
+}
+
+.swap-window .swap-stream,
+.swap-window .swap-quote-plaque,
+.swap-window .swap-limit,
+.swap-window .swap-note {
+  border-radius: 16px;
+}
+
+.swap-window .swap-stream,
+.swap-window .swap-limit,
+.swap-window .swap-quote-plaque {
+  background:
+    linear-gradient(180deg, color-mix(in oklab, white 7%, transparent), transparent 50%),
+    color-mix(in oklab, var(--inset) 64%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold-edge) 18%, transparent);
+}
+
+.swap-routes {
+  width: 100%;
+  border-radius: 22px;
+  border-color: color-mix(in oklab, var(--gold-edge) 36%, var(--surface-border));
+  background:
+    linear-gradient(180deg, color-mix(in oklab, white 8%, transparent), transparent 40%),
+    color-mix(in oklab, var(--modal) 88%, #06140f);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 16%, transparent),
+    0 18px 36px -28px rgba(0, 0, 0, 0.55);
+}
+
+.swap-route-row {
+  background: color-mix(in oklab, var(--inset) 55%, transparent);
+}
+
+.swap-settings-panel,
+.history-dialog,
+.swap-dialog,
+.address-dialog,
+.asset-picker {
+  border-color: color-mix(in oklab, var(--gold-edge) 46%, var(--surface-border));
+  background-image:
+    radial-gradient(80% 42% at 0% 0%, color-mix(in oklab, var(--lp-emerald-bright) 16%, transparent), transparent 52%),
+    linear-gradient(180deg, color-mix(in oklab, white 8%, transparent), transparent 28%),
+    linear-gradient(180deg, var(--surface-top), var(--surface-bot));
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 22%, transparent),
+    0 28px 60px -28px rgba(0, 0, 0, 0.72);
+}
+
+.asset-picker input {
+  border-radius: 14px;
+  border-color: color-mix(in oklab, var(--gold-edge) 36%, var(--surface-border));
+  background: color-mix(in oklab, var(--inset) 78%, transparent);
+}
+
+.asset-row {
+  border-radius: 14px;
+}
+
+@media (min-width: 640px) {
+  .xmr-tape-kicker {
+    display: inline;
+  }
+
+  .xmr-tape {
+    justify-content: space-between;
+  }
+}
+
+@media (min-width: 1024px) {
+  .home .swap-stage {
+    display: grid;
+    grid-template-columns: minmax(16.5rem, 0.7fr) minmax(36rem, 1.3fr);
+    align-items: start;
+    gap: 0.4rem 2.2rem;
+    width: min(1240px, calc(100% - 3rem));
+    margin: 0 auto;
+    padding: 1.35rem 0 0.6rem;
+  }
+
+  .home .hero {
+    grid-column: 1;
+    grid-row: 1;
+    max-width: none;
+    align-items: flex-start;
+    padding: 1.4rem 0 0;
+    text-align: left;
+  }
+
+  .home .hero .eyebrow {
+    justify-content: flex-start;
+  }
+
+  .home .hero-title {
+    font-size: clamp(2.3rem, 3.4vw, 3.4rem);
+  }
+
+  .home .hero-sub {
+    display: block;
+    max-width: 22rem;
+    margin-top: 1rem;
+    text-align: left;
+    font-size: 1.05rem;
+  }
+
+  .hero-leaf {
+    display: block;
+    width: 6.4rem;
+    height: 6.4rem;
+    margin-top: 1.5rem;
+    opacity: 0.28;
+  }
+
+  .home .support-inline {
+    grid-column: 1;
+    grid-row: 2;
+    display: flex;
+    justify-content: flex-start;
+    padding: 0.4rem 0 0;
+  }
+
+  .home .swap-shell {
+    display: contents;
+  }
+
+  .home .swap-window-col {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    max-width: none;
+  }
+
+  .home .swap-shell > :not(.swap-window-col) {
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: none;
+  }
+
+  .home .swap-tagline {
+    justify-content: flex-start;
+  }
+
+  .home .swap-window.swap-card.bg-modal.rounded-20 {
+    padding: 0.9rem 0.95rem 1rem;
+  }
+
+  .home .coin-seal-well {
+    width: 6.4rem;
+    height: 6.4rem;
+  }
+
+  .home .coin-seal-face {
+    width: 4.9rem;
+    height: 4.9rem;
+  }
+
+  .home .swap-crossing-stage {
+    min-height: 9.4rem;
+  }
+
+  .home-marquee {
+    width: min(1240px, calc(100% - 3rem));
+    max-width: none;
+  }
+}
+
+@media (min-width: 1100px) {
+  .home .support-inline {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .home .hero {
+    padding-top: 0.25rem;
+  }
+
+  .home .hero-title {
+    font-size: clamp(1.15rem, 5.4vw, 1.45rem);
+  }
+
+  .home .hero-sub,
+  .home .swap-tagline {
+    display: none;
+  }
+
+  .home .support-inline {
+    padding-top: 0.2rem;
+    padding-bottom: 0.1rem;
+  }
+
+  .swap-shell {
+    padding: 0.2rem 0.4rem 0.7rem;
+  }
+
+  .swap-window.swap-card.bg-modal.rounded-20 {
+    border-radius: 22px;
+    padding: 0.55rem 0.5rem 0.7rem;
+  }
+
+  .swap-window .coin-seal-well {
+    width: 4.55rem;
+    height: 4.55rem;
+  }
+
+  .swap-window .coin-seal-face {
+    width: 3.45rem;
+    height: 3.45rem;
+  }
+
+  .swap-window .swap-crossing-stage {
+    min-height: 6.6rem;
+  }
+
+  .swap-window .swap-amount {
+    font-size: clamp(1.35rem, 6.4vw, 1.85rem);
+  }
+}
+
+@media (max-width: 639px) {
+  .site-header {
+    height: 60px;
+  }
+
+  .site-nav {
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .swap-chambers {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 359px) {
+  .swap-chambers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .swap-window .swap-field-from {
+    box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--gold-edge) 28%, transparent);
+  }
+}
+
+html.plasma .swap-window.swap-card.bg-modal.rounded-20,
+html.tor .swap-window.swap-card.bg-modal.rounded-20,
+html.monero .swap-window.swap-card.bg-modal.rounded-20,
+html.cannabis .swap-window.swap-card.bg-modal.rounded-20,
+html.psilocybin .swap-window.swap-card.bg-modal.rounded-20 {
+  background-image:
+    radial-gradient(90% 48% at 50% -8%, color-mix(in oklab, var(--gold-edge) 18%, transparent), transparent 52%),
+    linear-gradient(180deg, color-mix(in oklab, white 12%, transparent), transparent 24%),
+    linear-gradient(180deg, var(--surface-top), var(--surface-bot));
+}

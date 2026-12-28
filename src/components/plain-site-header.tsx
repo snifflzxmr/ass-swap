@@ -2,7 +2,7 @@ import Link from 'next/link'
 
 export function PlainSiteHeader({ trailing }: { trailing?: React.ReactNode }) {
   return (
-    <header className="border-b">
+    <header className="plain-site-header border-b">
       <div className="container mx-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4">
         <Link href="/" className="text-txt-high-contrast text-sm font-semibold">
           Leprechaun Swap

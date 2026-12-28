@@ -25,7 +25,7 @@ export function ChainStatusStrip() {
     : t('status.summaryUp', { count: up })
 
   return (
-    <details className="chain-status mb-2 rounded-full border border-[var(--surface-border)] bg-[color-mix(in_oklab,var(--modal)_88%,transparent)] px-3 py-1.5">
+    <details className="chain-status swap-window-status mb-2 rounded-full border border-[var(--surface-border)] bg-[color-mix(in_oklab,var(--modal)_88%,transparent)] px-3 py-1.5">
       <summary className="text-txt-high-contrast cursor-pointer truncate text-xs font-semibold sm:text-sm">{summary}</summary>
       <ul className="mt-2 grid grid-cols-1 gap-1 min-[420px]:grid-cols-2" aria-label={t('status.title')}>
         {visible.map(row => (
