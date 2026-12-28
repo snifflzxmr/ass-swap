@@ -2,6 +2,7 @@ import { ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useIsPrivateSend, usePrivateSwapAcknowledged, useSetPrivateSwapAcknowledged } from '@/store/private-swap-store'
+import { SiteAnchor } from '@/components/site-link'
 
 const externalLink = (href: string) => (chunks: ReactNode) => (
   <a className="underline" href={href} rel="noopener noreferrer" target="_blank">
@@ -25,9 +26,9 @@ export const SwapPrivateDisclaimer = ({ send }: { send?: boolean }) => {
         })}
       </p>
       <p>
-        <a className="underline" href="/guides">
+        <SiteAnchor className="underline" href="/guides">
           {t('guideLink')}
-        </a>
+        </SiteAnchor>
       </p>
       <label className="flex cursor-pointer items-center gap-3 pt-1">
         <Checkbox className="size-5" checked={acknowledged} onCheckedChange={checked => setAcknowledged(checked === true)} />

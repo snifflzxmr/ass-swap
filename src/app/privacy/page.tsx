@@ -3,8 +3,11 @@ import { PlainSiteHeader } from '@/components/plain-site-header'
 import { ScanGrades } from '@/components/footer/scan-grades'
 import { AppConfig } from '@/config'
 import { SECURITY_SCANS } from '@/lib/security-scans'
+import { requestSiteHref } from '@/lib/site-href'
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const ratings = await requestSiteHref('/guides/kyc-rip-ratings')
+  const guides = await requestSiteHref('/guides')
   return (
     <>
       <PlainSiteHeader />
@@ -52,7 +55,7 @@ export default function PrivacyPage() {
           ask about that order. kyc.rip and the exchange that fills the order see the order while it is open. XMR on the Private tab uses
           that same route. It is provided by those third-party exchanges. It is not a THORChain Monero swap, and it does not mean an XMR pool is open.
           ZANO on the Private tab uses that same route. It is not a THORChain swap. The{' '}
-          <a href="/guides/kyc-rip-ratings">A/A rating guide</a> and the <a href="/guides">other private-swap guides</a> describe that route. Native
+          <a href={ratings}>A/A rating guide</a> and the <a href={guides}>other private-swap guides</a> describe that route. Native
           THORChain Monero swaps are not live.
         </p>
 

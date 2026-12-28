@@ -49,7 +49,7 @@ export function StatusLookupForm() {
     if (network !== 'auto') params.set('network', network)
     if (network === 'private' && secret.trim()) params.set('secret', secret.trim())
     const query = params.size ? `?${params}` : ''
-    const path = `${siteHref(`/status/${encodeURIComponent(next)}`, host)}${query}`
+    const path = siteHref(`/status/${encodeURIComponent(next)}${query}`, host)
     const here = `${window.location.pathname}${window.location.search}`
     if (here === path) {
       router.refresh()

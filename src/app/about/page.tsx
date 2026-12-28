@@ -5,6 +5,7 @@ import { PlainSiteHeader } from '@/components/plain-site-header'
 import { AppConfig } from '@/config'
 import { NonceScript } from '@/components/nonce-script'
 import { jsonForInlineScript } from '@/lib/json-script'
+import { requestSiteHref } from '@/lib/site-href'
 
 export const metadata: Metadata = {
   title: 'About Leprechaun Swap',
@@ -29,7 +30,8 @@ const aboutJsonLd = {
   about: { '@id': `${AppConfig.baseUrl}/#webapplication` }
 }
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const developers = await requestSiteHref('/developers')
   return (
     <main lang="en" className="bg-body min-h-screen">
       <PlainSiteHeader />
@@ -59,7 +61,7 @@ export default function AboutPage() {
             </p>
             <ul className="mt-3 list-disc space-y-1 pl-5">
               <li>
-                <Link className="underline" href="/developers">
+                <Link className="underline" href={developers}>
                   Developer resources
                 </Link>
               </li>

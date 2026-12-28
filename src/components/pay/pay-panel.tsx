@@ -17,6 +17,8 @@ import {
   proofReady,
   type PayDraft
 } from '@/lib/pay/invoice'
+import { useSiteHost } from '@/components/site-host'
+import { siteHref } from '@/lib/site-hosts'
 
 function usdEstimate(amount: string, usd: number | null): string | null {
   if (!usd || !amount.trim()) return null
@@ -34,9 +36,16 @@ async function copyText(value: string): Promise<boolean> {
   }
 }
 
+function payPageUrl(host: ReturnType<typeof useSiteHost>, fragment: string): string {
+  const href = siteHref('/pay', host)
+  const base = href.startsWith('http://') || href.startsWith('https://') ? href : `${windowSafeOrigin()}${href}`
+  return fragment ? `${base}#${fragment}` : base
+}
+
 export function PayPanel() {
   const t = useTranslations('pay')
   const usd = useXmrUsd()
+  const host = useSiteHost()
   const [draft, setDraft] = useState<PayDraft>(emptyDraft)
   const [ready, setReady] = useState(false)
   const [qr, setQr] = useState('')
@@ -48,9 +57,8 @@ export function PayPanel() {
   const addressError = draft.address.trim() ? payAddressError(draft.address) : null
   const amountError = payAmountError(draft.amount)
   const uri = invoiceReady(draft) ? paymentUri(draft.address, draft.amount, draft.note) : ''
-  const share = invoiceReady(draft) ? `${windowSafeOrigin()}/pay#${encodePayFragment({ ...draft, txid: '', txKey: '' })}` : ''
-  const receipt =
-    result && proofReady(draft) ? `${windowSafeOrigin()}/pay#${encodePayFragment(draft)}` : ''
+  const share = invoiceReady(draft) ? payPageUrl(host, encodePayFragment({ ...draft, txid: '', txKey: '' })) : ''
+  const receipt = result && proofReady(draft) ? payPageUrl(host, encodePayFragment(draft)) : ''
   const estimate = usdEstimate(draft.amount, usd)
 
   useEffect(() => {
@@ -62,7 +70,7 @@ export function PayPanel() {
   useEffect(() => {
     if (!ready) return
     const fragment = encodePayFragment(draft)
-    const next = fragment ? `${window.location.pathname}#${fragment}` : window.location.pathname
+    const next = `${window.location.pathname}${window.location.search}${fragment ? `#${fragment}` : ''}`
     window.history.replaceState(null, '', next)
   }, [draft, ready])
 

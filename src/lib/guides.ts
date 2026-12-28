@@ -1,4 +1,5 @@
 import { AppConfig } from '@/config'
+import { canonicalUrl } from '@/lib/site-hosts'
 
 // Private-tab guides. XMR and ZANO on this site are third-party routes through
 // kyc.rip, limited to providers rated no-KYC and no-logs. They are not THORChain pools.
@@ -342,13 +343,15 @@ export function guidePath(page: GuidePage): string {
   return `/guides/${page.slug}`
 }
 
-export function guideMarkdown(page: GuidePage, baseUrl = AppConfig.baseUrl): string {
+export function guideMarkdown(page: GuidePage, _baseUrl = AppConfig.baseUrl): string {
   const related = page.related
     .map(slug => bySlug.get(slug))
     .filter((item): item is GuidePage => !!item)
-    .map(item => `- [${item.title}](${baseUrl}${guidePath(item)})`)
+    .map(item => `- [${item.title}](${canonicalUrl(guidePath(item))})`)
     .join('\n')
-  const actions = page.actions.map(action => `- [${action.label}](${action.href.startsWith('http') ? action.href : `${baseUrl}${action.href}`})`).join('\n')
+  const actions = page.actions
+    .map(action => `- [${action.label}](${action.href.startsWith('http') ? action.href : canonicalUrl(action.href)})`)
+    .join('\n')
   const sections = page.sections.map(section => `## ${section.heading}\n\n${section.paragraphs.join('\n\n')}`).join('\n\n')
   const faqs = page.faqs.map(faq => `### ${faq.question}\n\n${faq.answer}`).join('\n\n')
 
@@ -379,7 +382,7 @@ ${related}
 }
 
 export function guidesIndexMarkdown(baseUrl = AppConfig.baseUrl): string {
-  const lines = GUIDES.map(page => `- [${page.title}](${baseUrl}${guidePath(page)}) — ${page.blurb}`).join('\n')
+  const lines = GUIDES.map(page => `- [${page.title}](${canonicalUrl(guidePath(page))}) — ${page.blurb}`).join('\n')
   return `# Guides — Leprechaun Swap
 
 Private-tab guides for Monero and Zano, the kyc.rip A/A filter, and how this site differs from a custodial exchange.

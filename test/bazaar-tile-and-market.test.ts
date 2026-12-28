@@ -47,9 +47,9 @@ test('pages without the main header link to the Market', () => {
     assert.match(source, /PlainSiteHeader/, `${path} should use the plain site header`)
   }
   const header = read('src/components/plain-site-header.tsx')
-  assert.match(header, /href="\/"/)
+  assert.match(header, /requestSiteHref\('\/'\)/)
   assert.match(header, />\s*Swap\s*</)
-  assert.match(header, /href="\/bazaar"/)
+  assert.match(header, /requestSiteHref\('\/bazaar'\)/)
   assert.match(header, />\s*Market\s*</)
   const widget = read('src/app/widget/page.tsx')
   assert.equal(widget.includes('Market'), false)

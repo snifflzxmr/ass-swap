@@ -301,3 +301,45 @@ export function rewritePathFor(routingHost: string, pathname: string): string | 
   if (pathname === route.path || pathname.startsWith(`${route.path}/`) || pathname === `${route.path}.md`) return null
   return splitPath(internalPathFor(pathname, route)).pathname
 }
+
+// Name-based guesses such as /docs and /quickstart. These used to live in
+// next.config, which redirected /quickstart to /developers/quickstart before
+// the proxy could map that path back to /quickstart on the developers host.
+export const DEVELOPER_PATH_ALIASES: Record<string, string> = {
+  '/docs': '/developers',
+  '/api-docs': '/developers/api',
+  '/documentation': '/developers',
+  '/developer': '/developers',
+  '/sdk': '/developers/sdks',
+  '/sdks': '/developers/sdks',
+  '/quickstart': '/developers/quickstart'
+}
+
+export function developerAliasTarget(input: {
+  requestHost: string
+  routingHost: string
+  previewName: string | null
+  pathname: string
+  search: string
+}): string | null {
+  const internal = DEVELOPER_PATH_ALIASES[input.pathname]
+  if (!internal) return null
+  const route = subdomainRouteForPath(internal)
+  if (!route) return null
+
+  const previewDevelopers = input.previewName === route.name
+  const onDevelopersHost = input.routingHost === route.host
+  if (previewDevelopers || onDevelopersHost) {
+    const mapped = publicPathFor(internal, route)
+    const destPath = mapped === '/' ? '/' : mapped
+    if (input.pathname === destPath) return null
+    return destinationFor(route, destPath, input.search, input.previewName, previewDevelopers ? '' : route.host)
+  }
+
+  if (!isProductionSiteHost(input.routingHost) && !input.previewName) {
+    return `${internal}${input.search}`
+  }
+
+  const mapped = publicPathFor(internal, route)
+  return destinationFor(route, mapped === '/' ? '/' : mapped, input.search, input.previewName, input.routingHost)
+}

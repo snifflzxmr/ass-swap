@@ -9,7 +9,7 @@ import { markdownForPage, markdownForSuffixPath } from '@/lib/agent/markdown-pag
 import { MCP_ENDPOINT_ALIASES } from '@/lib/agent/mcp-tools'
 import { coreMcpServerCardResponse, redirectToCoreMcp } from '@/lib/agent/core-mcp'
 import { apexCanonicalUrl, isApexHost, isNip05Path, NIP05_HEADERS, nip05Document } from '@/lib/nostr-nip05'
-import { PREVIEW_SUBDOMAIN_PARAM, effectiveRoutingHost, onionPathFor, redirectTargetFor, rewritePathFor } from '@/lib/site-hosts'
+import { PREVIEW_SUBDOMAIN_PARAM, developerAliasTarget, effectiveRoutingHost, onionPathFor, redirectTargetFor, rewritePathFor } from '@/lib/site-hosts'
 
 function prefersMarkdown(req: NextRequest) {
   const accept = req.headers.get('accept')?.toLowerCase()
@@ -126,6 +126,17 @@ export async function proxy(req: NextRequest) {
     cookieHeader: req.headers.get('cookie')
   })
   const onionPath = onionPathFor(pathname, routing.routingHost)
+
+  const alias = developerAliasTarget({
+    requestHost: routing.requestHost,
+    routingHost: routing.routingHost,
+    previewName: routing.previewName,
+    pathname,
+    search: req.nextUrl.search
+  })
+  if (alias) {
+    return redirectPreserving(req, alias, nonce, onionPath)
+  }
 
   const redirected = redirectTargetFor({
     requestHost: routing.requestHost,

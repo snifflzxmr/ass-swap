@@ -17,6 +17,7 @@ import { SDK_PACKAGES } from '@/lib/agent/sdks'
 import { NonceScript } from '@/components/nonce-script'
 import { jsonForInlineScript } from '@/lib/json-script'
 import { canonicalUrl } from '@/lib/site-hosts'
+import { requestSiteHref } from '@/lib/site-href'
 
 export const metadata: Metadata = {
   title: 'Leprechaun Swap Developer Resources | Swap API Docs, MCP Server & Agent Tools',
@@ -84,7 +85,19 @@ function Code({ children }: { children: React.ReactNode }) {
   )
 }
 
-export default function DevelopersPage() {
+export default async function DevelopersPage() {
+  const href = {
+    markdown: await requestSiteHref('/developers.md'),
+    mcp: await requestSiteHref('/developers/mcp'),
+    sdks: await requestSiteHref('/developers/sdks'),
+    auth: await requestSiteHref('/developers/auth')
+  }
+  const topicHrefs = Object.fromEntries(await Promise.all(developerTopicLinks.map(async link => [link.path, await requestSiteHref(link.path)] as const)))
+  const discoveryHrefs = Object.fromEntries(
+    await Promise.all(
+      developerDiscoveryLinks.map(async link => [link.path, link.path.startsWith('http') ? link.path : await requestSiteHref(link.path)] as const)
+    )
+  )
   return (
     <main className="bg-body min-h-screen">
       <PlainSiteHeader />
@@ -95,8 +108,8 @@ export default function DevelopersPage() {
         <p className="text-txt-med-contrast mt-4 text-sm leading-relaxed">
           Developer resources for the swap interface — API docs, OpenAPI spec, auth docs, and MCP server — for Leprechaun Swap, the public
           web interface for native cross-chain swaps. Everything on this page is also available as markdown at{' '}
-          <a className="underline" href="/developers.md">
-            /developers.md
+          <a className="underline" href={href.markdown}>
+            {href.markdown}
           </a>
           .
         </p>
@@ -108,7 +121,7 @@ export default function DevelopersPage() {
           <ul className="list-disc space-y-1 pl-5">
             {developerTopicLinks.map(link => (
               <li key={link.path}>
-                <Link className="underline" href={link.path}>
+                <Link className="underline" href={topicHrefs[link.path]}>
                   {link.title}
                 </Link>{' '}
                 — {link.description}
@@ -165,8 +178,8 @@ export default function DevelopersPage() {
               server-card mirror
             </a>{' '}
             serves that live card. The full integration reference lives at{' '}
-            <Link className="underline" href="/developers/mcp">
-              /developers/mcp
+            <Link className="underline" href={href.mcp}>
+              {href.mcp}
             </Link>
             .
           </p>
@@ -205,8 +218,8 @@ export default function DevelopersPage() {
           </ul>
           <p>
             Full reference:{' '}
-            <Link className="underline" href="/developers/sdks">
-              /developers/sdks
+            <Link className="underline" href={href.sdks}>
+              {href.sdks}
             </Link>
             .
           </p>
@@ -261,8 +274,8 @@ export default function DevelopersPage() {
           </p>
           <p>
             See{' '}
-            <Link className="underline" href="/developers/auth">
-              /developers/auth
+            <Link className="underline" href={href.auth}>
+              {href.auth}
             </Link>{' '}
             and{' '}
             <a className="underline" href="/auth.md">
@@ -338,8 +351,8 @@ export default function DevelopersPage() {
           <ul className="list-disc space-y-1 pl-5">
             {developerDiscoveryLinks.map(link => (
               <li key={link.path}>
-                <a className="underline" href={link.path}>
-                  {link.path}
+                <a className="underline" href={discoveryHrefs[link.path]}>
+                  {discoveryHrefs[link.path]}
                 </a>{' '}
                 — {link.summary}
               </li>

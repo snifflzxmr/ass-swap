@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import { CopyText } from '@/components/monero/copy-text'
 import { moneroNodeLogo } from '@/lib/monero-node-logo'
+import { SiteAnchor } from '@/components/site-link'
 import {
   MONERO_FAIL_HOME,
   MONERO_NODE_LOGO_ALT,
@@ -124,7 +125,7 @@ export function NodePanel({ status, trademark }: { status: MoneroNodeStatus | nu
         <span aria-hidden="true"> · </span>
         <a href="/nojs/node">No-JavaScript version</a>
         <span aria-hidden="true"> · </span>
-        <a href="/node.md">Markdown</a>
+        <SiteAnchor href="/node.md">Markdown</SiteAnchor>
       </p>
       <p className="mt-3 text-sm leading-relaxed text-[var(--ink-muted)]">
         Native THORChain Monero swaps are not live. The launch tracker only reports the public steps toward them. XMR is available on the{' '}

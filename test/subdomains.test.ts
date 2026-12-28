@@ -5,6 +5,7 @@ import { SUBDOMAIN_ROUTES } from '../src/config.ts'
 import { proxy } from '../src/proxy.ts'
 import {
   canonicalUrl,
+  developerAliasTarget,
   previewOverrideAllowed,
   publicPathFor,
   redirectTargetFor,
@@ -98,6 +99,57 @@ test('site hrefs stay on the current host in preview and jump hosts in productio
   assert.equal(
     siteHref('/faq', { requestHost: 'market.leprechaunswap.io', routingHost: 'market.leprechaunswap.io', previewName: null }),
     'https://www.leprechaunswap.io/faq'
+  )
+})
+
+test('developer aliases do not loop with the developers host or preview override', async () => {
+  assert.equal(
+    developerAliasTarget({
+      requestHost: 'localhost',
+      routingHost: 'developers.leprechaunswap.io',
+      previewName: 'developers',
+      pathname: '/quickstart',
+      search: '?__subdomain=developers'
+    }),
+    null
+  )
+  assert.equal(rewritePathFor('developers.leprechaunswap.io', '/quickstart'), '/developers/quickstart')
+
+  const preview = await proxy(
+    request('https://leprechaun-swap-git-main.vercel.app/quickstart?__subdomain=developers', {
+      host: 'leprechaun-swap-git-main.vercel.app'
+    })
+  )
+  assert.equal(preview.headers.get('location'), null)
+
+  const docs = await proxy(
+    request('https://leprechaun-swap-git-main.vercel.app/docs?__subdomain=developers', {
+      host: 'leprechaun-swap-git-main.vercel.app'
+    })
+  )
+  assert.equal(docs.status, 308)
+  assert.match(docs.headers.get('location') ?? '', /\/\?__subdomain=developers/)
+
+  const local = await proxy(request('http://localhost:3000/docs'))
+  assert.equal(local.status, 308)
+  assert.equal(local.headers.get('location'), 'http://localhost:3000/developers')
+
+  const production = await proxy(request('https://developers.leprechaunswap.io/docs', { host: 'developers.leprechaunswap.io' }))
+  assert.equal(production.status, 308)
+  assert.equal(production.headers.get('location'), 'https://developers.leprechaunswap.io/')
+})
+
+test('status and pay hrefs keep preview query parameters', () => {
+  const preview = { requestHost: 'localhost', routingHost: 'status.leprechaunswap.io', previewName: 'status' }
+  assert.equal(siteHref('/status/ABC?network=maya', preview), '/ABC?network=maya&__subdomain=status')
+  assert.equal(
+    siteHref('/pay', { requestHost: 'pay.leprechaunswap.io', routingHost: 'pay.leprechaunswap.io', previewName: null }),
+    '/'
+  )
+  assert.equal(siteHref('/pay', { requestHost: 'localhost', routingHost: 'localhost', previewName: null }), '/pay')
+  assert.equal(
+    siteHref('/pay', { requestHost: 'localhost', routingHost: 'pay.leprechaunswap.io', previewName: 'pay' }),
+    '/?__subdomain=pay'
   )
 })
 

@@ -90,7 +90,7 @@ export function LiveTracker({ hash }: { hash?: string }) {
       {active && snap && !snap.found && <p className="text-txt-med-contrast text-sm">Not observed yet. The page keeps checking.</p>}
       {active && (
         <p className="text-sm">
-          <a className="text-green-contrast underline underline-offset-2" href={`/rescue#${encodeURIComponent(active)}`}>
+          <a className="text-green-contrast underline underline-offset-2" href={siteHref(`/rescue#${encodeURIComponent(active)}`, host)}>
             Diagnose a stuck swap
           </a>
         </p>

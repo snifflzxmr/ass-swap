@@ -18,6 +18,7 @@ import { ChainStatusStrip } from '@/components/swap/chain-status-strip'
 import { SwapCompare } from '@/components/swap/swap-compare'
 import { SwapHaltBanner } from '@/components/swap/swap-halt-banner'
 import { RoutedSwapPanel } from '@/components/swap/routed-swap-breakdown'
+import { SiteAnchor } from '@/components/site-link'
 import { RoutedSwapResume } from '@/components/swap/routed-swap-resume'
 import { SwapInputFrom } from '@/components/swap/swap-input-from'
 import { SwapInputTo } from '@/components/swap/swap-input-to'
@@ -230,9 +231,9 @@ export const Swap = () => {
           {isPrivateTab && (isZanoChain(assetFrom?.chain) || isZanoAssetId(assetFrom?.identifier) || isZanoChain(assetTo?.chain) || isZanoAssetId(assetTo?.identifier)) && (
             <p className="text-txt-label-small px-2 text-xs leading-relaxed">
               {t('private.zanoNote')}{' '}
-              <a className="underline underline-offset-2" href="/signals/zano">
+              <SiteAnchor className="underline underline-offset-2" href="/signals/zano">
                 {menu('signals')}
-              </a>
+              </SiteAnchor>
             </p>
           )}
           {isPrivateTab && <SwapPrivateDisclaimer />}

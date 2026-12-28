@@ -1,4 +1,8 @@
+'use client'
+
 import { SIGNAL_ASSET_IDS, signalAsset, type SignalAssetId } from '@/lib/signals/asset'
+import { useSiteHost } from '@/components/site-host'
+import { siteHref } from '@/lib/site-hosts'
 
 function label(id: SignalAssetId): string {
   if (id === 'base') return 'Base'
@@ -6,9 +10,10 @@ function label(id: SignalAssetId): string {
 }
 
 export function CoinPicker({ current }: { current: SignalAssetId | 'all' }) {
+  const host = useSiteHost()
   const items: { href: string; label: string; id: string }[] = [
-    { href: '/signals/all', label: 'All', id: 'all' },
-    ...SIGNAL_ASSET_IDS.map(id => ({ href: signalAsset(id).pagePath, label: label(id), id }))
+    { href: siteHref('/signals/all', host), label: 'All', id: 'all' },
+    ...SIGNAL_ASSET_IDS.map(id => ({ href: siteHref(signalAsset(id).pagePath, host), label: label(id), id }))
   ]
   return (
     <nav aria-label="Signal coin" className="mt-4 flex flex-wrap gap-2">

@@ -2,6 +2,7 @@ import Image from 'next/image'
 import { CopyText } from '@/components/monero/copy-text'
 import type { LaunchReport, MimirGate, StageMeter } from '@/lib/monero-launch'
 import { stageStateLabel } from '@/lib/monero-stamp'
+import { SiteAnchor } from '@/components/site-link'
 
 function meterPercent(meter: StageMeter): number {
   if (meter.max <= 0) return 0
@@ -238,7 +239,7 @@ export function LaunchTracker({
         <span aria-hidden="true"> · </span>
         <a href="/monero.md">Markdown</a>
         <span aria-hidden="true"> · </span>
-        <a href="/guides/private-xmr">Private swap guide</a>
+        <SiteAnchor href="/guides/private-xmr">Private swap guide</SiteAnchor>
       </p>
       <p className="xmr-trademark">{trademark}</p>
     </article>

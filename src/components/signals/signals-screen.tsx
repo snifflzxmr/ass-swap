@@ -15,6 +15,8 @@ import { signalFeedPaths } from '@/lib/signals/rss'
 import { cardOrigin, cardPath } from '@/lib/signals/card'
 import { safeShareStamp, sharePageUrl } from '@/lib/signals/share'
 import { publicAbsoluteUrl } from '@/lib/site-hosts'
+import { SiteAnchor } from '@/components/site-link'
+import { requestSiteHref } from '@/lib/site-href'
 
 type Search = { c?: string | string[]; asset?: string | string[] }
 
@@ -60,7 +62,7 @@ export async function signalMetadata(assetId: SignalAssetId, requested: string |
   }
 }
 
-function leadCopy(assetId: SignalAssetId): ReactNode {
+async function leadCopy(assetId: SignalAssetId): Promise<ReactNode> {
   const asset = signalAsset(assetId)
   const counted = hasHitRate(assetId)
   const confidence = counted
@@ -93,31 +95,31 @@ function leadCopy(assetId: SignalAssetId): ReactNode {
           No-JavaScript snapshot
         </a>
         <span className="text-txt-med-contrast"> · </span>
-        <a className="text-[var(--eyebrow)] underline underline-offset-2" href="/time-machine">
+        <SiteAnchor className="text-[var(--eyebrow)] underline underline-offset-2" href="/time-machine">
           Swap time machine
-        </a>
+        </SiteAnchor>
         <span className="text-txt-med-contrast"> · </span>
         <a className="text-[var(--eyebrow)] underline underline-offset-2" href="#tip">
           Buy me a Blunt
         </a>
         <span className="text-txt-med-contrast"> · </span>
-        <a className="text-[var(--eyebrow)] underline underline-offset-2" href={`${asset.pagePath}.md`}>
+        <SiteAnchor className="text-[var(--eyebrow)] underline underline-offset-2" href={`${asset.pagePath}.md`}>
           Markdown
-        </a>
+        </SiteAnchor>
         <span className="text-txt-med-contrast"> · </span>
-        <a className="text-[var(--eyebrow)] underline underline-offset-2" href={signalFeedPaths(assetId).rss}>
+        <SiteAnchor className="text-[var(--eyebrow)] underline underline-offset-2" href={signalFeedPaths(assetId).rss}>
           RSS
-        </a>
+        </SiteAnchor>
         <span className="text-txt-med-contrast"> · </span>
-        <a className="text-[var(--eyebrow)] underline underline-offset-2" href={signalFeedPaths(assetId).atom}>
+        <SiteAnchor className="text-[var(--eyebrow)] underline underline-offset-2" href={signalFeedPaths(assetId).atom}>
           Atom
-        </a>
+        </SiteAnchor>
         {asset.swapHref ? (
           <>
             <span className="text-txt-med-contrast"> · </span>
-            <a className="text-[var(--eyebrow)] underline underline-offset-2" href={asset.swapHref}>
+            <SiteAnchor className="text-[var(--eyebrow)] underline underline-offset-2" href={asset.swapHref}>
               {asset.swapLabel ?? 'Swap'}
-            </a>
+            </SiteAnchor>
           </>
         ) : null}
       </p>
@@ -125,13 +127,14 @@ function leadCopy(assetId: SignalAssetId): ReactNode {
   )
 }
 
-export function SignalsScreen({ asset }: { asset: SignalAssetId }) {
+export async function SignalsScreen({ asset }: { asset: SignalAssetId }) {
   const copy = signalAsset(asset)
+  const pageUrl = await requestSiteHref(copy.pagePath)
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
     name: copy.pageTitle,
-    url: `${AppConfig.baseUrl}${copy.pagePath}`,
+    url: pageUrl.startsWith('http') ? pageUrl : `${AppConfig.baseUrl}${copy.pagePath}`,
     description: copy.pageDescription,
     isPartOf: { '@id': `${AppConfig.baseUrl}/#website` }
   }
@@ -150,7 +153,7 @@ export function SignalsScreen({ asset }: { asset: SignalAssetId }) {
       <Header />
       <div className="mx-auto w-full max-w-5xl px-4 py-8 pb-28">
         <NonceScript type="application/ld+json" html={jsonForInlineScript(jsonLd)} />
-        <SignalsDashboard asset={asset} lead={leadCopy(asset)} />
+        <SignalsDashboard asset={asset} lead={await leadCopy(asset)} />
         <TipJar />
       </div>
       <Footer />

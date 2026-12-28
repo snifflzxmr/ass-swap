@@ -38,7 +38,7 @@ test('private guides stay accurate and discoverable', async () => {
   assert.match(index ?? '', /not THORChain swaps/)
   const article = guideMarkdown(GUIDES[0])
   assert.match(article, /kyc\.rip/)
-  assert.match(guidesIndexMarkdown(), /\/guides\/private-xmr/)
+  assert.match(guidesIndexMarkdown(), /guides\.leprechaunswap\.io\/private-xmr/)
   const twin = await markdownForPage('/guides/private-xmr')
   assert.match(twin ?? '', /Not a THORChain Monero swap|not a THORChain/)
 })

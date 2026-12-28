@@ -5,6 +5,7 @@ import { buildPageMetadata } from '@/lib/page-metadata'
 import { loadPoolBoard } from '@/lib/pools/load'
 import { formatRatio, formatRunePrice, formatUsd, parsePoolSort, parseSortDir, poolTotals, sortPoolRows, type PoolSort } from '@/lib/pools/stats'
 import { canonicalUrl } from '@/lib/site-hosts'
+import { requestSiteHref } from '@/lib/site-href'
 
 export const revalidate = 60
 
@@ -42,6 +43,16 @@ export default async function PoolsPage({ searchParams }: { searchParams: Promis
   const totals = poolTotals(rows)
   const paused = board.chains.filter(chain => chain.trading === 'paused' || chain.signing === 'paused')
   const xmr = rows.some(row => row.xmr)
+  const href = {
+    pool: await requestSiteHref('/pool'),
+    rescue: await requestSiteHref('/rescue'),
+    markdown: await requestSiteHref('/pools.md'),
+    status: await requestSiteHref('/status'),
+    privateXmr: await requestSiteHref('/sell-XMR-buy-BTC?private=true')
+  }
+  const sortHrefs = Object.fromEntries(
+    await Promise.all(COLUMNS.map(async column => [column.sort, await requestSiteHref(sortHref(column.sort, sort, dir))] as const))
+  ) as Record<PoolSort, string>
 
   return (
     <main className="bg-body min-h-screen">
@@ -51,7 +62,7 @@ export default async function PoolsPage({ searchParams }: { searchParams: Promis
         <h1 className="text-txt-high-contrast mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Pool stats</h1>
         <p className="text-txt-med-contrast mt-3 max-w-3xl text-sm leading-relaxed sm:text-base">
           Every pool the public endpoints returned, with depth in USD. This page does not add or withdraw liquidity. That form stays at{' '}
-          <a className="text-[var(--eyebrow)] underline underline-offset-2" href="/pool">
+          <a className="text-[var(--eyebrow)] underline underline-offset-2" href={href.pool}>
             /pool
           </a>
           .
@@ -61,7 +72,7 @@ export default async function PoolsPage({ searchParams }: { searchParams: Promis
             <strong>Chain pause.</strong>{' '}
             {paused.map(chain => `${chain.chain} ${chain.trading === 'paused' ? 'trading paused' : 'trading'} · ${chain.signing === 'paused' ? 'signing paused' : 'signing'}`).join('; ')}
             .{' '}
-            <a className="text-[var(--eyebrow)] underline underline-offset-2" href="/rescue">
+            <a className="text-[var(--eyebrow)] underline underline-offset-2" href={href.rescue}>
               Open rescue
             </a>{' '}
             if a swap is stuck.
@@ -72,7 +83,7 @@ export default async function PoolsPage({ searchParams }: { searchParams: Promis
         {xmr ? (
           <aside className="mt-4 rounded-2xl border border-[var(--gold-edge)] bg-[color-mix(in_oklab,var(--eyebrow)_10%,transparent)] px-4 py-3 text-sm leading-relaxed text-[var(--leah)]">
             <strong>XMR.</strong> THORChain published an XMR pool, so it is listed here. Leprechaun Swap does not swap XMR on THORChain.{' '}
-            <a href="/sell-XMR-buy-BTC?private=true">XMR · Private swaps</a> are a separate route through kyc.rip.
+            <a href={href.privateXmr}>XMR · Private swaps</a> are a separate route through kyc.rip.
           </aside>
         ) : null}
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
@@ -103,7 +114,7 @@ export default async function PoolsPage({ searchParams }: { searchParams: Promis
                 <tr>
                   {COLUMNS.map(column => (
                     <th key={column.sort} className={`px-4 py-3 font-medium ${column.numeric ? 'text-right' : ''}`} aria-sort={sort === column.sort ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
-                      <a className="underline underline-offset-2" href={sortHref(column.sort, sort, dir)}>
+                      <a className="underline underline-offset-2" href={sortHrefs[column.sort]}>
                         {column.label}
                         {sort === column.sort ? (dir === 'asc' ? ' ↑' : ' ↓') : ''}
                       </a>
@@ -160,11 +171,11 @@ export default async function PoolsPage({ searchParams }: { searchParams: Promis
             No-JavaScript snapshot
           </a>
           <span className="text-txt-med-contrast"> · </span>
-          <a className="text-[var(--eyebrow)] underline underline-offset-2" href="/pools.md">
+          <a className="text-[var(--eyebrow)] underline underline-offset-2" href={href.markdown}>
             Markdown
           </a>
           <span className="text-txt-med-contrast"> · </span>
-          <a className="text-[var(--eyebrow)] underline underline-offset-2" href="/status">
+          <a className="text-[var(--eyebrow)] underline underline-offset-2" href={href.status}>
             Network status
           </a>
         </p>

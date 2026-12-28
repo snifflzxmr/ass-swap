@@ -121,14 +121,10 @@ const nextConfig: NextConfig = {
         has: apexHost,
         destination: `https://${PRIMARY_HOST}/:path`,
         permanent: true
-      },
-      { source: '/docs', destination: '/developers', permanent: false },
-      { source: '/api-docs', destination: '/developers/api', permanent: false },
-      { source: '/documentation', destination: '/developers', permanent: false },
-      { source: '/developer', destination: '/developers', permanent: false },
-      { source: '/sdk', destination: '/developers/sdks', permanent: false },
-      { source: '/sdks', destination: '/developers/sdks', permanent: false },
-      { source: '/quickstart', destination: '/developers/quickstart', permanent: false }
+      }
+      // Developer aliases (/docs, /quickstart, …) are handled in src/proxy.ts
+      // so they land on the public developers-host path instead of looping
+      // through /developers/quickstart.
     ]
   },
   // Subdomain path mapping lives in src/proxy.ts so nested routes, preview

@@ -17,6 +17,7 @@ import {
   WARRANT_CANARY_NEXT_UPDATE_LABEL,
   WARRANT_CANARY_TITLE
 } from '@/lib/warrant-canary'
+import { requestSiteHref } from '@/lib/site-href'
 
 export const revalidate = 86_400
 
@@ -134,7 +135,7 @@ export default async function PrivacyProofPage() {
           </div>
         </dl>
         <p className="mt-6 text-sm">
-          <a href="/verify" className="text-txt-high-contrast underline underline-offset-2">
+          <a href={await requestSiteHref('/verify')} className="text-txt-high-contrast underline underline-offset-2">
             Verify this build
           </a>
         </p>

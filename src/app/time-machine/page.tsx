@@ -10,7 +10,8 @@ import { browsingOrigin } from '@/lib/onion'
 import { DISCLAIMER, safeTimeStamp, shareOrigin, timeSharePage, timeShareStamp } from '@/lib/time-machine/format'
 import { failureMessage, loadComparison } from '@/lib/time-machine/load'
 import { rawFromSearch } from '@/lib/time-machine/query'
-import { canonicalUrl } from '@/lib/site-hosts'
+import { canonicalUrl, publicAbsoluteUrl } from '@/lib/site-hosts'
+import { requestSiteHref } from '@/lib/site-href'
 
 const title = 'Swap time machine'
 const description = 'See what a past swap would be worth today against holding the original asset. Hypothetical, fees ignored, not financial advice.'
@@ -32,10 +33,10 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   let pageTitle = title
   let pageDescription = description
   let image = `${AppConfig.baseUrl}/og-image.png`
-  let url = `${origin}/time-machine`
+  let url = publicAbsoluteUrl('/time-machine', origin)
   if (raw) {
     const query = new URLSearchParams({ amount: raw.amount, from: raw.from, to: raw.to, date: raw.date }).toString()
-    image = `${origin}/time-machine/card?${query}`
+    image = publicAbsoluteUrl(`/time-machine/card?${query}`, origin)
     const loaded = await loadComparison(raw)
     if (loaded.ok) {
       pageTitle = `${loaded.from.ticker} to ${loaded.to.ticker} since ${loaded.result.date}`
@@ -51,7 +52,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
       url = timeSharePage(origin, query, stamp)
     } else {
       pageDescription = `${failureMessage(loaded.failure)} ${DISCLAIMER}`
-      url = requestedStamp ? timeSharePage(origin, query, requestedStamp) : `${origin}/time-machine?${query}`
+      url = requestedStamp ? timeSharePage(origin, query, requestedStamp) : publicAbsoluteUrl(`/time-machine?${query}`, origin)
     }
   }
   return {
@@ -106,11 +107,11 @@ export default async function TimeMachinePage({ searchParams }: { searchParams: 
             No-JavaScript version
           </a>
           <span className="text-txt-med-contrast"> · </span>
-          <a className="text-[var(--eyebrow)] underline underline-offset-2" href="/signals">
+          <a className="text-[var(--eyebrow)] underline underline-offset-2" href={await requestSiteHref('/signals')}>
             XMR signals
           </a>
           <span className="text-txt-med-contrast"> · </span>
-          <a className="text-[var(--eyebrow)] underline underline-offset-2" href="/time-machine.md">
+          <a className="text-[var(--eyebrow)] underline underline-offset-2" href={await requestSiteHref('/time-machine.md')}>
             Markdown
           </a>
         </p>
