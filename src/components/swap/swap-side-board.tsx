@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { AssetIcon } from '@/components/asset-icon'
@@ -42,7 +42,7 @@ async function readSpark(asset: string): Promise<MarketSpark> {
   const data = (await response.json()) as { ok?: boolean; hourly?: Candle[]; change24h?: number; high24h?: number; low24h?: number }
   if (!data.ok || !Array.isArray(data.hourly)) return { spark: [] }
   return {
-    spark: data.hourly.map(candle => candle.c).filter((value): value is number => typeof value === 'number' && Number.isFinite(value)).slice(-24),
+    spark: data.hourly.map(candle => candle.c).filter((value): value is number => typeof value === 'number' && Number.isFinite(value)).slice(-48),
     change24h: typeof data.change24h === 'number' ? data.change24h : undefined,
     high24h: typeof data.high24h === 'number' ? data.high24h : undefined,
     low24h: typeof data.low24h === 'number' ? data.low24h : undefined
@@ -65,23 +65,43 @@ function chainBits(t: (key: string) => string, row: ChainLive) {
     .join(' · ')
 }
 
-function Sparkline({ values }: { values: number[] }) {
-  if (values.length < 2) return null
-  const width = 72
-  const height = 28
+function chartPoints(values: number[], width: number, height: number) {
   const min = Math.min(...values)
   const max = Math.max(...values)
   const span = max - min || 1
-  const up = values[values.length - 1] >= values[0]
-  const points = values.map((value, index) => {
+  return values.map((value, index) => {
     const x = (index / (values.length - 1)) * width
-    const y = height - ((value - min) / span) * (height - 4) - 2
+    const y = height - ((value - min) / span) * (height - 8) - 4
     return `${x.toFixed(1)},${y.toFixed(1)}`
   })
+}
+
+function Sparkline({ values }: { values: number[] }) {
+  if (values.length < 2) return <span className="swap-side-spark-slot" />
+  const points = chartPoints(values.slice(-24), 72, 28)
+  const up = values[values.length - 1] >= values[0]
   return (
-    <svg className="swap-side-spark" viewBox={`0 0 ${width} ${height}`} data-dir={up ? 'up' : 'down'} aria-hidden="true">
+    <svg className="swap-side-spark" viewBox="0 0 72 28" data-dir={up ? 'up' : 'down'} aria-hidden="true">
       <polyline points={points.join(' ')} fill="none" />
     </svg>
+  )
+}
+
+function PriceChart({ ticker, values }: { ticker: string; values: number[] }) {
+  if (values.length < 2) return null
+  const width = 320
+  const height = 132
+  const points = chartPoints(values, width, height)
+  const up = values[values.length - 1] >= values[0]
+  const line = points.join(' ')
+  return (
+    <figure className="swap-side-chart" data-dir={up ? 'up' : 'down'}>
+      <figcaption>{ticker}</figcaption>
+      <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true">
+        <polygon points={`0,${height} ${line} ${width},${height}`} />
+        <polyline points={line} fill="none" />
+      </svg>
+    </figure>
   )
 }
 
@@ -132,12 +152,30 @@ export function SwapSideBoard({ notices = [] }: { notices?: string[] }) {
     enabled: desktop && !!toSpark && toSpark !== fromSpark,
     staleTime: 60_000
   })
+  const marketRef = useRef<HTMLElement>(null)
+  const [roomy, setRoomy] = useState(false)
+  useEffect(() => {
+    const panel = marketRef.current
+    if (!panel) return
+    const sync = () => {
+      const heading = panel.querySelector('h2')
+      const coins = panel.querySelector('.swap-side-coins')
+      const used = (heading?.getBoundingClientRect().height ?? 0) + (coins?.getBoundingClientRect().height ?? 0) + 36
+      setRoomy(panel.clientHeight - used >= 80)
+    }
+    sync()
+    const observer = new ResizeObserver(sync)
+    observer.observe(panel)
+    return () => observer.disconnect()
+  }, [desktop, recent.length, roomy])
+  const chartMarket = (fromSpark ? sparkFrom.data : undefined) ?? (toSpark ? sparkTo.data : undefined)
+  const chartTicker = fromSpark && sparkFrom.data?.spark.length ? assetFrom?.ticker : toSpark && sparkTo.data?.spark.length ? assetTo?.ticker : undefined
 
   return (
     <div className="swap-side-board">
       {notices.length > 0 && <p className="swap-side-notice">{notices.join(' ')}</p>}
 
-      <section className="swap-side-panel swap-side-market" aria-label={t('side.market')}>
+      <section ref={marketRef} className={roomy ? 'swap-side-panel swap-side-market is-roomy' : 'swap-side-panel swap-side-market'} aria-label={t('side.market')}>
         <h2>{t('side.market')}</h2>
         <ul className="swap-side-coins">
           {coins.map(asset => {
@@ -152,10 +190,7 @@ export function SwapSideBoard({ notices = [] }: { notices?: string[] }) {
               <li key={asset!.identifier} className={paused ? 'is-paused' : undefined}>
                 <AssetIcon asset={asset} className="swap-side-icon" />
                 <div className="swap-side-coin-copy">
-                  <div className="swap-side-coin-head">
-                    <strong>{asset!.ticker}</strong>
-                    <span>{rate ? toCurrencyFixed(rate.toCurrency('$', { trimTrailingZeros: false })) : '—'}</span>
-                  </div>
+                  <strong>{asset!.ticker}</strong>
                   {typeof change === 'number' && (
                     <p className={change < 0 ? 'is-down' : 'is-up'}>
                       {change > 0 ? '+' : ''}
@@ -172,11 +207,13 @@ export function SwapSideBoard({ notices = [] }: { notices?: string[] }) {
                   )}
                   {row && <p className="swap-side-chain">{chainBits(t, row)}</p>}
                 </div>
-                {market && market.spark.length > 1 && <Sparkline values={market.spark} />}
+                <span className="swap-side-price">{rate ? toCurrencyFixed(rate.toCurrency('$', { trimTrailingZeros: false })) : '—'}</span>
+                {!roomy && <Sparkline values={market?.spark ?? []} />}
               </li>
             )
           })}
         </ul>
+        {roomy && chartTicker && chartMarket && <PriceChart ticker={chartTicker} values={chartMarket.spark} />}
       </section>
 
       {recent.length > 0 && (

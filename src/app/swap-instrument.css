@@ -511,10 +511,66 @@ button.swap-cta:disabled,
 
 .swap-side-coins li {
   display: grid;
-  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  grid-template-columns: 2rem minmax(0, 1fr) 6.4rem 4.5rem;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.55rem;
   color: var(--txt-high-contrast);
+}
+
+.swap-side-market.is-roomy .swap-side-coins li {
+  grid-template-columns: 2rem minmax(0, 1fr) 6.4rem;
+}
+
+.swap-side-price {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.swap-side-spark-slot {
+  width: 4.5rem;
+  height: 1.75rem;
+}
+
+.swap-side-chart {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0.7rem 0 0;
+}
+
+.swap-side-chart figcaption {
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.swap-side-chart svg {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+
+.swap-side-chart polygon {
+  fill: color-mix(in oklab, var(--lp-gold-bright) 18%, transparent);
+}
+
+.swap-side-chart polyline {
+  stroke: var(--lp-gold-bright);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.swap-side-chart[data-dir='down'] polygon {
+  fill: color-mix(in oklab, #e7a0a0 16%, transparent);
+}
+
+.swap-side-chart[data-dir='down'] polyline {
+  stroke: #e7a0a0;
 }
 
 .swap-side-icon {
@@ -566,8 +622,6 @@ button.swap-cta:disabled,
   stroke: #e7a0a0;
 }
 
-.swap-side-coin-head,
-.swap-side-chains li,
 .swap-side-history li {
   display: flex;
   align-items: baseline;
@@ -605,7 +659,6 @@ button.swap-cta:disabled,
   text-underline-offset: 2px;
 }
 
-.swap-side-coin-head span,
 .swap-side-history strong {
   font-variant-numeric: tabular-nums;
   font-weight: 700;
@@ -760,7 +813,9 @@ button.swap-cta:disabled,
     grid-column: 2;
     grid-row: 2;
     gap: 0.55rem;
-    height: 100%;
+    height: 0;
+    min-height: 100%;
+    overflow: hidden;
     padding: 0;
   }
 
@@ -778,6 +833,7 @@ button.swap-cta:disabled,
     flex-direction: column;
     gap: 0.55rem;
     min-height: 0;
+    overflow: hidden;
   }
 
   .home .swap-side-market {
@@ -785,22 +841,12 @@ button.swap-cta:disabled,
     flex: 1;
     flex-direction: column;
     min-height: 0;
+    overflow: hidden;
     padding: 0.7rem 0.8rem 0.75rem;
   }
 
   .home .swap-side-market .swap-side-coins {
-    flex: 1;
-    justify-content: center;
-    gap: 0.85rem;
-  }
-
-  .home .swap-routes.is-empty {
-    padding-top: 0.55rem;
-    padding-bottom: 0.55rem;
-  }
-
-  .home .swap-routes.is-empty .swap-routes-head {
-    margin-bottom: 0;
+    gap: 0.7rem;
   }
 
   .home .swap-window-col .swap-quote-error,

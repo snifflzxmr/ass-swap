@@ -25,7 +25,8 @@ export function SwapDetails({ placeholder = false, reason, rescue = false }: { p
   const assetTo = useAssetTo()
   const slippage = useSlippage()
   const { valueFrom } = useSwap()
-  const { quote, isLoading, error } = useQuote()
+  const { quote, isLoading, error, stealth, setStealth } = useQuote()
+  const privacy = useTranslations('privacy')
   // A send's "1 BTC = 0.98 BTC" reads as a loss, not a rate; Recipient Gets already shows the payout.
   const t = useTranslations('swap')
   const isPrivateSend = useIsPrivateSend()
@@ -51,6 +52,19 @@ export function SwapDetails({ placeholder = false, reason, rescue = false }: { p
             <span className="swap-quote-leg">{assetFrom?.ticker ?? '—'}</span>
             {!isPrivateSend && <span className="swap-quote-arrow" aria-hidden="true" />}
             {!isPrivateSend && <span className="swap-quote-leg">{assetTo?.ticker ?? '—'}</span>}
+            <button
+              type="button"
+              role="switch"
+              aria-checked={stealth}
+              title={privacy('stealthHint')}
+              className={cn(
+                'swap-stealth ms-auto rounded-full border px-3 py-1 text-xs font-semibold',
+                stealth ? 'bg-green-default text-txt-green-default border-transparent' : 'border-[var(--surface-border)] text-txt-high-contrast'
+              )}
+              onClick={() => setStealth(!stealth)}
+            >
+              {privacy('stealth')}
+            </button>
           </div>
           <p className="swap-quote-status">{status}</p>
           {rescue && (
