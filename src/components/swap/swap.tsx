@@ -11,6 +11,7 @@ import { SwapAddressFrom } from '@/components/swap/swap-address-from'
 import { SwapButton } from '@/components/swap/swap-button'
 import { SwapDetails } from '@/components/swap/swap-details'
 import { SwapRoutes } from '@/components/swap/swap-routes'
+import { SwapSideBoard } from '@/components/swap/swap-side-board'
 import { ClearnetTip } from '@/components/clearnet-tip'
 import { NoJsHint } from '@/components/swap/no-js-hint'
 import { SwapError } from '@/components/swap/swap-error'
@@ -44,6 +45,7 @@ import { pickDefaultPair } from '@/lib/chain-status'
 import { coinGlow } from '@/lib/coin-glow'
 import { urlBuyAsset, urlNamesPair, useUrlParams } from '@/hooks/use-url-params'
 import { useSelectedAccount } from '@/hooks/use-wallets'
+import { translateError } from '@/lib/errors'
 import { resolvePriceImpact } from '@/lib/swap-helpers'
 import { XMR_DEPOSITS_PAUSED } from '@/lib/xmr-deposit'
 import { isXmrAssetId, isXmrChain } from '@/lib/xmr'
@@ -181,6 +183,30 @@ export const Swap = () => {
     return resolvePriceImpact(quote, rateFrom, rateTo)
   }, [quote, rateFrom, rateTo])
 
+  const sideReason = (() => {
+    if (!assetFrom || !assetTo || quoteLoading || routedLoading) return t('button.quoting')
+    if (valueFrom.eqValue(0)) return t('button.enterAmount')
+    if (isPrivateTab && quoteError) {
+      return translateError(quoteError instanceof Error ? quoteError.message : 'No no-KYC, no-log route is available for this pair.')
+    }
+    if (!isPrivateTab && routedError) return translateError(routedError)
+    if (!isPrivateTab && isHalted) {
+      if (haltDetails.length) {
+        return haltDetails
+          .map(detail => {
+            const names = detail.networks.map(network => (network === 'thor' ? t('status.thor') : t('status.maya')))
+            const network = names.length === 2 ? t('status.and', { a: names[0], b: names[1] }) : (names[0] ?? '')
+            return t('halted.pausedOn', { chain: detail.chain, network })
+          })
+          .join(' ')
+      }
+      return haltedChains.length ? t('halted.descriptionChains', { chains: haltedChains.join(', ') }) : t('halted.description')
+    }
+    if (!isPrivateTab && !quote && quoteError) return translateError(quoteError instanceof Error ? quoteError.message : t('error.quoteFailed'))
+    if (!quote) return t('button.noValidQuotes')
+    return undefined
+  })()
+
   return (
     <div className="swap-shell flex flex-col items-center justify-center px-3 pt-2 pb-5 sm:px-4 sm:pt-4 sm:pb-6">
       <div className="swap-window-col w-full max-w-[640px]">
@@ -289,7 +315,7 @@ export const Swap = () => {
           </div>
         )}
         {!isPrivateTab && !isHalted && haltedNotices.length > 0 && !routedQuote && (
-          <p className="text-txt-label-small px-4 pt-2 text-xs leading-relaxed">{haltedNotices.join(' ')}</p>
+          <p className="swap-halt-note text-txt-label-small px-4 pt-2 text-xs leading-relaxed">{haltedNotices.join(' ')}</p>
         )}
 
         {memolessError && (
@@ -298,12 +324,12 @@ export const Swap = () => {
           </div>
         )}
         {isPrivateTab && !quoteLoading && quoteError && (
-          <div className="px-4 pt-2">
+          <div className="swap-quote-error px-4 pt-2">
             <SwapError error={quoteError instanceof Error ? quoteError : new Error('No no-KYC, no-log route is available for this pair.')} />
           </div>
         )}
         {!isPrivateTab && !quoteLoading && !routedLoading && !routedQuote && (routedError || (!isHalted && quoteError)) && (
-          <div className="px-4 pt-2">
+          <div className="swap-quote-error px-4 pt-2">
             <SwapError error={new Error(routedError || (quoteError instanceof Error ? quoteError.message : t('error.quoteFailed')))} />
           </div>
         )}
@@ -311,13 +337,23 @@ export const Swap = () => {
       <aside className="swap-side">
         {!routedQuote && (
           <div className="swap-side-quote">
-            <SwapDetails placeholder />
+            <SwapDetails
+              placeholder
+              reason={sideReason}
+              rescue={
+                !!sideReason &&
+                sideReason !== t('button.quoting') &&
+                sideReason !== t('button.enterAmount') &&
+                ((isPrivateTab && !!quoteError) || (!isPrivateTab && !!(routedError || (!isHalted && quoteError))))
+              }
+            />
           </div>
         )}
         {!isPrivateTab && !routedQuote && <SwapCompare />}
         {!routedQuote && <SwapRoutes />}
         {!isPrivateTab && <RoutedSwapResume />}
         {!isPrivateTab && <RoutedSwapPanel />}
+        <SwapSideBoard notices={!isPrivateTab && !isHalted && !routedQuote ? haltedNotices : []} />
         <ClearnetTip />
       </aside>
     </div>

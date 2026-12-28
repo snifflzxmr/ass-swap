@@ -306,7 +306,13 @@ export function isMinAmountError(message: string): boolean {
 export function formatRoutedAmount(amount: string, digits = 6): string {
   const value = Number(amount)
   if (!Number.isFinite(value)) return amount
-  const text = value.toFixed(digits).replace(/\.?0+$/, '')
+  let places = digits
+  let text = value.toFixed(places).replace(/\.?0+$/, '')
+  // A positive minimum must not round away to 0. BTC amounts under 0.00005 did that at 4 places.
+  while (value > 0 && text === '0' && places < 8) {
+    places += 1
+    text = value.toFixed(places).replace(/\.?0+$/, '')
+  }
   return text || '0'
 }
 
@@ -582,21 +588,28 @@ async function quotePrivatePath(
       amount = hop.expectedBuyAmount
     } catch (error) {
       const message = hopErrorMessage(error)
-      const privateMin = parsePrivateMin(message) || (usePrivate ? hops[hops.length - 1]?.recommendedMinAmountIn : undefined)
-      if (privateMin || isMinAmountError(message) || message.toLowerCase().includes('below the minimum') || message.toLowerCase().includes('amount is below')) {
+      const parsedMin = parsePrivateMin(message) || parseRecommendedMin(message, sellAsset)
+      const priorMin = usePrivate ? hops[hops.length - 1]?.recommendedMinAmountIn : undefined
+      // A previous hop's minimum is only relevant when this hop's sell amount is actually below it.
+      // A missing private route is not a minimum, even if the earlier hop published one.
+      const amountBelowPrior = !!priorMin && compareAmounts(amount, priorMin) < 0
+      if (parsedMin || amountBelowPrior || isMinAmountError(message) || message.toLowerCase().includes('below the minimum') || message.toLowerCase().includes('amount is below')) {
         const ticker = tickerOf(input.sellAsset, input.sellTicker)
-        const hopMin = privateMin || parseRecommendedMin(message, sellAsset)
+        const hopMin = parsedMin || (amountBelowPrior ? priorMin : undefined)
         const needed = i === 0 ? hopMin : hops[0] && hopMin ? scaleAmount(input.sellAmount, hops[0].expectedBuyAmount, hopMin) : undefined
         const hopMinTicker = tickerOf(sellAsset)
-        return {
-          failure: {
-            ok: false,
-            hop: i === 0 ? 1 : 2,
-            minimumAmount: needed,
-            minimumTicker: ticker,
-            error: needed
-              ? `This routed swap needs at least ${needed} ${ticker} so the Private hop clears its minimum${hopMin ? ` of ${hopMin} ${hopMinTicker}` : ''}.`
-              : `This routed swap needs a larger ${ticker} amount so the Private hop clears its minimum.`
+        const alreadyEnough = !!needed && compareAmounts(input.sellAmount, needed) >= 0
+        if (!alreadyEnough) {
+          return {
+            failure: {
+              ok: false,
+              hop: i === 0 ? 1 : 2,
+              minimumAmount: needed,
+              minimumTicker: ticker,
+              error: needed
+                ? `This routed swap needs at least ${needed} ${ticker} so the Private hop clears its minimum${hopMin ? ` of ${hopMin} ${hopMinTicker}` : ''}.`
+                : `This routed swap needs a larger ${ticker} amount so the Private hop clears its minimum.`
+            }
           }
         }
       }

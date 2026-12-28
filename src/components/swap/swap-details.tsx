@@ -9,6 +9,7 @@ import { isZanoAssetId, isZanoChain, showZanoAmount } from '@/lib/zano'
 import { groupedAmount } from '@/components/swap/swap-coin-seal'
 import { formatExpiration, providerLabel } from '@/lib/swap-helpers'
 import { cn } from '@/lib/utils'
+import { SiteAnchor } from '@/components/site-link'
 import { useIsPrivateSend } from '@/store/limit-swap-store'
 import { ProviderName } from '@tcswap/helpers'
 
@@ -19,7 +20,7 @@ function venueName(provider: string | undefined, exchange: string | undefined, p
   return providerLabel(provider as ProviderName)
 }
 
-export function SwapDetails({ placeholder = false }: { placeholder?: boolean }) {
+export function SwapDetails({ placeholder = false, reason, rescue = false }: { placeholder?: boolean; reason?: string; rescue?: boolean }) {
   const assetFrom = useAssetFrom()
   const assetTo = useAssetTo()
   const slippage = useSlippage()
@@ -34,13 +35,15 @@ export function SwapDetails({ placeholder = false }: { placeholder?: boolean }) 
 
   if (!quote) {
     if (!placeholder) return null
-    const status = !assetFrom || !assetTo || isLoading
-      ? t('button.quoting')
-      : valueFrom.eqValue(0)
-        ? t('button.enterAmount')
-        : error instanceof Error
-          ? error.message
-          : t('button.noValidQuotes')
+    const status =
+      reason ??
+      (!assetFrom || !assetTo || isLoading
+        ? t('button.quoting')
+        : valueFrom.eqValue(0)
+          ? t('button.enterAmount')
+          : error instanceof Error
+            ? error.message
+            : t('button.noValidQuotes'))
     return (
       <div className="swap-quote-strip">
         <div className="swap-quote-plaque text-txt-high-contrast">
@@ -50,6 +53,11 @@ export function SwapDetails({ placeholder = false }: { placeholder?: boolean }) 
             {!isPrivateSend && <span className="swap-quote-leg">{assetTo?.ticker ?? '—'}</span>}
           </div>
           <p className="swap-quote-status">{status}</p>
+          {rescue && (
+            <SiteAnchor href="/rescue" className="swap-quote-rescue">
+              {t('error.rescueLink')}
+            </SiteAnchor>
+          )}
         </div>
       </div>
     )

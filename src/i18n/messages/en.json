@@ -444,6 +444,20 @@
       "floating": "Floating rate",
       "privateVenue": "Private exchange"
     },
+    "side": {
+      "market": "Market",
+      "price": "Price",
+      "depth": "Depth",
+      "volume": "24h volume",
+      "unavailable": "No pool figures for this coin.",
+      "recent": "Recent swaps",
+      "emptyHistory": "No swaps saved in this browser yet.",
+      "historyOff": "Swap history is turned off in this browser.",
+      "queue": "Swap queue {count}",
+      "outbound": "Outbound queue {count}",
+      "loading": "Loading",
+      "noChain": "Not listed"
+    },
     "streaming": {
       "label": "Stream this swap",
       "hint": "Splits a large swap into smaller trades so the price moves less.",

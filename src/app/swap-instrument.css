@@ -472,6 +472,89 @@ button.swap-cta:disabled,
   padding: 0.75rem 0.45rem 0;
 }
 
+.swap-side-board {
+  display: none;
+}
+
+.swap-side-panel {
+  border-radius: 0.95rem;
+  border: 1px solid color-mix(in oklab, var(--gold-edge) 28%, transparent);
+  background: color-mix(in oklab, black 18%, transparent);
+  padding: 0.75rem 0.85rem;
+}
+
+.swap-side-panel h2 {
+  margin: 0 0 0.55rem;
+  color: var(--txt-high-contrast);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.swap-side-panel p,
+.swap-side-chains span,
+.swap-side-history span,
+.swap-side-queue {
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.swap-side-coins,
+.swap-side-chains,
+.swap-side-history {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.swap-side-coin-head,
+.swap-side-chains li,
+.swap-side-history li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--txt-high-contrast);
+}
+
+.swap-side-chains li {
+  align-items: flex-start;
+}
+
+.swap-side-chains span {
+  text-align: right;
+}
+
+.swap-side-chains li.is-paused,
+.swap-side-chains li.is-paused span {
+  color: var(--jacob, #e0b15a);
+}
+
+.swap-side-notice {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.swap-quote-rescue {
+  display: inline-block;
+  margin-top: 0.35rem;
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.swap-side-coin-head span,
+.swap-side-history strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
 .swap-quote-route,
 .swap-quote-rate,
 .swap-routes-head h2,
@@ -620,14 +703,32 @@ button.swap-cta:disabled,
   .home .swap-side {
     grid-column: 2;
     grid-row: 2;
+    gap: 0.55rem;
     padding: 0;
   }
 
   .home .swap-side .swap-quote-strip,
-  .home .swap-side .swap-routes {
+  .home .swap-side .swap-routes,
+  .home .swap-side-panel {
     background:
       linear-gradient(180deg, color-mix(in oklab, white 8%, transparent), transparent 46%),
       color-mix(in oklab, var(--surface-top) 82%, black);
+  }
+
+  .home .swap-side-board {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .home .swap-side-panel {
+    padding: 0.58rem 0.75rem;
+  }
+
+  .home .swap-window-col .swap-quote-error,
+  .home .swap-window-col .swap-halt,
+  .home .swap-window-col .swap-halt-note {
+    display: none;
   }
 
   .home .swap-window-route {
@@ -662,6 +763,7 @@ button.swap-cta:disabled,
   .home .hero,
   .home .swap-tagline,
   .home .swap-side-quote,
+  .home .swap-side-board,
   .swap-routes.is-empty {
     display: none;
   }
