@@ -9,10 +9,12 @@ import {
   mapCurrency,
   mapPrivateStatus,
   pairFromIdentifier,
+  KYCRIP_REFERRAL_CODE,
   partnerKeyHeader,
   presentPrivateOrder,
   privateDepositDetected
 } from '../src/lib/kyc-rip-map.ts'
+import { readFileSync } from 'node:fs'
 
 test('estimates always ask for no-KYC and no-logs', () => {
   const query = new URLSearchParams(estimateQuery({ from: 'btc', to: 'eth', fromNet: 'Mainnet', toNet: 'Mainnet', amount: '0.1', pin: 'FromQuote' }))
@@ -249,6 +251,18 @@ test('an unknown status or a failed status fetch does not hide the deposit step'
   // depositSeen must be boolean true. A string or a missing flag leaves the QR up.
   assert.equal(depositStepAfterPoll({ ok: true, body: { status: 'pending', depositSeen: 'true', hash: SOL_SIG } }), 'visible')
   assert.equal(depositStepAfterPoll({ ok: true, body: { status: 'not_started', depositSeen: false, hash: '1.25', depositMemo: '9' } }), 'visible')
+})
+
+test('private order creation attributes the swap to referral code TDPE2F', () => {
+  assert.equal(KYCRIP_REFERRAL_CODE, 'TDPE2F')
+  const create = readFileSync(new URL('../src/lib/kyc-rip.ts', import.meta.url), 'utf8')
+  assert.match(create, /\/v2\/exchange\/create/)
+  assert.match(create, /ref: KYCRIP_REFERRAL_CODE/)
+  const orderRoute = readFileSync(new URL('../src/app/api/private/order/route.ts', import.meta.url), 'utf8')
+  assert.match(orderRoute, /createPrivateOrder/)
+  const routed = readFileSync(new URL('../src/components/swap/routed-swap-dialog.tsx', import.meta.url), 'utf8')
+  assert.match(routed, /\/api\/private\/order/)
+  assert.equal(create.includes('/v2/exchange/bridge/create') && !create.includes('ref: KYCRIP_REFERRAL_CODE'), false)
 })
 
 test('the partner key header is sent only when the server env var is set', () => {

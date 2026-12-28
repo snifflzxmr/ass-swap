@@ -1,3 +1,4 @@
+import { create } from 'qrcode'
 import { parseAddressUri } from '@/lib/address-uri'
 import { moneroPaymentUri } from '@/lib/xmr-deposit'
 import { zanoPaymentUri } from '@/lib/zano-deposit'
@@ -107,6 +108,30 @@ export function depositQrText(address: string, mode: DepositQrMode, paymentUri?:
   return depositQrPayload(address)
 }
 
+// Built from the module grid so a privacy browser that blocks canvas readback
+// cannot blank or scramble the deposit QR. The canvas PNG exporter draws the
+// modules and then reads the bitmap back, which those browsers poison.
+export function qrSvg(text: string): string {
+  const symbol = create(text, { errorCorrectionLevel: 'M' })
+  const count = symbol.modules.size
+  const margin = 1
+  const dim = count + margin * 2
+  const cells: string[] = []
+  for (let row = 0; row < count; row++) {
+    for (let col = 0; col < count; col++) {
+      if (!symbol.modules.get(row, col)) continue
+      cells.push(`<rect x="${col + margin}" y="${row + margin}" width="1" height="1"/>`)
+    }
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}" shape-rendering="crispEdges"><rect width="${dim}" height="${dim}" fill="#ffffff"/><g fill="#06110d">${cells.join('')}</g></svg>`
+}
+
+export function qrSvgDataUrl(text: string): string {
+  const payload = text.trim()
+  if (!payload) throw new Error('QR payload is missing.')
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qrSvg(payload))}`
+}
+
 export async function depositQrDataUrl(address: string): Promise<string> {
   return encodeDepositQr(depositQrPayload(address))
 }
@@ -114,8 +139,7 @@ export async function depositQrDataUrl(address: string): Promise<string> {
 export async function encodeDepositQr(payload: string): Promise<string> {
   const text = payload.trim()
   if (!text) throw new Error('Deposit address is missing.')
-  const { toDataURL } = await import('qrcode')
-  return toDataURL(text, { margin: 1, errorCorrectionLevel: 'M', width: 280 })
+  return qrSvgDataUrl(text)
 }
 
 function addressFromPaymentUri(text: string): string {

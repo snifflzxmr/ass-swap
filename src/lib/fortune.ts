@@ -1,7 +1,7 @@
 // Fortune cards are drawn in the browser. The input is amounts and chain names
 // only — there is no field for an address or a transaction id.
 
-import { drawGoldCannabisLeaf, drawGoldLeafField, drawMoneroMark, drawTorOnion } from './fortune-art.ts'
+import { drawGoldCannabisLeaf, drawGoldLeafField, drawGoldLeafImage, drawMoneroMark, drawTorOnion } from './fortune-art.ts'
 
 export const FORTUNE_CARD_THEMES = ['cannabis', 'tor', 'monero'] as const
 export type FortuneThemeName = (typeof FORTUNE_CARD_THEMES)[number]
@@ -32,6 +32,7 @@ export type FortuneCardInput = {
   theme: FortuneThemeName
   emblem?: CanvasImageSource | null
   logo?: CanvasImageSource | null
+  leaf?: CanvasImageSource | null
   font?: string
   displayFont?: string
 }
@@ -163,6 +164,7 @@ function drawLogo(ctx: CanvasRenderingContext2D, logo: CanvasImageSource, cx: nu
 function drawEmblem(ctx: CanvasRenderingContext2D, input: FortuneCardInput, cx: number, cy: number, size: number, compact = false) {
   if (input.theme === 'cannabis') {
     if (input.emblem) ctx.drawImage(input.emblem, cx - size / 2, cy - size / 2, size, size)
+    else if (input.leaf) drawGoldLeafImage(ctx, input.leaf, cx, cy, size * 0.78)
     else drawGoldCannabisLeaf(ctx, cx, cy, size * 0.78)
     return
   }
@@ -180,6 +182,8 @@ export function paintFortuneCard(canvas: HTMLCanvasElement, input: FortuneCardIn
   canvas.height = height * FORTUNE_DPR
   const ctx = canvas.getContext('2d')
   if (!ctx) return
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.clearRect(0, 0, canvas.width, canvas.height)
   ctx.setTransform(FORTUNE_DPR, 0, 0, FORTUNE_DPR, 0, 0)
 
   const palette = PALETTES[input.theme]
@@ -204,7 +208,7 @@ export function paintFortuneCard(canvas: HTMLCanvasElement, input: FortuneCardIn
   ctx.fillStyle = glow2
   ctx.fillRect(0, 0, width, height)
 
-  drawGoldLeafField(ctx, width, height, input.theme)
+  drawGoldLeafField(ctx, width, height, input.theme, input.leaf)
 
   const veilRgb = input.theme === 'tor' ? '16, 8, 22' : input.theme === 'monero' ? '18, 18, 18' : '4, 12, 8'
   const veil = ctx.createRadialGradient(width / 2, 560, 70, width / 2, 620, 430)

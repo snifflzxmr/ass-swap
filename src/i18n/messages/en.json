@@ -249,6 +249,8 @@
       "sendDescriptionPrivateZano": "Send <b>{amount} {ticker}</b> to the address below. Include any payment id shown with it. This deposit goes to a third-party exchange via kyc.rip, not to a THORChain vault.",
       "zanoPrivateNote": "ZANO on this tab is provided by a third-party exchange that kyc.rip rates no-KYC and no-logs. It is not a THORChain swap. If a payment id is shown, the deposit needs it.",
       "qrCodeAlt": "QR Code",
+      "qrLoading": "Drawing the deposit QR…",
+      "qrFailed": "The deposit QR could not be drawn. Copy the address above.",
       "qrModeAddress": "Address only",
       "qrModeAmount": "Address + amount",
       "qrModeHint": "Switch to Address + amount if your wallet supports payment URIs; use Address only for THORWallet.",

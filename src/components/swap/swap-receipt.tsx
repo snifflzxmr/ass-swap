@@ -23,7 +23,7 @@ export function SwapReceipt({ amount, from, to, minutes }: { amount: string; fro
     const canvas = canvasRef.current
     if (!canvas) return
     let cancel = false
-    const paint = (mascot: HTMLCanvasElement | null) => {
+    const paint = (mascot: CanvasImageSource | null) => {
       if (cancel) return
       const ctx = canvas.getContext('2d')
       if (!ctx) return
