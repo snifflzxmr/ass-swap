@@ -33,22 +33,22 @@ export const SwapInputFrom = () => {
       className="swap-field swap-field-from bg-swap-bloc rounded-15 border p-3.5 sm:p-5"
       style={{ '--coin-glow': coinGlow(assetFrom?.ticker, assetFrom?.chain) } as CSSProperties}
     >
-      <div className="swap-field-row flex items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <label htmlFor="swap-sell-amount" className="swap-kicker text-txt-label-small mb-2 block text-xs font-semibold tracking-wide uppercase">
+      <div className="swap-field-row">
+        <div className="swap-kicker-row">
+          <label htmlFor="swap-sell-amount" className="swap-kicker text-txt-label-small text-xs font-semibold tracking-wide uppercase">
             {sellLabel}
           </label>
-          <DecimalInput
-            id="swap-sell-amount"
-            className={cn('swap-amount text-txt-high-contrast w-full bg-transparent outline-none', amountScale(amountFrom))}
-            amount={amountFrom}
-            decimalScale={tokenIsZano(assetFrom ?? {}) ? ZANO_DECIMALS : undefined}
-            onAmountChange={e => setAmountFrom(e)}
-            autoComplete="off"
-          />
-          <div className="swap-fiat text-txt-label-small text-sm font-medium">
-            {fiatValueFrom ? toCurrencyFixed(fiatValueFrom.toCurrency('$', { trimTrailingZeros: false })) : '\u00a0'}
-          </div>
+        </div>
+        <DecimalInput
+          id="swap-sell-amount"
+          className={cn('swap-amount text-txt-high-contrast w-full bg-transparent outline-none', amountScale(amountFrom))}
+          amount={amountFrom}
+          decimalScale={tokenIsZano(assetFrom ?? {}) ? ZANO_DECIMALS : undefined}
+          onAmountChange={e => setAmountFrom(e)}
+          autoComplete="off"
+        />
+        <div className="swap-fiat text-txt-label-small text-sm font-medium">
+          {fiatValueFrom ? toCurrencyFixed(fiatValueFrom.toCurrency('$', { trimTrailingZeros: false })) : '\u00a0'}
         </div>
       </div>
 

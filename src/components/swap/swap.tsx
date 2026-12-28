@@ -20,8 +20,6 @@ import { SwapHaltBanner } from '@/components/swap/swap-halt-banner'
 import { RoutedSwapPanel } from '@/components/swap/routed-swap-breakdown'
 import { RoutedSwapResume } from '@/components/swap/routed-swap-resume'
 import { SwapCrossingStage } from '@/components/swap/swap-crossing-stage'
-import { SwapInputFrom } from '@/components/swap/swap-input-from'
-import { SwapInputTo } from '@/components/swap/swap-input-to'
 import { SwapLimit } from '@/components/swap/swap-limit'
 import { SwapPrivateDisclaimer } from '@/components/swap/swap-private-disclaimer'
 import { SwapPrivateMode } from '@/components/swap/swap-private-mode'
@@ -239,11 +237,7 @@ export const Swap = () => {
             </div>
           </div>
           {isPrivateTab && <SwapPrivateMode />}
-          <SwapCrossingStage />
-          <div className="swap-chambers">
-            <SwapInputFrom />
-            <SwapInputTo priceImpact={priceImpact} />
-          </div>
+          <SwapCrossingStage priceImpact={priceImpact} />
           {mode === 'swap' && <SwapStreaming />}
           {isLimitSwap && <SwapLimit quote={quote} />}
           {isPrivateTab && (isXmrChain(assetFrom?.chain) || isXmrAssetId(assetFrom?.identifier) || isXmrChain(assetTo?.chain) || isXmrAssetId(assetTo?.identifier)) && (

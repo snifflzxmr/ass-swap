@@ -37,7 +37,7 @@ export const SwapToggleAssets = () => {
         onClick={handleToggle}
         className="swap-flip flex size-12 items-center justify-center rounded-full"
       >
-        <Icon viewBox="0 0 20 20" name="arrow-up-down" className={cn('size-5 transition-transform duration-300', isFlipped && 'rotate-180')} />
+        <Icon viewBox="0 0 20 20" name="arrow-m-down" className={cn('size-5 transition-transform duration-300', isFlipped && 'rotate-180')} />
       </button>
     </div>
   )
