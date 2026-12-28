@@ -8,7 +8,8 @@ export function AssetIcon({ asset, className }: { asset: Asset | undefined; clas
   const [failed, setFailed] = useState(false)
   const l1Chain = asset?.isSecuredAsset ? asset.identifier.split('-')[0] : asset?.chain
   const fallback = l1Chain ? `/networks/${l1Chain.toLowerCase()}.svg` : undefined
-  const src = !failed && asset?.logoURI ? asset.logoURI : fallback
+  const native = !!(asset && l1Chain && isNativeAsset(l1Chain, asset.ticker))
+  const src = native ? fallback : !failed && asset?.logoURI ? asset.logoURI : fallback
 
   return (
     <div className={cn('relative flex h-8 w-8 rounded-full', className)}>

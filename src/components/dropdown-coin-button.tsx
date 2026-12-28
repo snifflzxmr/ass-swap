@@ -4,7 +4,7 @@ import { Icon } from '@/components/icons'
 import { cn } from '@/lib/utils'
 
 const dropdownCoinButtonVariants = cva(
-  'group inline-flex max-w-[48%] items-center justify-center gap-1 rounded-[1.15rem] py-1.5 pr-2 font-medium whitespace-nowrap shrink-0 cursor-pointer outline-none transition-colors duration-300 ease-out sm:max-w-[50%]',
+  'group inline-flex max-w-[42%] items-center justify-center gap-1 rounded-[1.35rem] py-1.5 pr-1.5 font-medium whitespace-nowrap shrink-0 cursor-pointer outline-none transition-colors duration-300 ease-out sm:max-w-[44%]',
   {
     variants: {
       colorType: {

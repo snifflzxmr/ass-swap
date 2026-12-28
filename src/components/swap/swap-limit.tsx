@@ -166,7 +166,7 @@ export const SwapLimit = ({ quote }: SwapLimitProps) => {
   }
 
   return (
-    <div className="swap-limit bg-swap-bloc rounded-15 border p-3.5 sm:p-5">
+    <div className="swap-limit bg-swap-bloc rounded-15 border p-3 sm:p-5">
       <div className="flex items-center justify-between">
         <div className="text-txt-label-small flex items-center text-sm font-medium">{t('limit.whenWorth', { ticker: assetFrom?.ticker ?? '' })}</div>
 

@@ -1,30 +1,25 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useTranslations } from 'next-intl'
 import { USwapNumber } from '@tcswap/core'
 import { DecimalInput } from '@/components/decimal/decimal-input'
-import { DropdownCoinButton } from '@/components/dropdown-coin-button'
-import { useDialog } from '@/components/global-dialog'
 import { PriceImpact } from '@/components/swap/price-impact'
-import { amountScale, SwapCoinSeal } from '@/components/swap/swap-coin-seal'
+import { amountScale } from '@/components/swap/swap-coin-seal'
 import { SwapQuoteTimer } from '@/components/swap/swap-quote-timer'
-import { SwapSelectAsset } from '@/components/swap/swap-select-asset'
 import { Tooltip } from '@/components/tooltip'
 import { useQuote } from '@/hooks/use-quote'
 import { useRoutedQuote } from '@/hooks/use-routed-quote'
 import { useSwapRates } from '@/hooks/use-rates'
-import { useAssetTo, useSetAssetTo } from '@/hooks/use-swap'
+import { useAssetTo } from '@/hooks/use-swap'
 import { useIsLimitSwap, useIsPrivateSend, useLimitSwapBuyAmount } from '@/store/limit-swap-store'
-import { startPrivateSendOnSamePick } from '@/store/swap-store'
+import { coinGlow } from '@/lib/coin-glow'
 import { cn, toCurrencyFixed } from '@/lib/utils'
 import { showZanoAmount, tokenIsZano } from '@/lib/zano'
 
 export const SwapInputTo = ({ priceImpact }: { priceImpact?: USwapNumber }) => {
   const t = useTranslations('swap')
   const assetTo = useAssetTo()
-  const setAssetTo = useSetAssetTo()
   const { quote, isLoading, refetch } = useQuote()
   const { quote: routedQuote, isLoading: routedLoading } = useRoutedQuote()
-  const { openDialog } = useDialog()
   const { rateTo } = useSwapRates()
   const isLimitSwap = useIsLimitSwap()
   const limitSwapBuyAmount = useLimitSwapBuyAmount()
@@ -49,10 +44,8 @@ export const SwapInputTo = ({ priceImpact }: { priceImpact?: USwapNumber }) => {
 
   const fiatValueTo = rateTo && value ? value.mul(rateTo) : undefined
 
-  const [isSelectOpen, setIsSelectOpen] = useState(false)
   const [landed, setLanded] = useState(false)
   const wasLoading = useRef(false)
-  const hasOpenDialogs = useDialog(state => state.dialogs.length > 0)
 
   useEffect(() => {
     if (isLoading || routedLoading) {
@@ -66,35 +59,20 @@ export const SwapInputTo = ({ priceImpact }: { priceImpact?: USwapNumber }) => {
     return () => window.clearTimeout(id)
   }, [isLoading, quote, routedLoading, routedQuote])
 
-  useEffect(() => {
-    if (!hasOpenDialogs) setIsSelectOpen(false)
-  }, [hasOpenDialogs])
-
-  const onClick = () => {
-    setIsSelectOpen(true)
-    openDialog(SwapSelectAsset, {
-      selected: assetTo,
-      onSelectAsset: asset => {
-        startPrivateSendOnSamePick(asset, 'to')
-        setAssetTo(asset)
-      }
-    })
-  }
-
   return (
     <div
       className={cn('swap-field swap-field-to bg-swap-bloc rounded-15 border p-3.5 sm:p-5', (isLoading || routedLoading) && 'is-quoting', landed && 'is-landed')}
+      style={{ '--coin-glow': coinGlow(assetTo?.ticker, assetTo?.chain) } as CSSProperties}
       aria-busy={isLoading || routedLoading}
     >
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <label htmlFor="swap-buy-amount" className="swap-kicker text-txt-label-small text-xs font-semibold tracking-wide uppercase">
-          {buyLabel}
-        </label>
-        <SwapQuoteTimer quote={quote} isLoading={isLoading} refetch={refetch} />
-      </div>
-
-      <div className="swap-field-row flex items-center justify-between gap-3">
+      <div className="swap-field-row flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <label htmlFor="swap-buy-amount" className="swap-kicker text-txt-label-small text-xs font-semibold tracking-wide uppercase">
+              {buyLabel}
+            </label>
+            <SwapQuoteTimer quote={quote} isLoading={isLoading} refetch={refetch} />
+          </div>
           <div className="relative min-h-[2.6rem]">
             <DecimalInput
               id="swap-buy-amount"
@@ -124,11 +102,6 @@ export const SwapInputTo = ({ priceImpact }: { priceImpact?: USwapNumber }) => {
             )}
           </div>
         </div>
-        {!isPrivateSend && (
-          <DropdownCoinButton aria-label={`${t('selectAsset.title')}: ${buyLabel}`} open={isSelectOpen} onClick={onClick}>
-            <SwapCoinSeal asset={assetTo} />
-          </DropdownCoinButton>
-        )}
       </div>
     </div>
   )

@@ -29,7 +29,7 @@ export const SwapToggleAssets = () => {
   }
 
   return (
-    <div className="swap-crossing relative z-10 -my-4 flex items-center justify-center">
+    <div className="swap-crossing relative z-20 flex items-center justify-center">
       <span className="swap-crossing-rail" aria-hidden="true" />
       <button
         type="button"

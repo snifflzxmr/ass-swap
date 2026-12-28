@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, type CSSProperties } from 'react'
 import { useTranslations } from 'next-intl'
 import { AssetValue, USwapNumber } from '@tcswap/core'
 import { type MemolessAsset } from '@tcswap/helpers/api'
@@ -19,6 +19,7 @@ import { SwapCompare } from '@/components/swap/swap-compare'
 import { SwapHaltBanner } from '@/components/swap/swap-halt-banner'
 import { RoutedSwapPanel } from '@/components/swap/routed-swap-breakdown'
 import { RoutedSwapResume } from '@/components/swap/routed-swap-resume'
+import { SwapCrossingStage } from '@/components/swap/swap-crossing-stage'
 import { SwapInputFrom } from '@/components/swap/swap-input-from'
 import { SwapInputTo } from '@/components/swap/swap-input-to'
 import { SwapLimit } from '@/components/swap/swap-limit'
@@ -27,7 +28,6 @@ import { SwapPrivateMode } from '@/components/swap/swap-private-mode'
 import { SwapSettings } from '@/components/swap/swap-settings'
 import { SwapStreaming } from '@/components/swap/swap-streaming'
 import { XmrBanner } from '@/components/xmr-banner'
-import { SwapToggleAssets } from '@/components/swap/swap-toggle-assets'
 import { isAssetInMode, useAssets } from '@/hooks/use-assets'
 import { useMemolessAssets } from '@/hooks/use-memoless-assets'
 import { useIsMemolessHalted } from '@/hooks/use-mimir'
@@ -39,6 +39,7 @@ import { useAssetFrom, useAssetTo, useSetAssetFrom, useSetAssetTo, useSwap } fro
 import { useTradingHalt } from '@/hooks/use-trading-halt'
 import { useChainStatus } from '@/hooks/use-chain-status'
 import { pickDefaultPair } from '@/lib/chain-status'
+import { coinGlow } from '@/lib/coin-glow'
 import { urlBuyAsset, urlNamesPair, useUrlParams } from '@/hooks/use-url-params'
 import { useSelectedAccount } from '@/hooks/use-wallets'
 import { resolvePriceImpact } from '@/lib/swap-helpers'
@@ -180,14 +181,22 @@ export const Swap = () => {
 
   return (
     <div className="swap-shell flex flex-col items-center justify-center px-3 pt-2 pb-5 sm:px-4 sm:pt-4 sm:pb-6">
-      <div className="w-full max-w-[560px]">
+      <div className="w-full max-w-[640px]">
         <p className="swap-tagline text-txt-label-small mb-2 flex h-5 items-center justify-center gap-1.5 text-xs">
           <CannabisLeaf className="text-green-contrast size-3.5" />
           <span className="truncate">{t('luckyTagline')}</span>
         </p>
         {!isPrivateTab && <ChainStatusStrip />}
         <XmrBanner />
-        <div className="swap-card bg-modal rounded-20 relative space-y-2 border p-2.5 sm:p-3">
+        <div
+          className="swap-card bg-modal rounded-20 relative space-y-2 border p-2.5 sm:p-3"
+          style={
+            {
+              '--from-glow': coinGlow(assetFrom?.ticker, assetFrom?.chain),
+              '--to-glow': coinGlow(assetTo?.ticker, assetTo?.chain)
+            } as CSSProperties
+          }
+        >
           <span className="swap-reliquary-mark" aria-hidden="true">
             <CannabisLeaf className="size-16" />
           </span>
@@ -230,9 +239,11 @@ export const Swap = () => {
             </div>
           </div>
           {isPrivateTab && <SwapPrivateMode />}
-          <SwapInputFrom />
-          {!isPrivateSend && <SwapToggleAssets />}
-          <SwapInputTo priceImpact={priceImpact} />
+          <SwapCrossingStage />
+          <div className="swap-chambers">
+            <SwapInputFrom />
+            <SwapInputTo priceImpact={priceImpact} />
+          </div>
           {mode === 'swap' && <SwapStreaming />}
           {isLimitSwap && <SwapLimit quote={quote} />}
           {isPrivateTab && (isXmrChain(assetFrom?.chain) || isXmrAssetId(assetFrom?.identifier) || isXmrChain(assetTo?.chain) || isXmrAssetId(assetTo?.identifier)) && (

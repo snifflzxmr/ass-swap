@@ -33,24 +33,32 @@ export function SwapDetails() {
 
   return (
     <div className="swap-quote-strip">
-    <div className={cn('text-txt-high-contrast flex min-w-0 items-center justify-between gap-2 text-[13px] font-semibold', { 'pt-1': isPrivateSend })}>
-      {!isPrivateSend && (
-        <span className="min-w-0 truncate px-2 py-1" title={`1 ${assetFrom.ticker} = ${priceText} ${assetTo.ticker}`}>
-          1 {assetFrom.ticker} = {priceText} {assetTo.ticker}
-        </span>
-      )}
-
-      <div className="ml-auto flex shrink-0 items-center px-2">
-        {estimatedTime && estimatedTime.total > 0 && (
-          <div
-            className={cn('text-txt-high-contrast flex h-8 items-center', {
-              'bg-jacob/10 text-jacob rounded-full p-2': estimatedTime.total > 3600
-            })}
-          >
-            <Icon width={16} height={16} viewBox="0 0 16 16" name="clock-filled" />
-            <span className="ms-1 text-xs">{formatExpiration(estimatedTime.total)}</span>
-          </div>
+    <div className={cn('swap-quote-plaque text-txt-high-contrast', { 'pt-1': isPrivateSend })}>
+      <div className="swap-quote-route">
+        <span className="swap-quote-leg">{assetFrom.ticker}</span>
+        {!isPrivateSend && <span className="swap-quote-arrow" aria-hidden="true" />}
+        {!isPrivateSend && <span className="swap-quote-leg">{assetTo.ticker}</span>}
+        {quote.providers?.[0] && <span className="swap-quote-venue">{quote.providers[0].replaceAll('_', ' ')}</span>}
+      </div>
+      <div className="flex min-w-0 items-center justify-between gap-2">
+        {!isPrivateSend && (
+          <span className="swap-quote-rate min-w-0 truncate" title={`1 ${assetFrom.ticker} = ${priceText} ${assetTo.ticker}`}>
+            1 {assetFrom.ticker} = {priceText} {assetTo.ticker}
+          </span>
         )}
+
+        <div className="ml-auto flex shrink-0 items-center">
+          {estimatedTime && estimatedTime.total > 0 && (
+            <div
+              className={cn('swap-quote-eta text-txt-high-contrast flex h-8 items-center', {
+                'bg-jacob/10 text-jacob rounded-full px-2': estimatedTime.total > 3600
+              })}
+            >
+              <Icon width={16} height={16} viewBox="0 0 16 16" name="clock-filled" />
+              <span className="ms-1 text-xs">{formatExpiration(estimatedTime.total)}</span>
+            </div>
+          )}
+        </div>
       </div>
     </div>
     {info && (

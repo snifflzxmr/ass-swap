@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useTranslations } from 'next-intl'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { Chain } from '@tcswap/core'
@@ -16,6 +16,7 @@ import { useMemolessAssets } from '@/hooks/use-memoless-assets'
 import { useMimir } from '@/hooks/use-mimir'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { isAssetHalted } from '@/lib/swap-helpers'
+import { coinGlow } from '@/lib/coin-glow'
 import { tokenIsXmr } from '@/lib/xmr'
 import { tokenIsZano } from '@/lib/zano'
 import { cn } from '@/lib/utils'
@@ -199,7 +200,7 @@ export const SwapSelectAsset = ({ isOpen, onOpenChange, selected, onSelectAsset 
     getScrollElement: () => {
       return parentRef.current?.querySelector('[data-radix-scroll-area-viewport]') as HTMLElement
     },
-    estimateSize: () => 70,
+    estimateSize: () => 90,
     overscan: 5
   })
 
@@ -315,9 +316,12 @@ export const SwapSelectAsset = ({ isOpen, onOpenChange, selected, onSelectAsset 
                             'asset-row mx-4 flex items-center justify-between gap-3 rounded-2xl border border-transparent px-3 py-2.5 md:mr-8 md:ml-0',
                             isHalted(asset) ? 'cursor-not-allowed' : 'hover:bg-sub-container-modal/50 cursor-pointer'
                           )}
+                          style={{ '--coin-glow': coinGlow(asset.ticker, asset.chain) } as CSSProperties}
                         >
                           <div className={cn('flex items-center gap-3', isHalted(asset) && 'opacity-50')}>
-                            <AssetIcon key={asset.identifier} asset={asset} />
+                            <span className="asset-orb">
+                              <AssetIcon key={asset.identifier} asset={asset} className="size-11 [&_img]:size-11" />
+                            </span>
                             <div className="text-left">
                               <div className="text-txt-high-contrast flex max-w-[14rem] items-center gap-1.5 font-semibold">
                                 <span className="truncate" title={asset.ticker}>{asset.ticker}</span>

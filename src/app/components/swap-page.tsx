@@ -27,20 +27,22 @@ export async function SwapPage() {
       <div className="stage">
         <GroveLight />
         <div className="stage-copy">
-          <section className="hero mx-auto flex w-full max-w-[860px] flex-col items-center px-4 pt-3 pb-0 text-center md:pt-16">
-            <div className="monero-mark" aria-hidden="true" />
-            <p className="eyebrow">{t('heroEyebrow')}</p>
-            <h1 className="hero-title text-txt-high-contrast mt-1.5 text-[clamp(1.4rem,5.8vw,5.5rem)] leading-[0.92] font-medium tracking-[-0.045em] md:mt-5">
-              {t('heroLead')} <span className="text-gold-emerald whitespace-nowrap">{t('heroAccent')}</span> {t('heroTail')}
-            </h1>
-            <p className="hero-sub mt-2 hidden max-w-lg text-base leading-relaxed text-[var(--ink-muted)] sm:mt-5 sm:block sm:text-lg">{t('heroSub')}</p>
-          </section>
-          <div className="support-inline">
-            <TelegramSupportButton tone="inline" />
+          <div className="swap-stage">
+            <section className="hero mx-auto flex w-full max-w-[860px] flex-col items-center px-4 pt-3 pb-0 text-center md:pt-8">
+              <div className="monero-mark" aria-hidden="true" />
+              <p className="eyebrow">{t('heroEyebrow')}</p>
+              <h1 className="hero-title text-txt-high-contrast mt-1.5 text-[clamp(1.4rem,5.8vw,3.4rem)] leading-[0.92] font-medium tracking-[-0.045em] md:mt-3">
+                {t('heroLead')} <span className="text-gold-emerald whitespace-nowrap">{t('heroAccent')}</span> {t('heroTail')}
+              </h1>
+              <p className="hero-sub mt-2 hidden max-w-lg text-base leading-relaxed text-[var(--ink-muted)] sm:mt-4 sm:block sm:text-lg">{t('heroSub')}</p>
+            </section>
+            <div className="support-inline">
+              <TelegramSupportButton tone="inline" />
+            </div>
+            <Suspense>
+              <Swap />
+            </Suspense>
           </div>
-          <Suspense>
-            <Swap />
-          </Suspense>
         </div>
       </div>
       <div className="mx-auto w-full max-w-6xl px-4 pt-2 pb-4">
