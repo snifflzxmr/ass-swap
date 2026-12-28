@@ -1,0 +1,719 @@
+/* Swap instrument — one design system for the masthead, window, ledger, and dialogs. */
+
+.site-masthead {
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--lp-gold-bright) 10%, transparent), transparent 72%),
+    color-mix(in oklab, var(--body) 88%, black);
+  border-bottom: 1px solid color-mix(in oklab, var(--gold-edge) 55%, transparent);
+  box-shadow: 0 16px 36px -28px rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(18px);
+}
+
+.site-header.site-masthead {
+  display: flex;
+  align-items: center;
+  height: 4.15rem;
+  background-color: transparent;
+}
+
+.site-masthead-inner,
+.plain-site-header-inner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.55rem 0.8rem;
+  width: min(1320px, 100%);
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 0.75rem;
+}
+
+.site-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+  color: var(--txt-high-contrast);
+  text-decoration: none;
+}
+
+.site-brand-mark {
+  width: 2.55rem;
+  height: 2.55rem;
+  flex: none;
+  object-fit: cover;
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 1.5px color-mix(in oklab, var(--gold-edge) 88%, transparent),
+    0 0 0 4px color-mix(in oklab, var(--lp-emerald-bright) 16%, transparent);
+}
+
+.site-brand-mark.is-bazaar {
+  width: 3.2rem;
+  height: 3.2rem;
+  object-fit: contain;
+  border-radius: 0.65rem;
+  box-shadow: none;
+}
+
+.site-brand-name {
+  display: none;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: 1.12rem;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--txt-high-contrast);
+}
+
+.site-masthead-price {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.site-masthead .xmr-ticker,
+.plain-site-header .xmr-ticker {
+  height: 1.85rem;
+  padding-inline: 0.55rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--txt-high-contrast);
+}
+
+.site-masthead .xmr-price {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.site-masthead-end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.site-masthead-pages {
+  display: flex;
+  align-items: stretch;
+  gap: 0.15rem;
+}
+
+.site-masthead-tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.4rem;
+  padding: 0 0.55rem;
+  color: color-mix(in oklab, var(--txt-high-contrast) 72%, transparent);
+  font-size: 0.92rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  box-shadow: inset 0 -2px 0 transparent;
+}
+
+.site-masthead-tab[aria-current='page'] {
+  color: var(--lp-gold-bright);
+  box-shadow: inset 0 -2px 0 var(--lp-gold-bright);
+}
+
+.site-nav,
+.site-masthead-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.12rem;
+  min-width: 0;
+}
+
+.site-nav-extra {
+  display: none;
+}
+
+.site-masthead .site-nav button,
+.site-masthead .site-nav a,
+.site-masthead .onion-pill-header,
+.site-masthead .support-btn-header {
+  min-height: 2.15rem;
+  border: 0 !important;
+  border-radius: 0.45rem !important;
+  background: transparent !important;
+  color: var(--txt-high-contrast) !important;
+  box-shadow: none !important;
+}
+
+.site-masthead .site-nav button:hover,
+.site-masthead .onion-pill-header:hover,
+.site-masthead .support-btn-header:hover {
+  background: color-mix(in oklab, var(--lp-gold-bright) 12%, transparent) !important;
+}
+
+.site-masthead .support-btn-header {
+  color: var(--lp-emerald-bright) !important;
+}
+
+.site-masthead .support-header {
+  display: inline-flex;
+}
+
+.plain-site-header {
+  padding: 0.65rem 0;
+}
+
+.home .swap-hall,
+.home .stage {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(42% 34% at 78% 8%, color-mix(in oklab, var(--lp-emerald-bright) 18%, transparent), transparent 62%),
+    radial-gradient(34% 28% at 8% 18%, color-mix(in oklab, var(--lp-gold-bright) 12%, transparent), transparent 58%),
+    radial-gradient(50% 40% at 50% 100%, color-mix(in oklab, var(--lp-emerald) 16%, transparent), transparent 70%),
+    var(--body);
+}
+
+.swap-hall-leaf {
+  pointer-events: none;
+  position: absolute;
+  inset: 8% auto auto 4%;
+  width: min(28rem, 46vw);
+  height: min(28rem, 46vw);
+  opacity: 0.07;
+  background:
+    radial-gradient(circle at 50% 42%, color-mix(in oklab, var(--lp-emerald-bright) 80%, transparent), transparent 62%);
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path fill='black' d='M32 4c2 10 8 16 18 18-8 2-14 8-16 18-2-10-8-16-16-18 10-2 16-8 14-18z'/></svg>") center / contain no-repeat;
+}
+
+.home .hero {
+  padding-top: 0.2rem;
+}
+
+.home .hero-title {
+  font-family: var(--font-fraunces), Georgia, serif;
+}
+
+.swap-shell {
+  width: 100%;
+}
+
+.swap-window.swap-card.bg-modal.rounded-20 {
+  overflow: hidden;
+  isolation: isolate;
+  padding: 0.8rem 0.75rem 0.9rem;
+  border-radius: 1.45rem;
+  border: 1px solid color-mix(in oklab, var(--gold-edge) 70%, transparent);
+  background:
+    radial-gradient(90% 46% at 50% -8%, color-mix(in oklab, var(--lp-gold-bright) 16%, transparent), transparent 52%),
+    linear-gradient(180deg, var(--surface-top), var(--surface-bot));
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 18%, transparent),
+    0 30px 70px -28px rgba(0, 0, 0, 0.78);
+}
+
+.swap-window-rail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.5rem;
+}
+
+.swap-modes {
+  display: flex;
+  gap: 0.1rem;
+  padding: 0.16rem;
+  border-radius: 0.7rem;
+  background: color-mix(in oklab, black 28%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold-edge) 28%, transparent);
+}
+
+.swap-mode-tab {
+  border: 0;
+  border-radius: 0.55rem;
+  background: transparent;
+  padding: 0.46rem 0.78rem;
+  color: color-mix(in oklab, var(--txt-high-contrast) 74%, transparent);
+  cursor: pointer;
+}
+
+.swap-mode-tab[data-active='true'] {
+  background: linear-gradient(180deg, var(--lp-gold-bright), var(--lp-gold));
+  color: #1a1204;
+  box-shadow: inset 0 1px 0 color-mix(in oklab, white 42%, transparent);
+}
+
+.swap-window-status,
+.swap-card .chain-status {
+  margin: 0 0 0.45rem;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in oklab, var(--gold-edge) 22%, transparent);
+  background: color-mix(in oklab, black 18%, transparent);
+}
+
+.swap-bays {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0.35rem;
+}
+
+.swap-bays.is-send {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.swap-bay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 0.7rem 0.55rem 0.65rem;
+  border-radius: 1.05rem;
+  background:
+    radial-gradient(80% 50% at 50% 0%, color-mix(in oklab, var(--coin-glow, var(--lp-emerald-bright)) 18%, transparent), transparent 62%),
+    color-mix(in oklab, black 22%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold-edge) 24%, transparent);
+}
+
+.swap-bay .coin-medallion {
+  margin-bottom: 0.15rem;
+}
+
+.swap-bay-switch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.swap-bay .swap-flip {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid color-mix(in oklab, var(--gold-edge) 70%, transparent);
+  background: color-mix(in oklab, var(--body) 70%, black);
+  color: var(--lp-gold-bright);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--body) 80%, transparent);
+}
+
+.coin-seal-well {
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+.coin-seal-face {
+  width: 3.4rem;
+  height: 3.4rem;
+}
+
+.coin-seal-face img,
+.coin-seal-face .coin-seal-icon,
+.coin-seal-face > div {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 999px;
+}
+
+.swap-window .swap-field,
+.swap-bay .swap-field {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  padding: 0.25rem 0.1rem 0;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  text-align: center;
+  overflow: visible;
+}
+
+.swap-window .swap-field-to,
+.swap-window .swap-field-from {
+  background-image: none !important;
+}
+
+.swap-window .swap-kicker-row,
+.swap-window .swap-field-tools {
+  justify-content: center;
+}
+
+.swap-kicker {
+  color: var(--lp-gold-bright);
+  letter-spacing: 0.16em;
+}
+
+.swap-amount {
+  color: var(--txt-high-contrast);
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: clamp(1.55rem, 6.4vw, 2.35rem);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  text-align: center;
+}
+
+.swap-fiat {
+  color: var(--ink-muted);
+}
+
+.swap-chip {
+  min-height: 1.65rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--gold-edge) 34%, transparent);
+  background: transparent;
+  color: var(--txt-high-contrast);
+}
+
+.swap-window-route {
+  margin-top: 0.55rem;
+}
+
+.swap-window-route .swap-quote-strip,
+.swap-side .swap-quote-strip,
+.swap-routes,
+.swap-side .swap-quote-plaque {
+  border-radius: 0.95rem;
+  border: 1px solid color-mix(in oklab, var(--gold-edge) 28%, transparent);
+  background: color-mix(in oklab, black 18%, transparent);
+  padding: 0.75rem 0.85rem;
+}
+
+.swap-limit .bg-green-default,
+.swap-window .swap-limit button[data-active='true'] {
+  background: linear-gradient(180deg, var(--lp-gold-bright), var(--lp-gold)) !important;
+  color: #1a1204 !important;
+}
+
+.swap-window .swap-stream,
+.swap-window .swap-limit,
+.swap-window .swap-note {
+  margin-top: 0.55rem;
+  border-radius: 0.85rem;
+  background: color-mix(in oklab, black 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold-edge) 16%, transparent);
+}
+
+button.swap-cta,
+.instrument-cta {
+  min-height: 3.3rem;
+  margin-top: 0.65rem;
+  border: 0;
+  border-radius: 0.95rem;
+  background: linear-gradient(180deg, var(--lp-gold-bright), var(--lp-gold)) !important;
+  color: #1a1204 !important;
+  -webkit-text-fill-color: #1a1204;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 42%, transparent),
+    0 16px 28px -16px color-mix(in oklab, var(--lp-gold-bright) 80%, transparent);
+}
+
+button.swap-cta:disabled,
+.instrument-cta:disabled {
+  background: color-mix(in oklab, var(--lp-night-card) 80%, black) !important;
+  color: var(--ink-muted) !important;
+  -webkit-text-fill-color: var(--ink-muted);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold-edge) 28%, transparent);
+}
+
+.swap-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.75rem 0.45rem 0;
+}
+
+.swap-quote-route,
+.swap-quote-rate,
+.swap-routes-head h2,
+.swap-route-row {
+  color: var(--txt-high-contrast);
+}
+
+.swap-quote-venue {
+  color: var(--lp-gold-bright);
+}
+
+.swap-route-row {
+  border-radius: 0.75rem;
+  background: color-mix(in oklab, black 16%, transparent);
+}
+
+.asset-picker,
+.swap-dialog,
+.address-dialog,
+.history-dialog,
+.swap-settings-panel {
+  border: 1px solid color-mix(in oklab, var(--gold-edge) 48%, transparent) !important;
+  border-radius: 1.25rem !important;
+  background:
+    radial-gradient(70% 34% at 50% 0%, color-mix(in oklab, var(--lp-gold-bright) 12%, transparent), transparent 55%),
+    linear-gradient(180deg, var(--surface-top), var(--surface-bot)) !important;
+  color: var(--txt-high-contrast);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 14%, transparent),
+    0 28px 60px -24px rgba(0, 0, 0, 0.75) !important;
+}
+
+.asset-picker input,
+.address-dialog textarea,
+.address-dialog input,
+.swap-dialog textarea,
+.swap-dialog input {
+  border-radius: 0.8rem;
+  border-color: color-mix(in oklab, var(--gold-edge) 32%, transparent);
+  background: color-mix(in oklab, black 22%, transparent);
+  color: var(--txt-high-contrast);
+}
+
+.asset-row,
+.chain-row {
+  border-radius: 0.8rem;
+}
+
+.deposit-panel {
+  border-color: color-mix(in oklab, var(--gold-edge) 28%, transparent);
+  background: color-mix(in oklab, black 16%, transparent);
+}
+
+.address-dialog .deposit-panel img,
+.history-dialog .deposit-panel img {
+  width: min(220px, 62vw);
+  height: auto;
+}
+
+.site-footer {
+  background:
+    linear-gradient(90deg, transparent, color-mix(in oklab, var(--gold-edge) 70%, transparent), transparent) top / 100% 1px no-repeat,
+    var(--footer);
+}
+
+@media (min-width: 640px) {
+  .site-brand-name {
+    display: inline;
+  }
+
+  .site-nav-extra {
+    display: inline-flex;
+  }
+
+  .site-header.site-masthead {
+    height: 4.45rem;
+  }
+
+  .site-brand-mark {
+    width: 2.9rem;
+    height: 2.9rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .home .swap-stage {
+    display: grid;
+    grid-template-columns: minmax(34rem, 1.18fr) minmax(20rem, 0.82fr);
+    align-items: start;
+    gap: 1.1rem 1.5rem;
+    width: min(1280px, calc(100% - 2.5rem));
+    margin: 0 auto;
+    padding: 1.15rem 0 1rem;
+  }
+
+  .home .hero {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    max-width: none;
+    align-items: flex-start;
+    padding: 0 0 0.2rem;
+    text-align: left;
+  }
+
+  .home .hero .eyebrow {
+    justify-content: flex-start;
+  }
+
+  .home .hero-title {
+    font-size: clamp(1.7rem, 2.4vw, 2.35rem);
+  }
+
+  .home .hero-sub {
+    display: block;
+    max-width: 38rem;
+    margin-top: 0.45rem;
+    text-align: left;
+    font-size: 0.98rem;
+  }
+
+  .home .support-inline {
+    display: none;
+  }
+
+  .home .swap-shell {
+    display: contents;
+  }
+
+  .home .swap-window-col {
+    grid-column: 1;
+    grid-row: 2;
+    max-width: none;
+  }
+
+  .home .swap-side {
+    grid-column: 2;
+    grid-row: 2;
+    padding: 0;
+  }
+
+  .home .swap-window-route {
+    display: none;
+  }
+
+  .home .swap-tagline {
+    justify-content: flex-start;
+  }
+
+  .home .coin-seal-well {
+    width: 5.3rem;
+    height: 5.3rem;
+  }
+
+  .home .coin-seal-face {
+    width: 4.05rem;
+    height: 4.05rem;
+  }
+
+  .home .swap-amount {
+    font-size: clamp(1.9rem, 2.2vw, 2.55rem);
+  }
+
+  .home-marquee {
+    width: min(1280px, calc(100% - 2.5rem));
+    max-width: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .home .hero,
+  .home .support-inline,
+  .home .swap-tagline,
+  .home .swap-side-quote {
+    display: none;
+  }
+
+  .home .swap-stage {
+    padding-top: 0.45rem;
+  }
+
+  .swap-shell {
+    padding: 0.2rem 0.45rem 0.8rem;
+  }
+
+  .swap-window.swap-card.bg-modal.rounded-20 {
+    border-radius: 1.2rem;
+    padding: 0.6rem 0.5rem 0.75rem;
+  }
+
+  .swap-window .coin-seal-well {
+    width: 3.9rem;
+    height: 3.9rem;
+  }
+
+  .swap-window .coin-seal-face {
+    width: 2.95rem;
+    height: 2.95rem;
+  }
+
+  .swap-side {
+    padding-left: 0.1rem;
+    padding-right: 0.1rem;
+  }
+}
+
+@media (max-width: 639px) {
+  .site-header.site-masthead {
+    height: 3.55rem;
+  }
+
+  .site-masthead-inner {
+    grid-template-columns: auto minmax(3.6rem, 1fr) auto;
+    gap: 0.28rem;
+    padding: 0 0.4rem;
+  }
+
+  .site-brand-mark {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+
+  .site-masthead .xmr-name,
+  .site-masthead .xmr-spark-slot,
+  .site-masthead .xmr-change,
+  .site-masthead .xmr-live,
+  .site-masthead .xmr-mark {
+    display: none;
+  }
+
+  .site-masthead .xmr-price {
+    min-width: 0;
+    font-size: 0.78rem;
+  }
+
+  .site-masthead-end {
+    gap: 0.2rem;
+  }
+
+  .site-masthead-tab {
+    min-height: 2rem;
+    padding: 0 0.32rem;
+    font-size: 0.78rem;
+  }
+
+  .site-nav {
+    gap: 0.04rem;
+  }
+
+  .site-masthead .site-nav button,
+  .site-masthead .support-btn-header {
+    width: 2rem;
+    min-width: 2rem;
+    padding: 0;
+  }
+
+  .site-masthead .support-btn-label {
+    display: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .swap-bays,
+  .swap-bays.is-send {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .swap-bay-switch {
+    order: 3;
+  }
+}
+
+html.plasma .home .swap-hall,
+html.tor .home .swap-hall,
+html.monero .home .swap-hall,
+html.cannabis .home .swap-hall,
+html.psilocybin .home .swap-hall {
+  background:
+    radial-gradient(42% 34% at 78% 8%, color-mix(in oklab, var(--lp-gold-bright) 16%, transparent), transparent 62%),
+    radial-gradient(34% 28% at 8% 18%, color-mix(in oklab, var(--lp-emerald-bright) 10%, transparent), transparent 58%),
+    var(--body);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swap-hall-leaf,
+  .site-masthead {
+    backdrop-filter: none;
+  }
+}

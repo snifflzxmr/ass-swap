@@ -7,7 +7,6 @@ import { GroveLight } from '@/components/home/grove-light'
 import { HomePitch, NetworkStat } from '@/components/home/home-pitch'
 import { Swap } from '@/components/swap/swap'
 import { TelegramSupportButton } from '@/components/telegram-support-button'
-import { CannabisLeaf } from '@/components/cannabis-leaf'
 
 export async function SwapPage() {
   const t = await getTranslations('home')
@@ -27,6 +26,7 @@ export async function SwapPage() {
       <Header />
       <div className="stage swap-hall">
         <GroveLight />
+        <div className="swap-hall-leaf" aria-hidden="true" />
         <div className="stage-copy">
           <div className="swap-stage">
             <section className="hero mx-auto flex w-full max-w-[860px] flex-col items-center px-4 pt-3 pb-0 text-center md:pt-8">
@@ -36,7 +36,6 @@ export async function SwapPage() {
                 {t('heroLead')} <span className="text-gold-emerald whitespace-nowrap">{t('heroAccent')}</span> {t('heroTail')}
               </h1>
               <p className="hero-sub mt-2 hidden max-w-lg text-base leading-relaxed text-[var(--ink-muted)] sm:mt-4 sm:block sm:text-lg">{t('heroSub')}</p>
-              <CannabisLeaf className="hero-leaf" />
             </section>
             <div className="support-inline">
               <TelegramSupportButton tone="inline" />

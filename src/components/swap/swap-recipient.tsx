@@ -298,7 +298,7 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
     <GenericButton
       colorType="3"
       size="large"
-      className="w-full"
+      className="instrument-cta w-full"
       onClick={fetchQuote}
       disabled={!buttonEnabled || (!isPrivate && !warningChecked) || (isLTC && !warningCheckedLTC)}
     >

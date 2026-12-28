@@ -90,23 +90,17 @@ export function XmrTicker() {
   const change = quote ? `${up ? '+' : ''}${quote.change24h.toFixed(2)}%` : '—'
 
   return (
-    <div className="xmr-ticker-bar">
-      <div className="xmr-tape">
-        <span className="xmr-tape-kicker">Live</span>
-        <div className="xmr-ticker" data-state={quote ? (up ? 'up' : 'down') : 'idle'} data-tick={tick || undefined}>
-          <MoneroMark filled className="xmr-mark" />
-          <span className="xmr-name">
-            XMR<span className="sr-only"> price</span>
-          </span>
-          <span className="xmr-live" aria-hidden="true" />
-          <span className="xmr-price" data-tick={tick || undefined}>
-            {price}
-          </span>
-          <span className="xmr-spark-slot">{quote && quote.sparkline.length > 1 ? <Sparkline values={quote.sparkline} up={up} /> : null}</span>
-          <span className="xmr-change">{change}</span>
-        </div>
-        <span className="xmr-tape-kicker xmr-tape-end">24h</span>
-      </div>
+    <div className="xmr-ticker" data-state={quote ? (up ? 'up' : 'down') : 'idle'} data-tick={tick || undefined}>
+      <MoneroMark filled className="xmr-mark" />
+      <span className="xmr-name">
+        XMR<span className="sr-only"> price</span>
+      </span>
+      <span className="xmr-live" aria-hidden="true" />
+      <span className="xmr-price" data-tick={tick || undefined}>
+        {price}
+      </span>
+      <span className="xmr-spark-slot">{quote && quote.sparkline.length > 1 ? <Sparkline values={quote.sparkline} up={up} /> : null}</span>
+      <span className="xmr-change">{change}</span>
     </div>
   )
 }

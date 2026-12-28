@@ -24,7 +24,7 @@ export function SwapRoutes() {
   const percent = bestRate ? percentBelowBest(selected.route.expectedBuyAmount, bestRate.route.expectedBuyAmount) : 0
 
   return (
-    <section className="swap-routes mt-3 rounded-2xl border border-[var(--surface-border)] bg-[color-mix(in_oklab,var(--modal)_88%,transparent)] p-3" aria-label={t('title')}>
+    <section className="swap-routes" aria-label={t('title')}>
       <div className="swap-routes-head mb-2 flex items-center justify-between gap-3">
         <h2 className="text-txt-high-contrast text-sm font-semibold">{t('title')}</h2>
         <button

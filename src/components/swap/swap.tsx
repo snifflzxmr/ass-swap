@@ -19,9 +19,10 @@ import { SwapCompare } from '@/components/swap/swap-compare'
 import { SwapHaltBanner } from '@/components/swap/swap-halt-banner'
 import { RoutedSwapPanel } from '@/components/swap/routed-swap-breakdown'
 import { RoutedSwapResume } from '@/components/swap/routed-swap-resume'
-import { SwapCrossingStage } from '@/components/swap/swap-crossing-stage'
+import { SwapCoinPick } from '@/components/swap/swap-coin-pick'
 import { SwapInputFrom } from '@/components/swap/swap-input-from'
 import { SwapInputTo } from '@/components/swap/swap-input-to'
+import { SwapToggleAssets } from '@/components/swap/swap-toggle-assets'
 import { SwapLimit } from '@/components/swap/swap-limit'
 import { SwapPrivateDisclaimer } from '@/components/swap/swap-private-disclaimer'
 import { SwapPrivateMode } from '@/components/swap/swap-private-mode'
@@ -239,11 +240,26 @@ export const Swap = () => {
           </div>
           {!isPrivateTab && <ChainStatusStrip />}
           {isPrivateTab && <SwapPrivateMode />}
-          <SwapCrossingStage />
-          <div className="swap-chambers">
-            <SwapInputFrom />
-            <SwapInputTo priceImpact={priceImpact} />
+          <div className={cn('swap-bays', isPrivateSend && 'is-send')}>
+            <div className="swap-bay swap-bay-from">
+              <SwapCoinPick side="from" />
+              <SwapInputFrom />
+            </div>
+            {!isPrivateSend && (
+              <div className="swap-bay-switch">
+                <SwapToggleAssets />
+              </div>
+            )}
+            <div className="swap-bay swap-bay-to">
+              {!isPrivateSend && <SwapCoinPick side="to" />}
+              <SwapInputTo priceImpact={priceImpact} />
+            </div>
           </div>
+          {!routedQuote && (
+            <div className="swap-window-route">
+              <SwapDetails />
+            </div>
+          )}
           {mode === 'swap' && <SwapStreaming />}
           {isLimitSwap && <SwapLimit quote={quote} />}
           {isPrivateTab && (isXmrChain(assetFrom?.chain) || isXmrAssetId(assetFrom?.identifier) || isXmrChain(assetTo?.chain) || isXmrAssetId(assetTo?.identifier)) && (
@@ -259,7 +275,6 @@ export const Swap = () => {
           )}
           {isPrivateTab && <SwapPrivateDisclaimer />}
           <SwapButton instantSwapSupported={instantSwapSupported} instantSwapAvailable={!memolessError} />
-          {!routedQuote && <SwapDetails />}
         </div>
         <NoJsHint />
 
@@ -288,11 +303,18 @@ export const Swap = () => {
           </div>
         )}
       </div>
-      {!isPrivateTab && !routedQuote && <SwapCompare />}
-      {!routedQuote && <SwapRoutes />}
-      {!isPrivateTab && <RoutedSwapResume />}
-      {!isPrivateTab && <RoutedSwapPanel />}
-      <ClearnetTip />
+      <aside className="swap-side">
+        {!routedQuote && (
+          <div className="swap-side-quote">
+            <SwapDetails />
+          </div>
+        )}
+        {!isPrivateTab && !routedQuote && <SwapCompare />}
+        {!routedQuote && <SwapRoutes />}
+        {!isPrivateTab && <RoutedSwapResume />}
+        {!isPrivateTab && <RoutedSwapPanel />}
+        <ClearnetTip />
+      </aside>
     </div>
   )
 }

@@ -14,6 +14,7 @@ import { GenericButton } from '@/components/generic-button'
 import { Icon } from '@/components/icons'
 import { ReplacementOrderWatcher } from '@/components/swap/replacement-order-watcher'
 import { TelegramSupportButton } from '@/components/telegram-support-button'
+import { XmrTicker } from '@/components/xmr-ticker'
 import { logoHref } from '@/lib/onion'
 
 function isBazaarPath(pathname: string | null): boolean {
@@ -35,19 +36,19 @@ export function Header() {
     <>
       <ReplacementOrderWatcher />
       <AnnouncementBanner />
-      <header className="site-header sticky inset-x-0 top-10 z-50 flex h-[64px] items-center border-b border-[var(--hairline)] bg-[var(--body)] backdrop-blur-xl md:h-[76px]">
-        <div className="site-header-inner mx-auto flex h-full w-full max-w-[1240px] items-center justify-between gap-2 px-3 sm:px-5">
-          <a href={bazaar ? '/bazaar' : logoHref()} className="site-brand flex shrink-0 items-center gap-2.5">
+      <header className="site-header site-masthead sticky inset-x-0 top-0 z-50">
+        <div className="site-header-inner site-masthead-inner">
+          <a href={bazaar ? '/bazaar' : logoHref()} className="site-brand">
             {bazaar ? (
               <Image
                 src="/bazaar-logo.png"
                 alt="Leprechaun Bazaar"
                 width={512}
                 height={512}
-                sizes="52px"
+                sizes="68px"
                 quality={80}
                 priority
-                className="site-brand-mark is-bazaar size-[52px] shrink-0 object-contain md:size-[68px]"
+                className="site-brand-mark is-bazaar"
               />
             ) : (
               <>
@@ -62,59 +63,61 @@ export function Header() {
                   sizes="52px"
                   quality={80}
                   priority
-                  className="site-brand-mark size-[44px] shrink-0 object-cover md:size-[52px]"
+                  className="site-brand-mark"
                 />
-                <span className="footer-name text-txt-high-contrast hidden text-lg leading-none sm:inline">Leprechaun Swap</span>
+                <span className="site-brand-name footer-name">Leprechaun Swap</span>
               </>
             )}
           </a>
 
-          <div className="site-nav flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-1 min-[390px]:gap-1.5 sm:gap-2">
-            {/* Onion and theme also live in the menu. Below 640px Swap and Market
-                need that room so the logo stays fully visible on a 375px screen.
-                Under 390px the control gap is one step tighter. */}
-            <span className="max-sm:hidden">
-              <OnionSiteButton tone="header" />
-            </span>
-            <span className="max-sm:hidden">
-              <ThemeSwitchButton />
-            </span>
-            <LanguageSwitchButton />
-            <GenericButton asChild size="medium" colorType={swap ? '3' : '1'} className="max-sm:h-9 max-sm:px-2 max-sm:text-xs">
-              <a href="/" aria-current={swap ? 'page' : undefined}>
+          <div className="site-masthead-price">
+            <XmrTicker />
+          </div>
+
+          <div className="site-masthead-end">
+            <nav className="site-masthead-pages" aria-label={t('swap')}>
+              <a href="/" className="site-masthead-tab" aria-current={swap ? 'page' : undefined}>
                 {t('swap')}
               </a>
-            </GenericButton>
-            <GenericButton asChild size="medium" colorType={bazaar ? '3' : '1'} className="max-sm:h-9 max-sm:px-2 max-sm:text-xs">
-              <a href="/bazaar" aria-current={bazaar ? 'page' : undefined}>
+              <a href="/bazaar" className="site-masthead-tab" aria-current={bazaar ? 'page' : undefined}>
                 {t('market')}
               </a>
-            </GenericButton>
-            <TransactionHistoryButton />
-            <GenericButton
-              size="medium"
-              className="max-sm:hidden"
-              onClick={() => {
-                void import('@/components/wallet-sidebar/wallet-sidebar').then(({ WalletSidebar }) => openDialog(WalletSidebar, {}))
-              }}
-            >
-              {t('wallet')}
-            </GenericButton>
-            <GenericButton
-              size="medium"
-              icon={<Icon name="wallet" />}
-              aria-label={t('wallet')}
-              className="sm:hidden"
-              onClick={() => {
-                void import('@/components/wallet-sidebar/wallet-sidebar').then(({ WalletSidebar }) => openDialog(WalletSidebar, {}))
-              }}
-            />
-            {/* The action row is full below 1100px. The pill moves into the
-                hero on the swap page and to the corner on other pages. */}
-            <span className="support-header">
-              <TelegramSupportButton tone="header" />
-            </span>
-            <GlobalMenuButton />
+            </nav>
+
+            <div className="site-nav site-masthead-tools">
+              {/* Onion and theme also live in the menu. Below 640px the price and
+                  page tabs need that room so the logo stays fully visible. */}
+              <span className="site-nav-extra">
+                <OnionSiteButton tone="header" />
+              </span>
+              <span className="site-nav-extra">
+                <ThemeSwitchButton />
+              </span>
+              <LanguageSwitchButton />
+              <TransactionHistoryButton />
+              <GenericButton
+                size="medium"
+                className="site-nav-link site-masthead-wallet max-sm:hidden"
+                onClick={() => {
+                  void import('@/components/wallet-sidebar/wallet-sidebar').then(({ WalletSidebar }) => openDialog(WalletSidebar, {}))
+                }}
+              >
+                {t('wallet')}
+              </GenericButton>
+              <GenericButton
+                size="medium"
+                icon={<Icon name="wallet" />}
+                aria-label={t('wallet')}
+                className="site-masthead-wallet sm:hidden"
+                onClick={() => {
+                  void import('@/components/wallet-sidebar/wallet-sidebar').then(({ WalletSidebar }) => openDialog(WalletSidebar, {}))
+                }}
+              />
+              <span className="support-header">
+                <TelegramSupportButton tone="header" />
+              </span>
+              <GlobalMenuButton />
+            </div>
           </div>
         </div>
       </header>

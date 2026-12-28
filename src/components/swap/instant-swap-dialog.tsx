@@ -260,7 +260,7 @@ export const InstantSwapDialog = ({ provider, isOpen, onOpenChange }: InstantSwa
               <GenericButton
                 colorType={channel ? '1' : '3'}
                 size="large"
-                className="w-full"
+                className="instrument-cta w-full"
                 onClick={() => onConfirm()}
                 disabled={creatingChannel || confirmBlocked}
               >

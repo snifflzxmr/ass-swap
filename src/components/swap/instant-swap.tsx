@@ -207,7 +207,7 @@ const DepositDetails = ({ assetFrom, assetTo, channel, isTracked, now }: SwapMem
           textAccent={t('warning.lossOfFunds')}
         />
       )}
-      <div className="flex flex-col items-center space-y-4 rounded-xl border p-4 md:p-6">
+      <div className="deposit-panel flex flex-col items-center space-y-4 rounded-xl border p-4 md:p-6">
         {memoless && (
           <div className="border-jacob/40 bg-jacob/10 w-full rounded-xl border p-3 text-left">
             <p className="text-txt-high-contrast text-sm font-semibold">{t('instant.exactAmountTitle')}</p>
