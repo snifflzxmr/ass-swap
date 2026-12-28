@@ -312,15 +312,15 @@ export const SwapSelectAsset = ({ isOpen, onOpenChange, selected, onSelectAsset 
                           onClick={() => handleAssetSelect(asset)}
                           data-selected={asset.identifier === selected?.identifier ? 'true' : undefined}
                           className={cn(
-                            'asset-row mx-4 flex items-center justify-between gap-3 rounded-xl border border-transparent px-4 py-3 md:mr-8 md:ml-0',
+                            'asset-row mx-4 flex items-center justify-between gap-3 rounded-2xl border border-transparent px-3 py-2.5 md:mr-8 md:ml-0',
                             isHalted(asset) ? 'cursor-not-allowed' : 'hover:bg-sub-container-modal/50 cursor-pointer'
                           )}
                         >
                           <div className={cn('flex items-center gap-3', isHalted(asset) && 'opacity-50')}>
                             <AssetIcon key={asset.identifier} asset={asset} />
                             <div className="text-left">
-                              <div className="text-txt-high-contrast flex max-w-40 items-center gap-1.5 truncate font-semibold">
-                                <span>{asset.ticker}</span>
+                              <div className="text-txt-high-contrast flex max-w-[14rem] items-center gap-1.5 font-semibold">
+                                <span className="truncate" title={asset.ticker}>{asset.ticker}</span>
                                 {asset.isSecuredAsset && (
                                   <span className="border-gray text-txt-label-small rounded-full border px-1.5 text-[10px] font-medium">
                                     {t('selectAsset.secured')}
@@ -333,8 +333,8 @@ export const SwapSelectAsset = ({ isOpen, onOpenChange, selected, onSelectAsset 
                                   </span>
                                 )}
                               </div>
-                              <div className="text-txt-label-small flex items-center gap-1.5 text-sm">
-                                <span>
+                              <div className="text-txt-label-small flex min-w-0 items-center gap-1.5 text-sm">
+                                <span className="truncate">
                                   {isPrivateSwap && tokenIsXmr(asset)
                                     ? t('selectAsset.xmrPrivate')
                                     : isPrivateSwap && tokenIsZano(asset)

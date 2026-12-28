@@ -1277,12 +1277,15 @@ button.btn-ghost:not(:disabled) {
 }
 
 .quote-shimmer {
-  border-radius: 8px;
+  height: 0.42rem;
+  top: auto;
+  bottom: 0.55rem;
+  border-radius: 999px;
   background-image: linear-gradient(
     90deg,
-    color-mix(in oklab, var(--inset) 70%, transparent) 0%,
-    color-mix(in oklab, var(--eyebrow) 45%, var(--inset)) 50%,
-    color-mix(in oklab, var(--inset) 70%, transparent) 100%
+    color-mix(in oklab, var(--inset) 40%, transparent) 0%,
+    color-mix(in oklab, var(--eyebrow) 70%, transparent) 50%,
+    color-mix(in oklab, var(--inset) 40%, transparent) 100%
   );
   background-size: 200% 100%;
 }
@@ -4909,5 +4912,547 @@ h2 {
   .bazaar-admin-badge::after {
     animation: none;
     opacity: 0;
+  }
+}
+
+/* The Crossing: Leprechaun Swap's flagship card.
+   Two vault trays meet at a minted gold coin. Tokens keep every theme aligned. */
+
+.home .hero {
+  padding-top: 0.65rem;
+}
+
+.home .support-inline {
+  padding-top: 0.35rem;
+  padding-bottom: 0.15rem;
+}
+
+.swap-card.bg-modal.rounded-20 {
+  overflow: hidden;
+  isolation: isolate;
+  padding: 0.78rem 0.72rem 0.95rem;
+  border-radius: 30px;
+  border-color: color-mix(in oklab, var(--gold-edge) 55%, var(--surface-border));
+  background-image:
+    radial-gradient(120% 70% at 12% -10%, color-mix(in oklab, var(--lp-emerald-bright) 18%, transparent), transparent 46%),
+    radial-gradient(90% 55% at 100% 0%, color-mix(in oklab, var(--gold-edge) 16%, transparent), transparent 42%),
+    linear-gradient(180deg, color-mix(in oklab, white 16%, transparent), transparent 34%),
+    linear-gradient(180deg, var(--surface-top), var(--surface-bot));
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 48%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--gold-edge) 22%, transparent),
+    inset 0 -22px 40px color-mix(in oklab, black 22%, transparent),
+    0 32px 70px -30px rgba(0, 0, 0, 0.62),
+    var(--surface-shadow);
+}
+
+.swap-reliquary-mark {
+  position: absolute;
+  right: -0.4rem;
+  bottom: 4.6rem;
+  z-index: 0;
+  opacity: 0.07;
+  pointer-events: none;
+  filter: saturate(0.7);
+}
+
+.swap-card > :not(.swap-reliquary-mark) {
+  position: relative;
+  z-index: 1;
+}
+
+.swap-card-lid {
+  margin: -0.15rem -0.1rem 0.15rem;
+  padding: 0.15rem 0.1rem 0.35rem;
+}
+
+.swap-modes {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.swap-modes::-webkit-scrollbar {
+  display: none;
+}
+
+.swap-mode-tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: 0.48rem 0.82rem;
+}
+
+.swap-field {
+  position: relative;
+  overflow: hidden;
+  padding: 0.95rem 0.95rem 0.85rem;
+  border-radius: 22px;
+  background-image:
+    linear-gradient(180deg, color-mix(in oklab, white 8%, transparent), transparent 38%),
+    linear-gradient(180deg, color-mix(in oklab, var(--inset) 88%, var(--surface-top)), var(--inset));
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 18%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--gold-edge) 10%, transparent),
+    inset 0 12px 24px color-mix(in oklab, black 18%, transparent);
+}
+
+.swap-field::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: linear-gradient(180deg, transparent, var(--gold-edge), transparent);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.swap-field-from {
+  background-image:
+    radial-gradient(80% 90% at 100% 0%, color-mix(in oklab, var(--lp-emerald-bright) 12%, transparent), transparent 52%),
+    linear-gradient(180deg, color-mix(in oklab, white 7%, transparent), transparent 38%),
+    linear-gradient(180deg, color-mix(in oklab, var(--inset) 88%, var(--surface-top)), var(--inset));
+}
+
+.swap-field-to {
+  background-image:
+    radial-gradient(80% 90% at 0% 100%, color-mix(in oklab, var(--gold-edge) 12%, transparent), transparent 54%),
+    linear-gradient(180deg, color-mix(in oklab, white 7%, transparent), transparent 38%),
+    linear-gradient(180deg, color-mix(in oklab, var(--inset) 88%, var(--surface-top)), var(--inset));
+}
+
+.swap-kicker {
+  letter-spacing: 0.14em;
+}
+
+.swap-amount:focus,
+.swap-amount:focus-visible {
+  outline: none;
+}
+
+.swap-amount {
+  display: block;
+  min-height: 2.35rem;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: clamp(1.85rem, 8.4vw, 2.7rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.swap-amount::-webkit-scrollbar {
+  display: none;
+}
+
+.swap-amount.is-mid {
+  font-size: clamp(1.45rem, 6.4vw, 2.15rem);
+}
+
+.swap-amount.is-long {
+  font-size: clamp(1.2rem, 5.2vw, 1.75rem);
+}
+
+.swap-amount.is-xl {
+  font-size: clamp(1.02rem, 4.3vw, 1.45rem);
+  letter-spacing: -0.03em;
+}
+
+.swap-fiat {
+  margin-top: 0.28rem;
+}
+
+.coin-picker {
+  border: 1px solid color-mix(in oklab, var(--gold-line) 52%, var(--surface-border));
+  background:
+    linear-gradient(180deg, color-mix(in oklab, white 12%, transparent), transparent 46%),
+    color-mix(in oklab, var(--surface-top) 72%, var(--inset));
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 32%, transparent),
+    0 12px 22px -14px rgba(0, 0, 0, 0.58);
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+@media (hover: hover) {
+  .coin-picker:hover {
+    transform: translateY(-1px);
+    border-color: var(--gold-edge);
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, white 36%, transparent),
+      0 0 0 1px color-mix(in oklab, var(--gold-edge) 35%, transparent),
+      0 14px 26px -14px color-mix(in oklab, var(--gold-edge) 45%, transparent);
+  }
+}
+
+.coin-picker:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.coin-seal {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.coin-seal-well {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.55rem;
+  height: 2.55rem;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 32% 28%, color-mix(in oklab, white 34%, transparent), transparent 42%),
+    color-mix(in oklab, var(--inset) 70%, black);
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in oklab, var(--gold-edge) 78%, transparent),
+    0 8px 16px -10px color-mix(in oklab, var(--lp-emerald-bright) 55%, transparent);
+}
+
+.coin-seal-wait {
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in oklab, var(--gold-edge) 55%, transparent);
+  border-top-color: var(--gold-edge);
+}
+
+.coin-seal.is-pending .coin-seal-ticker,
+.coin-seal.is-pending .coin-seal-chain {
+  color: var(--txt-label-small);
+  letter-spacing: 0.18em;
+}
+
+.coin-seal-meta {
+  display: flex;
+  min-width: 0;
+  max-width: 6.4rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.18rem;
+  text-align: left;
+}
+
+.coin-seal-ticker,
+.coin-seal-chain {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.coin-seal-ticker {
+  font-size: 0.95rem;
+  font-weight: 650;
+  line-height: 1;
+}
+
+.coin-seal-chain {
+  color: var(--txt-label-small);
+  font-size: 0.7rem;
+  font-weight: 550;
+  line-height: 1;
+}
+
+.swap-crossing {
+  min-height: 2.4rem;
+}
+
+.swap-crossing-rail {
+  position: absolute;
+  left: 50%;
+  top: -1.15rem;
+  bottom: -1.15rem;
+  width: 3px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, transparent, var(--gold-edge) 18%, var(--lp-emerald-bright) 50%, var(--gold-edge) 82%, transparent);
+  box-shadow: 0 0 12px color-mix(in oklab, var(--gold-edge) 45%, transparent);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.swap-flip {
+  position: relative;
+  z-index: 1;
+  width: 3.05rem;
+  height: 3.05rem;
+  background:
+    radial-gradient(circle at 35% 28%, color-mix(in oklab, white 28%, transparent), transparent 46%),
+    linear-gradient(180deg, color-mix(in oklab, var(--gold-edge) 28%, var(--toggle-bg)), var(--toggle-bg));
+  border-color: color-mix(in oklab, var(--gold-edge) 70%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 34%, transparent),
+    0 0 0 5px color-mix(in oklab, var(--surface-bot) 90%, transparent),
+    0 12px 24px -12px color-mix(in oklab, var(--gold-edge) 75%, transparent);
+}
+
+button.swap-cta {
+  position: relative;
+  overflow: hidden;
+  min-height: 58px;
+  border-radius: 18px;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+
+.swap-card button.swap-cta:not(:disabled),
+.swap-card button.swap-cta.swap-cta-loading {
+  color: #042016;
+  -webkit-text-fill-color: #042016;
+}
+
+button.swap-cta:disabled {
+  background-image:
+    linear-gradient(180deg, color-mix(in oklab, white 8%, transparent), transparent 42%),
+    linear-gradient(180deg, color-mix(in oklab, var(--cta-disabled-bg) 88%, var(--surface-top)), var(--cta-disabled-bg));
+  color: var(--cta-disabled-fg);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 12%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--gold-edge) 18%, transparent);
+}
+
+button.swap-cta:not(:disabled)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, color-mix(in oklab, white 38%, transparent) 48%, transparent 72%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+.swap-error {
+  border: 1px solid color-mix(in oklab, var(--lucian) 35%, var(--surface-border));
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--lucian) 8%, var(--inset));
+  padding: 0.75rem 0.85rem;
+}
+
+.swap-quote-strip {
+  margin-top: 0.15rem;
+  padding: 0.35rem 0.2rem 0.1rem;
+  border-top: 1px solid color-mix(in oklab, var(--gold-edge) 18%, transparent);
+}
+
+.swap-quote-strip {
+  padding: 0.15rem 0.15rem 0;
+}
+
+.swap-disclosure,
+.swap-note,
+.swap-stream,
+.swap-limit,
+.swap-routes,
+.chain-status {
+  border-color: color-mix(in oklab, var(--surface-border) 88%, transparent);
+}
+
+.swap-fold > summary {
+  list-style: none;
+}
+
+.swap-fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.swap-fold > summary::after {
+  content: '';
+  display: inline-block;
+  width: 0.42rem;
+  height: 0.42rem;
+  margin-inline-start: 0.4rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-0.12rem) rotate(45deg);
+  opacity: 0.7;
+}
+
+.swap-fold[open] > summary::after {
+  transform: translateY(0.08rem) rotate(225deg);
+}
+
+.chain-status[open] {
+  border-radius: 1rem;
+}
+
+.install-prompt {
+  position: relative;
+  inset: auto;
+}
+
+.recipient-paste {
+  min-width: 4.4rem;
+}
+
+[data-slot='checkbox'] {
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 0.35rem;
+  border-color: color-mix(in oklab, var(--gold-edge) 55%, var(--surface-border));
+  background: color-mix(in oklab, var(--inset) 80%, black);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, white 12%, transparent);
+}
+
+[data-slot='dialog-content'],
+[data-slot='drawer-content'] {
+  border-radius: 24px;
+}
+
+.asset-row,
+.chain-row {
+  min-width: 0;
+}
+
+@media (max-width: 639px) {
+  .home .hero-title {
+    margin-top: 0.45rem;
+  }
+
+  .site-header {
+    height: 68px;
+  }
+
+  .swap-shell {
+    padding-top: 0.2rem;
+    padding-bottom: 0.55rem;
+  }
+
+  .chain-status {
+    margin-bottom: 0.4rem;
+  }
+
+  .swap-card.bg-modal.rounded-20 {
+    border-radius: 24px;
+    padding: 0.58rem 0.55rem 0.7rem;
+  }
+
+  .swap-field {
+    padding: 0.72rem 0.75rem 0.65rem;
+  }
+
+  .swap-amount {
+    font-size: clamp(1.7rem, 8vw, 2.25rem);
+  }
+
+  .swap-limit .swap-amount {
+    font-size: 1.55rem;
+    min-height: 1.9rem;
+  }
+
+  .coin-seal-meta {
+    max-width: 5.4rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .home .hero {
+    padding-top: 3.4rem;
+  }
+
+  .swap-amount {
+    font-size: clamp(2.15rem, 3.4vw, 2.85rem);
+  }
+
+  .coin-seal-meta {
+    max-width: 8.2rem;
+  }
+}
+
+html.monero .coin-seal-well,
+html.plasma .coin-seal-well {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, #ff8533 70%, transparent),
+    0 8px 16px -10px rgba(255, 102, 0, 0.55);
+}
+
+html.plasma .swap-card button.swap-cta:not(:disabled),
+html.plasma .swap-card button.swap-cta.swap-cta-loading,
+html.monero .swap-card button.swap-cta:not(:disabled),
+html.monero .swap-card button.swap-cta.swap-cta-loading {
+  color: #1a0d00;
+  -webkit-text-fill-color: #1a0d00;
+}
+
+html.tor .swap-card button.swap-cta:not(:disabled),
+html.tor .swap-card button.swap-cta.swap-cta-loading {
+  color: #ffffff;
+  -webkit-text-fill-color: #ffffff;
+}
+
+html.cannabis .swap-card button.swap-cta:not(:disabled),
+html.cannabis .swap-card button.swap-cta.swap-cta-loading {
+  color: #04210c;
+  -webkit-text-fill-color: #04210c;
+}
+
+html.psilocybin .swap-card button.swap-cta:not(:disabled),
+html.psilocybin .swap-card button.swap-cta.swap-cta-loading {
+  color: #16081f;
+  -webkit-text-fill-color: #16081f;
+}
+
+html.cannabis .coin-seal-well {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, #e8c860 70%, transparent),
+    0 8px 16px -10px rgba(125, 255, 106, 0.45);
+}
+
+html.psilocybin .coin-seal-well {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--gold-edge) 70%, transparent),
+    0 8px 16px -10px color-mix(in oklab, var(--green-default) 50%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .coin-seal-wait {
+    animation: seal-wait 0.9s linear infinite;
+  }
+
+  .swap-field-to.is-landed .swap-amount {
+    animation: amount-land 640ms cubic-bezier(0.16, 0.84, 0.28, 1);
+  }
+
+  button.swap-cta:not(:disabled):hover::after {
+    animation: cta-sheen 720ms ease;
+  }
+}
+
+@keyframes seal-wait {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes amount-land {
+  from {
+    opacity: 0.35;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cta-sheen {
+  to {
+    transform: translateX(120%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coin-seal-wait,
+  .swap-field-to.is-landed .swap-amount,
+  button.swap-cta:not(:disabled)::after {
+    animation: none;
   }
 }

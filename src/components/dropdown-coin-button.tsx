@@ -4,11 +4,11 @@ import { Icon } from '@/components/icons'
 import { cn } from '@/lib/utils'
 
 const dropdownCoinButtonVariants = cva(
-  'group inline-flex items-center justify-center gap-2.5 rounded-full py-2.5 pr-3.5 font-medium whitespace-nowrap shrink-0 cursor-pointer outline-none transition-colors duration-300 ease-out',
+  'group inline-flex max-w-[48%] items-center justify-center gap-1 rounded-[1.15rem] py-1.5 pr-2 font-medium whitespace-nowrap shrink-0 cursor-pointer outline-none transition-colors duration-300 ease-out sm:max-w-[50%]',
   {
     variants: {
       colorType: {
-        coin: 'bg-dropdown-default text-txt-dropdown-default hover:bg-dropdown-hover hover:text-txt-dropdown-hover h-[46px] pl-1.5',
+        coin: 'bg-dropdown-default text-txt-dropdown-default hover:bg-dropdown-hover hover:text-txt-dropdown-hover min-h-[52px] pl-1.5',
         select: 'bg-green-default text-txt-green-default hover:bg-green-hover hover:text-txt-green-hover pl-5'
       }
     },
@@ -34,7 +34,7 @@ function DropdownCoinButton({
       <Icon
         name="arrow-s-down"
         className={cn(
-          'size-6 transition-transform duration-300 ease-out',
+          'size-5 shrink-0 transition-transform duration-300 ease-out',
           open && 'rotate-180',
           colorType === 'select' ? 'group-hover:text-icon-btn-default' : 'text-icon-btn-default'
         )}

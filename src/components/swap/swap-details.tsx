@@ -32,15 +32,15 @@ export function SwapDetails() {
   const priceText = involvesZano ? showZanoAmount(price.getValue('string')) : price.toSignificant()
 
   return (
-    <div>
-    <div className={cn('text-txt-high-contrast flex justify-between text-[13px] font-semibold', { 'pt-2': isPrivateSend })}>
+    <div className="swap-quote-strip">
+    <div className={cn('text-txt-high-contrast flex min-w-0 items-center justify-between gap-2 text-[13px] font-semibold', { 'pt-1': isPrivateSend })}>
       {!isPrivateSend && (
-        <span className="p-4 pb-2">
+        <span className="min-w-0 truncate px-2 py-1" title={`1 ${assetFrom.ticker} = ${priceText} ${assetTo.ticker}`}>
           1 {assetFrom.ticker} = {priceText} {assetTo.ticker}
         </span>
       )}
 
-      <div className="ml-auto flex items-center px-4">
+      <div className="ml-auto flex shrink-0 items-center px-2">
         {estimatedTime && estimatedTime.total > 0 && (
           <div
             className={cn('text-txt-high-contrast flex h-8 items-center', {
@@ -54,12 +54,12 @@ export function SwapDetails() {
       </div>
     </div>
     {info && (
-      <p className={cn('text-txt-label-small px-4 text-xs leading-relaxed', involvesXmr || involvesZano ? 'pb-1' : 'pb-3')}>
+      <p className={cn('text-txt-label-small px-2 text-xs leading-relaxed', involvesXmr || involvesZano ? 'pb-1' : 'pb-1')}>
         {t('confirm.privateRoute', { provider: info.provider })}
       </p>
     )}
-    {info && involvesXmr && <p className="text-txt-label-small px-4 pb-3 text-xs leading-relaxed">{t('confirm.xmrPrivate')}</p>}
-    {info && involvesZano && <p className="text-txt-label-small px-4 pb-3 text-xs leading-relaxed">{t('confirm.zanoPrivate')}</p>}
+    {info && involvesXmr && <p className="text-txt-label-small px-2 pb-1 text-xs leading-relaxed">{t('confirm.xmrPrivate')}</p>}
+    {info && involvesZano && <p className="text-txt-label-small px-2 pb-1 text-xs leading-relaxed">{t('confirm.zanoPrivate')}</p>}
     </div>
   )
 }

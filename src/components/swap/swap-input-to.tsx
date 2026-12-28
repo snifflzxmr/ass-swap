@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { USwapNumber } from '@tcswap/core'
-import { Skeleton } from '@/components/ui/skeleton'
-import { AssetIcon } from '@/components/asset-icon'
-import { chainLabel } from '@/components/connect-wallet/config'
 import { DecimalInput } from '@/components/decimal/decimal-input'
 import { DropdownCoinButton } from '@/components/dropdown-coin-button'
 import { useDialog } from '@/components/global-dialog'
 import { PriceImpact } from '@/components/swap/price-impact'
+import { amountScale, SwapCoinSeal } from '@/components/swap/swap-coin-seal'
 import { SwapQuoteTimer } from '@/components/swap/swap-quote-timer'
 import { SwapSelectAsset } from '@/components/swap/swap-select-asset'
 import { Tooltip } from '@/components/tooltip'
@@ -41,6 +39,13 @@ export const SwapInputTo = ({ priceImpact }: { priceImpact?: USwapNumber }) => {
         : routedQuote
           ? new USwapNumber(routedQuote.expectedBuyAmount)
           : undefined
+
+  const amountText =
+    tokenIsZano(assetTo ?? {}) && quote?.expectedBuyAmount && !(isLimitSwap && limitSwapBuyAmount)
+      ? showZanoAmount(quote.expectedBuyAmount)
+      : value
+        ? value.toSignificant()
+        : ''
 
   const fiatValueTo = rateTo && value ? value.mul(rateTo) : undefined
 
@@ -78,40 +83,36 @@ export const SwapInputTo = ({ priceImpact }: { priceImpact?: USwapNumber }) => {
 
   return (
     <div
-      className={cn('swap-field bg-swap-bloc rounded-15 border p-4 sm:p-5', (isLoading || routedLoading) && 'is-quoting', landed && 'is-landed')}
+      className={cn('swap-field swap-field-to bg-swap-bloc rounded-15 border p-3.5 sm:p-5', (isLoading || routedLoading) && 'is-quoting', landed && 'is-landed')}
       aria-busy={isLoading || routedLoading}
     >
-      <div className="mb-3 flex items-center justify-between">
-        <label htmlFor="swap-buy-amount" className="text-txt-label-small text-xs font-semibold tracking-wide uppercase">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <label htmlFor="swap-buy-amount" className="swap-kicker text-txt-label-small text-xs font-semibold tracking-wide uppercase">
           {buyLabel}
         </label>
         <SwapQuoteTimer quote={quote} isLoading={isLoading} refetch={refetch} />
       </div>
 
-      <div className="flex items-center justify-between gap-2">
+      <div className="swap-field-row flex items-center justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <div className="relative min-h-[46px]">
+          <div className="relative min-h-[2.6rem]">
             <DecimalInput
               id="swap-buy-amount"
               className={cn(
-                'text-txt-high-contrast min-h-[46px] w-full bg-transparent text-2xl leading-none font-medium tabular-nums outline-none',
+                'swap-amount text-txt-high-contrast w-full bg-transparent outline-none',
+                amountScale(amountText),
                 (isLoading || routedLoading) && 'opacity-0'
               )}
-              amount={
-                tokenIsZano(assetTo ?? {}) && quote?.expectedBuyAmount && !(isLimitSwap && limitSwapBuyAmount)
-                  ? showZanoAmount(quote.expectedBuyAmount)
-                  : value
-                    ? value.toSignificant()
-                    : ''
-              }
+              amount={amountText}
               onAmountChange={() => null}
               autoComplete="off"
               disabled
+              placeholder=""
             />
-            {(isLoading || routedLoading) && <div className="quote-shimmer absolute inset-y-1 left-0 w-36 max-w-full" aria-hidden="true" />}
+            {(isLoading || routedLoading) && <div className="quote-shimmer absolute left-0 w-36 max-w-full" aria-hidden="true" />}
           </div>
-          <div className="flex gap-2 text-sm font-medium">
-            <span className="text-txt-label-small">
+          <div className="flex min-w-0 flex-wrap gap-2 text-sm font-medium">
+            <span className="swap-fiat text-txt-label-small">
               {fiatValueTo ? toCurrencyFixed(fiatValueTo.toCurrency('$', { trimTrailingZeros: false })) : '\u00a0'}
             </span>
             {priceImpact && (
@@ -125,17 +126,7 @@ export const SwapInputTo = ({ priceImpact }: { priceImpact?: USwapNumber }) => {
         </div>
         {!isPrivateSend && (
           <DropdownCoinButton aria-label={`${t('selectAsset.title')}: ${buyLabel}`} open={isSelectOpen} onClick={onClick}>
-            <span className="flex items-center gap-2">
-              <AssetIcon asset={assetTo} className="size-[30px] [&_img]:size-[30px]" />
-              <span className="flex w-16 flex-col items-start gap-1 text-left">
-                <span className="inline-block w-full truncate text-base leading-none font-medium">
-                  {assetTo ? assetTo.ticker : <Skeleton className="h-4 w-12" />}
-                </span>
-                <span className="text-icon-btn-default inline-block w-full truncate text-xs leading-none font-medium">
-                  {assetTo?.chain ? chainLabel(assetTo.chain) : <Skeleton className="h-3 w-16" />}
-                </span>
-              </span>
-            </span>
+            <SwapCoinSeal asset={assetTo} />
           </DropdownCoinButton>
         )}
       </div>

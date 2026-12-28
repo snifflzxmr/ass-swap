@@ -275,7 +275,7 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
 
               <GenericButton
                 size="small"
-                className="hidden md:block"
+                className="recipient-paste"
                 onClick={() => {
                   navigator.clipboard.readText().then(text => {
                     setPastedField(current => ({ ...current, [field]: true }))

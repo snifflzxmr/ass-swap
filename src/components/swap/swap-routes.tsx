@@ -24,7 +24,7 @@ export function SwapRoutes() {
   const percent = bestRate ? percentBelowBest(selected.route.expectedBuyAmount, bestRate.route.expectedBuyAmount) : 0
 
   return (
-    <section className="mt-3 rounded-2xl border border-[var(--surface-border)] bg-[color-mix(in_oklab,var(--modal)_88%,transparent)] p-3" aria-label={t('title')}>
+    <section className="swap-routes mt-3 rounded-2xl border border-[var(--surface-border)] bg-[color-mix(in_oklab,var(--modal)_88%,transparent)] p-3" aria-label={t('title')}>
       <div className="mb-2 flex items-center justify-between gap-3">
         <h2 className="text-txt-high-contrast text-sm font-semibold">{t('title')}</h2>
         <button
@@ -41,8 +41,11 @@ export function SwapRoutes() {
           {t('stealth')}
         </button>
       </div>
-      <p className="text-txt-label-small mb-3 text-xs leading-relaxed">{t('stealthHint')}</p>
-      {!hasPrivacyCoin && <p className="text-txt-med-contrast mb-3 text-xs leading-relaxed">{t('xmrWaiting')}</p>}
+      <details className="swap-fold mb-2">
+        <summary className="text-txt-label-small cursor-pointer text-xs font-semibold">{t('stealth')}</summary>
+        <p className="text-txt-label-small mt-1.5 text-xs leading-relaxed">{t('stealthHint')}</p>
+        {!hasPrivacyCoin && <p className="text-txt-med-contrast mt-1.5 text-xs leading-relaxed">{t('xmrWaiting')}</p>}
+      </details>
       <ul className="space-y-2">
         {ordered.map((item, index) => {
           const active = item.route === selected.route

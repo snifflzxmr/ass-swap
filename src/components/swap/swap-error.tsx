@@ -5,7 +5,7 @@ import { translateError } from '@/lib/errors'
 export const SwapError = ({ error }: { error: Error }) => {
   const t = useTranslations('swap')
   return (
-    <div className="text-sm">
+    <div className="swap-error text-sm">
       <div className="text-lucian flex items-center gap-2">
         <Icon name="warning" className="size-4 shrink-0" />
         {translateError(error.message || t('error.unknown'))}

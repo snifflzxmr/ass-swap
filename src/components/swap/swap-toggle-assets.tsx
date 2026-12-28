@@ -29,12 +29,13 @@ export const SwapToggleAssets = () => {
   }
 
   return (
-    <div className="relative z-10 -my-5 flex items-center justify-center">
+    <div className="swap-crossing relative z-10 -my-4 flex items-center justify-center">
+      <span className="swap-crossing-rail" aria-hidden="true" />
       <button
         type="button"
         aria-label={t('switchDirection')}
         onClick={handleToggle}
-        className="swap-flip flex size-11 items-center justify-center rounded-full"
+        className="swap-flip flex size-12 items-center justify-center rounded-full"
       >
         <Icon viewBox="0 0 20 20" name="arrow-up-down" className={cn('size-5 transition-transform duration-300', isFlipped && 'rotate-180')} />
       </button>

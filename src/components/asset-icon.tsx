@@ -5,23 +5,27 @@ import { cn } from '@/lib/utils'
 
 export function AssetIcon({ asset, className }: { asset: Asset | undefined; className?: string }) {
   const [loaded, setLoaded] = useState(false)
+  const [failed, setFailed] = useState(false)
   const l1Chain = asset?.isSecuredAsset ? asset.identifier.split('-')[0] : asset?.chain
+  const fallback = l1Chain ? `/networks/${l1Chain.toLowerCase()}.svg` : undefined
+  const src = !failed && asset?.logoURI ? asset.logoURI : fallback
 
   return (
     <div className={cn('relative flex h-8 w-8 rounded-full', className)}>
-      {asset && (
+      {asset && src && (
         <>
-          {asset.logoURI && (
-            <img
-              className={cn('size-full shrink-0 rounded-full object-contain', { 'opacity-0': !loaded })}
-              src={asset.logoURI}
-              alt={asset.ticker}
-              width={32}
-              height={32}
-              onLoad={() => setLoaded(true)}
-              onError={() => setLoaded(false)}
-            />
-          )}
+          <img
+            className={cn('size-full shrink-0 rounded-full object-contain', { 'opacity-0': !loaded })}
+            src={src}
+            alt={asset.ticker}
+            width={32}
+            height={32}
+            onLoad={() => setLoaded(true)}
+            onError={() => {
+              setLoaded(false)
+              setFailed(true)
+            }}
+          />
           {l1Chain && !isNativeAsset(l1Chain, asset.ticker) && (
             <Image
               className={cn('outline-swap-global bg-swap-global absolute -right-1 h-4 w-4 rounded-md object-contain', asset.isSecuredAsset ? '-top-1' : '-bottom-1')}

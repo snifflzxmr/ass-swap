@@ -179,45 +179,56 @@ export const Swap = () => {
   }, [quote, rateFrom, rateTo])
 
   return (
-    <div className="swap-shell flex flex-col items-center justify-center px-4 pt-4 pb-6">
-      <div className="w-full max-w-[540px]">
+    <div className="swap-shell flex flex-col items-center justify-center px-3 pt-2 pb-5 sm:px-4 sm:pt-4 sm:pb-6">
+      <div className="w-full max-w-[560px]">
         <p className="swap-tagline text-txt-label-small mb-2 flex h-5 items-center justify-center gap-1.5 text-xs">
           <CannabisLeaf className="text-green-contrast size-3.5" />
           <span className="truncate">{t('luckyTagline')}</span>
         </p>
-        <div className="mb-3 flex items-center justify-between">
-          <div className="swap-modes flex cursor-pointer items-center text-sm font-semibold">
-            <span
-              data-active={mode === 'swap'}
-              className={cn('swap-mode-tab', mode === 'swap' ? 'text-txt-contrast-1-default' : 'text-txt-text-modal')}
-              onClick={() => setMode('swap')}
-            >
-              {t('tab.swap')}
-            </span>
-            <span
-              data-active={mode === 'limit'}
-              className={cn('swap-mode-tab', mode === 'limit' ? 'text-txt-contrast-1-default' : 'text-txt-text-modal')}
-              onClick={() => setMode('limit')}
-            >
-              {t('tab.limit')}
-            </span>
-            <span
-              data-active={mode === 'private'}
-              className={cn('swap-mode-tab', mode === 'private' ? 'text-txt-contrast-1-default' : 'text-txt-text-modal')}
-              onClick={() => setMode('private')}
-            >
-              {t('tab.private')}
-            </span>
-          </div>
-          <div className="flex items-center gap-4">
-            <SwapAddressFrom />
-            <SwapSettings />
-          </div>
-        </div>
-
         {!isPrivateTab && <ChainStatusStrip />}
         <XmrBanner />
-        <div className="swap-card bg-modal rounded-20 relative space-y-1.25 border p-2 sm:p-2.5">
+        <div className="swap-card bg-modal rounded-20 relative space-y-2 border p-2.5 sm:p-3">
+          <span className="swap-reliquary-mark" aria-hidden="true">
+            <CannabisLeaf className="size-16" />
+          </span>
+          <div className="swap-card-lid flex items-center justify-between gap-2 px-0.5 pt-0.5">
+            <div className="swap-modes flex items-center text-sm font-semibold" role="tablist" aria-label={t('tab.swap')}>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'swap'}
+                data-active={mode === 'swap'}
+                className={cn('swap-mode-tab', mode === 'swap' ? 'text-txt-contrast-1-default' : 'text-txt-text-modal')}
+                onClick={() => setMode('swap')}
+              >
+                {t('tab.swap')}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'limit'}
+                data-active={mode === 'limit'}
+                className={cn('swap-mode-tab', mode === 'limit' ? 'text-txt-contrast-1-default' : 'text-txt-text-modal')}
+                onClick={() => setMode('limit')}
+              >
+                {t('tab.limit')}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'private'}
+                data-active={mode === 'private'}
+                className={cn('swap-mode-tab', mode === 'private' ? 'text-txt-contrast-1-default' : 'text-txt-text-modal')}
+                onClick={() => setMode('private')}
+              >
+                {t('tab.private')}
+              </button>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <SwapAddressFrom />
+              <SwapSettings />
+            </div>
+          </div>
           {isPrivateTab && <SwapPrivateMode />}
           <SwapInputFrom />
           {!isPrivateSend && <SwapToggleAssets />}
@@ -225,10 +236,10 @@ export const Swap = () => {
           {mode === 'swap' && <SwapStreaming />}
           {isLimitSwap && <SwapLimit quote={quote} />}
           {isPrivateTab && (isXmrChain(assetFrom?.chain) || isXmrAssetId(assetFrom?.identifier) || isXmrChain(assetTo?.chain) || isXmrAssetId(assetTo?.identifier)) && (
-            <p className="text-txt-label-small px-2 text-xs leading-relaxed">{t('private.xmrNote')}</p>
+            <p className="swap-note text-txt-label-small px-2 text-xs leading-relaxed">{t('private.xmrNote')}</p>
           )}
           {isPrivateTab && (isZanoChain(assetFrom?.chain) || isZanoAssetId(assetFrom?.identifier) || isZanoChain(assetTo?.chain) || isZanoAssetId(assetTo?.identifier)) && (
-            <p className="text-txt-label-small px-2 text-xs leading-relaxed">
+            <p className="swap-note text-txt-label-small px-2 text-xs leading-relaxed">
               {t('private.zanoNote')}{' '}
               <a className="underline underline-offset-2" href="/signals/zano">
                 {menu('signals')}
@@ -237,6 +248,7 @@ export const Swap = () => {
           )}
           {isPrivateTab && <SwapPrivateDisclaimer />}
           <SwapButton instantSwapSupported={instantSwapSupported} instantSwapAvailable={!memolessError} />
+          {!routedQuote && <SwapDetails />}
         </div>
         <NoJsHint />
 
@@ -254,7 +266,6 @@ export const Swap = () => {
         {!isPrivateTab && <RoutedSwapResume />}
         {!isPrivateTab && <RoutedSwapPanel />}
         <ClearnetTip />
-        {!routedQuote && <SwapDetails />}
 
         {memolessError && (
           <div className="px-4 pt-2">
