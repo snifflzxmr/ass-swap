@@ -8,6 +8,7 @@ import { MarkdownArticle } from '@/components/markdown-article'
 import { DEVELOPER_DOCS, developerDocBySlug } from '@/lib/agent/developer-docs'
 import { NonceScript } from '@/components/nonce-script'
 import { jsonForInlineScript } from '@/lib/json-script'
+import { canonicalUrl } from '@/lib/site-hosts'
 
 // Named developer resources at /developers/<topic>, each with a markdown twin
 // at /developers/<topic>.md (served by src/proxy.ts). Content comes from
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ topic: st
   const doc = developerDocBySlug.get((await params).topic)
   if (!doc) return {}
 
-  const url = `${AppConfig.baseUrl}/developers/${doc.slug}`
+  const url = canonicalUrl(`/developers/${doc.slug}`)
   return {
     title: doc.title,
     description: doc.description,
@@ -46,7 +47,7 @@ export default async function DeveloperDocPage({ params }: { params: Promise<{ t
   const doc = developerDocBySlug.get((await params).topic)
   if (!doc) notFound()
 
-  const url = `${AppConfig.baseUrl}/developers/${doc.slug}`
+  const url = canonicalUrl(`/developers/${doc.slug}`)
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'TechArticle',
@@ -56,13 +57,13 @@ export default async function DeveloperDocPage({ params }: { params: Promise<{ t
     url,
     description: doc.description,
     isPartOf: { '@id': `${AppConfig.baseUrl}/#website` },
-    about: { '@id': `${AppConfig.baseUrl}/developers#webapi` },
+    about: { '@id': `${canonicalUrl('/developers')}#webapi` },
     publisher: { '@id': `${AppConfig.baseUrl}/#organization` },
     breadcrumb: {
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Leprechaun Swap', item: AppConfig.baseUrl },
-        { '@type': 'ListItem', position: 2, name: 'Developer Resources', item: `${AppConfig.baseUrl}/developers` },
+        { '@type': 'ListItem', position: 2, name: 'Developer Resources', item: `${canonicalUrl('/developers')}` },
         { '@type': 'ListItem', position: 3, name: doc.navTitle, item: url }
       ]
     }

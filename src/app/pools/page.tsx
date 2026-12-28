@@ -1,16 +1,16 @@
 import type { Metadata } from 'next'
 import { Footer } from '@/components/footer/footer'
 import { Header } from '@/components/header/header'
-import { AppConfig } from '@/config'
 import { buildPageMetadata } from '@/lib/page-metadata'
 import { loadPoolBoard } from '@/lib/pools/load'
 import { formatRatio, formatRunePrice, formatUsd, parsePoolSort, parseSortDir, poolTotals, sortPoolRows, type PoolSort } from '@/lib/pools/stats'
+import { canonicalUrl } from '@/lib/site-hosts'
 
 export const revalidate = 60
 
 const title = 'THORChain pool stats'
 const description = 'Depth, 24h volume, APR, and status for every THORChain pool published by Midgard or THORNode. No account. ZEC is omitted. XMR is shown only when a real pool exists, and this site does not swap it.'
-const canonical = `${AppConfig.baseUrl}/pools`
+const canonical = `${canonicalUrl('/pools')}`
 
 export const metadata: Metadata = {
   ...buildPageMetadata({ title, description }),

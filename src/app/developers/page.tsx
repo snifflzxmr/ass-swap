@@ -16,6 +16,7 @@ import {
 import { SDK_PACKAGES } from '@/lib/agent/sdks'
 import { NonceScript } from '@/components/nonce-script'
 import { jsonForInlineScript } from '@/lib/json-script'
+import { canonicalUrl } from '@/lib/site-hosts'
 
 export const metadata: Metadata = {
   title: 'Leprechaun Swap Developer Resources | Swap API Docs, MCP Server & Agent Tools',
@@ -23,13 +24,13 @@ export const metadata: Metadata = {
     'Developer resources for the swap interface: public REST API with OpenAPI description, MCP server for AI agents, JSON error format, rate limits, and stagenet sandbox.',
   keywords: ['Developer resources', 'THORChain API', 'Leprechaun Swap API', 'THORChain MCP server', 'cross-chain swap API'],
   alternates: {
-    canonical: `${AppConfig.baseUrl}/developers`,
-    types: { 'text/markdown': `${AppConfig.baseUrl}/developers.md` }
+    canonical: `${canonicalUrl('/developers')}`,
+    types: { 'text/markdown': `${canonicalUrl('/developers.md')}` }
   },
   openGraph: {
     title: 'Leprechaun Swap Developer Resources | Swap API Docs & MCP Server',
     description: 'Developer resources: API docs, MCP server, agent tools, and sandbox for the swap interface.',
-    url: `${AppConfig.baseUrl}/developers`,
+    url: `${canonicalUrl('/developers')}`,
     siteName: 'Leprechaun Swap',
     type: 'website'
   }
@@ -40,9 +41,9 @@ const developersJsonLd = {
   '@graph': [
     {
       '@type': 'WebPage',
-      '@id': `${AppConfig.baseUrl}/developers#webpage`,
+      '@id': `${canonicalUrl('/developers')}#webpage`,
       name: 'Leprechaun Swap Developer Resources',
-      url: `${AppConfig.baseUrl}/developers`,
+      url: `${canonicalUrl('/developers')}`,
       description:
         'Developer resources for the swap interface: REST API, OpenAPI description, MCP server for AI agents, anonymous access, and sandbox.',
       isPartOf: { '@id': `${AppConfig.baseUrl}/#website` },
@@ -50,15 +51,15 @@ const developersJsonLd = {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Leprechaun Swap', item: AppConfig.baseUrl },
-          { '@type': 'ListItem', position: 2, name: 'Developer Resources', item: `${AppConfig.baseUrl}/developers` }
+          { '@type': 'ListItem', position: 2, name: 'Developer Resources', item: `${canonicalUrl('/developers')}` }
         ]
       }
     },
     {
       '@type': 'WebAPI',
-      '@id': `${AppConfig.baseUrl}/developers#webapi`,
+      '@id': `${canonicalUrl('/developers')}#webapi`,
       name: 'Leprechaun Swap Public API',
-      url: `${AppConfig.baseUrl}/developers`,
+      url: `${canonicalUrl('/developers')}`,
       documentation: `${AppConfig.baseUrl}/.well-known/openapi.json`,
       termsOfService: AppConfig.tosLink,
       provider: { '@id': `${AppConfig.baseUrl}/#organization` }

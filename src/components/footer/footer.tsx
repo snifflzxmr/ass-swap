@@ -8,6 +8,7 @@ import { InstallAppButton } from '@/components/install-app'
 import { OnionSiteButton } from '@/components/onion-site'
 import { TelegramSupportButton } from '@/components/telegram-support-button'
 import { AppConfig, officialChannels } from '@/config'
+import { requestSiteHref } from '@/lib/site-href'
 
 function FooterCredit({ createdOn }: { createdOn: string }) {
   return (
@@ -82,42 +83,70 @@ export function FooterContent({ className, createdOn = 'Created on' }: { classNa
 
 export async function Footer() {
   const t = await getTranslations('footer')
+  const href = {
+    home: await requestSiteHref('/'),
+    swap: await requestSiteHref('/swap'),
+    track: await requestSiteHref('/track'),
+    rescue: await requestSiteHref('/rescue'),
+    pay: await requestSiteHref('/pay'),
+    paper: await requestSiteHref('/paper-wallet'),
+    signals: await requestSiteHref('/signals'),
+    monero: await requestSiteHref('/monero'),
+    bazaar: await requestSiteHref('/bazaar'),
+    node: await requestSiteHref('/node'),
+    time: await requestSiteHref('/time-machine'),
+    nojs: await requestSiteHref('/nojs'),
+    faq: await requestSiteHref('/faq'),
+    how: await requestSiteHref('/#how'),
+    guides: await requestSiteHref('/guides'),
+    about: await requestSiteHref('/about'),
+    leprechaun: await requestSiteHref('/leprechaun'),
+    developers: await requestSiteHref('/developers'),
+    quickstart: await requestSiteHref('/developers/quickstart'),
+    api: await requestSiteHref('/developers/api'),
+    mcp: await requestSiteHref('/developers/mcp'),
+    privacy: await requestSiteHref('/privacy'),
+    proof: await requestSiteHref('/privacy-proof'),
+    verify: await requestSiteHref('/verify'),
+    terms: await requestSiteHref('/terms'),
+    contact: await requestSiteHref('/contact')
+  }
   const columns = [
     {
       title: 'Product',
       links: [
-        { href: '/', label: 'Swap' },
-        { href: '/swap', label: 'Pairs' },
-        { href: '/track', label: 'Track' },
-        { href: '/rescue', label: 'Rescue' },
-        { href: '/pay', label: t('pay') },
-        { href: '/paper-wallet', label: t('paperWallet') },
-        { href: '/signals', label: 'Signals' },
-        { href: '/monero', label: 'Monero' },
-        { href: '/bazaar', label: 'Bazaar' },
-        { href: '/node', label: t('moneroNode') },
-        { href: '/time-machine', label: 'Time machine' },
-        { href: '/nojs', label: t('noJs') },
-        { href: '/faq', label: 'FAQ' }
+        { href: href.home, label: 'Swap' },
+        { href: href.swap, label: 'Pairs' },
+        { href: href.track, label: 'Track' },
+        { href: href.rescue, label: 'Rescue' },
+        { href: href.pay, label: t('pay') },
+        { href: href.paper, label: t('paperWallet') },
+        { href: href.signals, label: 'Signals' },
+        { href: href.monero, label: 'Monero' },
+        { href: href.bazaar, label: 'Bazaar' },
+        { href: href.node, label: t('moneroNode') },
+        { href: href.time, label: 'Time machine' },
+        { href: href.nojs, label: t('noJs') },
+        { href: href.faq, label: 'FAQ' }
       ]
     },
     {
       title: 'Learn',
       links: [
-        { href: '/#how', label: 'How it works' },
-        { href: '/guides', label: 'Guides' },
-        { href: '/about', label: 'About' },
-        { href: '/leprechaun', label: 'The leprechaun' },
-        { href: '/faq', label: 'FAQ' }
+        { href: href.how, label: 'How it works' },
+        { href: href.guides, label: 'Guides' },
+        { href: href.about, label: 'About' },
+        { href: href.leprechaun, label: 'The leprechaun' },
+        { href: href.faq, label: 'FAQ' }
       ]
     },
     {
       title: 'Developers',
       links: [
-        { href: '/developers', label: 'Developer portal' },
-        { href: '/developers/quickstart', label: 'Quickstart' },
-        { href: '/developers/api', label: 'REST API' },
-        { href: '/developers/mcp', label: 'MCP' },
+        { href: href.developers, label: 'Developer portal' },
+        { href: href.quickstart, label: 'Quickstart' },
+        { href: href.api, label: 'REST API' },
+        { href: href.mcp, label: 'MCP' },
         { href: '/AGENTS.md', label: 'AGENTS.md' },
         { href: '/llms.txt', label: 'llms.txt' }
       ]
@@ -125,11 +154,11 @@ export async function Footer() {
     {
       title: 'Legal',
       links: [
-        { href: '/privacy', label: 'Privacy' },
-        { href: '/privacy-proof', label: t('privacyProof') },
-        { href: '/verify', label: 'Verify build' },
-        { href: '/terms', label: 'Terms' },
-        { href: '/contact', label: 'Contact' }
+        { href: href.privacy, label: 'Privacy' },
+        { href: href.proof, label: t('privacyProof') },
+        { href: href.verify, label: 'Verify build' },
+        { href: href.terms, label: 'Terms' },
+        { href: href.contact, label: 'Contact' }
       ]
     }
   ]
@@ -173,7 +202,7 @@ export async function Footer() {
         <div className="flex min-w-0 flex-col items-start gap-2 sm:items-end">
           <div className="flex flex-wrap items-center gap-3">
             <OnionSiteButton tone="footer" />
-            <a href="/nojs" className="underline-offset-2 hover:underline">
+            <a href={href.nojs} className="underline-offset-2 hover:underline">
               {t('noJs')}
             </a>
             {officialChannels.map(channel =>

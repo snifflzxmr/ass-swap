@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { Footer } from '@/components/footer/footer'
 import { Header } from '@/components/header/header'
 import { LiveTracker } from '@/components/track/live-tracker'
-import { AppConfig } from '@/config'
+import { canonicalUrl } from '@/lib/site-hosts'
 
 type Props = { params: Promise<{ hash: string }> }
 
@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: 'Swap progress',
     description: 'Live THORChain swap stages for one inbound transaction.',
-    alternates: { canonical: `${AppConfig.baseUrl}/track/${encodeURIComponent(decoded)}` },
+    alternates: { canonical: canonicalUrl(`/track/${encodeURIComponent(decoded)}`) },
     robots: { index: false, follow: true }
   }
 }

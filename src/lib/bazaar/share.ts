@@ -1,4 +1,5 @@
 import { AppConfig } from '@/config'
+import { publicAbsoluteUrl } from '@/lib/site-hosts'
 import { LISTING_ID_RE } from './flags'
 
 export type ListingSharePayload = {
@@ -27,7 +28,7 @@ export function listingShareOrigin(origin?: string | null): string {
 export function listingShareUrl(id: string, origin?: string | null): string | null {
   const path = listingSharePath(id)
   if (!path) return null
-  return `${listingShareOrigin(origin)}${path}`
+  return publicAbsoluteUrl(path, listingShareOrigin(origin))
 }
 
 export function listingSharePayload(input: {

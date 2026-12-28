@@ -1,5 +1,8 @@
 'use client'
 
+import { useSiteHost } from '@/components/site-host'
+import { siteHref } from '@/lib/site-hosts'
+
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -47,6 +50,8 @@ type Listing = {
 type Mediator = { id: string; display_name: string }
 
 export function BazaarListing({ id }: { id: string }) {
+  const siteHost = useSiteHost()
+  const hrefFor = (path: string) => siteHref(path, siteHost)
   const router = useRouter()
   const [listing, setListing] = useState<Listing | null>(null)
   const [mediators, setMediators] = useState<Mediator[]>([])
@@ -130,13 +135,13 @@ export function BazaarListing({ id }: { id: string }) {
         ) : null}
         <p className="mt-3 flex items-center gap-2 text-sm">
           <BazaarAvatar username={listing.seller} avatarUrl={listing.sellerAvatarUrl} size={32} />
-          <Link className="underline" href={`/bazaar/seller/${listing.seller}`}>
+          <Link className="underline" href={hrefFor(`/bazaar/seller/${listing.seller}`)}>
             {listing.seller}
           </Link>
           {listing.sellerIsAdmin ? <AdminBadge size="sm" /> : null}
         </p>
         <p className="mt-2 text-sm">
-          <Link className="underline" href={`/bazaar/messages?to=${encodeURIComponent(listing.seller)}&listing=${encodeURIComponent(listing.id)}`}>
+          <Link className="underline" href={hrefFor(`/bazaar/messages?to=${encodeURIComponent(listing.seller)}&listing=${encodeURIComponent(listing.id)}`)}>
             Message seller
           </Link>
         </p>
@@ -200,7 +205,7 @@ export function BazaarListing({ id }: { id: string }) {
               className="w-full rounded-xl bg-[var(--lp-emerald)] px-3 py-2 text-sm text-white"
               onClick={() => {
                 void bazaarPost<{ id: string }>('orders', { listingId: listing.id, paymentMode: mode, mediatorId, quantity })
-                  .then(data => router.push(`/bazaar/orders/${data.id}`))
+                  .then(data => router.push(hrefFor(`/bazaar/orders/${data.id}`)))
                   .catch(err => setError(err instanceof Error ? err.message : 'Checkout failed'))
               }}
             >
@@ -253,7 +258,7 @@ export function BazaarListing({ id }: { id: string }) {
             className="underline"
             onClick={() => {
               if (!me?.user) {
-                router.push('/bazaar/login')
+                router.push(hrefFor('/bazaar/login'))
                 return
               }
               const action = saved ? bazaarDelete(`watchlist/${listing.id}`) : bazaarPost(`watchlist/${listing.id}`)

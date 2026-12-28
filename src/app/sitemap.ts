@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { AppConfig } from '@/config'
+import { canonicalUrl } from '@/lib/site-hosts'
 import { GUIDES, guidePath } from '@/lib/guides'
 import { PAIR_PAGES, pairPath } from '@/lib/pair-pages'
 import { SIGNAL_ASSET_IDS, signalAsset } from '@/lib/signals/asset'
@@ -9,13 +10,13 @@ const paths = ['', '/about', '/bazaar', '/contact', '/faq', '/guides', '/leprech
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const core = paths.map(path => ({
-    url: `${AppConfig.baseUrl}${path}`,
+    url: path ? canonicalUrl(path) : AppConfig.baseUrl,
     lastModified: new Date(),
     changeFrequency: path === '/monero' || path === '/node' ? ('hourly' as const) : path === '' ? ('daily' as const) : path === '/swap' || path.startsWith('/swap') ? ('weekly' as const) : ('monthly' as const),
     priority: path === '' ? 1 : path === '/faq' || path === '/swap' ? 0.7 : 0.5
   }))
   const coins = SIGNAL_ASSET_IDS.filter(id => id !== 'xmr' && id !== 'btc').map(id => ({
-    url: `${AppConfig.baseUrl}${signalAsset(id).pagePath}`,
+    url: canonicalUrl(signalAsset(id).pagePath),
     lastModified: new Date(),
     changeFrequency: 'daily' as const,
     priority: 0.5
@@ -23,13 +24,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const feeds = [signalFeedPaths('all'), ...SIGNAL_ASSET_IDS.map(id => signalFeedPaths(id))].flatMap(paths => [
     {
-      url: `${AppConfig.baseUrl}${paths.rss}`,
+      url: canonicalUrl(paths.rss),
       lastModified: new Date(),
       changeFrequency: 'daily' as const,
       priority: 0.4
     },
     {
-      url: `${AppConfig.baseUrl}${paths.atom}`,
+      url: canonicalUrl(paths.atom),
       lastModified: new Date(),
       changeFrequency: 'daily' as const,
       priority: 0.3
@@ -37,7 +38,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ])
 
   const guides = GUIDES.map(page => ({
-    url: `${AppConfig.baseUrl}${guidePath(page)}`,
+    url: canonicalUrl(guidePath(page)),
     lastModified: new Date(),
     changeFrequency: 'monthly' as const,
     priority: 0.6

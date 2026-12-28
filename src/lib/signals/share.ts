@@ -1,3 +1,4 @@
+import { publicAbsoluteUrl } from '@/lib/site-hosts'
 import type { SignalAssetId } from '@/lib/signals/asset'
 import { signalAsset } from '@/lib/signals/asset'
 import type { Currency, RiskId, TimeframeId } from '@/lib/signals/profiles'
@@ -55,7 +56,7 @@ export function safeShareStamp(value: string | null | undefined): string | null 
 
 /** A URL X has not cached. The bare page address stays out of share text. */
 export function sharePageUrl(origin: string, stamp: string, asset: SignalAssetId = 'xmr'): string {
-  return `${origin}${signalAsset(asset).pagePath}?${new URLSearchParams({ c: stamp }).toString()}`
+  return publicAbsoluteUrl(`${signalAsset(asset).pagePath}?${new URLSearchParams({ c: stamp }).toString()}`, origin)
 }
 
 export function xPostText(view: Pick<ShareView, 'signal' | 'score' | 'regime' | 'priceLabel' | 'change24h' | 'asset'>, pageUrl: string): string {

@@ -1,5 +1,8 @@
 'use client'
 
+import { useSiteHost } from '@/components/site-host'
+import { siteHref } from '@/lib/site-hosts'
+
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { bazaarDelete, bazaarGet, bazaarPost, type ListingCard, type Me } from './api'
@@ -37,6 +40,8 @@ type Profile = {
 }
 
 export function BazaarSeller({ username }: { username: string }) {
+  const siteHost = useSiteHost()
+  const hrefFor = (path: string) => siteHref(path, siteHost)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [me, setMe] = useState<Me | null>(null)
   const [copied, setCopied] = useState('')
@@ -81,7 +86,7 @@ export function BazaarSeller({ username }: { username: string }) {
         </div>
       </div>
       <p className="mt-2 flex flex-wrap items-center gap-3 text-sm">
-        <Link className="underline" href={`/bazaar/messages?to=${encodeURIComponent(profile.username)}`}>
+        <Link className="underline" href={hrefFor(`/bazaar/messages?to=${encodeURIComponent(profile.username)}`)}>
           Message seller
         </Link>
         {me?.user && me.user.username !== profile.username ? (
@@ -178,7 +183,7 @@ export function BazaarSeller({ username }: { username: string }) {
       <div className="mt-3 grid gap-3 md:grid-cols-2">
         {profile.listings.map(listing => (
           <article key={listing.id} className="overflow-hidden rounded-2xl border border-[var(--hairline)]">
-            <Link href={`/bazaar/listing/${listing.id}`} className="block">
+            <Link href={hrefFor(`/bazaar/listing/${listing.id}`)} className="block">
               <ListingThumb image={listing.image} title={listing.title} photoCount={listing.photoCount} />
               <div className="p-3">
                 <div className="font-semibold">{listing.title}</div>

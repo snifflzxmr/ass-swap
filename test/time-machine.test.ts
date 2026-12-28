@@ -186,7 +186,7 @@ test('share links stay on this site or a preview host', () => {
   assert.equal(safeTimeStamp(stamp), stamp)
   assert.equal(safeTimeStamp('javascript:alert(1)'), null)
   const page = timeSharePage('https://www.leprechaunswap.io', 'amount=500&from=ETH&to=BTC&date=2024-01-01', stamp)
-  assert.match(page, /\/time-machine\?/)
+  assert.match(page, /time-machine\.leprechaunswap\.io\/\?/)
   assert.match(page, /v=2024-01-01-p124-s640-h570/)
   assert.equal(page.endsWith('/time-machine'), false)
 })

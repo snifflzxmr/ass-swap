@@ -111,8 +111,8 @@ test('the public tx parser keeps only the fields the browser check needs', () =>
 test('the pay page is linked, explained without JavaScript, and does not log proofs', async () => {
   const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
   assert.match(read('src/app/sitemap.ts'), /\/pay/)
-  assert.match(read('src/components/footer/footer.tsx'), /href: '\/pay'/)
-  assert.match(read('src/components/global-menu/global-menu.tsx'), /href: '\/pay'/)
+  assert.match(read('src/components/footer/footer.tsx'), /requestSiteHref\('\/pay'\)/)
+  assert.match(read('src/components/global-menu/global-menu.tsx'), /hrefFor\('\/pay'\)/)
   assert.match(read('src/app/pay/page.tsx'), /\/nojs\/pay/)
   assert.match(read('src/components/pay/pay-panel.tsx'), /\/api\/pay\/tx/)
   assert.equal(read('src/components/pay/pay-panel.tsx').includes('txKey'), true)

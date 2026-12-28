@@ -1,5 +1,8 @@
 'use client'
 
+import { useSiteHost } from '@/components/site-host'
+import { siteHref } from '@/lib/site-hosts'
+
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
@@ -16,6 +19,8 @@ function readParam(params: URLSearchParams, key: string, fallback = '') {
 }
 
 export function BazaarBrowse() {
+  const siteHost = useSiteHost()
+  const hrefFor = (path: string) => siteHref(path, siteHost)
   const router = useRouter()
   const [q, setQ] = useState('')
   const [category, setCategory] = useState('')
@@ -83,7 +88,7 @@ export function BazaarBrowse() {
     if (!ready) return
     const handle = window.setTimeout(() => {
       const next = query.toString()
-      router.replace(next ? `/bazaar?${next}` : '/bazaar', { scroll: false })
+      router.replace(hrefFor(next ? `/bazaar?${next}` : '/bazaar'), { scroll: false })
       void bazaarGet<{ listings: ListingCard[] }>(`listings?${query}`)
         .then(data => {
           setListings(data.listings)
@@ -116,7 +121,7 @@ export function BazaarBrowse() {
 
   async function toggleSave(listingId: string) {
     if (!me?.user) {
-      router.push('/bazaar/login')
+      router.push(hrefFor('/bazaar/login'))
       return
     }
     try {
@@ -232,7 +237,7 @@ export function BazaarBrowse() {
       <div className="mt-5 grid gap-3 md:grid-cols-2">
         {listings.map(listing => (
           <article key={listing.id} className="overflow-hidden rounded-2xl border border-[var(--hairline)]">
-            <Link href={`/bazaar/listing/${listing.id}`} className="block">
+            <Link href={hrefFor(`/bazaar/listing/${listing.id}`)} className="block">
               <ListingThumb image={listing.image} title={listing.title} photoCount={listing.photoCount} />
               <div className="p-4">
                 <div className="flex items-start justify-between gap-3">
@@ -247,7 +252,7 @@ export function BazaarBrowse() {
             </Link>
             <div className="flex flex-wrap items-center gap-2 px-4 pb-4 text-xs">
               <BazaarAvatar username={listing.seller} avatarUrl={listing.sellerAvatarUrl} size={22} />
-              <Link className="underline" href={`/bazaar/seller/${listing.seller}`}>
+              <Link className="underline" href={hrefFor(`/bazaar/seller/${listing.seller}`)}>
                 {listing.seller}
               </Link>
               {listing.sellerIsAdmin ? <AdminBadge size="sm" /> : null}

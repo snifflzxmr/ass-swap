@@ -1,4 +1,5 @@
 import { AppConfig } from '@/config'
+import { publicAbsoluteUrl } from '@/lib/site-hosts'
 import type { TimeAsset } from '@/lib/time-machine/assets'
 import type { CompareResult } from '@/lib/time-machine/calc'
 import { formatLongDate } from '@/lib/time-machine/dates'
@@ -72,7 +73,7 @@ export function safeTimeStamp(value: string | null | undefined): string | null {
 export function timeSharePage(origin: string, query: string, stamp: string): string {
   const params = new URLSearchParams(query)
   params.set('v', stamp)
-  return `${origin}/time-machine?${params.toString()}`
+  return publicAbsoluteUrl(`/time-machine?${params.toString()}`, origin)
 }
 
 export function shareOrigin(host: string | null, proto: string | null): string {

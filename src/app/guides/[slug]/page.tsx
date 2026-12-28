@@ -9,6 +9,7 @@ import { AppConfig } from '@/config'
 import { GUIDES, guideBySlug, guidePath, type GuidePage } from '@/lib/guides'
 import { jsonForInlineScript } from '@/lib/json-script'
 import { buildPageMetadata } from '@/lib/page-metadata'
+import { canonicalUrl } from '@/lib/site-hosts'
 
 type GuideRouteProps = { params: Promise<{ slug: string }> }
 
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: GuideRouteProps): Promise<Met
   const { slug } = await params
   const page = guideBySlug(slug)
   if (!page) return {}
-  const canonical = `${AppConfig.baseUrl}${guidePath(page)}`
+  const canonical = canonicalUrl(guidePath(page))
   const metadata = buildPageMetadata({ title: page.title, description: page.description })
   return {
     ...metadata,
@@ -35,8 +36,8 @@ function faqJsonLd(page: GuidePage) {
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    '@id': `${AppConfig.baseUrl}${guidePath(page)}#faq`,
-    url: `${AppConfig.baseUrl}${guidePath(page)}`,
+    '@id': `${canonicalUrl(guidePath(page))}#faq`,
+    url: canonicalUrl(guidePath(page)),
     isPartOf: { '@id': `${AppConfig.baseUrl}/#website` },
     mainEntity: page.faqs.map(faq => ({
       '@type': 'Question',

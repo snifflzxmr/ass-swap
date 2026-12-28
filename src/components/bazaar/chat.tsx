@@ -1,5 +1,8 @@
 'use client'
 
+import { useSiteHost } from '@/components/site-host'
+import { siteHref } from '@/lib/site-hosts'
+
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { bazaarDelete, bazaarGet, bazaarPost, type Me } from './api'
@@ -29,6 +32,8 @@ function formatTime(value: string): string {
 }
 
 export function BazaarChat() {
+  const siteHost = useSiteHost()
+  const hrefFor = (path: string) => siteHref(path, siteHost)
   const [me, setMe] = useState<Me | null>(null)
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [draft, setDraft] = useState('')
@@ -119,7 +124,7 @@ export function BazaarChat() {
           Bazaar Chat is for signed-in members only. Sign in with a password or PGP key to read and post.
         </p>
         <p className="mt-4 text-sm">
-          <Link className="underline" href="/bazaar/login">
+          <Link className="underline" href={hrefFor('/bazaar/login')}>
             Sign in or register
           </Link>
           {' · '}
@@ -140,7 +145,7 @@ export function BazaarChat() {
           <p className="mt-2 text-sm">
             Signed in as {me.user.username}
             {' · '}
-            <Link className="underline" href={`/bazaar/seller/${encodeURIComponent(me.user.username)}`}>
+            <Link className="underline" href={hrefFor(`/bazaar/seller/${encodeURIComponent(me.user.username)}`)}>
               View Profile
             </Link>
           </p>
@@ -163,7 +168,7 @@ export function BazaarChat() {
             <li key={message.id} className="rounded-xl border border-[var(--hairline)] p-3">
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <BazaarAvatar username={message.username} avatarUrl={message.avatarUrl} size={28} />
-                <Link className="font-medium underline" href={`/bazaar/seller/${encodeURIComponent(message.username)}`}>
+                <Link className="font-medium underline" href={hrefFor(`/bazaar/seller/${encodeURIComponent(message.username)}`)}>
                   {message.username}
                 </Link>
                 {message.isAdmin ? <AdminBadge size="sm" /> : null}

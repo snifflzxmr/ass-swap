@@ -1,5 +1,8 @@
 'use client'
 
+import { useSiteHost } from '@/components/site-host'
+import { siteHref } from '@/lib/site-hosts'
+
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
@@ -17,6 +20,8 @@ type Challenge = {
 }
 
 export function BazaarAccount() {
+  const siteHost = useSiteHost()
+  const hrefFor = (path: string) => siteHref(path, siteHost)
   const router = useRouter()
   const [me, setMe] = useState<Me | null>(null)
   const [orders, setOrders] = useState<Array<{ id: string; title: string; status: string; amount_xmr: string; listing_id?: string }>>([])
@@ -127,14 +132,14 @@ export function BazaarAccount() {
           </p>
           <Link
             className="rounded-xl bg-[var(--lp-emerald)] px-3 py-2 text-sm text-white"
-            href={`/bazaar/seller/${encodeURIComponent(me.user.username)}`}
+            href={hrefFor(`/bazaar/seller/${encodeURIComponent(me.user.username)}`)}
           >
             View Profile
           </Link>
         </div>
       ) : (
         <p className="mt-2 text-sm">
-          <Link className="underline" href="/bazaar/login">
+          <Link className="underline" href={hrefFor('/bazaar/login')}>
             Sign in
           </Link>
         </p>
@@ -286,17 +291,17 @@ export function BazaarAccount() {
           <ul className="mt-2 space-y-2 text-sm">
             {savedListings.map(listing => (
               <li key={listing.id} className="flex items-center gap-3">
-                <Link href={`/bazaar/listing/${listing.id}`} className="shrink-0">
+                <Link href={hrefFor(`/bazaar/listing/${listing.id}`)} className="shrink-0">
                   <ListingThumb compact image={listing.image} title={listing.title} photoCount={listing.photoCount} />
                 </Link>
-                <Link className="underline" href={`/bazaar/listing/${listing.id}`}>
+                <Link className="underline" href={hrefFor(`/bazaar/listing/${listing.id}`)}>
                   {listing.title}
                 </Link>
               </li>
             ))}
             {savedSellers.map(seller => (
               <li key={seller.username}>
-                <Link className="underline" href={`/bazaar/seller/${seller.username}`}>
+                <Link className="underline" href={hrefFor(`/bazaar/seller/${seller.username}`)}>
                   {seller.username}
                 </Link>
               </li>
@@ -312,7 +317,7 @@ export function BazaarAccount() {
             {[...offers.incoming, ...offers.outgoing].map(offer => (
               <li key={offer.id} className="rounded-xl border border-[var(--hairline)] p-3">
                 <div className="flex items-start gap-3">
-                  <Link href={`/bazaar/listing/${offer.listingId}`} className="shrink-0">
+                  <Link href={hrefFor(`/bazaar/listing/${offer.listingId}`)} className="shrink-0">
                     <ListingThumb compact image={listingCoverSrc(offer.listingId)} title={offer.listingTitle} />
                   </Link>
                   <p>
@@ -368,7 +373,7 @@ export function BazaarAccount() {
                           offerId: offer.id,
                           paymentMode: 'direct'
                         })
-                          .then(data => router.push(`/bazaar/orders/${data.id}`))
+                          .then(data => router.push(hrefFor(`/bazaar/orders/${data.id}`)))
                           .catch(err => setError(err instanceof Error ? err.message : 'Could not convert offer'))
                       }
                     >
@@ -463,7 +468,7 @@ export function BazaarAccount() {
             onClick={() =>
               void bazaarPost('auth/logout-all')
                 .then(() => {
-                  router.push('/bazaar/login')
+                  router.push(hrefFor('/bazaar/login'))
                   router.refresh()
                 })
                 .catch(err => setError(err instanceof Error ? err.message : 'Could not sign out sessions'))
@@ -541,11 +546,11 @@ export function BazaarAccount() {
       <ul className="mt-4 space-y-2">
         {orders.map(order => (
           <li key={order.id} className="flex items-center gap-3">
-            <Link href={`/bazaar/orders/${order.id}`} className="shrink-0">
+            <Link href={hrefFor(`/bazaar/orders/${order.id}`)} className="shrink-0">
               <ListingThumb compact image={listingCoverSrc(order.listing_id)} title={order.title} />
             </Link>
             <span>
-              <Link className="underline" href={`/bazaar/orders/${order.id}`}>
+              <Link className="underline" href={hrefFor(`/bazaar/orders/${order.id}`)}>
                 {order.title}
               </Link>{' '}
               · {order.amount_xmr} XMR · {order.status.replaceAll('_', ' ')}

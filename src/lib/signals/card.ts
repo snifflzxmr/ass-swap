@@ -1,3 +1,4 @@
+import { publicAbsoluteUrl } from '@/lib/site-hosts'
 import type { SignalAssetId } from '@/lib/signals/asset'
 import { signalAsset } from '@/lib/signals/asset'
 import { formatPercent, formatPrice } from '@/lib/signals/format'
@@ -235,7 +236,7 @@ export function cardPath(origin: string, query: CardQuery, stamp: string | null,
     theme: query.theme
   })
   if (stamp) params.set('v', stamp)
-  return `${origin}${signalAsset(asset).cardPath}?${params.toString()}`
+  return publicAbsoluteUrl(`${signalAsset(asset).cardPath}?${params.toString()}`, origin)
 }
 
 export function cardOrigin(headerStore: { get(name: string): string | null }): string {
@@ -245,6 +246,7 @@ export function cardOrigin(headerStore: { get(name: string): string | null }): s
   const allowed =
     host === 'www.leprechaunswap.io' ||
     host === 'leprechaunswap.io' ||
+    host === 'signals.leprechaunswap.io' ||
     host === 'localhost' ||
     host.startsWith('localhost:') ||
     host.startsWith('127.0.0.1') ||

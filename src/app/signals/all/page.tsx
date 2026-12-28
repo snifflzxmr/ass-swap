@@ -5,6 +5,7 @@ import { CoinPicker } from '@/components/signals/coin-picker'
 import { getSignalBoard } from '@/lib/signals/board'
 import { signalFeedPaths } from '@/lib/signals/rss'
 import { AppConfig } from '@/config'
+import { canonicalUrl } from '@/lib/site-hosts'
 
 export const runtime = 'nodejs'
 
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: {
-    canonical: `${AppConfig.baseUrl}/signals/all`,
+    canonical: `${canonicalUrl('/signals/all')}`,
     types: {
       'application/rss+xml': `${AppConfig.baseUrl}${signalFeedPaths('all').rss}`,
       'application/atom+xml': `${AppConfig.baseUrl}${signalFeedPaths('all').atom}`
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'All signals — educational, not advice',
     description,
-    url: `${AppConfig.baseUrl}/signals/all`,
+    url: `${canonicalUrl('/signals/all')}`,
     siteName: AppConfig.appName,
     type: 'website',
     images: [{ url: `${AppConfig.baseUrl}/og-image.png`, width: 1200, height: 630, alt: 'Leprechaun Swap', type: 'image/png' }]

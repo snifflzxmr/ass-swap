@@ -1,4 +1,3 @@
-import { AppConfig } from '@/config'
 import { TIME_ASSETS } from '@/lib/time-machine/assets'
 import { chartLayout } from '@/lib/time-machine/calc'
 import { addDays, addMonths, datePresets, formatLongDate, utcToday } from '@/lib/time-machine/dates'
@@ -6,6 +5,7 @@ import { DISCLAIMER, LOG_NOTE, formatPct, formatQty, formatUsd, resultQuery, sha
 import { failureMessage, type LoadedComparison } from '@/lib/time-machine/load'
 import { documentPage, escapeHtml, themeLinks, type NojsTheme } from '@/lib/nojs/html'
 import type { RawQuery } from '@/lib/time-machine/query'
+import { canonicalUrl } from '@/lib/site-hosts'
 
 function options(selected: string): string {
   const known = TIME_ASSETS.some(asset => asset.ticker === selected)
@@ -133,7 +133,7 @@ ${result}
   return documentPage({
     title: 'Swap time machine — Leprechaun Swap',
     description: 'Hypothetical past swap versus holding. Fees ignored. Not financial advice. No JavaScript.',
-    canonical: `${AppConfig.baseUrl}/time-machine`,
+    canonical: `${canonicalUrl('/time-machine')}`,
     theme: input.theme,
     noindex: true,
     body

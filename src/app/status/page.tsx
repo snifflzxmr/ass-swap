@@ -1,14 +1,14 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import { NetworkHealthPanel } from '@/components/status/network-health'
-import { AppConfig } from '@/config'
 import { buildPageMetadata } from '@/lib/page-metadata'
+import { canonicalUrl } from '@/lib/site-hosts'
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('status')
   const title = t('metaTitle')
   const description = t('metaDescription')
-  const canonical = `${AppConfig.baseUrl}/status`
+  const canonical = `${canonicalUrl('/status')}`
   const metadata = buildPageMetadata({ title, description })
   return {
     ...metadata,

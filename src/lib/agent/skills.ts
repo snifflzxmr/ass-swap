@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { AppConfig } from '@/config'
 import { CORE_MCP } from '@/lib/agent/core-mcp'
+import { canonicalUrl } from '@/lib/site-hosts'
 
 // Published agent skills, one per capability area, served under
 // /.well-known/agent-skills/<name>/SKILL.md and indexed in index.json.
@@ -59,7 +60,7 @@ ${SAFETY}
 
 - ${AppConfig.baseUrl}/llms.txt
 - ${AppConfig.baseUrl}/AGENTS.md
-- ${AppConfig.baseUrl}/developers.md
+- ${canonicalUrl('/developers.md')}
 - ${AppConfig.baseUrl}/pricing.md
 - ${AppConfig.baseUrl}/.well-known/openapi.json
 - ${CORE_MCP.serverCard}
@@ -120,7 +121,7 @@ Use this skill to inspect THORChain liquidity pools and network status.
 
 ## When To Use
 
-A user asks which assets are swappable, how deep a pool is, whether a chain is halted, or what the current outbound fees are. The HTML table of every published pool is ${AppConfig.baseUrl}/pools, and the same numbers are at GET ${AppConfig.baseUrl}/api/v1/pools. Neither needs an API key.
+A user asks which assets are swappable, how deep a pool is, whether a chain is halted, or what the current outbound fees are. The HTML table of every published pool is ${canonicalUrl('/pools')}, and the same numbers are at GET ${AppConfig.baseUrl}/api/v1/pools. Neither needs an API key.
 
 ## How To Call
 

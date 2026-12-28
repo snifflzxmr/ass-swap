@@ -16,6 +16,9 @@ import { ForgetRetiredStorage } from '@/components/forget-retired-storage'
 import { WalletStoreHydration } from '@/components/wallet-store-hydration'
 import { ReferralCapture } from '@/components/referral-capture'
 import { AppConfig, officialChannels } from '@/config'
+import { SiteHostProvider } from '@/components/site-host'
+import { requestHostname } from '@/lib/onion'
+import { canonicalUrl, effectiveRoutingHost } from '@/lib/site-hosts'
 import { OnionDialogHost } from '@/components/onion-site'
 import { GlobalDialog } from '@/components/global-dialog'
 import { XmrTicker } from '@/components/xmr-ticker'
@@ -120,7 +123,7 @@ const structuredData = {
       image: `${AppConfig.baseUrl}/og-image.png`,
       isPartOf: { '@id': `${AppConfig.baseUrl}/#website` },
       sameAs: officialChannels.map(channel => channel.href),
-      subjectOf: { '@id': `${AppConfig.baseUrl}/developers#webpage` },
+      subjectOf: { '@id': `${canonicalUrl('/developers')}#webpage` },
       offers: {
         '@type': 'Offer',
         price: '0',
@@ -161,6 +164,14 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const pathname = headerList.get('x-pathname') ?? ''
   const clientMessages = clientMessagesForPath(pathname, messages as Record<string, unknown>)
   const runic = locale === 'en-Runr'
+  const routing = effectiveRoutingHost({
+    hostHeader: headerList.get('host')
+  })
+  const siteHost = {
+    requestHost: requestHostname(headerList.get('host')) || routing.requestHost,
+    routingHost: headerList.get('x-routing-host') || routing.routingHost,
+    previewName: headerList.get('x-preview-subdomain') || routing.previewName
+  }
 
   return (
     <html lang={locale as Locale} dir={getLangDir(locale as Locale)} data-brand={AppConfig.id} suppressHydrationWarning>
@@ -181,6 +192,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <ForgetRetiredStorage />
         <ReferralCapture />
         <ReactQueryProvider>
+          <SiteHostProvider value={siteHost}>
           <NextIntlClientProvider locale={locale} messages={clientMessages}>
             <ThemeProvider nonce={nonce} attribute="class" defaultTheme="dark" enableSystem={false} themes={['dark', 'plasma', 'tor', 'monero', 'cannabis', 'psilocybin']} storageKey="theme">
               <FallingLeaves />
@@ -198,6 +210,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               <SwapWatchGate />
             </ThemeProvider>
           </NextIntlClientProvider>
+          </SiteHostProvider>
         </ReactQueryProvider>
         <Toaster />
       </body>

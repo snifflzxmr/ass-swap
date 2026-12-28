@@ -1,5 +1,8 @@
 'use client'
 
+import { useSiteHost } from '@/components/site-host'
+import { siteHref } from '@/lib/site-hosts'
+
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { bazaarPost } from './api'
@@ -12,6 +15,8 @@ type Challenge = {
 }
 
 export function BazaarLogin() {
+  const siteHost = useSiteHost()
+  const hrefFor = (path: string) => siteHref(path, siteHost)
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [pgp, setPgp] = useState('')
@@ -35,7 +40,7 @@ export function BazaarLogin() {
     } else {
       await bazaarPost('auth/login', { username, password })
     }
-    router.push('/bazaar/account')
+    router.push(hrefFor('/bazaar/account'))
     router.refresh()
   }
 
@@ -58,7 +63,7 @@ export function BazaarLogin() {
       challengeId: challenge.challengeId,
       proof
     })
-    router.push('/bazaar/account')
+    router.push(hrefFor('/bazaar/account'))
     router.refresh()
   }
 

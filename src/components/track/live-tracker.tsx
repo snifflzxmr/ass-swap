@@ -4,6 +4,8 @@ import { FormEvent, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { DownloadReceipt } from '@/components/swap/download-receipt'
 import type { TrackSnapshot } from '@/lib/track-stages'
+import { useSiteHost } from '@/components/site-host'
+import { siteHref } from '@/lib/site-hosts'
 
 const LABELS: Record<string, string> = {
   observed: 'Inbound observed',
@@ -17,6 +19,7 @@ const LABELS: Record<string, string> = {
 
 export function LiveTracker({ hash }: { hash?: string }) {
   const router = useRouter()
+  const host = useSiteHost()
   const [draft, setDraft] = useState(hash ?? '')
   const [fragment, setFragment] = useState('')
   const [snap, setSnap] = useState<TrackSnapshot | null>(null)
@@ -59,7 +62,7 @@ export function LiveTracker({ hash }: { hash?: string }) {
     event.preventDefault()
     const next = draft.trim()
     if (!next) return
-    router.push(`/track/${encodeURIComponent(next)}`)
+    router.push(siteHref(`/track/${encodeURIComponent(next)}`, host))
   }
 
   return (

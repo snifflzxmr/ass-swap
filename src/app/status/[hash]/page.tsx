@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { StatusResult } from '@/components/status/status-result'
-import { AppConfig } from '@/config'
+import { canonicalUrl } from '@/lib/site-hosts'
 import { buildPageMetadata } from '@/lib/page-metadata'
 import { lookupSwapStatus, parseNetwork } from '@/lib/swap-status'
 
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: StatusHashPageProps): Promise
   const decoded = decodeURIComponent(hash)
   const title = 'Swap status'
   const description = 'See whether a swap is pending, confirming, completed, refunded, or failed.'
-  const canonical = `${AppConfig.baseUrl}/status/${encodeURIComponent(decoded)}`
+  const canonical = canonicalUrl(`/status/${encodeURIComponent(decoded)}`)
   const metadata = buildPageMetadata({ title, description })
   return {
     ...metadata,

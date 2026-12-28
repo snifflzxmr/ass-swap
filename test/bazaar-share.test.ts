@@ -8,7 +8,7 @@ const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.ur
 test('bazaar listing share urls stay on the listing path with no tracking params', () => {
   assert.equal(listingSharePath('lst_abc123'), '/bazaar/listing/lst_abc123')
   assert.equal(listingSharePath('not-a-listing'), null)
-  assert.equal(listingShareUrl('lst_abc123', 'https://www.leprechaunswap.io'), 'https://www.leprechaunswap.io/bazaar/listing/lst_abc123')
+  assert.equal(listingShareUrl('lst_abc123', 'https://www.leprechaunswap.io'), 'https://market.leprechaunswap.io/listing/lst_abc123')
   assert.equal(listingShareUrl('lst_abc123', 'http://127.0.0.1:3000/bazaar?utm_source=x'), 'http://127.0.0.1:3000/bazaar/listing/lst_abc123')
   assert.equal(listingShareOrigin('https://evil.example/path?utm_campaign=1'), 'https://evil.example')
   assert.equal(listingShareUrl('lst_abc123')?.includes('utm_'), false)
@@ -21,7 +21,7 @@ test('bazaar listing share urls stay on the listing path with no tracking params
   assert.deepEqual(payload, {
     title: 'Oak desk',
     text: 'Oak desk · 0.42 XMR',
-    url: 'https://www.leprechaunswap.io/bazaar/listing/lst_abc123'
+    url: 'https://market.leprechaunswap.io/listing/lst_abc123'
   })
   assert.equal(listingSharePayload({ id: 'bad', title: 'Nope' }), null)
 })
@@ -47,5 +47,5 @@ test('bazaar listing pages keep direct share metadata and a working Share contro
   assert.match(listing, /ShareListingButton/)
   assert.match(browse, /ShareListingButton compact/)
   assert.match(seller, /ShareListingButton compact/)
-  assert.match(browse, /href=\{`\/bazaar\/listing\/\$\{listing\.id\}`\}/)
+  assert.match(browse, /href=\{hrefFor\(`\/bazaar\/listing\/\$\{listing\.id\}`\)\}/)
 })

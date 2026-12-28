@@ -15,8 +15,11 @@ import { Icon } from '@/components/icons'
 import { ReplacementOrderWatcher } from '@/components/swap/replacement-order-watcher'
 import { TelegramSupportButton } from '@/components/telegram-support-button'
 import { logoHref } from '@/lib/onion'
+import { useSiteHost, useSiteHref } from '@/components/site-host'
+import { subdomainRouteByHost } from '@/lib/site-hosts'
 
-function isBazaarPath(pathname: string | null): boolean {
+function isBazaarPath(pathname: string | null, routingHost: string): boolean {
+  if (subdomainRouteByHost(routingHost)?.path === '/bazaar') return true
   return pathname === '/bazaar' || Boolean(pathname?.startsWith('/bazaar/'))
 }
 
@@ -28,8 +31,11 @@ export function Header() {
   const t = useTranslations('header')
   const { openDialog } = useDialog()
   const pathname = usePathname()
-  const bazaar = isBazaarPath(pathname)
-  const swap = isSwapPath(pathname)
+  const site = useSiteHost()
+  const bazaar = isBazaarPath(pathname, site.routingHost)
+  const swap = isSwapPath(pathname) && subdomainRouteByHost(site.routingHost) == null
+  const homeHref = useSiteHref('/')
+  const marketHref = useSiteHref('/bazaar')
 
   return (
     <>
@@ -37,7 +43,7 @@ export function Header() {
       <AnnouncementBanner />
       <header className="site-header sticky inset-x-0 top-11 z-50 flex h-[80px] items-center border-b border-[var(--hairline)] bg-[color-mix(in_oklab,var(--body)_74%,transparent)] backdrop-blur-xl md:h-[114px]">
         <div className="mx-auto flex h-full w-full max-w-[1200px] items-center justify-between gap-2 px-3 sm:px-4">
-          <a href={bazaar ? '/bazaar' : logoHref()} className="flex shrink-0 items-center gap-2.5">
+          <a href={bazaar ? marketHref : logoHref()} className="flex shrink-0 items-center gap-2.5">
             {bazaar ? (
               <Image
                 src="/bazaar-logo.png"
@@ -81,12 +87,12 @@ export function Header() {
             </span>
             <LanguageSwitchButton />
             <GenericButton asChild size="medium" colorType={swap ? '3' : '1'} className="max-sm:h-9 max-sm:px-2 max-sm:text-xs">
-              <a href="/" aria-current={swap ? 'page' : undefined}>
+              <a href={homeHref} aria-current={swap ? 'page' : undefined}>
                 {t('swap')}
               </a>
             </GenericButton>
             <GenericButton asChild size="medium" colorType={bazaar ? '3' : '1'} className="max-sm:h-9 max-sm:px-2 max-sm:text-xs">
-              <a href="/bazaar" aria-current={bazaar ? 'page' : undefined}>
+              <a href={marketHref} aria-current={bazaar ? 'page' : undefined}>
                 {t('market')}
               </a>
             </GenericButton>

@@ -14,6 +14,7 @@ import { signalAsset, type SignalAssetId } from '@/lib/signals/asset'
 import { signalFeedPaths } from '@/lib/signals/rss'
 import { cardOrigin, cardPath } from '@/lib/signals/card'
 import { safeShareStamp, sharePageUrl } from '@/lib/signals/share'
+import { publicAbsoluteUrl } from '@/lib/site-hosts'
 
 type Search = { c?: string | string[]; asset?: string | string[] }
 
@@ -29,7 +30,7 @@ export async function signalMetadata(assetId: SignalAssetId, requested: string |
   const query = { currency: 'usd' as const, timeframe: 'swing' as const, risk: 'normal' as const, theme: 'forest' as const, preview: null }
   // Live price and score stay on the page and the card PNG. Metadata must not
   // wait on the market read, or every /signals HTML response pays that TTFB.
-  const page = requested ? sharePageUrl(origin, requested, assetId) : `${origin}${asset.pagePath}`
+  const page = requested ? sharePageUrl(origin, requested, assetId) : publicAbsoluteUrl(asset.pagePath, origin)
   const image = cardPath(origin, query, requested, assetId)
   const alt = `${asset.pageTitle}. Educational, not financial advice.`
   return {
@@ -38,8 +39,8 @@ export async function signalMetadata(assetId: SignalAssetId, requested: string |
     alternates: {
       canonical: page,
       types: {
-        'application/rss+xml': `${origin}${feeds.rss}`,
-        'application/atom+xml': `${origin}${feeds.atom}`
+        'application/rss+xml': publicAbsoluteUrl(feeds.rss, origin),
+        'application/atom+xml': publicAbsoluteUrl(feeds.atom, origin)
       }
     },
     openGraph: {

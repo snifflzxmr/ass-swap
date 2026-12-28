@@ -3,6 +3,7 @@ import { developerEndpoints, mcpQuoteExample, mcpResponseExample } from '@/lib/a
 import { CORE_MCP, CORE_MCP_TOOLS } from '@/lib/agent/core-mcp'
 import { SDK_PACKAGES } from '@/lib/agent/sdks'
 import { DEVELOPER_TOPICS, type DeveloperTopic } from '@/lib/agent/developer-topics'
+import { canonicalUrl } from '@/lib/site-hosts'
 
 // Named developer resources at predictable URLs: /developers/<topic> (HTML)
 // and /developers/<topic>.md (markdown twin). One markdown source per topic
@@ -54,18 +55,18 @@ The user completes and signs the swap themselves, in their own wallet or through
 
 ## Next steps
 
-- [MCP server reference](${base}/developers/mcp) — every tool and its parameters
-- [REST API reference](${base}/developers/api) — the support endpoints and error format
-- [Authentication](${base}/developers/auth) — why nothing here needs a credential, and where API keys come from
-- [SDKs](${base}/developers/sdks) — TypeScript, Python, and Go clients
-- [Developer portal](${base}/developers) — the full index
+- [MCP server reference](${canonicalUrl('/developers/mcp')}) — every tool and its parameters
+- [REST API reference](${canonicalUrl('/developers/api')}) — the support endpoints and error format
+- [Authentication](${canonicalUrl('/developers/auth')}) — why nothing here needs a credential, and where API keys come from
+- [SDKs](${canonicalUrl('/developers/sdks')}) — TypeScript, Python, and Go clients
+- [Developer portal](${canonicalUrl('/developers')}) — the full index
 `
 
 const api = `# Leprechaun Swap REST API Reference
 
 The public REST API of Leprechaun Swap (${base}). Described by an OpenAPI 3.1 document at [${base}/openapi.json](${base}/openapi.json) (canonical alias: [${base}/.well-known/openapi.json](${base}/.well-known/openapi.json)), catalogued per RFC 9727 at [${base}/.well-known/api-catalog](${base}/.well-known/api-catalog).
 
-These are the site's own support endpoints. **Swap quotes are not served here** — use the [MCP server](${base}/developers/mcp) or the aggregator backend described in the [developer portal](${base}/developers).
+These are the site's own support endpoints. **Swap quotes are not served here** — use the [MCP server](${canonicalUrl('/developers/mcp')}) or the aggregator backend described in the [developer portal](${canonicalUrl('/developers')}).
 
 ## Endpoints
 
@@ -77,7 +78,7 @@ ${developerEndpoints.map(endpoint => `- \`${endpoint.method} ${endpoint.path}\` 
 curl -s ${base}/api/v1/pools
 \`\`\`
 
-The pool stats read is a GET. It does not take a body or an email address. This site does not collect an email address. HTML for the same numbers is at ${base}/pools.
+The pool stats read is a GET. It does not take a body or an email address. This site does not collect an email address. HTML for the same numbers is at ${canonicalUrl('/pools')}.
 
 ## Errors
 
@@ -88,7 +89,7 @@ Every non-2xx response is a JSON object with a machine-readable \`code\`, a huma
   "error": "Too many requests",
   "code": "rate_limited",
   "hint": "Retry after the number of seconds in the Retry-After header.",
-  "documentation": "${base}/developers"
+  "documentation": "${canonicalUrl('/developers')}"
 }
 \`\`\`
 
@@ -108,9 +109,9 @@ The hosted canonical core MCP endpoint uses mainnet. Test stagenet integrations 
 ## Related
 
 - [OpenAPI description](${base}/openapi.json)
-- [Authentication](${base}/developers/auth)
-- [Webhooks and event polling](${base}/developers/webhooks)
-- [SDKs](${base}/developers/sdks)
+- [Authentication](${canonicalUrl('/developers/auth')})
+- [Webhooks and event polling](${canonicalUrl('/developers/webhooks')})
+- [SDKs](${canonicalUrl('/developers/sdks')})
 `
 
 const mcp = `# Leprechaun Swap MCP Server
@@ -151,7 +152,7 @@ For clients that read an \`mcpServers\` configuration:
 }
 \`\`\`
 
-No credential goes in these configurations. See [authentication](${base}/developers/auth).
+No credential goes in these configurations. See [authentication](${canonicalUrl('/developers/auth')})
 
 ## Selected tools
 
@@ -211,9 +212,9 @@ The server never holds keys, signs, or submits transactions.
 
 ## Related
 
-- [Quickstart](${base}/developers/quickstart)
-- [Authentication](${base}/developers/auth)
-- [SDKs](${base}/developers/sdks)
+- [Quickstart](${canonicalUrl('/developers/quickstart')})
+- [Authentication](${canonicalUrl('/developers/auth')})
+- [SDKs](${canonicalUrl('/developers/sdks')})
 - [AGENTS.md](${base}/AGENTS.md)
 `
 
@@ -244,12 +245,12 @@ claude mcp add --transport http thorchain ${CORE_MCP.endpoint}
 
 ## Aggregator API keys
 
-The swap aggregator that powers this interface — \`https://api.thorchain.org/v1\`, quotes and routing across every supported provider — is \`x-api-key\` gated. This site does not issue that key. The memoless API and the canonical core MCP server need no key at all. [\`@tcswap/sdk\`](${base}/developers/sdks) accepts an aggregator key as \`uSwap\` when one is supplied.
+The swap aggregator that powers this interface — \`https://api.thorchain.org/v1\`, quotes and routing across every supported provider — is \`x-api-key\` gated. This site does not issue that key. The memoless API and the canonical core MCP server need no key at all. [\`@tcswap/sdk\`](${canonicalUrl('/developers/sdks')}) accepts an aggregator key as \`uSwap\` when one is supplied.
 
 ## Related
 
-- [MCP server](${base}/developers/mcp)
-- [REST API reference](${base}/developers/api)
+- [MCP server](${canonicalUrl('/developers/mcp')})
+- [REST API reference](${canonicalUrl('/developers/api')})
 - [auth.md](${base}/auth.md)
 `
 
@@ -258,7 +259,7 @@ const sdks = `# Leprechaun Swap SDKs
 Official client libraries for Leprechaun Swap (${base}). Two kinds, because there are two kinds of integration:
 
 - **Building swaps** — \`@tcswap/sdk\` on npm: quotes and routing across THORChain and Maya, wallet connection, and transaction building. It is the SDK this interface is itself built on.
-- **Reading public data** — the Python and Go clients here: thin, dependency-free wrappers over the canonical core [MCP tools](${base}/developers/mcp) and this site's [support endpoints](${base}/developers/api). No credential of any kind.
+- **Reading public data** — the Python and Go clients here: thin, dependency-free wrappers over the canonical core [MCP tools](${canonicalUrl('/developers/mcp')}) and this site's [support endpoints](${canonicalUrl('/developers/api')}). No credential of any kind.
 
 ${SDK_PACKAGES.map(
   pkg => `## ${pkg.language}
@@ -282,10 +283,10 @@ None of them hold keys, sign transactions, or submit swaps on a user's behalf: t
 
 ## Related
 
-- [Quickstart](${base}/developers/quickstart)
-- [MCP server](${base}/developers/mcp)
-- [REST API reference](${base}/developers/api)
-- [Authentication](${base}/developers/auth)
+- [Quickstart](${canonicalUrl('/developers/quickstart')})
+- [MCP server](${canonicalUrl('/developers/mcp')})
+- [REST API reference](${canonicalUrl('/developers/api')})
+- [Authentication](${canonicalUrl('/developers/auth')})
 `
 
 const webhooks = `# Leprechaun Swap Webhooks and Event Polling
@@ -304,7 +305,7 @@ Poll on the pace of the source chain's block time (Bitcoin minutes, Ethereum sec
 
 ## Watch protocol state
 
-- \`list_pools\` and \`get_network_summary\` on the [core MCP server](${base}/developers/mcp) — pool balances and compact network metrics. Page pools with \`limit\` and \`offset\`. For chain halt state use core \`get_inbound_addresses\` and \`get_mimir\`; get their schemas from \`tools/list\`.
+- \`list_pools\` and \`get_network_summary\` on the [core MCP server](${canonicalUrl('/developers/mcp')}) — pool balances and compact network metrics. Page pools with \`limit\` and \`offset\`. For chain halt state use core \`get_inbound_addresses\` and \`get_mimir\`; get their schemas from \`tools/list\`.
 
 ## Status of this interface
 
@@ -314,8 +315,8 @@ If a genuine event-push product is ever added here, it will be documented on thi
 
 ## Related
 
-- [REST API reference](${base}/developers/api)
-- [MCP server](${base}/developers/mcp)
+- [REST API reference](${canonicalUrl('/developers/api')})
+- [MCP server](${canonicalUrl('/developers/mcp')})
 `
 
 const MARKDOWN_BY_SLUG: Record<string, string> = {

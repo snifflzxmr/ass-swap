@@ -10,6 +10,7 @@ import { browsingOrigin } from '@/lib/onion'
 import { DISCLAIMER, safeTimeStamp, shareOrigin, timeSharePage, timeShareStamp } from '@/lib/time-machine/format'
 import { failureMessage, loadComparison } from '@/lib/time-machine/load'
 import { rawFromSearch } from '@/lib/time-machine/query'
+import { canonicalUrl } from '@/lib/site-hosts'
 
 const title = 'Swap time machine'
 const description = 'See what a past swap would be worth today against holding the original asset. Hypothetical, fees ignored, not financial advice.'
@@ -82,7 +83,7 @@ export default async function TimeMachinePage({ searchParams }: { searchParams: 
     '@context': 'https://schema.org',
     '@type': 'WebPage',
     name: title,
-    url: `${AppConfig.baseUrl}/time-machine`,
+    url: `${canonicalUrl('/time-machine')}`,
     description,
     isPartOf: { '@id': `${AppConfig.baseUrl}/#website` }
   }

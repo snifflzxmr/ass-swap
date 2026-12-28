@@ -2,14 +2,14 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Footer } from '@/components/footer/footer'
 import { Header } from '@/components/header/header'
-import { AppConfig } from '@/config'
 import { GUIDES, guidePath } from '@/lib/guides'
 import { buildPageMetadata } from '@/lib/page-metadata'
+import { canonicalUrl } from '@/lib/site-hosts'
 
 const title = 'Guides'
 const description =
   'How private XMR and ZANO swaps work on Leprechaun Swap: the Private tab, kyc.rip A/A routes, and how this site differs from a custodial exchange. Not THORChain pools.'
-const canonical = `${AppConfig.baseUrl}/guides`
+const canonical = `${canonicalUrl('/guides')}`
 const indexMetadata = buildPageMetadata({ title, description })
 
 export const metadata: Metadata = {

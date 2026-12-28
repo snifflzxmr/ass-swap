@@ -110,7 +110,11 @@ const nextConfig: NextConfig = {
     return [
       // NIP-05 forbids redirects on /.well-known/nostr.json. Every other apex
       // path still canonicalizes to www, including /api and /_next which the
-      // proxy matcher does not see.
+      // proxy matcher does not see. Section paths skip www and land on their host.
+      ...SUBDOMAIN_ROUTES.flatMap(({ host, path }) => [
+        { source: path, has: apexHost, destination: `https://${host}/`, permanent: true },
+        { source: `${path}/:nested*`, has: apexHost, destination: `https://${host}/:nested*`, permanent: true }
+      ]),
       { source: '/', has: apexHost, destination: `https://${PRIMARY_HOST}/`, permanent: true },
       {
         source: '/:path((?!\\.well-known/nostr\\.json$).*)',
@@ -127,17 +131,8 @@ const nextConfig: NextConfig = {
       { source: '/quickstart', destination: '/developers/quickstart', permanent: false }
     ]
   },
-  async rewrites() {
-    return {
-      beforeFiles: SUBDOMAIN_ROUTES.map(({ host, path }) => ({
-        source: '/',
-        has: [{ type: 'host', value: host }],
-        destination: path
-      })),
-      afterFiles: [],
-      fallback: []
-    }
-  }
+  // Subdomain path mapping lives in src/proxy.ts so nested routes, preview
+  // overrides, and query strings stay in one place.
 }
 
 export default withNextIntl(nextConfig)

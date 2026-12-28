@@ -3,8 +3,11 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { bazaarGet, bazaarPost, type BazaarNotice } from './api'
+import { useSiteHost } from '@/components/site-host'
+import { siteHref } from '@/lib/site-hosts'
 
 export function BazaarNotificationBell() {
+  const siteHost = useSiteHost()
   const [open, setOpen] = useState(false)
   const [unread, setUnread] = useState(0)
   const [items, setItems] = useState<BazaarNotice[]>([])
@@ -73,7 +76,7 @@ export function BazaarNotificationBell() {
             {items.map(item => (
               <li key={item.id}>
                 <Link
-                  href={item.href}
+                  href={siteHref(item.href, siteHost)}
                   className={`block rounded-xl border px-3 py-2 text-sm ${item.isRead ? 'border-[var(--hairline)]' : 'border-[var(--lp-gold)] bg-[var(--lp-emerald)]/10'}`}
                   onClick={() => {
                     void bazaarPost('notifications/read', { id: item.id }).then(() => load())

@@ -2,15 +2,15 @@ import type { Metadata } from 'next'
 import { Footer } from '@/components/footer/footer'
 import { Header } from '@/components/header/header'
 import { PaperWalletStudio } from '@/components/paper-wallet/studio'
-import { AppConfig } from '@/config'
 import { buildPageMetadata } from '@/lib/page-metadata'
+import { canonicalUrl } from '@/lib/site-hosts'
 
 export const metadata: Metadata = {
   ...buildPageMetadata({
     title: 'Monero paper wallet',
     description: 'Generate a real Monero mainnet paper wallet and design a printable bill in the browser. No account. Keys never leave this device.'
   }),
-  alternates: { canonical: `${AppConfig.baseUrl}/paper-wallet` }
+  alternates: { canonical: `${canonicalUrl('/paper-wallet')}` }
 }
 
 export default function PaperWalletPage() {

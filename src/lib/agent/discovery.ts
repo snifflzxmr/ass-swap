@@ -3,6 +3,7 @@ import { CORE_MCP, CORE_MCP_TOOLS } from '@/lib/agent/core-mcp'
 import { mcpQuoteExample, mcpResponseExample } from '@/lib/agent/developer-portal'
 import { DEVELOPER_DOCS } from '@/lib/agent/developer-docs'
 import { SDK_PACKAGES } from '@/lib/agent/sdks'
+import { canonicalUrl } from '@/lib/site-hosts'
 
 const coreMcpReference = `## MCP Server
 
@@ -64,16 +65,16 @@ Agents without an aggregator key can use the memoless API or the public MCP serv
 
 ## Developer Portal
 
-Full developer documentation lives at ${AppConfig.baseUrl}/developers (markdown: ${AppConfig.baseUrl}/developers.md), with one named page per topic:
+Full developer documentation lives at ${canonicalUrl('/developers')} (markdown: ${canonicalUrl('/developers.md')}), with one named page per topic:
 
-${DEVELOPER_DOCS.map(doc => `- ${AppConfig.baseUrl}/developers/${doc.slug} — ${doc.navTitle} (markdown: ${AppConfig.baseUrl}/developers/${doc.slug}.md)`).join('\n')}
+${DEVELOPER_DOCS.map(doc => `- ${canonicalUrl(`/developers/${doc.slug}`)} — ${doc.navTitle} (markdown: ${canonicalUrl(`/developers/${doc.slug}.md`)})`).join('\n')}
 
 ${coreMcpReference}
 ## Public Pages
 
 - Swap: ${AppConfig.baseUrl}/
-- Pool stats: ${AppConfig.baseUrl}/pools (markdown: ${AppConfig.baseUrl}/pools.md, JSON: ${AppConfig.baseUrl}/api/v1/pools)
-- Signal feeds: ${AppConfig.baseUrl}/signals/feed.xml (Atom: ${AppConfig.baseUrl}/signals/feed.atom, one feed per coin at ${AppConfig.baseUrl}/signals/btc/feed.xml)
+- Pool stats: ${canonicalUrl('/pools')} (markdown: ${canonicalUrl('/pools.md')}, JSON: ${AppConfig.baseUrl}/api/v1/pools)
+- Signal feeds: ${canonicalUrl('/signals/feed.xml')} (Atom: ${canonicalUrl('/signals/feed.atom')}, one feed per coin at ${canonicalUrl('/signals/btc/feed.xml')})
 
 ## Public REST APIs
 
@@ -90,7 +91,7 @@ Official clients wrap the MCP tools and the REST endpoints:
 
 ${SDK_PACKAGES.map(pkg => `- ${pkg.language} — \`${pkg.name}\` (${pkg.ecosystem}): ${pkg.source}`).join('\n')}
 
-Reference: ${AppConfig.baseUrl}/developers/sdks
+Reference: ${canonicalUrl('/developers/sdks')}
 
 ## Safety Rules
 
@@ -140,11 +141,11 @@ Do not use this site for fiat on/off-ramps, NFTs, derivatives, or custodial acco
 
 ## Developer Resources
 
-- [Developer portal](${AppConfig.baseUrl}/developers): Leprechaun Swap API docs, quickstart, MCP server, auth scopes, and sandbox
-- [Developer portal (markdown)](${AppConfig.baseUrl}/developers.md): the same documentation as markdown
-- [Developer section index](${AppConfig.baseUrl}/developers/llms.txt): focused index of API, MCP, authentication, and SDK guides
-${DEVELOPER_DOCS.map(doc => `- [Leprechaun Swap ${doc.navTitle}](${AppConfig.baseUrl}/developers/${doc.slug}): ${doc.description}`).join('\n')}
-- [SDK packages](${AppConfig.baseUrl}/developers/sdks): ${SDK_PACKAGES.map(pkg => `${pkg.language} (\`${pkg.name}\`)`).join(', ')}
+- [Developer portal](${canonicalUrl('/developers')}): Leprechaun Swap API docs, quickstart, MCP server, auth scopes, and sandbox
+- [Developer portal (markdown)](${canonicalUrl('/developers.md')}): the same documentation as markdown
+- [Developer section index](${canonicalUrl('/developers/llms.txt')}): focused index of API, MCP, authentication, and SDK guides
+${DEVELOPER_DOCS.map(doc => `- [Leprechaun Swap ${doc.navTitle}](${canonicalUrl(`/developers/${doc.slug}`)}): ${doc.description}`).join('\n')}
+- [SDK packages](${canonicalUrl('/developers/sdks')}): ${SDK_PACKAGES.map(pkg => `${pkg.language} (\`${pkg.name}\`)`).join(', ')}
 - [Pricing](${AppConfig.baseUrl}/pricing.md): what Leprechaun Swap costs to use (free) and how per-swap protocol fees work
 - [About](${AppConfig.baseUrl}/about): product identity, architecture, and self-custody model
 - [Contact](${AppConfig.baseUrl}/contact): official support and community channels (${AppConfig.xUrl}, ${AppConfig.telegramLink})
@@ -169,8 +170,8 @@ ${DEVELOPER_DOCS.map(doc => `- [Leprechaun Swap ${doc.navTitle}](${AppConfig.bas
 ## Interfaces
 
 - [Swap](${AppConfig.baseUrl}/): main cross-chain swap interface
-- [Pool stats](${AppConfig.baseUrl}/pools): every published THORChain pool, with depth, 24h volume, APR, and chain pauses (no API key; markdown at ${AppConfig.baseUrl}/pools.md)
-- [Signal feeds](${AppConfig.baseUrl}/signals/feed.xml): RSS 2.0 for every signal coin, plus one feed per coin such as ${AppConfig.baseUrl}/signals/btc/feed.xml (Atom at ${AppConfig.baseUrl}/signals/feed.atom)
+- [Pool stats](${canonicalUrl('/pools')}): every published THORChain pool, with depth, 24h volume, APR, and chain pauses (no API key; markdown at ${canonicalUrl('/pools.md')})
+- [Signal feeds](${canonicalUrl('/signals/feed.xml')}): RSS 2.0 for every signal coin, plus one feed per coin such as ${canonicalUrl('/signals/btc/feed.xml')} (Atom at ${canonicalUrl('/signals/feed.atom')})
 `
 
 export const authMarkdown = `# auth.md — Leprechaun Swap
@@ -221,7 +222,7 @@ The swap aggregator behind the UI (https://api.thorchain.org/v1) is a separate s
 
 ## More
 
-Full documentation: ${AppConfig.baseUrl}/developers/auth (markdown: ${AppConfig.baseUrl}/developers/auth.md). Developer portal: ${AppConfig.baseUrl}/developers (markdown: ${AppConfig.baseUrl}/developers.md).
+Full documentation: ${canonicalUrl('/developers/auth')} (markdown: ${canonicalUrl('/developers/auth.md')}). Developer portal: ${canonicalUrl('/developers')} (markdown: ${canonicalUrl('/developers.md')}).
 `
 
 // Complete single-file agent reference (llmstxt.org convention), served at
@@ -285,11 +286,11 @@ It is unauthenticated and rate limited per client (429 with Retry-After). Every 
 
 ## Pool stats and signal feeds
 
-- ${AppConfig.baseUrl}/pools — HTML table of every published THORChain pool
-- ${AppConfig.baseUrl}/pools.md — the same page as markdown
-- ${AppConfig.baseUrl}/signals/feed.xml — combined RSS 2.0 feed of signal changes
-- ${AppConfig.baseUrl}/signals/feed.atom — the same feed as Atom
-- ${AppConfig.baseUrl}/signals/<asset>/feed.xml — one coin, for example btc or xmr
+- ${canonicalUrl('/pools')} — HTML table of every published THORChain pool
+- ${canonicalUrl('/pools.md')} — the same page as markdown
+- ${canonicalUrl('/signals/feed.xml')} — combined RSS 2.0 feed of signal changes
+- ${canonicalUrl('/signals/feed.atom')} — the same feed as Atom
+- ${canonicalUrl('/signals/<asset>/feed.xml')} — one coin, for example btc or xmr
 
 ## Authentication
 
@@ -301,14 +302,14 @@ This site runs no authorization server and issues no tokens, so there is no \`/.
 
 ${SDK_PACKAGES.map(pkg => `- ${pkg.language} — \`${pkg.name}\` (${pkg.ecosystem}): ${pkg.source}`).join('\n')}
 
-Reference: ${AppConfig.baseUrl}/developers/sdks
+Reference: ${canonicalUrl('/developers/sdks')}
 
 ## Discovery Endpoints
 
 - ${AppConfig.baseUrl}/llms.txt — index of agent resources
 - ${AppConfig.baseUrl}/AGENTS.md — agent guidance and safety rules
-- ${AppConfig.baseUrl}/developers — developer portal (markdown: /developers.md)
-${DEVELOPER_DOCS.map(doc => `- ${AppConfig.baseUrl}/developers/${doc.slug} — ${doc.navTitle}`).join('\n')}
+- ${canonicalUrl('/developers')} — developer portal (markdown: /developers.md)
+${DEVELOPER_DOCS.map(doc => `- ${canonicalUrl(`/developers/${doc.slug}`)} — ${doc.navTitle}`).join('\n')}
 - ${AppConfig.baseUrl}/.well-known/openapi.json — OpenAPI 3.1 description
 - ${AppConfig.baseUrl}/.well-known/api-catalog — RFC 9727 API catalog
 - ${AppConfig.baseUrl}/.well-known/mcp/server-card.json — MCP server card

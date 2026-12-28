@@ -31,7 +31,7 @@ test('private guides stay accurate and discoverable', async () => {
   const footer = read('src/components/footer/footer.tsx')
   assert.match(sitemap, /\/guides/)
   assert.match(sitemap, /guidePath/)
-  assert.match(footer, /href: '\/guides'/)
+  assert.match(footer, /requestSiteHref\('\/guides'\)/)
   assert.match(footer, /Powered by/)
 
   const index = await markdownForPage('/guides')
