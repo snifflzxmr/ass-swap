@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { useXmrUsd } from '@/components/bazaar/use-xmr-usd'
+import { encodeDepositQr } from '@/lib/deposit-qr'
 import { checkTxKey, picoToXmr, type PayPublicTx } from '@/lib/pay/check-tx-key'
 import {
   decodePayFragment,
@@ -71,11 +72,13 @@ export function PayPanel() {
       return
     }
     let cancelled = false
-    void import('qrcode').then(({ toDataURL }) =>
-      toDataURL(uri, { margin: 1, errorCorrectionLevel: 'M', width: 280 }).then(url => {
+    void encodeDepositQr(uri)
+      .then(url => {
         if (!cancelled) setQr(url)
       })
-    )
+      .catch(() => {
+        if (!cancelled) setQr('')
+      })
     return () => {
       cancelled = true
     }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { depositPaymentUri, depositQrPayload, depositQrText } from '../src/lib/deposit-qr.ts'
+import { depositPaymentUri, depositQrPayload, depositQrText, encodeDepositQr, qrSvgDataUrl } from '../src/lib/deposit-qr.ts'
 import { inboundQrSvg } from '../src/lib/nojs/qr.ts'
 
 const LTC = 'ltc1qszlynyyzug0ddj6wdnfmeczcchvyppv394ws0s'
@@ -126,5 +126,22 @@ test('paper wallet and pay invoice QR payloads stay on their own helpers', () =>
   const pay = read('src/components/pay/pay-panel.tsx')
   assert.doesNotMatch(paper, /depositQrPayload/)
   assert.match(pay, /paymentUri/)
-  assert.match(pay, /toDataURL\(uri/)
+  assert.match(pay, /encodeDepositQr\(uri\)/)
+  assert.doesNotMatch(pay, /toDataURL/)
+})
+
+test('deposit QR encodes as an SVG data URL without canvas readback', async () => {
+  const helper = read('src/lib/deposit-qr.ts')
+  assert.doesNotMatch(helper, /toDataURL\(/)
+  assert.doesNotMatch(helper, /getImageData\(/)
+  assert.match(helper, /qrSvg/)
+  const addressUrl = await encodeDepositQr(LTC)
+  const amountUrl = qrSvgDataUrl(`litecoin:${LTC}?amount=1.18001709`)
+  assert.equal(addressUrl.startsWith('data:image/svg+xml'), true)
+  assert.equal(amountUrl.startsWith('data:image/svg+xml'), true)
+  assert.notEqual(addressUrl, amountUrl)
+  const svg = decodeURIComponent(addressUrl.slice(addressUrl.indexOf(',') + 1))
+  assert.match(svg, /<svg /)
+  assert.equal(svg.includes(LTC), false)
+  assert.equal(svg.includes('litecoin:'), false)
 })

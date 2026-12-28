@@ -17,8 +17,33 @@ export function fortuneShareText(input: {
   return `${input.line}\n${input.amountFrom} ${input.tickerFrom} → ${input.amountTo} ${input.tickerTo}\n${FORTUNE_SHARE_HOST}`
 }
 
+// Privacy browsers can leave a canvas looking correct on screen and still
+// poison getImageData / toDataURL / toBlob. Probe a known fill before export
+// so a blocked or noised readback fails instead of saving a blank card.
+export function canvasReadbackSafe(): boolean {
+  try {
+    const canvas = document.createElement('canvas')
+    canvas.width = 2
+    canvas.height = 2
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return false
+    ctx.fillStyle = '#0a1f12'
+    ctx.fillRect(0, 0, 2, 2)
+    const pixel = ctx.getImageData(0, 0, 1, 1).data
+    if (pixel[0] !== 10 || pixel[1] !== 31 || pixel[2] !== 18 || pixel[3] !== 255) return false
+    const url = canvas.toDataURL('image/png')
+    return url.startsWith('data:image/png')
+  } catch {
+    return false
+  }
+}
+
 export function canvasToPngBlob(canvas: HTMLCanvasElement): Promise<Blob> {
   return new Promise((resolve, reject) => {
+    if (!canvasReadbackSafe()) {
+      reject(new Error('canvas readback blocked'))
+      return
+    }
     try {
       canvas.toBlob(blob => {
         if (!blob || blob.size === 0) reject(new Error('empty png'))

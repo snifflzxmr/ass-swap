@@ -165,7 +165,10 @@ const DepositDetails = ({ assetFrom, assetTo, channel, isTracked, now }: SwapMem
         if (!cancelled) setQrCodeData(url)
       })
       .catch(() => {
-        if (!cancelled) setQrFailed(true)
+        if (!cancelled) {
+          setQrCodeData('')
+          setQrFailed(true)
+        }
       })
     return () => {
       cancelled = true

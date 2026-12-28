@@ -44,7 +44,7 @@ function canvasFonts() {
   return { font: body, displayFont: display ? `${display}, ${body}` : body }
 }
 
-async function loadLogo(): Promise<HTMLCanvasElement | null> {
+async function loadLogo(): Promise<HTMLImageElement | null> {
   try {
     return await loadMascot()
   } catch {
@@ -52,7 +52,7 @@ async function loadLogo(): Promise<HTMLCanvasElement | null> {
   }
 }
 
-async function loadLeaf(): Promise<HTMLCanvasElement | null> {
+async function loadLeaf(): Promise<HTMLImageElement | null> {
   try {
     return await loadGoldCannabisLeaf()
   } catch {
