@@ -30,7 +30,7 @@ export const SwapInputFrom = () => {
 
   return (
     <div
-      className="swap-field swap-field-from bg-swap-bloc rounded-15 border p-3.5 sm:p-5"
+      className="swap-field swap-field-from bg-swap-bloc rounded-15 border"
       style={{ '--coin-glow': coinGlow(assetFrom?.ticker, assetFrom?.chain) } as CSSProperties}
     >
       <div className="swap-field-row">
@@ -52,8 +52,8 @@ export const SwapInputFrom = () => {
         </div>
       </div>
 
-      <div className="swap-field-tools mt-3 flex items-center justify-between gap-2">
-        <div className="swap-chips flex min-w-0 flex-1 gap-1.5">
+      <div className="swap-field-tools">
+        <div className="swap-chips">
           <button type="button" className="swap-chip" onClick={() => setAmountFrom('')} disabled={amountFrom === ''}>
             {t('input.clear')}
           </button>

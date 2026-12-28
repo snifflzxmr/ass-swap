@@ -4,7 +4,6 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { useTranslations } from 'next-intl'
 import { DropdownCoinButton } from '@/components/dropdown-coin-button'
 import { useDialog } from '@/components/global-dialog'
-import { Icon } from '@/components/icons'
 import { SwapCoinSeal } from '@/components/swap/swap-coin-seal'
 import { SwapSelectAsset } from '@/components/swap/swap-select-asset'
 import { useAssetFrom, useAssetTo, useSetAssetFrom, useSetAssetTo } from '@/hooks/use-swap'
@@ -53,10 +52,6 @@ export function SwapCoinPick({ side }: { side: 'from' | 'to' }) {
       style={{ '--coin-glow': coinGlow(asset?.ticker, asset?.chain) } as CSSProperties}
     >
       <SwapCoinSeal asset={asset} />
-      <span className="coin-change">
-        {t('input.change')}
-        <Icon name="arrow-s-down" className="size-3.5" />
-      </span>
     </DropdownCoinButton>
   )
 }

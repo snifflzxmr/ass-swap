@@ -6551,3 +6551,426 @@ html.psilocybin .swap-card.bg-modal.rounded-20 {
     linear-gradient(180deg, color-mix(in oklab, white 10%, transparent), transparent 24%),
     linear-gradient(180deg, var(--surface-top), var(--surface-bot));
 }
+
+/* Fifth pass: restore the facing-coin crossing and finish the lacquer vault. */
+
+.swap-mint,
+.swap-mint-rail,
+.coin-change {
+  display: none;
+}
+
+.swap-card.bg-modal.rounded-20 {
+  overflow: hidden;
+  isolation: isolate;
+  padding: 0.72rem 0.7rem 0.8rem;
+  border-radius: 30px;
+  border-color: color-mix(in oklab, var(--gold-edge) 52%, transparent);
+  background-color: #071610;
+  background-image:
+    radial-gradient(120% 70% at 50% -10%, color-mix(in oklab, var(--gold-edge) 22%, transparent), transparent 52%),
+    radial-gradient(80% 50% at 0% 100%, color-mix(in oklab, var(--lp-emerald-bright) 18%, transparent), transparent 58%),
+    linear-gradient(180deg, color-mix(in oklab, white 16%, transparent), transparent 26%),
+    linear-gradient(165deg, #12382c, #06140f 72%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 46%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--gold-edge) 38%, transparent),
+    inset 0 -40px 60px color-mix(in oklab, black 42%, transparent),
+    0 30px 70px -26px rgba(0, 0, 0, 0.74),
+    0 0 64px -28px color-mix(in oklab, var(--lp-emerald-bright) 40%, transparent);
+}
+
+.swap-reliquary-mark {
+  right: -1.1rem;
+  bottom: 5.4rem;
+  opacity: 0.16;
+  filter: saturate(0.75) brightness(1.2);
+}
+
+.swap-reliquary-mark img {
+  width: 8.4rem;
+  height: 8.4rem;
+}
+
+.swap-crossing-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.15rem;
+  min-height: 8.4rem;
+  padding: 0.2rem 0.1rem 0.05rem;
+}
+
+.swap-crossing-stage.is-send {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+
+.swap-crossing-beam {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: 38%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-edge), transparent);
+  box-shadow: 0 0 10px color-mix(in oklab, var(--gold-edge) 45%, transparent);
+  pointer-events: none;
+}
+
+.swap-crossing-coin {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.swap-crossing-stage .swap-crossing {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  justify-content: center;
+}
+
+.swap-crossing-stage .swap-crossing-rail {
+  display: none;
+}
+
+.swap-chambers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.coin-medallion,
+.coin-picker.coin-medallion {
+  display: flex;
+  width: auto;
+  max-width: none;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.coin-medallion > svg {
+  display: none;
+}
+
+.coin-seal {
+  flex-direction: column;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.coin-seal-well {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 5.35rem;
+  height: 5.35rem;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 32% 24%, #f3dc96, #c49a2a 46%, #6d4e0c 82%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 58%, transparent),
+    inset 0 -3px 7px color-mix(in oklab, black 32%, transparent),
+    0 0 0 1px #6a4e10,
+    0 12px 22px -12px rgba(0, 0, 0, 0.78),
+    0 0 22px color-mix(in oklab, var(--coin-glow, var(--lp-emerald-bright)) 34%, transparent);
+}
+
+.coin-seal-rim {
+  position: absolute;
+  inset: 5px;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in oklab, #f0d78a 70%, #6a4e10),
+    inset 0 0 0 4px color-mix(in oklab, #1a1408 55%, transparent);
+  pointer-events: none;
+}
+
+.coin-seal-face {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 4.15rem;
+  height: 4.15rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #0b1c16;
+}
+
+.coin-seal-shine {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  background: linear-gradient(145deg, color-mix(in oklab, white 38%, transparent), transparent 32%);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+  pointer-events: none;
+}
+
+.coin-seal-well::after,
+.coin-seal-orbit,
+.coin-seal-reed {
+  display: none;
+}
+
+.coin-seal-icon,
+.coin-seal-face .coin-seal-icon,
+.coin-seal-face img,
+.coin-seal-face > div,
+.coin-seal-well img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 999px;
+}
+
+.coin-seal-face .coin-seal-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 999px;
+}
+
+.coin-seal-meta {
+  max-width: 7.2rem;
+  align-items: center;
+  text-align: center;
+}
+
+.coin-seal-ticker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.12rem;
+  width: auto;
+  max-width: 100%;
+  font-size: 0.86rem;
+  font-weight: 750;
+}
+
+.coin-seal-chevron {
+  flex: none;
+  color: var(--gold-edge);
+  opacity: 0.9;
+}
+
+.coin-seal-chain {
+  font-size: 0.66rem;
+}
+
+.swap-field {
+  display: flex;
+  min-width: 0;
+  min-height: 100%;
+  flex-direction: column;
+  padding: 0.72rem 0.78rem 0.68rem;
+  border: 1px solid color-mix(in oklab, var(--gold-edge) 28%, var(--surface-border));
+  border-radius: 18px;
+  background-image:
+    linear-gradient(180deg, color-mix(in oklab, white 10%, transparent), transparent 42%),
+    linear-gradient(180deg, color-mix(in oklab, var(--inset) 78%, #12352a), color-mix(in oklab, var(--inset) 92%, black));
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 18%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--gold-edge) 12%, transparent);
+}
+
+.swap-field::before {
+  display: none;
+}
+
+.swap-field-row {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.08rem;
+}
+
+.swap-kicker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  min-height: 1.45rem;
+}
+
+.swap-kicker {
+  display: flex;
+  align-items: center;
+  min-height: 1.45rem;
+}
+
+.swap-amount {
+  font-size: clamp(1.45rem, 6.4vw, 2.05rem);
+  line-height: 1.08;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.swap-amount.is-mid {
+  font-size: clamp(1.18rem, 5.1vw, 1.65rem);
+}
+
+.swap-amount.is-long {
+  font-size: clamp(0.98rem, 4.2vw, 1.32rem);
+}
+
+.swap-amount.is-xl {
+  font-size: clamp(0.82rem, 3.5vw, 1.08rem);
+}
+
+.swap-fiat {
+  min-height: 1.2rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.swap-field-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  min-height: 1.7rem;
+  margin-top: 0.55rem;
+  flex-wrap: nowrap;
+}
+
+.swap-quote-hint {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.swap-chips {
+  display: flex;
+  width: auto;
+  max-width: none;
+  gap: 0.28rem;
+}
+
+.swap-chip {
+  min-height: 1.45rem;
+  padding: 0 0.48rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--gold-edge) 32%, var(--surface-border));
+  background: color-mix(in oklab, var(--inset) 70%, transparent);
+  color: var(--txt-label-small);
+  font-size: 0.68rem;
+  font-weight: 650;
+  box-shadow: none;
+}
+
+.swap-chip:disabled {
+  opacity: 0.72;
+  color: var(--txt-label-small);
+}
+
+.swap-quote-hint {
+  color: var(--txt-label-small);
+  font-size: 0.7rem;
+  font-weight: 650;
+}
+
+.swap-flip {
+  width: 2.7rem;
+  height: 2.7rem;
+}
+
+.asset-orb {
+  overflow: hidden;
+  width: 2.85rem;
+  height: 2.85rem;
+  border-radius: 999px;
+  background: #0b1c16;
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in oklab, var(--gold-edge) 55%, transparent),
+    0 0 0 3px color-mix(in oklab, var(--coin-glow, var(--lp-emerald-bright)) 14%, transparent);
+}
+
+.asset-orb::after {
+  display: none;
+}
+
+.asset-orb img,
+.asset-orb > div,
+.asset-orb > div img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 999px;
+}
+
+.asset-row[data-selected='true'] {
+  background:
+    linear-gradient(90deg, color-mix(in oklab, var(--gold-edge) 14%, transparent), color-mix(in oklab, var(--inset) 82%, transparent));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--gold-edge) 55%, transparent),
+    inset 3px 0 0 var(--gold-edge);
+}
+
+@media (min-width: 768px) {
+  .coin-seal-well {
+    width: 6.15rem;
+    height: 6.15rem;
+  }
+
+  .coin-seal-face {
+    width: 4.8rem;
+    height: 4.8rem;
+  }
+
+  .swap-amount {
+    font-size: clamp(1.7rem, 2.4vw, 2.25rem);
+  }
+}
+
+@media (max-width: 639px) {
+  .coin-seal-well {
+    width: 5.05rem;
+    height: 5.05rem;
+  }
+
+  .coin-seal-face {
+    width: 3.9rem;
+    height: 3.9rem;
+  }
+
+  .swap-crossing-stage {
+    min-height: 7.7rem;
+  }
+
+  .swap-field {
+    padding: 0.62rem 0.64rem 0.58rem;
+  }
+
+  .swap-card.bg-modal.rounded-20 {
+    padding: 0.58rem 0.55rem 0.64rem;
+  }
+}
+
+@media (max-width: 359px) {
+  .swap-chambers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+html.plasma .swap-card.bg-modal.rounded-20,
+html.tor .swap-card.bg-modal.rounded-20,
+html.monero .swap-card.bg-modal.rounded-20,
+html.cannabis .swap-card.bg-modal.rounded-20,
+html.psilocybin .swap-card.bg-modal.rounded-20 {
+  background-image:
+    radial-gradient(120% 70% at 50% -10%, color-mix(in oklab, var(--gold-edge) 16%, transparent), transparent 52%),
+    linear-gradient(180deg, color-mix(in oklab, white 12%, transparent), transparent 24%),
+    linear-gradient(180deg, var(--surface-top), var(--surface-bot));
+}

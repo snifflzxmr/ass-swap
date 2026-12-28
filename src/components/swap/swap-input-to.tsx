@@ -74,7 +74,7 @@ export const SwapInputTo = ({ priceImpact }: { priceImpact?: USwapNumber }) => {
 
   return (
     <div
-      className={cn('swap-field swap-field-to bg-swap-bloc rounded-15 border p-3.5 sm:p-5', (isLoading || routedLoading) && 'is-quoting', landed && 'is-landed')}
+      className={cn('swap-field swap-field-to bg-swap-bloc rounded-15 border', (isLoading || routedLoading) && 'is-quoting', landed && 'is-landed')}
       style={{ '--coin-glow': coinGlow(assetTo?.ticker, assetTo?.chain) } as CSSProperties}
       aria-busy={isLoading || routedLoading}
     >
@@ -101,24 +101,22 @@ export const SwapInputTo = ({ priceImpact }: { priceImpact?: USwapNumber }) => {
           />
           {(isLoading || routedLoading) && <div className="quote-shimmer absolute left-0 w-36 max-w-full" aria-hidden="true" />}
         </div>
-        <div className="swap-fiat flex min-w-0 flex-wrap items-baseline gap-2 text-sm font-medium">
-          <span className="text-txt-label-small">
-            {fiatValueTo ? toCurrencyFixed(fiatValueTo.toCurrency('$', { trimTrailingZeros: false })) : '\u00a0'}
-          </span>
-          {priceImpact && (
-            <Tooltip content={t('confirm.priceImpact')}>
-              <span>
-                (<PriceImpact priceImpact={priceImpact} />)
-              </span>
-            </Tooltip>
-          )}
+        <div className="swap-fiat text-txt-label-small text-sm font-medium">
+          {fiatValueTo ? toCurrencyFixed(fiatValueTo.toCurrency('$', { trimTrailingZeros: false })) : '\u00a0'}
         </div>
       </div>
 
-      <div className="swap-field-tools mt-3 flex items-center justify-between gap-2">
+      <div className="swap-field-tools">
         <span className="swap-quote-hint text-txt-label-small text-xs font-semibold">
           {minAmount && assetTo ? t('quote.min', { amount: minAmount, ticker: assetTo.ticker }) : t('input.quoted')}
         </span>
+        {priceImpact && (
+          <Tooltip content={t('confirm.priceImpact')}>
+            <span className="text-txt-label-small shrink-0 text-xs font-semibold">
+              (<PriceImpact priceImpact={priceImpact} />)
+            </span>
+          </Tooltip>
+        )}
       </div>
     </div>
   )
