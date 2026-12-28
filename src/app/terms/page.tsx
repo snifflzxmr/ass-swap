@@ -21,6 +21,10 @@ export default function TermsPage() {
           <li>Cryptocurrency transactions are irreversible. Verify all details before confirming.</li>
           <li>This interface is provided “as is” with no warranties.</li>
           <li>You will not use the site for illegal activity.</li>
+          <li>
+            Leprechaun Social is a PGP-only section of this site. Illegal content, CSAM, doxxing, and spam are banned. Moderators remove that
+            content and can ban accounts. See the Social rules.
+          </li>
           <li>We keep no logs of your activity.</li>
         </ol>
         <p>We may update these terms. Continued use means acceptance.</p>

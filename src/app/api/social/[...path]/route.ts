@@ -1,0 +1,245 @@
+import { NextResponse } from 'next/server'
+import {
+  clearSessionCookie,
+  destroySession,
+  isSocialAdmin,
+  publicUser,
+  readSessionToken,
+  sessionCookie,
+  userFromRequest,
+  type SocialUser
+} from '@/lib/social/auth'
+import { finishLogin, finishRegister, startLogin, startRegister, updateBio, userByUsername } from '@/lib/social/accounts'
+import { redirectPath, withQuery } from '@/lib/social/href'
+import { assertBrowserWrite, json, publicError, rateLimited, readPayload, SocialError, wantsJson } from '@/lib/social/http'
+import { loadSocialChallenge } from '@/lib/social/pgp'
+import {
+  adminBan,
+  adminUnban,
+  createReport,
+  listBannedUsers,
+  listOpenReports,
+  resolveReport
+} from '@/lib/social/moderation'
+import { createPost, deletePost, followUser, toggleLike, toggleRepost, unfollowUser } from '@/lib/social/service'
+import { socialStore } from '@/lib/social/db'
+
+export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
+
+type Ctx = { params: Promise<{ path: string[] }> }
+
+function parts(path: string[]) {
+  return path.join('/')
+}
+
+function previewFrom(request: Request, payload: Record<string, string>): string | null {
+  const url = new URL(request.url)
+  return payload.__subdomain || url.searchParams.get('__subdomain')
+}
+
+function fail(error: unknown, request: Request, payload: Record<string, string>, fallback: string): Response {
+  const message = publicError(error)
+  const status = error instanceof SocialError ? error.status : 400
+  if (wantsJson(request)) return json({ error: message }, status)
+  const next = payload.next || fallback
+  return NextResponse.redirect(new URL(withQuery(redirectPath(next, request, previewFrom(request, payload)), { error: message }), request.url), 303)
+}
+
+function ok(request: Request, payload: Record<string, string>, data: unknown, location: string, cookie?: string): Response {
+  if (wantsJson(request)) {
+    return json(data, 200, cookie ? { 'set-cookie': cookie } : undefined)
+  }
+  const response = NextResponse.redirect(new URL(redirectPath(location, request, previewFrom(request, payload)), request.url), 303)
+  if (cookie) response.headers.set('set-cookie', cookie)
+  return response
+}
+
+function requireUser(user: SocialUser | null): SocialUser {
+  if (!user) throw new SocialError('Sign in required.', 401)
+  return user
+}
+
+export async function GET(request: Request, ctx: Ctx) {
+  const path = parts((await ctx.params).path)
+  await socialStore()
+  const user = await userFromRequest(request)
+  try {
+    if (path === 'me') return json({ user: user ? publicUser(user) : null })
+    if (path.startsWith('challenge/')) {
+      const row = await loadSocialChallenge(path.slice('challenge/'.length))
+      if (!row) return json({ error: 'not found' }, 404)
+      return json({
+        challengeId: row.id,
+        purpose: row.purpose,
+        fingerprint: row.fingerprint,
+        encryptedChallenge: row.encrypted_challenge,
+        cleartextChallenge: row.challenge,
+        expiresAt: row.expires_at,
+        consumed: Boolean(row.consumed_at)
+      })
+    }
+    if (path === 'admin/reports') {
+      const admin = requireUser(user)
+      return json({ reports: await listOpenReports(admin), banned: await listBannedUsers(admin) })
+    }
+    return json({ error: 'not found' }, 404)
+  } catch (error) {
+    if (error instanceof SocialError) return json({ error: error.message }, error.status)
+    return json({ error: publicError(error) }, 400)
+  }
+}
+
+export async function POST(request: Request, ctx: Ctx) {
+  const refused = assertBrowserWrite(request)
+  if (refused) return refused
+  const path = parts((await ctx.params).path)
+  await socialStore()
+  const user = await userFromRequest(request)
+  let payload: Record<string, string> = {}
+  try {
+    payload = await readPayload(request)
+    const next = payload.next
+
+    if (path === 'auth/register/start') {
+      const fingerprintHint = payload.pgpPublicKey?.slice(0, 80) || payload.username || 'register'
+      if (rateLimited(`reg:${payload.username || fingerprintHint}`, 8, 15 * 60 * 1000)) {
+        throw new SocialError('Too many registration attempts. Wait a few minutes.', 429)
+      }
+      const issued = await startRegister(payload.username ?? '', payload.pgpPublicKey ?? '')
+      if (wantsJson(request)) return json(issued)
+      return NextResponse.redirect(
+        new URL(redirectPath(`/social/register/challenge?id=${issued.challengeId}`, request, previewFrom(request, payload)), request.url),
+        303
+      )
+    }
+
+    if (path === 'auth/register/finish') {
+      if (rateLimited(`regfin:${payload.challengeId || 'x'}`, 8, 15 * 60 * 1000)) {
+        throw new SocialError('Too many verification attempts. Wait a few minutes.', 429)
+      }
+      const result = await finishRegister(payload.challengeId ?? '', payload.proof ?? payload.code ?? '')
+      return ok(request, payload, { user: publicUser(result.user) }, next || '/social', sessionCookie(result.token))
+    }
+
+    if (path === 'auth/login/start') {
+      const identity = (payload.identity || payload.username || '').trim().toLowerCase()
+      if (rateLimited(`login:${identity || 'x'}`, 8, 15 * 60 * 1000)) {
+        throw new SocialError('Too many login attempts. Wait a few minutes.', 429)
+      }
+      const issued = await startLogin(payload.identity || payload.username || '')
+      if (wantsJson(request)) return json(issued)
+      return NextResponse.redirect(
+        new URL(redirectPath(`/social/login/challenge?id=${issued.challengeId}`, request, previewFrom(request, payload)), request.url),
+        303
+      )
+    }
+
+    if (path === 'auth/login/finish') {
+      if (rateLimited(`loginfin:${payload.challengeId || 'x'}`, 8, 15 * 60 * 1000)) {
+        throw new SocialError('Too many verification attempts. Wait a few minutes.', 429)
+      }
+      const result = await finishLogin(payload.challengeId ?? '', payload.proof ?? payload.code ?? '')
+      return ok(request, payload, { user: publicUser(result.user) }, next || '/social', sessionCookie(result.token))
+    }
+
+    if (path === 'auth/logout') {
+      await destroySession(readSessionToken(request))
+      return ok(request, payload, { ok: true }, '/social', clearSessionCookie())
+    }
+
+    if (path === 'posts') {
+      const actor = requireUser(user)
+      if (rateLimited(`post:${actor.id}`, 12, 10 * 60 * 1000)) throw new SocialError('You are posting too quickly. Wait a few minutes.', 429)
+      const id = await createPost(actor, { body: payload.body, signedBody: payload.signedBody, parentId: payload.parentId || null })
+      return ok(request, payload, { id }, payload.parentId ? `/social/p/${payload.parentId}` : '/social')
+    }
+
+    if (path.startsWith('posts/') && path.endsWith('/delete')) {
+      const actor = requireUser(user)
+      const id = path.slice('posts/'.length, -'/delete'.length)
+      await deletePost(actor, id)
+      return ok(request, payload, { ok: true }, next || '/social')
+    }
+
+    if (path.startsWith('posts/') && path.endsWith('/like')) {
+      const actor = requireUser(user)
+      if (rateLimited(`like:${actor.id}`, 60, 10 * 60 * 1000)) throw new SocialError('Slow down.', 429)
+      const id = path.slice('posts/'.length, -'/like'.length)
+      const liked = await toggleLike(actor, id)
+      return ok(request, payload, { liked }, next || `/social/p/${id}`)
+    }
+
+    if (path.startsWith('posts/') && path.endsWith('/repost')) {
+      const actor = requireUser(user)
+      if (rateLimited(`repost:${actor.id}`, 30, 10 * 60 * 1000)) throw new SocialError('Slow down.', 429)
+      const id = path.slice('posts/'.length, -'/repost'.length)
+      const reposted = await toggleRepost(actor, id)
+      return ok(request, payload, { reposted }, next || `/social/p/${id}`)
+    }
+
+    if (path === 'follow') {
+      const actor = requireUser(user)
+      if (rateLimited(`follow:${actor.id}`, 40, 10 * 60 * 1000)) throw new SocialError('Slow down.', 429)
+      await followUser(actor, payload.username ?? '')
+      return ok(request, payload, { ok: true }, next || `/social/u/${payload.username}`)
+    }
+
+    if (path === 'unfollow') {
+      const actor = requireUser(user)
+      await unfollowUser(actor, payload.username ?? '')
+      return ok(request, payload, { ok: true }, next || `/social/u/${payload.username}`)
+    }
+
+    if (path === 'bio') {
+      const actor = requireUser(user)
+      await updateBio(actor, payload.bio ?? '')
+      return ok(request, payload, { ok: true }, `/social/u/${actor.username}`)
+    }
+
+    if (path === 'report') {
+      const actor = requireUser(user)
+      if (rateLimited(`report:${actor.id}`, 10, 60 * 60 * 1000)) throw new SocialError('Too many reports. Wait a bit.', 429)
+      await createReport(actor, {
+        targetType: payload.targetType ?? '',
+        targetId: payload.targetId ?? '',
+        reason: payload.reason ?? ''
+      })
+      return ok(request, payload, { ok: true }, next || '/social')
+    }
+
+    if (path === 'admin/delete-post') {
+      const actor = requireUser(user)
+      if (!isSocialAdmin(actor)) throw new SocialError('Admin access required.', 403)
+      await deletePost(actor, payload.postId ?? '')
+      return ok(request, payload, { ok: true }, '/social/admin')
+    }
+
+    if (path === 'admin/ban') {
+      const actor = requireUser(user)
+      await adminBan(actor, payload.username ?? '', payload.reason ?? '')
+      return ok(request, payload, { ok: true }, '/social/admin')
+    }
+
+    if (path === 'admin/unban') {
+      const actor = requireUser(user)
+      await adminUnban(actor, payload.username ?? '')
+      return ok(request, payload, { ok: true }, '/social/admin')
+    }
+
+    if (path === 'admin/resolve') {
+      const actor = requireUser(user)
+      await resolveReport(actor, payload.reportId ?? '')
+      return ok(request, payload, { ok: true }, '/social/admin')
+    }
+
+    if (path.startsWith('profile/')) {
+      const profile = await userByUsername(path.slice('profile/'.length))
+      return profile ? json({ user: publicUser(profile) }) : json({ error: 'not found' }, 404)
+    }
+
+    throw new SocialError('not found', 404)
+  } catch (error) {
+    return fail(error, request, payload, '/social')
+  }
+}

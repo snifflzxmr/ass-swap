@@ -118,6 +118,7 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
     { label: t('pools'), imageSrc: '/networks/thor.svg', framed: true, href: hrefFor('/pools'), onClick: closeMenu, delay: 91 },
     { label: t('monero'), imageSrc: '/monero-symbol.svg', framed: true, href: hrefFor('/monero'), onClick: closeMenu, delay: 92 },
     { label: t('bazaar'), imageSrc: '/bazaar-tile.webp', imageFallback: '/bazaar-tile.png', href: hrefFor('/bazaar'), onClick: closeMenu, delay: 94 },
+    { label: t('social'), imageSrc: '/cannabis-leaf.png', framed: true, href: hrefFor('/social'), onClick: closeMenu, delay: 94 },
     { label: t('node'), imageSrc: MONERO_NODE_LOGO_WEBP, imageFallback: MONERO_NODE_LOGO_PNG, href: hrefFor('/node'), onClick: closeMenu, delay: 93 },
     { label: t('timeMachine'), imageSrc: '/menu-time.svg', href: hrefFor('/time-machine'), onClick: closeMenu, delay: 95 },
     { label: t('noJs'), imageSrc: '/menu-nojs.svg', href: hrefFor('/nojs'), onClick: closeMenu, delay: 100 },

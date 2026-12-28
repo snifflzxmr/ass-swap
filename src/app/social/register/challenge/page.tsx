@@ -1,0 +1,57 @@
+import { headers } from 'next/headers'
+import { HiddenPreview } from '@/components/social/hidden-preview'
+import { PgpDecryptHelp } from '@/components/social/pgp-help'
+import { SocialErrorBanner } from '@/components/social/error-banner'
+import { loadSocialChallenge } from '@/lib/social/pgp'
+import { socialStore } from '@/lib/social/db'
+import { socialHref } from '@/lib/social/href'
+
+export const dynamic = 'force-dynamic'
+
+export default async function RegisterChallengePage({
+  searchParams
+}: {
+  searchParams: Promise<{ id?: string; error?: string }>
+}) {
+  await socialStore()
+  const params = await searchParams
+  const previewName = (await headers()).get('x-preview-subdomain')
+  const challenge = params.id ? await loadSocialChallenge(params.id) : null
+  const register = await socialHref('/social/register')
+  if (!challenge || challenge.purpose !== 'register') {
+    return (
+      <div className="social-panel">
+        <h2>Challenge not found</h2>
+        <p>
+          <a href={register}>Start registration again</a>
+        </p>
+      </div>
+    )
+  }
+  return (
+    <div className="social-panel">
+      <h2>Prove you hold the private key</h2>
+      <p className="social-muted">Fingerprint {challenge.fingerprint}. This challenge expires in 10 minutes and can be used once.</p>
+      <SocialErrorBanner error={params.error} />
+      <PgpDecryptHelp />
+      <label className="social-block">
+        Encrypted one-time code
+        <textarea readOnly rows={10} className="font-mono text-xs" value={challenge.encrypted_challenge} />
+      </label>
+      <label className="social-block">
+        Or clearsign this challenge
+        <textarea readOnly rows={3} className="font-mono text-xs" value={challenge.challenge} />
+      </label>
+      <form action="/api/social/auth/register/finish" method="post" className="social-form">
+        <HiddenPreview previewName={previewName} />
+        <input type="hidden" name="challengeId" value={challenge.id} />
+        <input type="hidden" name="next" value="/social" />
+        <label>
+          Decrypted code or signed challenge
+          <textarea name="proof" required rows={6} className="font-mono text-xs" />
+        </label>
+        <button type="submit">Verify and create account</button>
+      </form>
+    </div>
+  )
+}
