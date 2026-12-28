@@ -27,7 +27,7 @@ import {
   isAppleTouchDevice,
   isShareAbort
 } from '@/lib/fortune-export'
-import { loadMascot } from '@/lib/site-logo'
+import { loadGoldCannabisLeaf, loadMascot } from '@/lib/site-logo'
 
 export type FortuneFields = {
   amountFrom: string
@@ -47,6 +47,14 @@ function canvasFonts() {
 async function loadLogo(): Promise<HTMLCanvasElement | null> {
   try {
     return await loadMascot()
+  } catch {
+    return null
+  }
+}
+
+async function loadLeaf(): Promise<HTMLCanvasElement | null> {
+  try {
+    return await loadGoldCannabisLeaf()
   } catch {
     return null
   }
@@ -91,7 +99,7 @@ export function FortuneButton({ fields, className }: { fields: FortuneFields; cl
       } catch {
         // Canvas can still draw with the fallback family.
       }
-      const logo = await loadLogo()
+      const [logo, leaf] = await Promise.all([loadLogo(), loadLeaf()])
       if (cancel || !node) return
       const fonts = canvasFonts()
       paintFortuneCard(node, {
@@ -107,6 +115,7 @@ export function FortuneButton({ fields, className }: { fields: FortuneFields; cl
         kicker: t(cardTheme),
         theme: cardTheme,
         logo,
+        leaf,
         ...fonts
       })
       try {

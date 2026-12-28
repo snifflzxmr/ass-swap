@@ -155,11 +155,22 @@ export function drawGoldCannabisLeaf(ctx: CanvasRenderingContext2D, cx: number, 
   drawLeaf(ctx, cx, cy, size, GOLD_LEAF)
 }
 
+export function drawGoldLeafImage(
+  ctx: CanvasRenderingContext2D,
+  leaf: CanvasImageSource,
+  cx: number,
+  cy: number,
+  size: number
+) {
+  ctx.drawImage(leaf, cx - size / 2, cy - size / 2, size, size)
+}
+
 export function drawGoldLeafField(
   ctx: CanvasRenderingContext2D,
   width: number,
   height: number,
-  theme: 'cannabis' | 'tor' | 'monero'
+  theme: 'cannabis' | 'tor' | 'monero',
+  leafImage?: CanvasImageSource | null
 ) {
   const strength = theme === 'cannabis' ? 1 : 0.62
   ctx.save()
@@ -171,7 +182,8 @@ export function drawGoldLeafField(
     ctx.globalAlpha = leaf.alpha * strength
     ctx.translate(leaf.x, leaf.y)
     ctx.rotate(leaf.rot)
-    drawGoldCannabisLeaf(ctx, 0, 0, leaf.size)
+    if (leafImage) drawGoldLeafImage(ctx, leafImage, 0, 0, leaf.size)
+    else drawGoldCannabisLeaf(ctx, 0, 0, leaf.size)
     ctx.restore()
   }
   ctx.restore()

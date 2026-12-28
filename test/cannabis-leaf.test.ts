@@ -19,6 +19,10 @@ test('every cannabis leaf surface uses the logo coin leaf PNG', () => {
   assert.match(theme, /CannabisLeaf/)
   assert.match(falling, /CannabisLeaf/)
   assert.match(nojs, /src="\/cannabis-leaf\.png"/)
+  const fortune = readFileSync(new URL('../src/components/fortune-card.tsx', import.meta.url), 'utf8')
+  const logo = readFileSync(new URL('../src/lib/site-logo.ts', import.meta.url), 'utf8')
+  assert.match(fortune, /loadGoldCannabisLeaf/)
+  assert.match(logo, /\/cannabis-leaf\.png/)
   assert.equal(png.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])), true)
 })
 

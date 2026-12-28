@@ -59,6 +59,22 @@ test('swap deposit screens encode the bare address, not an aggregator payment QR
   assert.match(helper, /no `scheme:` prefix/)
   assert.match(screen, /CopyButton text=\{depositAddress\}/)
   assert.match(screen, /CopyButton text=\{channel\.memo\}/)
+  assert.match(screen, /<img/)
+  assert.doesNotMatch(screen, /from 'next\/image'/)
+  assert.match(screen, /qrPayload/)
+})
+
+test('private deposit QR encodes the exchange address and stays on the deposit screen helpers', () => {
+  const screen = read('src/components/swap/instant-swap.tsx')
+  const dialog = read('src/components/swap/instant-swap-dialog.tsx')
+  assert.match(dialog, /isPrivateProvider\(provider\)/)
+  assert.match(dialog, /depositQrDataUrl\(qrText\)/)
+  assert.match(dialog, /depositQrPayload\(quote\.inboundAddress\)/)
+  assert.match(screen, /isPrivateProvider\(channel\.provider\)/)
+  assert.match(screen, /depositQrPayload\(channel\.address\)/)
+  assert.match(screen, /encodeDepositQr\(qrPayload\)/)
+  assert.equal(depositQrPayload('bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh'), 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh')
+  assert.equal(depositQrText('4' + 'a'.repeat(94), 'address', `monero:4${'a'.repeat(94)}?tx_amount=1`), '4' + 'a'.repeat(94))
 })
 
 test('deposit QR toggle defaults to address only and can switch to address plus amount', () => {

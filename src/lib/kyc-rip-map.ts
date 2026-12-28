@@ -5,6 +5,9 @@ import type { SwapViewStatus, StatusDetail } from './swap-status-model'
 // sends asks for these, and every route that is not both is dropped.
 export const NO_KYC = 'A'
 export const NO_LOGS = 'A'
+// Server-side order attribution. The browser never talks to kyc.rip, so this
+// code is attached only when this site books the order.
+export const KYCRIP_REFERRAL_CODE = 'TDPE2F'
 
 export type KycRoute = {
   provider?: unknown

@@ -81,7 +81,10 @@ export const useSyncTransactions = () => {
           return null
         }
 
-        if (isPrivateProvider(tx.provider) && tx.providerSwapId) {
+        if (isPrivateProvider(tx.provider)) {
+          // Private orders are tracked by trade id. The aggregator /track route
+          // does not know them and answers 404, which must not hide the deposit.
+          if (!tx.providerSwapId) return null
           return fetch('/api/private/status', {
             method: 'POST',
             headers: { 'content-type': 'application/json' },

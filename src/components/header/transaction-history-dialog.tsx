@@ -362,7 +362,7 @@ export const TransactionHistoryDialog = ({ isOpen, onOpenChange }: HistoryDialog
                       </div>
                     )}
 
-                    {isExpanded && details && (
+                    {isExpanded && Array.isArray(details?.legs) && details.legs.length > 0 && (
                       <div className="space-y-4 border-t py-4 text-xs font-semibold">
                         {details.legs.map((legTx: any, i: number) => {
                           return <div key={i}>{renderLeg(tx, legTx, i, t)}</div>

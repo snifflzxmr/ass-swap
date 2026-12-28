@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Chain } from '@tcswap/core'
@@ -148,19 +147,26 @@ const DepositDetails = ({ assetFrom, assetTo, channel, isTracked, now }: SwapMem
   const [qrMode, setQrMode] = useState<DepositQrMode>('address')
   const qrPayload = depositQrText(qrTarget, qrMode, paymentUri)
   const [qrCodeData, setQrCodeData] = useState(channel.qrCodeData)
+  const [qrFailed, setQrFailed] = useState(false)
   const isBlurred = (!isPrivate && !warningChecked) || (isLTC && !warningCheckedLTC) || (needsMemoAck && !memoAcknowledged)
 
   // Default is the bare address. Address + amount is opt-in for wallets that
   // understand payment URIs. History can reopen an older stored image, so the
   // screen always repaints from the current mode.
   useEffect(() => {
-    if (!qrPayload) return
+    if (!qrPayload) {
+      setQrFailed(true)
+      return
+    }
     let cancelled = false
+    setQrFailed(false)
     void encodeDepositQr(qrPayload)
       .then(url => {
         if (!cancelled) setQrCodeData(url)
       })
-      .catch(() => undefined)
+      .catch(() => {
+        if (!cancelled) setQrFailed(true)
+      })
     return () => {
       cancelled = true
     }
@@ -254,13 +260,22 @@ const DepositDetails = ({ assetFrom, assetTo, channel, isTracked, now }: SwapMem
         )}
 
         <div className="size-50 overflow-hidden rounded-4xl bg-white p-3">
-          <Image
-            src={qrCodeData}
-            alt={t('instant.qrCodeAlt')}
-            className={cn('h-full w-full', { 'blur-sm': isBlurred })}
-            width={200}
-            height={200}
-          />
+          {qrCodeData ? (
+            // Data URLs are shown as a plain image so the deposit QR does not
+            // go through the Next image optimizer.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={qrCodeData}
+              alt={t('instant.qrCodeAlt')}
+              className={cn('h-full w-full', { 'blur-sm': isBlurred })}
+              width={200}
+              height={200}
+            />
+          ) : (
+            <div className="text-txt-label-small flex h-full items-center justify-center px-2 text-center text-xs">
+              {qrFailed ? t('instant.qrFailed') : t('instant.qrLoading')}
+            </div>
+          )}
         </div>
 
         {paymentUri && (

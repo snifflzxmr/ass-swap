@@ -10,6 +10,7 @@ import {
   etaSeconds,
   filterPrivateRoutes,
   isNoKycNoLog,
+  KYCRIP_REFERRAL_CODE,
   mapPrivateStatus,
   partnerKeyHeader,
   pairFromIdentifier,
@@ -278,7 +279,8 @@ export async function createPrivateOrder(
     to_network: buy.network,
     // Zano has 12 decimal places. A JSON number would round them. Other assets stay numbers.
     amount_from: sold ?? Number(input.sellAmount),
-    address_to: input.destination
+    address_to: input.destination,
+    ref: KYCRIP_REFERRAL_CODE
   }
   if (input.destinationMemo) body.address_memo = input.destinationMemo
   if (input.refundAddress) body.refund_address = input.refundAddress

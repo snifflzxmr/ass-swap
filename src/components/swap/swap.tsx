@@ -170,7 +170,7 @@ export const Swap = () => {
   }, [memolessAsset, selectedAccount, valueFrom, isMemolessHalted, t, xmrSell, assetFrom, isPrivateTab])
 
   // A private swap is paid into a deposit address the exchange hands out, so it needs no wallet on
-  // any chain. Selling XMR is never signed here: the deposit screen shows the address and a monero: QR.
+  // any chain. Selling XMR is never signed here: the deposit screen shows the address and a QR.
   // A native swap without a wallet needs a memoless channel for the sell asset.
   const instantSwapSupported = isPrivateTab || xmrSell || (!!memolessAsset && !isMemolessHalted)
 
