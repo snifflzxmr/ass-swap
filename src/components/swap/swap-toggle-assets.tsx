@@ -1,7 +1,6 @@
 import { useState, type MouseEvent } from 'react'
 import { USwapNumber } from '@tcswap/core'
 import { useTranslations } from 'next-intl'
-import { Icon } from '@/components/icons'
 import { useQuote } from '@/hooks/use-quote'
 import { useSwapAssets } from '@/hooks/use-swap'
 import { cn } from '@/lib/utils'
@@ -29,14 +28,24 @@ export const SwapToggleAssets = () => {
   }
 
   return (
-    <div className="relative z-10 -my-5 flex items-center justify-center">
+    <div className="swap-crossing relative z-20 flex items-center justify-center">
+      <span className="swap-crossing-rail" aria-hidden="true" />
       <button
         type="button"
         aria-label={t('switchDirection')}
         onClick={handleToggle}
-        className="swap-flip flex size-11 items-center justify-center rounded-full"
+        className="swap-flip flex size-12 items-center justify-center rounded-full"
       >
-        <Icon viewBox="0 0 20 20" name="arrow-up-down" className={cn('size-5 transition-transform duration-300', isFlipped && 'rotate-180')} />
+        <svg
+          viewBox="0 0 20 20"
+          className={cn('size-5 transition-transform duration-300', isFlipped && 'rotate-180')}
+          aria-hidden="true"
+        >
+          <path
+            d="M3.2 7.1h11.1l-2.2-2.2 1.1-1.1 4.1 4.1-4.1 4.1-1.1-1.1 2.2-2.2H3.2V7.1Zm13.6 5.8H5.7l2.2 2.2-1.1 1.1-4.1-4.1 4.1-4.1 1.1 1.1-2.2 2.2h11.1v1.6Z"
+            fill="currentColor"
+          />
+        </svg>
       </button>
     </div>
   )

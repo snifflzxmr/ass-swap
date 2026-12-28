@@ -145,7 +145,7 @@ export const SwapDialog = ({ provider, isOpen, onOpenChange }: SwapDialogProps) 
 
   return (
     <Credenza open={isOpen} onOpenChange={onOpenChange}>
-      <CredenzaContent className="flex h-auto max-h-5/6 flex-col md:max-w-2xl">
+      <CredenzaContent className="swap-dialog flex h-auto max-h-5/6 flex-col md:max-w-2xl">
         {quote ? (
           <>
             <SwapConfirm quote={quote} priceImpact={priceImpact} />
@@ -161,7 +161,7 @@ export const SwapDialog = ({ provider, isOpen, onOpenChange }: SwapDialogProps) 
                   text={isPrivateProvider(provider) ? t('warning.highPriceImpactPrivate') : t('warning.highPriceImpact')}
                 />
               )}
-              <GenericButton colorType="3" size="large" className="w-full" onClick={() => onConfirm()} disabled={!quote || submitting || confirmBlocked}>
+              <GenericButton colorType="3" size="large" className="instrument-cta w-full" onClick={() => onConfirm()} disabled={!quote || submitting || confirmBlocked}>
                 {submitting ? <LoaderCircle size={20} className="animate-spin" /> : <span>{isLimitSwap ? t('confirm.buttonLimit') : t('confirm.button')}</span>}
               </GenericButton>
             </div>

@@ -141,7 +141,7 @@ export async function Footer() {
   )
   return (
     <SiteFooter>
-      <div className="footer-brand mx-auto flex w-full max-w-6xl items-center gap-3 px-4 pt-12">
+      <div className="footer-brand mx-auto flex w-full max-w-[1240px] items-center gap-3 px-4 pt-12">
         <Image
           src={AppConfig.logo}
           alt=""
@@ -152,7 +152,7 @@ export async function Footer() {
         />
         <p className="footer-name text-txt-high-contrast text-2xl leading-none">Leprechaun Swap</p>
       </div>
-      <div className="mx-auto grid w-full max-w-6xl grid-cols-2 gap-8 px-4 py-10 sm:grid-cols-2 md:py-12 lg:grid-cols-4">
+      <div className="footer-columns mx-auto grid w-full max-w-[1240px] grid-cols-2 gap-8 px-4 py-10 sm:grid-cols-2 md:py-12 lg:grid-cols-4">
         {columns.map(column => (
           <div key={column.title}>
             <h2 className="eyebrow">{column.title}</h2>
@@ -168,7 +168,7 @@ export async function Footer() {
           </div>
         ))}
       </div>
-      <div className="support-clear mx-auto flex w-full max-w-6xl flex-col gap-3 border-t border-[var(--hairline)] px-4 py-4 pr-16 text-xs sm:flex-row sm:items-center sm:justify-between md:pr-4">
+      <div className="support-clear footer-credit mx-auto flex w-full max-w-[1240px] flex-col gap-3 border-t border-[var(--hairline)] px-4 py-4 pr-16 text-xs sm:flex-row sm:items-center sm:justify-between md:pr-4">
         <span className="shrink-0 whitespace-nowrap">© Leprechaun Swap</span>
         <div className="flex min-w-0 flex-col items-start gap-2 sm:items-end">
           <div className="flex flex-wrap items-center gap-3">
@@ -198,7 +198,7 @@ export async function Footer() {
           <ScanGrades align="end" />
         </div>
       </div>
-      <div className="support-clear mx-auto w-full max-w-6xl px-4 pb-6 pr-16 md:pr-4">{trademark}</div>
+      <div className="support-clear mx-auto w-full max-w-[1240px] px-4 pb-6 pr-16 md:pr-4">{trademark}</div>
     </SiteFooter>
   )
 }

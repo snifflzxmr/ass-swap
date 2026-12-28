@@ -275,7 +275,7 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
 
               <GenericButton
                 size="small"
-                className="hidden md:block"
+                className="recipient-paste"
                 onClick={() => {
                   navigator.clipboard.readText().then(text => {
                     setPastedField(current => ({ ...current, [field]: true }))
@@ -298,7 +298,7 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
     <GenericButton
       colorType="3"
       size="large"
-      className="w-full"
+      className="instrument-cta w-full"
       onClick={fetchQuote}
       disabled={!buttonEnabled || (!isPrivate && !warningChecked) || (isLTC && !warningCheckedLTC)}
     >
@@ -382,12 +382,10 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
           {quoteError && <SwapError error={quoteError} />}
         </div>
 
-        {isMobile && <div className="pt-2 pb-4">{nextButton}</div>}
-
         <div className="from-modal pointer-events-none absolute inset-x-0 -bottom-px h-4 bg-linear-to-t to-transparent" />
       </ScrollArea>
 
-      {!isMobile && <div className="p-8 pt-2">{nextButton}</div>}
+      <div className={isMobile ? 'px-4 pt-2 pb-4' : 'p-8 pt-2'}>{nextButton}</div>
     </>
   )
 }

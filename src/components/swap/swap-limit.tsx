@@ -166,7 +166,7 @@ export const SwapLimit = ({ quote }: SwapLimitProps) => {
   }
 
   return (
-    <div className="bg-swap-bloc rounded-15 border p-7">
+    <div className="swap-limit bg-swap-bloc rounded-15 border p-3 sm:p-5">
       <div className="flex items-center justify-between">
         <div className="text-txt-label-small flex items-center text-sm font-medium">{t('limit.whenWorth', { ticker: assetFrom?.ticker ?? '' })}</div>
 
@@ -189,9 +189,9 @@ export const SwapLimit = ({ quote }: SwapLimitProps) => {
         </div>
       </div>
 
-      <div className="my-3 flex items-center gap-2 overflow-hidden">
+      <div className="my-2 flex min-w-0 items-center gap-2">
         <DecimalInput
-          className="text-txt-high-contrast field-sizing-content bg-transparent text-2xl font-medium outline-none"
+          className="swap-amount text-txt-high-contrast min-w-0 flex-1 bg-transparent outline-none"
           amount={
             inputStr !== undefined ? inputStr : pricePerUnit === null ? '' : ((pricePerUnit ?? expectedBuyAmountPerUnit)?.toSignificant() ?? '')
           }
@@ -201,12 +201,17 @@ export const SwapLimit = ({ quote }: SwapLimitProps) => {
           }}
           autoComplete="off"
         />
-        <div className="text-txt-label-small text-2xl font-medium">{assetTo?.ticker}</div>
+        <div className="text-txt-label-small max-w-[40%] truncate text-lg font-medium" title={assetTo?.ticker}>
+          {assetTo?.ticker}
+        </div>
       </div>
 
-      <p className="text-txt-label-small mb-3 text-xs leading-relaxed">{t('limit.how')}</p>
+      <details className="swap-fold mb-3">
+        <summary className="text-txt-label-small cursor-pointer text-xs font-semibold">{t('tab.limit')}</summary>
+        <p className="text-txt-label-small mt-1.5 text-xs leading-relaxed">{t('limit.how')}</p>
+      </details>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {activePreset === 'custom' && differencePercent ? (
           <div className="flex items-center">
             <GenericButton size="small" colorType="3" className="border-stroke-btn-low-contrast rounded-r-none border-r">

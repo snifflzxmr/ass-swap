@@ -23,12 +23,12 @@ export const SwapPrivateMode = () => {
   )
 
   return (
-    <div className="flex items-center justify-between gap-3">
+    <div className="flex items-center justify-between gap-3 px-0.5">
       <div role="tablist" className="bg-swap-bloc flex items-center rounded-full border p-1">
         {option(false, t('modeSwap'))}
         {option(true, t('modeSend'))}
       </div>
-      <span className="text-txt-label-small truncate pr-2 text-xs font-medium">{isSend ? t('modeSendHint') : t('modeSwapHint')}</span>
+      <span className="text-txt-label-small min-w-0 truncate pr-1 text-xs font-medium">{isSend ? t('modeSendHint') : t('modeSwapHint')}</span>
     </div>
   )
 }

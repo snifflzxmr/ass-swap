@@ -1,21 +1,25 @@
 import Link from 'next/link'
+import { XmrTicker } from '@/components/xmr-ticker'
 
 export function PlainSiteHeader({ trailing }: { trailing?: React.ReactNode }) {
   return (
-    <header className="border-b">
-      <div className="container mx-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4">
-        <Link href="/" className="text-txt-high-contrast text-sm font-semibold">
-          Leprechaun Swap
+    <header className="plain-site-header site-masthead">
+      <div className="plain-site-header-inner site-masthead-inner">
+        <Link href="/" className="site-brand">
+          <span className="site-brand-name footer-name">Leprechaun Swap</span>
         </Link>
-        <nav aria-label="Site" className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1">
-          <Link href="/" className="text-txt-med-contrast text-sm underline">
+        <div className="site-masthead-price">
+          <XmrTicker />
+        </div>
+        <nav aria-label="Site" className="plain-site-nav site-masthead-pages">
+          <Link href="/" className="site-masthead-tab">
             Swap
           </Link>
-          <Link href="/bazaar" className="text-txt-med-contrast text-sm underline">
+          <Link href="/bazaar" className="site-masthead-tab">
             Market
           </Link>
           {trailing ?? (
-            <Link href="/" className="text-txt-med-contrast text-sm underline">
+            <Link href="/" className="site-masthead-tab">
               Open the swap interface
             </Link>
           )}

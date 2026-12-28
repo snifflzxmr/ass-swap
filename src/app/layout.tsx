@@ -18,7 +18,6 @@ import { ReferralCapture } from '@/components/referral-capture'
 import { AppConfig, officialChannels } from '@/config'
 import { OnionDialogHost } from '@/components/onion-site'
 import { GlobalDialog } from '@/components/global-dialog'
-import { XmrTicker } from '@/components/xmr-ticker'
 import { headers } from 'next/headers'
 import { NonceScript } from '@/components/nonce-script'
 import { jsonForInlineScript } from '@/lib/json-script'
@@ -27,6 +26,7 @@ import { torInitScript } from '@/lib/tor-context'
 import { getLangDir, type Locale } from '@/i18n/config'
 import { clientMessagesForPath } from '@/i18n/client-messages'
 import './globals.css'
+import './swap-instrument.css'
 
 export const metadata: Metadata = {
   metadataBase: new URL(AppConfig.baseUrl),
@@ -185,7 +185,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             <ThemeProvider nonce={nonce} attribute="class" defaultTheme="dark" enableSystem={false} themes={['dark', 'plasma', 'tor', 'monero', 'cannabis', 'psilocybin']} storageKey="theme">
               <FallingLeaves />
               <FallingMushrooms />
-              <XmrTicker />
               {children}
               {/* One host for every route. The menu, wallet, and history buttons
                   only update a store; without this they click and nothing opens. */}

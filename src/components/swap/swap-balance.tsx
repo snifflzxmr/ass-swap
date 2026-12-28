@@ -26,9 +26,9 @@ export const SwapBalance = () => {
   if (!balanceContent) return null
 
   return (
-    <div className="text-txt-label-small flex gap-1 text-[10px]">
-      <span>{t('balance.label')}</span>
-      {balanceContent}
+    <div className="text-txt-label-small flex min-w-0 max-w-[48%] items-center gap-1 truncate text-[10px]">
+      <span className="shrink-0">{t('balance.label')}</span>
+      <span className="truncate">{balanceContent}</span>
     </div>
   )
 }
