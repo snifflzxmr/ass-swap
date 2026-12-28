@@ -207,20 +207,49 @@ const DepositDetails = ({ assetFrom, assetTo, channel, isTracked, now }: SwapMem
           textAccent={t('warning.lossOfFunds')}
         />
       )}
-      <div className="flex flex-col items-center space-y-4 rounded-xl border p-4 md:p-6">
-        {memoless && (
-          <div className="border-jacob/40 bg-jacob/10 w-full rounded-xl border p-3 text-left">
-            <p className="text-txt-high-contrast text-sm font-semibold">{t('instant.exactAmountTitle')}</p>
-            <p className="text-txt-label-small mt-1 text-sm leading-relaxed">{t('instant.exactAmountWarning')}</p>
+      <div className="deposit-panel flex flex-col items-center gap-3 rounded-xl border p-4 md:p-5">
+        <div className="deposit-qr size-50 overflow-hidden rounded-4xl bg-white p-3">
+          {qrCodeData ? (
+            // Data URLs are shown as a plain image so the deposit QR does not
+            // go through the Next image optimizer.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={qrCodeData}
+              alt={t('instant.qrCodeAlt')}
+              className={cn('h-full w-full', { 'blur-sm': isBlurred })}
+              width={200}
+              height={200}
+            />
+          ) : (
+            <div className="text-txt-label-small flex h-full items-center justify-center px-2 text-center text-xs">
+              {qrFailed ? t('instant.qrFailed') : t('instant.qrLoading')}
+            </div>
+          )}
+        </div>
+
+        {paymentUri && (
+          <div className="flex w-full flex-col items-center gap-2">
+            <div role="tablist" aria-label={t('instant.qrCodeAlt')} className="bg-swap-bloc flex items-center rounded-full border p-1">
+              <QrModeButton active={qrMode === 'address'} label={t('instant.qrModeAddress')} onClick={() => setQrMode('address')} />
+              <QrModeButton active={qrMode === 'amount'} label={t('instant.qrModeAmount')} onClick={() => setQrMode('amount')} />
+            </div>
+            <p className="text-txt-label-small text-center text-xs leading-relaxed">{t('instant.qrModeHint')}</p>
           </div>
         )}
 
-        <div className="flex items-center gap-2">
-          <span className="text-txt-high-contrast text-xl font-semibold">
+        <div className="deposit-amount flex items-center gap-2">
+          <span className="text-txt-high-contrast">
             {channel.value} {assetFrom.ticker}
           </span>
           <CopyButton text={channel.value} />
         </div>
+
+        {memoless && (
+          <div className="deposit-exact border-jacob/40 bg-jacob/10 w-full rounded-xl border p-3 text-left">
+            <p className="text-txt-high-contrast text-sm font-semibold">{t('instant.exactAmountTitle')}</p>
+            <p className="text-txt-label-small mt-1 text-xs leading-relaxed">{t('instant.exactAmountWarning')}</p>
+          </div>
+        )}
 
         <div className="flex flex-col items-center gap-2">
           <div className="flex items-center gap-2">
@@ -260,35 +289,6 @@ const DepositDetails = ({ assetFrom, assetTo, channel, isTracked, now }: SwapMem
               {!isBlurred && <CopyButton text={opReturnMemo} />}
             </div>
           </details>
-        )}
-
-        <div className="size-50 overflow-hidden rounded-4xl bg-white p-3">
-          {qrCodeData ? (
-            // Data URLs are shown as a plain image so the deposit QR does not
-            // go through the Next image optimizer.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={qrCodeData}
-              alt={t('instant.qrCodeAlt')}
-              className={cn('h-full w-full', { 'blur-sm': isBlurred })}
-              width={200}
-              height={200}
-            />
-          ) : (
-            <div className="text-txt-label-small flex h-full items-center justify-center px-2 text-center text-xs">
-              {qrFailed ? t('instant.qrFailed') : t('instant.qrLoading')}
-            </div>
-          )}
-        </div>
-
-        {paymentUri && (
-          <div className="flex w-full flex-col items-center gap-2">
-            <div role="tablist" aria-label={t('instant.qrCodeAlt')} className="bg-swap-bloc flex items-center rounded-full border p-1">
-              <QrModeButton active={qrMode === 'address'} label={t('instant.qrModeAddress')} onClick={() => setQrMode('address')} />
-              <QrModeButton active={qrMode === 'amount'} label={t('instant.qrModeAmount')} onClick={() => setQrMode('amount')} />
-            </div>
-            <p className="text-txt-label-small text-center text-xs leading-relaxed">{t('instant.qrModeHint')}</p>
-          </div>
         )}
 
         {channel.expiration && (

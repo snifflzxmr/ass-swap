@@ -56,7 +56,11 @@ test('sparkline downsample keeps the ends', () => {
 })
 
 test('the ticker is mounted once and the browser only calls our route', () => {
-  assert.equal(layout.split('<XmrTicker').length, 2)
+  const header = readFileSync(new URL('../src/components/header/header.tsx', import.meta.url), 'utf8')
+  const plain = readFileSync(new URL('../src/components/plain-site-header.tsx', import.meta.url), 'utf8')
+  assert.equal(layout.includes('<XmrTicker'), false)
+  assert.equal(header.split('<XmrTicker').length, 2)
+  assert.equal(plain.split('<XmrTicker').length, 2)
   assert.match(ticker, /fetch\('\/api\/xmr-price'\)/)
   assert.equal(/coingecko|kraken|coincap/i.test(ticker), false)
   assert.match(ticker, /\/widget/)

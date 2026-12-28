@@ -19,18 +19,21 @@ export const SwapPrivateDisclaimer = ({ send }: { send?: boolean }) => {
   const isSend = send ?? isPrivateSend
 
   return (
-    <div className="rounded-15 text-txt-label-small space-y-2 border p-5 text-sm">
-      <p>
-        {t.rich(isSend ? 'disclaimerSend' : 'disclaimer', {
-          link: externalLink('https://kyc.rip')
-        })}
-      </p>
-      <p>
-        <SiteAnchor className="underline" href="/guides">
-          {t('guideLink')}
-        </SiteAnchor>
-      </p>
-      <label className="flex cursor-pointer items-center gap-3 pt-1">
+    <div className="swap-disclosure rounded-15 text-txt-label-small space-y-2 border px-3.5 py-3 text-sm">
+      <details className="swap-fold">
+        <summary className="text-txt-high-contrast cursor-pointer text-sm font-semibold">{t('guideLink')}</summary>
+        <p className="mt-2 leading-relaxed">
+          {t.rich(isSend ? 'disclaimerSend' : 'disclaimer', {
+            link: externalLink('https://kyc.rip')
+          })}
+        </p>
+        <p className="mt-2">
+          <SiteAnchor className="underline" href="/guides">
+            {t('guideLink')}
+          </SiteAnchor>
+        </p>
+      </details>
+      <label className="flex cursor-pointer items-center gap-3 pt-0.5">
         <Checkbox className="size-5" checked={acknowledged} onCheckedChange={checked => setAcknowledged(checked === true)} />
         <span className="text-txt-high-contrast">
           {t.rich('acknowledge', {

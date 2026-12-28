@@ -80,10 +80,10 @@ export const SwapSettings = () => {
           size="small"
           aria-label={`${t('tab.swap')}: ${t('settings.priceProtection')}`}
           icon={<Icon name="manage" />}
-          className="bg-btn-style-1-bg"
+          className="swap-settings-btn bg-btn-style-1-bg"
         />
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="max-w-sm p-8">
+      <DropdownMenuContent className="swap-settings-panel max-w-sm p-8">
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-2">
             <div className="flex justify-between text-sm font-semibold">

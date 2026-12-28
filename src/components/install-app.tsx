@@ -104,7 +104,7 @@ export function InstallPrompt() {
   }
 
   return (
-    <div className="border-stroke-swap-bloc bg-modal fixed end-4 bottom-20 z-40 w-[min(100%-2rem,20rem)] rounded-2xl border p-4 shadow-lg">
+    <div className="install-prompt border-stroke-swap-bloc bg-modal relative z-10 mx-auto mt-4 mb-6 w-[min(100%-1.5rem,28rem)] rounded-2xl border p-4 shadow-lg">
       <div className="flex items-start gap-3">
         <p className="text-txt-high-contrast min-w-0 flex-1 text-sm leading-relaxed">{t('prompt')}</p>
         <button type="button" onClick={dismiss} aria-label={t('later')} className="text-txt-label-small hover:text-txt-high-contrast shrink-0 cursor-pointer">

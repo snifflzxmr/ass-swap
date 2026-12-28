@@ -343,7 +343,8 @@ export function guidePath(page: GuidePage): string {
   return `/guides/${page.slug}`
 }
 
-export function guideMarkdown(page: GuidePage, _baseUrl = AppConfig.baseUrl): string {
+export function guideMarkdown(page: GuidePage, baseUrl = AppConfig.baseUrl): string {
+  void baseUrl
   const related = page.related
     .map(slug => bySlug.get(slug))
     .filter((item): item is GuidePage => !!item)

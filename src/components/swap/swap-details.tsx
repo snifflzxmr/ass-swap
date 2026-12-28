@@ -1,18 +1,28 @@
 import { USwapNumber } from '@tcswap/core'
 import { Icon } from '@/components/icons'
 import { useQuote } from '@/hooks/use-quote'
-import { useAssetFrom, useAssetTo } from '@/hooks/use-swap'
+import { useAssetFrom, useAssetTo, useSlippage } from '@/hooks/use-swap'
 import { useTranslations } from 'next-intl'
 import { privateMeta } from '@/lib/private-provider'
 import { isXmrAssetId, isXmrChain } from '@/lib/xmr'
 import { isZanoAssetId, isZanoChain, showZanoAmount } from '@/lib/zano'
-import { formatExpiration } from '@/lib/swap-helpers'
+import { groupedAmount } from '@/components/swap/swap-coin-seal'
+import { formatExpiration, providerLabel } from '@/lib/swap-helpers'
 import { cn } from '@/lib/utils'
 import { useIsPrivateSend } from '@/store/limit-swap-store'
+import { ProviderName } from '@tcswap/helpers'
+
+function venueName(provider: string | undefined, exchange: string | undefined, privateFallback: string) {
+  if (exchange) return exchange
+  if (!provider) return undefined
+  if (provider.toUpperCase().includes('KYCRIP')) return privateFallback
+  return providerLabel(provider as ProviderName)
+}
 
 export function SwapDetails() {
   const assetFrom = useAssetFrom()
   const assetTo = useAssetTo()
+  const slippage = useSlippage()
   const { quote } = useQuote()
   // A send's "1 BTC = 0.98 BTC" reads as a loss, not a rate; Recipient Gets already shows the payout.
   const t = useTranslations('swap')
@@ -30,36 +40,67 @@ export function SwapDetails() {
   const involvesXmr = isXmrChain(assetFrom.chain) || isXmrAssetId(assetFrom.identifier) || isXmrChain(assetTo.chain) || isXmrAssetId(assetTo.identifier)
   const involvesZano = isZanoChain(assetFrom.chain) || isZanoAssetId(assetFrom.identifier) || isZanoChain(assetTo.chain) || isZanoAssetId(assetTo.identifier)
   const priceText = involvesZano ? showZanoAmount(price.getValue('string')) : price.toSignificant()
+  const provider = quote.providers?.[0]
+  const venue = venueName(provider, info?.provider, t('quote.privateVenue'))
+  const streamed = !!provider && provider.toUpperCase().includes('STREAMING')
+  const outbound = (quote.fees ?? []).find(fee => fee.type === 'outbound')
+  const minBuy = (() => {
+    if (quote.expectedBuyAmountMaxSlippage) {
+      return involvesZano ? showZanoAmount(quote.expectedBuyAmountMaxSlippage) : groupedAmount(new USwapNumber(quote.expectedBuyAmountMaxSlippage).toSignificant())
+    }
+    if (slippage === undefined) return undefined
+    return groupedAmount(new USwapNumber(quote.expectedBuyAmount).mul(new USwapNumber(100).sub(slippage)).div(100).toSignificant())
+  })()
 
   return (
-    <div>
-    <div className={cn('text-txt-high-contrast flex justify-between text-[13px] font-semibold', { 'pt-2': isPrivateSend })}>
-      {!isPrivateSend && (
-        <span className="p-4 pb-2">
-          1 {assetFrom.ticker} = {priceText} {assetTo.ticker}
-        </span>
-      )}
-
-      <div className="ml-auto flex items-center px-4">
-        {estimatedTime && estimatedTime.total > 0 && (
-          <div
-            className={cn('text-txt-high-contrast flex h-8 items-center', {
-              'bg-jacob/10 text-jacob rounded-full p-2': estimatedTime.total > 3600
-            })}
-          >
-            <Icon width={16} height={16} viewBox="0 0 16 16" name="clock-filled" />
-            <span className="ms-1 text-xs">{formatExpiration(estimatedTime.total)}</span>
-          </div>
+    <div className="swap-quote-strip">
+    <div className={cn('swap-quote-plaque text-txt-high-contrast', { 'pt-1': isPrivateSend })}>
+      <div className="swap-quote-route">
+        <span className="swap-quote-leg">{assetFrom.ticker}</span>
+        {!isPrivateSend && <span className="swap-quote-arrow" aria-hidden="true" />}
+        {!isPrivateSend && <span className="swap-quote-leg">{assetTo.ticker}</span>}
+        {venue && <span className="swap-quote-venue">{venue}</span>}
+      </div>
+      <div className="flex min-w-0 items-center justify-between gap-2">
+        {!isPrivateSend && (
+          <span className="swap-quote-rate min-w-0 truncate" title={`1 ${assetFrom.ticker} = ${priceText} ${assetTo.ticker}`}>
+            1 {assetFrom.ticker} = {priceText} {assetTo.ticker}
+          </span>
         )}
+
+        <div className="ml-auto flex shrink-0 items-center">
+          {estimatedTime && estimatedTime.total > 0 && (
+            <div
+              className={cn('swap-quote-eta text-txt-high-contrast flex h-8 items-center', {
+                'bg-jacob/10 text-jacob rounded-full px-2': estimatedTime.total > 3600
+              })}
+            >
+              <Icon width={16} height={16} viewBox="0 0 16 16" name="clock-filled" />
+              <span className="ms-1 text-xs">{formatExpiration(estimatedTime.total)}</span>
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="swap-quote-facts">
+        {info ? <span>{t('quote.floating')}</span> : null}
+        {streamed ? <span>{t('quote.streamed')}</span> : null}
+        {minBuy ? <span>{t('quote.min', { amount: minBuy, ticker: assetTo.ticker })}</span> : null}
+        {outbound ? (
+          <span>
+            {t('quote.fees')} · {groupedAmount(new USwapNumber(outbound.amount).toSignificant())} {assetTo.ticker}
+          </span>
+        ) : (quote.fees ?? []).length > 0 ? (
+          <span>{t('quote.fees')}</span>
+        ) : null}
       </div>
     </div>
     {info && (
-      <p className={cn('text-txt-label-small px-4 text-xs leading-relaxed', involvesXmr || involvesZano ? 'pb-1' : 'pb-3')}>
-        {t('confirm.privateRoute', { provider: info.provider })}
-      </p>
+      <details className="swap-fold swap-route-notes px-2 pb-1">
+        <summary className="text-txt-label-small cursor-pointer text-xs font-semibold">{t('confirm.privateRoute', { provider: info.provider })}</summary>
+        {involvesXmr && <p className="text-txt-label-small mt-1 text-xs leading-relaxed">{t('confirm.xmrPrivate')}</p>}
+        {involvesZano && <p className="text-txt-label-small mt-1 text-xs leading-relaxed">{t('confirm.zanoPrivate')}</p>}
+      </details>
     )}
-    {info && involvesXmr && <p className="text-txt-label-small px-4 pb-3 text-xs leading-relaxed">{t('confirm.xmrPrivate')}</p>}
-    {info && involvesZano && <p className="text-txt-label-small px-4 pb-3 text-xs leading-relaxed">{t('confirm.zanoPrivate')}</p>}
     </div>
   )
 }

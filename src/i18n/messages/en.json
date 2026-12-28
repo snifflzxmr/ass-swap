@@ -92,7 +92,9 @@
       "buy": "Buy",
       "send": "Send",
       "recipientGets": "Recipient Gets",
-      "clear": "Clear"
+      "clear": "Clear",
+      "change": "Change",
+      "quoted": "Quoted output"
     },
     "balance": {
       "label": "Balance:"
@@ -434,6 +436,13 @@
       "acknowledge": "I accept the <link>Terms of Service</link>",
       "xmrNote": "XMR on this tab is provided by a third-party no-KYC, no-log exchange via kyc.rip. It is not a THORChain Monero swap.",
       "zanoNote": "ZANO on this tab is provided by a third-party no-KYC, no-log exchange via kyc.rip. It is not a THORChain swap."
+    },
+    "quote": {
+      "min": "Min {amount} {ticker}",
+      "fees": "Fees included",
+      "streamed": "Streamed",
+      "floating": "Floating rate",
+      "privateVenue": "Private exchange"
     },
     "streaming": {
       "label": "Stream this swap",

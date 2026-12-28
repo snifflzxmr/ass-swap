@@ -105,7 +105,7 @@ export const TransactionHistoryDialog = ({ isOpen, onOpenChange }: HistoryDialog
 
   return (
     <Credenza open={isOpen} onOpenChange={onOpenChange}>
-      <CredenzaContent className="flex h-auto max-h-5/6 flex-col md:max-w-xl">
+      <CredenzaContent className="history-dialog flex h-auto max-h-5/6 flex-col md:max-w-xl">
         <CredenzaHeader>
           <CredenzaTitle className="text-txt-high-contrast text-base font-semibold md:text-2xl">{t('title')}</CredenzaTitle>
         </CredenzaHeader>

@@ -24,8 +24,8 @@ export function SwapRoutes() {
   const percent = bestRate ? percentBelowBest(selected.route.expectedBuyAmount, bestRate.route.expectedBuyAmount) : 0
 
   return (
-    <section className="mt-3 rounded-2xl border border-[var(--surface-border)] bg-[color-mix(in_oklab,var(--modal)_88%,transparent)] p-3" aria-label={t('title')}>
-      <div className="mb-2 flex items-center justify-between gap-3">
+    <section className="swap-routes" aria-label={t('title')}>
+      <div className="swap-routes-head mb-2 flex items-center justify-between gap-3">
         <h2 className="text-txt-high-contrast text-sm font-semibold">{t('title')}</h2>
         <button
           type="button"
@@ -33,7 +33,7 @@ export function SwapRoutes() {
           aria-checked={stealth}
           title={t('stealthHint')}
             className={cn(
-            'rounded-full border px-3 py-1 text-xs font-semibold',
+            'swap-stealth rounded-full border px-3 py-1 text-xs font-semibold',
             stealth ? 'bg-green-default text-txt-green-default border-transparent' : 'border-[var(--surface-border)] text-txt-high-contrast'
           )}
           onClick={() => setStealth(!stealth)}
@@ -41,14 +41,17 @@ export function SwapRoutes() {
           {t('stealth')}
         </button>
       </div>
-      <p className="text-txt-label-small mb-3 text-xs leading-relaxed">{t('stealthHint')}</p>
-      {!hasPrivacyCoin && <p className="text-txt-med-contrast mb-3 text-xs leading-relaxed">{t('xmrWaiting')}</p>}
+      <details className="swap-fold mb-2">
+        <summary className="text-txt-label-small cursor-pointer text-xs font-semibold">{t('stealth')}</summary>
+        <p className="text-txt-label-small mt-1.5 text-xs leading-relaxed">{t('stealthHint')}</p>
+        {!hasPrivacyCoin && <p className="text-txt-med-contrast mt-1.5 text-xs leading-relaxed">{t('xmrWaiting')}</p>}
+      </details>
       <ul className="space-y-2">
         {ordered.map((item, index) => {
           const active = item.route === selected.route
           const explanation = item.privacy.factors.map(factor => factorText(t, factor)).join(' ')
           return (
-            <li key={`${item.kind}-${index}`} className={cn('rounded-xl border p-3', active ? 'border-[var(--gold-line)]' : 'border-transparent bg-sub-container-modal/60')}>
+            <li key={`${item.kind}-${index}`} className={cn('swap-route-row rounded-xl border p-3', active ? 'border-[var(--gold-line)]' : 'border-transparent bg-sub-container-modal/60')}>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-0.5" aria-label={t('grade', { grade: item.privacy.grade })} title={markNote}>
                   {Array.from({ length: 5 }, (_, index) => (
