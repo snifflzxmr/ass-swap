@@ -40,6 +40,22 @@ export function SocialAvatarSettings({
     }
   }, [])
 
+  function clampOffset(next: { x: number; y: number }, nextZoom = zoom) {
+    const canvas = canvasRef.current
+    const image = imageRef.current
+    if (!canvas || !image) return next
+    const size = canvas.width
+    const scale = Math.max(size / image.width, size / image.height) * nextZoom
+    const width = image.width * scale
+    const height = image.height * scale
+    const maxX = Math.max(0, (width - size) / 2)
+    const maxY = Math.max(0, (height - size) / 2)
+    return {
+      x: Math.min(maxX, Math.max(-maxX, next.x)),
+      y: Math.min(maxY, Math.max(-maxY, next.y))
+    }
+  }
+
   function draw() {
     const canvas = canvasRef.current
     const image = imageRef.current
@@ -47,11 +63,13 @@ export function SocialAvatarSettings({
     const ctx = canvas.getContext('2d')
     if (!ctx) return
     const size = canvas.width
-    ctx.clearRect(0, 0, size, size)
+    ctx.fillStyle = '#06110d'
+    ctx.fillRect(0, 0, size, size)
     const scale = Math.max(size / image.width, size / image.height) * zoom
     const width = image.width * scale
     const height = image.height * scale
-    ctx.drawImage(image, (size - width) / 2 + offset.x, (size - height) / 2 + offset.y, width, height)
+    const clamped = clampOffset(offset)
+    ctx.drawImage(image, (size - width) / 2 + clamped.x, (size - height) / 2 + clamped.y, width, height)
   }
 
   useEffect(() => {
@@ -153,10 +171,12 @@ export function SocialAvatarSettings({
             }}
             onPointerMove={event => {
               if (!drag.current) return
-              setOffset({
-                x: drag.current.ox + (event.clientX - drag.current.x),
-                y: drag.current.oy + (event.clientY - drag.current.y)
-              })
+              setOffset(
+                clampOffset({
+                  x: drag.current.ox + (event.clientX - drag.current.x),
+                  y: drag.current.oy + (event.clientY - drag.current.y)
+                })
+              )
             }}
             onPointerUp={() => {
               drag.current = null
@@ -164,7 +184,18 @@ export function SocialAvatarSettings({
           />
           <label>
             Zoom
-            <input type="range" min={1} max={3} step={0.05} value={zoom} onChange={event => setZoom(Number(event.target.value))} />
+            <input
+              type="range"
+              min={1}
+              max={3}
+              step={0.05}
+              value={zoom}
+              onChange={event => {
+                const nextZoom = Number(event.target.value)
+                setZoom(nextZoom)
+                setOffset(current => clampOffset(current, nextZoom))
+              }}
+            />
           </label>
         </div>
       ) : null}
