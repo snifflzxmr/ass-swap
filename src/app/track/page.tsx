@@ -5,6 +5,7 @@ import { Header } from '@/components/header/header'
 import { LiveTracker } from '@/components/track/live-tracker'
 import { canonicalUrl } from '@/lib/site-hosts'
 import { requestSiteHref } from '@/lib/site-href'
+import { previewStateFromQuery } from '@/lib/swap-progress'
 
 export const metadata: Metadata = {
   title: 'Track a swap',
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 
 export default async function TrackPage({ searchParams }: { searchParams: Promise<{ preview?: string }> }) {
   const rescue = await requestSiteHref('/rescue')
-  const preview = (await searchParams).preview
+  const preview = previewStateFromQuery((await searchParams).preview)
   return (
     <main className="bg-body min-h-screen">
       <noscript>

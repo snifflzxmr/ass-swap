@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { readFileSync } from 'node:fs'
 import {
   confirmationsFromStages,
   previewProgress,
+  previewStateFromQuery,
+  progressPreviewAllowed,
   progressFromCard,
   progressFromNode,
   progressFromPrivateOrder,
@@ -218,4 +221,20 @@ test('preview fixtures cover the screenshot states', () => {
     assert.equal(preview?.current, state)
   }
   assert.equal(previewProgress('nope'), null)
+})
+
+test('production ignores preview fixtures so they cannot override a real lookup', () => {
+  assert.equal(progressPreviewAllowed('production'), false)
+  assert.equal(progressPreviewAllowed('preview'), true)
+  assert.equal(progressPreviewAllowed('development'), true)
+  assert.equal(progressPreviewAllowed(undefined), true)
+  assert.equal(previewStateFromQuery('complete', 'production'), undefined)
+  assert.equal(previewStateFromQuery('awaiting', 'production'), undefined)
+  assert.equal(previewStateFromQuery('complete', 'preview'), 'complete')
+  assert.equal(previewStateFromQuery('confirming', 'development'), 'confirming')
+  assert.equal(previewStateFromQuery('nope', 'preview'), undefined)
+  const index = readFileSync(new URL('../src/app/track/page.tsx', import.meta.url), 'utf8')
+  const hash = readFileSync(new URL('../src/app/track/[hash]/page.tsx', import.meta.url), 'utf8')
+  assert.match(index, /previewStateFromQuery/)
+  assert.match(hash, /previewStateFromQuery/)
 })
