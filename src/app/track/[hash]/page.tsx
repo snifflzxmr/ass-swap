@@ -4,6 +4,7 @@ import { Footer } from '@/components/footer/footer'
 import { Header } from '@/components/header/header'
 import { LiveTracker } from '@/components/track/live-tracker'
 import { canonicalUrl } from '@/lib/site-hosts'
+import { previewStateFromQuery } from '@/lib/swap-progress'
 
 type Props = { params: Promise<{ hash: string }>; searchParams: Promise<{ preview?: string }> }
 
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function TrackHashPage({ params, searchParams }: Props) {
   const { hash } = await params
   const decoded = decodeURIComponent(hash)
-  const preview = (await searchParams).preview
+  const preview = previewStateFromQuery((await searchParams).preview)
   return (
     <main className="bg-body min-h-screen">
       <noscript>

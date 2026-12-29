@@ -411,6 +411,30 @@ export function progressFromStatusView(view: SwapStatusView): SwapProgress {
   })
 }
 
+// Fixture bars are for preview and local screenshots. Production ignores the
+// query so a shared tx or order link cannot be dressed up as complete.
+export function progressPreviewAllowed(vercelEnv = process.env.VERCEL_ENV): boolean {
+  return vercelEnv !== 'production'
+}
+
+export function previewStateFromQuery(preview: string | undefined, vercelEnv = process.env.VERCEL_ENV): string | undefined {
+  if (!progressPreviewAllowed(vercelEnv)) return undefined
+  if (!preview || !PREVIEW_STATES[preview]) return undefined
+  return preview
+}
+
+const PREVIEW_STATES: Record<string, ProgressStepId> = {
+  awaiting: 'awaiting',
+  detected: 'detected',
+  confirming: 'confirming',
+  swapping: 'swapping',
+  payout: 'payout',
+  complete: 'complete',
+  refunded: 'refunded',
+  failed: 'failed',
+  expired: 'expired'
+}
+
 export function previewProgress(state: string): SwapProgress | null {
   const current = PREVIEW_STATES[state]
   if (!current) return null
@@ -427,18 +451,6 @@ export function previewProgress(state: string): SwapProgress | null {
     via: 'thor',
     detail: current === 'confirming' ? '1/2' : current === 'refunded' ? undefined : undefined
   })
-}
-
-const PREVIEW_STATES: Record<string, ProgressStepId> = {
-  awaiting: 'awaiting',
-  detected: 'detected',
-  confirming: 'confirming',
-  swapping: 'swapping',
-  payout: 'payout',
-  complete: 'complete',
-  refunded: 'refunded',
-  failed: 'failed',
-  expired: 'expired'
 }
 
 export const PREVIEW_PROGRESS_STATES = Object.keys(PREVIEW_STATES)
