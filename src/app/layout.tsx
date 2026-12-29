@@ -17,7 +17,7 @@ import { WalletStoreHydration } from '@/components/wallet-store-hydration'
 import { ReferralCapture } from '@/components/referral-capture'
 import { AppConfig, officialChannels } from '@/config'
 import { SiteHostProvider } from '@/components/site-host'
-import { requestHostname } from '@/lib/onion'
+import { visitorHostname } from '@/lib/onion'
 import { canonicalUrl, effectiveRoutingHost } from '@/lib/site-hosts'
 import { OnionDialogHost } from '@/components/onion-site'
 import { GlobalDialog } from '@/components/global-dialog'
@@ -165,13 +165,19 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const clientMessages = clientMessagesForPath(pathname, messages as Record<string, unknown>)
   const runic = locale === 'en-Runr'
   const routing = effectiveRoutingHost({
-    hostHeader: headerList.get('host')
+    hostHeader: headerList.get('host'),
+    forwardedHostHeader: headerList.get('x-forwarded-host')
   })
   const siteHost = {
-    requestHost: requestHostname(headerList.get('host')) || routing.requestHost,
+    requestHost: visitorHostname(headerList.get('host'), headerList.get('x-forwarded-host')) || routing.requestHost,
     routingHost: headerList.get('x-routing-host') || routing.routingHost,
     previewName: headerList.get('x-preview-subdomain') || routing.previewName
   }
+  const socialPage =
+    pathname === '/social' ||
+    pathname.startsWith('/social/') ||
+    siteHost.routingHost === 'social.leprechaunswap.io' ||
+    siteHost.previewName === 'social'
 
   return (
     <html lang={locale as Locale} dir={getLangDir(locale as Locale)} data-brand={AppConfig.id} suppressHydrationWarning>
@@ -205,7 +211,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               <PwaRegister />
               <InstallPrompt />
               <ChatwootWidget />
-              <TelegramSupportDock />
+              {socialPage ? null : <TelegramSupportDock />}
               <SwapWatchGate />
             </ThemeProvider>
           </NextIntlClientProvider>

@@ -59,6 +59,17 @@ export function requestHostname(hostHeader: string | null | undefined): string {
   return host.replace(/:\d+$/, '').replace(/\.$/, '')
 }
 
+// The onion mirror may reach the app with the onion in Host, or with a
+// clearnet Host and the onion in X-Forwarded-Host. Either onion name wins,
+// so a Tor visit never gets treated as the clearnet site.
+export function visitorHostname(hostHeader: string | null | undefined, forwardedHostHeader?: string | null): string {
+  const host = requestHostname(hostHeader)
+  const forwarded = requestHostname(forwardedHostHeader)
+  if (hostnameIsOnion(host)) return host
+  if (hostnameIsOnion(forwarded)) return forwarded
+  return host || forwarded
+}
+
 // Logo target. A path, so the click stays on the host that served the page,
 // whether that host is the clearnet site, a preview, or the onion mirror.
 // The hostname argument is the request host; it does not select another origin.

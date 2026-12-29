@@ -1,16 +1,17 @@
 import { headers } from 'next/headers'
-import { requestHostname } from '@/lib/onion'
+import { visitorHostname } from '@/lib/onion'
 import { PREVIEW_SUBDOMAIN_PARAM, effectiveRoutingHost, siteHref } from '@/lib/site-hosts'
 
 export async function socialHref(internalPath: string): Promise<string> {
   const headerList = await headers()
   const routing = effectiveRoutingHost({
-    hostHeader: headerList.get('host')
+    hostHeader: headerList.get('host'),
+    forwardedHostHeader: headerList.get('x-forwarded-host')
   })
   const previewName = headerList.get('x-preview-subdomain') || routing.previewName
   const routingHost = headerList.get('x-routing-host') || routing.routingHost
   return siteHref(internalPath, {
-    requestHost: requestHostname(headerList.get('host')) || routing.requestHost,
+    requestHost: visitorHostname(headerList.get('host'), headerList.get('x-forwarded-host')) || routing.requestHost,
     routingHost,
     previewName
   })
@@ -22,9 +23,10 @@ export function previewField(previewName: string | null): { name: string; value:
 
 export function redirectPath(internalPath: string, request: Request, previewName?: string | null): string {
   const url = new URL(request.url)
-  const host = requestHostname(request.headers.get('host')) || url.hostname
+  const host = visitorHostname(request.headers.get('host'), request.headers.get('x-forwarded-host')) || url.hostname
   const routing = effectiveRoutingHost({
     hostHeader: request.headers.get('host'),
+    forwardedHostHeader: request.headers.get('x-forwarded-host'),
     fallbackHostname: url.hostname,
     searchParams: url.searchParams
   })

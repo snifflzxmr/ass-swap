@@ -200,6 +200,36 @@ test('retired Bazaar chat URLs redirect to the Bazaar home', async () => {
   assert.equal(local.headers.get('location'), 'http://localhost:3000/bazaar')
 })
 
+test('an onion visitor stays on path routes even when the mirror forwards a clearnet Host', async () => {
+  const onion = 'leprecha4x6re2nyn4vsdj6st6kontreavrrkrgxr3tgi2pzouteq6ad.onion'
+  const sections = ['/bazaar', '/social', '/pay', '/paper-wallet', '/signals', '/node', '/status', '/developers', '/guides', '/pools', '/time-machine', '/track', '/rescue', '/verify']
+  for (const path of sections) {
+    const direct = await proxy(request(`http://${onion}${path}`, { host: onion }))
+    assert.equal(direct.headers.get('location'), null, path)
+    const forwarded = await proxy(
+      request(`https://www.leprechaunswap.io${path}`, {
+        host: 'www.leprechaunswap.io',
+        'x-forwarded-host': onion
+      })
+    )
+    assert.equal(forwarded.status === 308, false, path)
+    assert.equal(forwarded.headers.get('location'), null, path)
+  }
+
+  const www = await proxy(request('https://www.leprechaunswap.io/social'))
+  assert.equal(www.status, 308)
+  assert.equal(www.headers.get('location'), 'https://social.leprechaunswap.io/')
+
+  assert.equal(
+    siteHref('/social', { requestHost: onion, routingHost: onion, previewName: null }),
+    '/social'
+  )
+  assert.equal(
+    siteHref('/bazaar', { requestHost: onion, routingHost: onion, previewName: null }),
+    '/bazaar'
+  )
+})
+
 test('apex section paths go to the subdomain and other apex paths still go to www', () => {
   assert.equal(
     redirectTargetFor({

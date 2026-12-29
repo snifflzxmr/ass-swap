@@ -2,8 +2,10 @@ import { headers } from 'next/headers'
 import { HiddenPreview } from '@/components/social/hidden-preview'
 import { SocialErrorBanner } from '@/components/social/error-banner'
 import { socialHref } from '@/lib/social/href'
+import { socialGenericMetadata } from '@/lib/social/metadata'
 
 export const dynamic = 'force-dynamic'
+export const metadata = socialGenericMetadata('/social/register', true)
 
 export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const params = await searchParams
