@@ -4,34 +4,44 @@ import { useState } from 'react'
 
 type Media = { id: string; kind: 'image' | 'gif' | 'video'; contentType: string; href: string }
 
+function safeMediaHref(href: string): string {
+  return href.startsWith('/api/social/media/') ? href : ''
+}
+
 export function SocialPostMedia({ media }: { media: Media[] }) {
   const [open, setOpen] = useState<Media | null>(null)
   if (media.length === 0) return null
   return (
     <>
       <div className={`social-media-grid social-media-grid-${Math.min(media.length, 4)}`}>
-        {media.map(item =>
-          item.kind === 'video' ? (
-            <video key={item.id} className="social-media-video" src={item.href} controls preload="metadata" />
+        {media.map(item => {
+          const href = safeMediaHref(item.href)
+          if (!href) return null
+          return item.kind === 'video' ? (
+            <video key={item.id} className="social-media-video" src={href} controls preload="metadata" />
           ) : (
-            <button key={item.id} type="button" className="social-media-thumb" onClick={() => setOpen(item)}>
-              <img src={item.href} alt="" />
+            <button key={item.id} type="button" className="social-media-thumb" onClick={() => setOpen({ ...item, href })}>
+              <img src={href} alt="" />
             </button>
           )
-        )}
+        })}
       </div>
       <noscript>
         <ul>
-          {media.map(item => (
-            <li key={item.id}>
-              <a href={item.href}>{item.kind === 'video' ? 'Video' : 'Image'}</a>
-            </li>
-          ))}
+          {media.map(item => {
+            const href = safeMediaHref(item.href)
+            if (!href) return null
+            return (
+              <li key={item.id}>
+                <a href={href}>{item.kind === 'video' ? 'Video' : 'Image'}</a>
+              </li>
+            )
+          })}
         </ul>
       </noscript>
       {open ? (
         <div className="social-lightbox" role="dialog" aria-modal="true" onClick={() => setOpen(null)}>
-          <img src={open.href} alt="" />
+          <img src={safeMediaHref(open.href)} alt="" />
         </div>
       ) : null}
     </>

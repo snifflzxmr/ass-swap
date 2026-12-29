@@ -1,12 +1,12 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 const IMAGE_MAX = 1_000_000
 const VIDEO_MAX = 10_000_000
 const MAX_COUNT = 4
 
-type Preview = { name: string; url: string; kind: 'image' | 'video' }
+type Preview = { url: string; kind: 'image' | 'video' }
 
 function kindOf(file: File): 'image' | 'video' | null {
   if (file.type.startsWith('video/') || /\.(mp4|webm)$/i.test(file.name)) return 'video'
@@ -14,18 +14,26 @@ function kindOf(file: File): 'image' | 'video' | null {
   return null
 }
 
+function previewUrl(file: File): string {
+  const url = URL.createObjectURL(file)
+  return url.startsWith('blob:') ? url : ''
+}
+
 export function SocialComposerFields() {
   const [files, setFiles] = useState<File[]>([])
+  const [previews, setPreviews] = useState<Preview[]>([])
   const [error, setError] = useState('')
-  const previews = useMemo<Preview[]>(
-    () =>
-      files.map(file => ({
-        name: file.name,
-        url: URL.createObjectURL(file),
-        kind: kindOf(file) === 'video' ? 'video' : 'image'
-      })),
-    [files]
-  )
+
+  useEffect(() => {
+    const next = files.map(file => ({
+      url: previewUrl(file),
+      kind: kindOf(file) === 'video' ? ('video' as const) : ('image' as const)
+    }))
+    setPreviews(next)
+    return () => {
+      for (const preview of next) URL.revokeObjectURL(preview.url)
+    }
+  }, [files])
 
   function apply(next: File[]) {
     if (next.length > MAX_COUNT) {
@@ -68,8 +76,12 @@ export function SocialComposerFields() {
       {previews.length > 0 ? (
         <ul className="social-attach-previews">
           {previews.map((preview, index) => (
-            <li key={`${preview.name}-${index}`}>
-              {preview.kind === 'video' ? <video src={preview.url} muted preload="metadata" /> : <img src={preview.url} alt="" />}
+            <li key={preview.url}>
+              {preview.kind === 'video' ? (
+                <video src={preview.url} muted preload="metadata" />
+              ) : (
+                <img src={preview.url} alt="" />
+              )}
               <button
                 type="button"
                 onClick={() => {
