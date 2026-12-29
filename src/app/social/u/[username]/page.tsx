@@ -12,6 +12,7 @@ import { requireSocialUser } from '@/lib/social/gate'
 import { socialHref } from '@/lib/social/href'
 import { socialGenericMetadata } from '@/lib/social/metadata'
 import { profilePosts } from '@/lib/social/service'
+import { renderPostHtml } from '@/lib/social/text'
 
 export const dynamic = 'force-dynamic'
 
@@ -50,7 +51,11 @@ export default async function ProfilePage({
             <code>{profile.user.pgp_fingerprint}</code>
           </p>
           <p className="social-muted">Joined {joined}</p>
-          <p>{profile.user.bio || 'No bio yet.'}</p>
+          {profile.user.bio ? (
+            <p className="social-card-body" dangerouslySetInnerHTML={{ __html: renderPostHtml(profile.user.bio) }} />
+          ) : (
+            <p>No bio yet.</p>
+          )}
           <p className="social-muted">
             {profile.followers} followers · {profile.following} following
           </p>

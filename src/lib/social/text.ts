@@ -1,3 +1,5 @@
+import { renderCoinShortcodes } from './emoji'
+
 const URL_RE = /https?:\/\/[^\s<>"'`]+/gi
 
 export function escapeHtml(value: string): string {
@@ -20,10 +22,11 @@ function safeHref(raw: string): string | null {
   }
 }
 
-/** Escape post text and turn http(s) URLs into safe links. No images or embeds. */
+/** Escape post text, turn whitelisted coin shortcodes into same-origin images, and link http(s) URLs. */
 export function renderPostHtml(body: string): string {
   const escaped = escapeHtml(body)
-  return escaped.replace(URL_RE, match => {
+  const withCoins = renderCoinShortcodes(escaped)
+  return withCoins.replace(URL_RE, match => {
     const trimmed = match.replace(/[),.;!?]+$/, '')
     const trailing = match.slice(trimmed.length)
     const href = safeHref(trimmed.replaceAll('&amp;', '&'))

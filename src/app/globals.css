@@ -7084,6 +7084,33 @@ html.psilocybin .swap-card.bg-modal.rounded-20 {
 .social-card-name { font-weight: 700; }
 .social-card-time { color: var(--txt-med-contrast, #b7c4bc); font-size: 0.78rem; margin-left: auto; }
 .social-card-body { margin-top: 0.45rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.social-emoji { display: inline-block; width: 1.15em; height: 1.15em; margin: 0 0.08em; vertical-align: -0.2em; object-fit: contain; }
+.social-compose-body { display: grid; gap: 0.45rem; }
+.social-emoji-bar { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.social-emoji-toggle, .social-emoji-tabs button, .social-emoji-suggest button {
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  padding: 0.25rem 0.7rem;
+  background: transparent;
+  color: inherit;
+}
+.social-emoji-suggest { display: flex; flex-wrap: wrap; gap: 0.3rem; padding: 0; margin: 0; list-style: none; }
+.social-emoji-picker { display: grid; gap: 0.5rem; padding: 0.6rem; border: 1px solid var(--hairline); border-radius: 1rem; }
+.social-emoji-tabs { display: flex; gap: 0.35rem; }
+.social-emoji-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.35rem; }
+.social-emoji-coin, .social-emoji-unicode {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  padding: 0.35rem 0.2rem;
+  border: 1px solid var(--hairline);
+  border-radius: 0.7rem;
+  background: transparent;
+  color: inherit;
+  font-size: 0.68rem;
+}
+.social-emoji-featured { border-color: #e9702d; box-shadow: 0 0 0 1px #e9702d; }
+.social-emoji-unicode { font-size: 1.2rem; }
 .social-card-body a { color: var(--lp-emerald-bright, #3ddc97); text-decoration: underline; }
 .social-card-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.7rem; align-items: center; }
 .social-verified {

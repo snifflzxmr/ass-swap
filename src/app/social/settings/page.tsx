@@ -3,6 +3,7 @@ import { HiddenPreview } from '@/components/social/hidden-preview'
 import { SocialErrorBanner } from '@/components/social/error-banner'
 import { requireSocialUser } from '@/lib/social/gate'
 import { socialGenericMetadata } from '@/lib/social/metadata'
+import { COIN_EMOJIS } from '@/lib/social/emoji'
 
 export const dynamic = 'force-dynamic'
 export const metadata = socialGenericMetadata('/social/settings', true)
@@ -21,6 +22,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           Bio
           <textarea name="bio" maxLength={280} rows={4} defaultValue={user.bio} />
         </label>
+        <p className="social-muted">Coin shortcodes such as :xmr: show the coin logo. {COIN_EMOJIS.map(coin => `:${coin.shortcode}:`).join(' ')}</p>
         <button type="submit">Save bio</button>
       </form>
     </div>

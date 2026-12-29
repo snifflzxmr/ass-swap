@@ -1,5 +1,6 @@
 import { headers } from 'next/headers'
 import { HiddenPreview } from './hidden-preview'
+import { SocialComposerBody } from './composer-body'
 import { SocialComposerFields } from './composer-fields'
 
 export async function SocialComposer({ parentId, next }: { parentId?: string; next: string }) {
@@ -9,10 +10,7 @@ export async function SocialComposer({ parentId, next }: { parentId?: string; ne
       <HiddenPreview previewName={previewName} />
       {parentId ? <input type="hidden" name="parentId" value={parentId} /> : null}
       <input type="hidden" name="next" value={next} />
-      <label>
-        {parentId ? 'Reply' : 'Post'}
-        <textarea name="body" maxLength={500} rows={4} placeholder="Up to 500 characters. Text, links, and media." />
-      </label>
+      <SocialComposerBody reply={Boolean(parentId)} />
       <SocialComposerFields />
       <details>
         <summary>Optional: paste a clearsigned post</summary>
