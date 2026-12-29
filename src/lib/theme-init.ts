@@ -6,8 +6,9 @@
 // The cookie wins over localStorage so a choice made on www follows the visitor
 // onto social, market, track, and the other section hosts. A missing choice on
 // a .onion host or in Tor Browser still starts on Tor and stores that choice so
-// next-themes does not replace it. The widget embed overwrites this a moment
-// later (src/app/widget/theme.ts) and does not write the shared cookie.
+// next-themes does not replace it. The widget embed paints forest a moment
+// later (src/app/widget/theme.ts) and must not read or write the site theme
+// key or cookie: a same-origin iframe shares both with the parent page.
 //
 // Tor detection matches src/lib/tor-context.ts: onion hostname, a Tor Browser
 // token, or Firefox with no WebRTC. No canvas, font, or screen probe.
@@ -30,6 +31,13 @@ var secure=location.protocol==='https:'?'; Secure':'';
 document.cookie='theme='+encodeURIComponent(v)+'; Path=/; Max-Age=31536000; SameSite=Lax'+domain+secure;
 }
 var widget=(location.pathname||'').indexOf('/widget')===0;
+if(widget){
+var we=document.documentElement;
+we.classList.remove('light','dark','plasma','tor','monero','cannabis','psilocybin');
+we.classList.add('dark');
+we.style.colorScheme='dark';
+return;
+}
 var saved=readCookie();
 if(saved==='light'||saved==='system')saved='dark';
 if(!known(saved)){
@@ -50,7 +58,7 @@ else if(tor){m='tor';try{localStorage.setItem('theme','tor')}catch(e){}}
 else m='dark';
 if(known(m)){
 try{localStorage.setItem('theme',m)}catch(e){}
-if(!widget)try{writeCookie(m)}catch(e){}
+try{writeCookie(m)}catch(e){}
 }
 var e=document.documentElement;
 e.classList.remove('light','dark','plasma','tor','monero','cannabis','psilocybin');

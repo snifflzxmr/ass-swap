@@ -27,6 +27,7 @@ import { ThemeCookieSync } from '@/components/theme-cookie-sync'
 import { jsonForInlineScript } from '@/lib/json-script'
 import { themeInitScript } from '@/lib/theme-init'
 import { parseThemePreference, THEME_COOKIE } from '@/lib/theme-preference'
+import { WIDGET_THEME_STORAGE_KEY } from '@/app/widget/theme'
 import { torInitScript } from '@/lib/tor-context'
 import { getLangDir, type Locale } from '@/i18n/config'
 import { clientMessagesForPath } from '@/i18n/client-messages'
@@ -186,6 +187,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     pathname.startsWith('/social/') ||
     siteHost.routingHost === 'social.leprechaunswap.io' ||
     siteHost.previewName === 'social'
+  const widgetPage = pathname === '/widget' || pathname.startsWith('/widget/')
 
   return (
     <html lang={locale as Locale} dir={getLangDir(locale as Locale)} data-brand={AppConfig.id} className={themeClass ?? undefined} suppressHydrationWarning>
@@ -208,7 +210,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <ReactQueryProvider>
           <SiteHostProvider value={siteHost}>
           <NextIntlClientProvider locale={locale} messages={clientMessages}>
-            <ThemeProvider nonce={nonce} attribute="class" defaultTheme="dark" enableSystem={false} themes={['dark', 'plasma', 'tor', 'monero', 'cannabis', 'psilocybin']} storageKey="theme">
+            <ThemeProvider nonce={nonce} attribute="class" defaultTheme="dark" enableSystem={false} themes={['dark', 'plasma', 'tor', 'monero', 'cannabis', 'psilocybin']} storageKey={widgetPage ? WIDGET_THEME_STORAGE_KEY : 'theme'}>
               <ThemeCookieSync />
               <FallingLeaves />
               <FallingMushrooms />

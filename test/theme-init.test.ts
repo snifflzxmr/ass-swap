@@ -3,12 +3,15 @@ import test from 'node:test'
 import vm from 'node:vm'
 import { readFileSync } from 'node:fs'
 import { themeInitScript } from '../src/lib/theme-init.ts'
+import { widgetThemeScript } from '../src/app/widget/theme.ts'
 import { parseThemePreference, readThemeCookie, themeCookieDomain, themeCookieHeader } from '../src/lib/theme-preference.ts'
 import { resolveLookup } from '../src/lib/swap-status-model.ts'
 
 const layout = readFileSync(new URL('../src/app/layout.tsx', import.meta.url), 'utf8')
 const csp = readFileSync(new URL('../src/lib/security-headers.ts', import.meta.url), 'utf8')
 const widget = readFileSync(new URL('../src/app/widget/theme.ts', import.meta.url), 'utf8')
+const widgetUi = readFileSync(new URL('../src/app/widget/widget.tsx', import.meta.url), 'utf8')
+const sync = readFileSync(new URL('../src/components/theme-cookie-sync.tsx', import.meta.url), 'utf8')
 
 test('theme script defaults to forest and keeps a saved choice', () => {
   assert.match(themeInitScript, /localStorage\.getItem\('theme'\)/)
@@ -30,7 +33,8 @@ test('the root layout boots that script and remembers a choice via next-themes',
   assert.match(layout, /id="theme-init"/)
   assert.match(layout, /defaultTheme="dark"/)
   assert.match(layout, /enableSystem=\{false\}/)
-  assert.match(layout, /storageKey="theme"/)
+  assert.match(layout, /storageKey=\{widgetPage \? WIDGET_THEME_STORAGE_KEY : 'theme'\}/)
+  assert.match(layout, /WIDGET_THEME_STORAGE_KEY/)
   assert.match(layout, /'cannabis'/)
   assert.match(layout, /'psilocybin'/)
   assert.match(layout, /ThemeCookieSync/)
@@ -48,9 +52,16 @@ test('the theme work does not loosen the content security policy', () => {
   assert.equal(csp.includes('Cross-Origin-Embedder-Policy'), false)
 })
 
-test('the widget embed does not write the shared theme cookie', () => {
+test('the widget embed does not write the shared theme key or cookie', () => {
   assert.equal(widget.includes('document.cookie'), false)
+  assert.equal(widget.includes("localStorage.setItem('theme'"), false)
+  assert.equal(widget.includes('localStorage.setItem("theme"'), false)
+  assert.match(widget, /widget-theme/)
+  assert.match(widgetUi, /setTheme\('dark'\)/)
   assert.match(themeInitScript, /\/widget/)
+  assert.match(sync, /addEventListener\('storage'/)
+  assert.match(sync, /stopImmediatePropagation/)
+  assert.match(sync, /readThemeCookie/)
 })
 
 test('theme cookie helpers keep only a theme name and the site domain', () => {
@@ -193,16 +204,46 @@ test('a cookie set on www is enough for track with empty localStorage', () => {
   assert.equal(result.saved, 'cannabis')
 })
 
-test('the widget path applies the cookie theme for first paint and does not rewrite the cookie', () => {
+test('the widget path paints forest and leaves the parent theme key and cookie alone', () => {
   const result = applyTheme({
     hostname: 'www.leprechaunswap.io',
     userAgent: chrome,
     rtc: true,
-    cookie: 'monero',
+    saved: 'cannabis',
+    cookie: 'cannabis',
     pathname: '/widget'
   })
-  assert.deepEqual(result.classes, ['monero'])
+  assert.deepEqual(result.classes, ['dark'])
+  assert.equal(result.saved, 'cannabis')
   assert.equal(result.writes.length, 0)
+  assert.match(result.cookie, /^theme=cannabis$/)
+})
+
+test('the widget paint script does not change a saved site theme', () => {
+  const store: Record<string, string> = { theme: 'plasma' }
+  const classes = new Set<string>(['plasma'])
+  const context = vm.createContext({
+    localStorage: {
+      getItem: (key: string) => (key in store ? store[key] : null),
+      setItem: (key: string, value: string) => {
+        store[key] = value
+      }
+    },
+    document: {
+      cookie: 'theme=plasma',
+      documentElement: {
+        classList: {
+          remove: (...names: string[]) => names.forEach(name => classes.delete(name)),
+          add: (name: string) => classes.add(name)
+        },
+        style: {} as { colorScheme?: string }
+      }
+    }
+  })
+  vm.runInContext(widgetThemeScript('light'), context)
+  assert.equal(store.theme, 'plasma')
+  assert.equal(context.document.cookie, 'theme=plasma')
+  assert.deepEqual([...classes], ['dark'])
 })
 
 test('a saved psilocybin theme is kept', () => {
