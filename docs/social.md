@@ -28,7 +28,7 @@ Uploads stay same-origin so the onion mirror never talks to a third-party blob h
 
 Finished media is stored in private Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set. Otherwise the stripped bytes stay in the Social database. Either way, files are served only through `/api/social/media/<id>` after a Social session check. The onion path route uses that same URL.
 
-Posts, replies, and bios can use coin shortcodes such as `:xmr:` or `:monero:`. The stored text keeps the shortcode. The page renders a whitelisted shortcode as a same-origin coin logo from `/networks/`, with the shortcode as the alt text. Unknown codes, including `:zec:`, stay plain text. The composer emoji button lists Monero first. Typing `:` plus letters suggests matching shortcodes. Without JavaScript, the composer shows the shortcode list.
+Posts, replies, and bios can use shortcodes such as `:xmr:`, `:monero:`, or `:leaf:`. The stored text keeps the shortcode. The page renders a whitelisted shortcode as a same-origin image, with the shortcode as the alt text. Coin logos come from `/networks/`. Stoner icons are WebP files under `/social/emoji/`. Unknown codes, including `:zec:`, stay plain text. The composer emoji button has Coins, Stoner, and Emoji tabs. Monero is first on Coins, and the leaf is first on Stoner. Typing `:` plus letters suggests matching shortcodes. Without JavaScript, the composer shows the shortcode list.
 
 Optional clearsigned posts show a Verified signature badge. Encrypted DMs are a follow-up. Pay-with-Monero-to-post is a follow-up.
 

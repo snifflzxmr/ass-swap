@@ -1,14 +1,14 @@
 'use client'
 
 import { useMemo, useRef, useState } from 'react'
-import { COIN_EMOJIS, UNICODE_EMOJIS, coinShortcodes } from '@/lib/social/emoji'
+import { COIN_EMOJIS, STONER_EMOJIS, STONER_UNICODE, UNICODE_EMOJIS, coinShortcodes } from '@/lib/social/emoji'
 
-const CHEATSHEET = COIN_EMOJIS.map(coin => `:${coin.shortcode}:`).join(' ')
+const CHEATSHEET = [...COIN_EMOJIS, ...STONER_EMOJIS].map(coin => `:${coin.shortcode}:`).join(' ')
 
 export function SocialComposerBody({ reply }: { reply: boolean }) {
   const area = useRef<HTMLTextAreaElement>(null)
   const [open, setOpen] = useState(false)
-  const [tab, setTab] = useState<'coins' | 'emoji'>('coins')
+  const [tab, setTab] = useState<'coins' | 'stoner' | 'emoji'>('coins')
   const [query, setQuery] = useState('')
 
   const suggestions = useMemo(() => {
@@ -92,6 +92,9 @@ export function SocialComposerBody({ reply }: { reply: boolean }) {
             <button type="button" aria-pressed={tab === 'coins'} onClick={() => setTab('coins')}>
               Coins
             </button>
+            <button type="button" aria-pressed={tab === 'stoner'} onClick={() => setTab('stoner')}>
+              Stoner
+            </button>
             <button type="button" aria-pressed={tab === 'emoji'} onClick={() => setTab('emoji')}>
               Emoji
             </button>
@@ -111,6 +114,26 @@ export function SocialComposerBody({ reply }: { reply: boolean }) {
                 </button>
               ))}
             </div>
+          ) : tab === 'stoner' ? (
+            <div className="social-emoji-grid">
+              {STONER_EMOJIS.map(coin => (
+                <button
+                  key={coin.shortcode}
+                  type="button"
+                  className={coin.featured ? 'social-emoji-coin social-emoji-featured' : 'social-emoji-coin'}
+                  title={`:${coin.shortcode}:`}
+                  onClick={() => insert(`:${coin.shortcode}:`)}
+                >
+                  <img src={coin.src} alt="" width={28} height={28} />
+                  <span>{coin.name}</span>
+                </button>
+              ))}
+              {STONER_UNICODE.map(emoji => (
+                <button key={emoji} type="button" className="social-emoji-unicode" onClick={() => insert(emoji)}>
+                  {emoji}
+                </button>
+              ))}
+            </div>
           ) : (
             <div className="social-emoji-grid">
               {UNICODE_EMOJIS.map(emoji => (
@@ -123,7 +146,7 @@ export function SocialComposerBody({ reply }: { reply: boolean }) {
         </div>
       ) : null}
       <noscript>
-        <p className="social-muted">Coin shortcodes: {CHEATSHEET}. :monero: is the same as :xmr:.</p>
+        <p className="social-muted">Shortcodes: {CHEATSHEET}. :monero: is the same as :xmr:.</p>
       </noscript>
     </div>
   )
