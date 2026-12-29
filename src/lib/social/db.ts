@@ -100,6 +100,20 @@ export const SOCIAL_SCHEMA = [
       chunk_index integer not null,
       bytes_b64 text not null,
       primary key (upload_id, chunk_index)
+    )`,
+  `create table if not exists social_verified_orders (
+      id text primary key,
+      user_id text not null references social_users(id),
+      fingerprint text not null,
+      address text not null,
+      amount_xmr text not null,
+      usd_per_xmr text not null,
+      status text not null,
+      expires_at text not null,
+      created_at text not null
+    )`,
+  `create table if not exists social_verified_tx (
+      tx_hash text primary key
     )`
 ]
 
@@ -120,6 +134,18 @@ const cache = globalThis as unknown as { socialSchema?: Promise<void> }
 async function ensureSchema(store: BazaarStore) {
   for (const statement of SOCIAL_SCHEMA) await store.run(statement)
   for (const statement of INDEXES) await store.run(statement)
+  if (store.kind === 'postgres') {
+    await store.run('alter table social_users add column if not exists paid_verified integer not null default 0')
+    await store.run('alter table social_users add column if not exists bazaar_shop_url text')
+  } else {
+    const columns = await store.all<{ name: string }>('pragma table_info(social_users)')
+    if (!columns.some(column => column.name === 'paid_verified')) {
+      await store.run('alter table social_users add column paid_verified integer not null default 0')
+    }
+    if (!columns.some(column => column.name === 'bazaar_shop_url')) {
+      await store.run('alter table social_users add column bazaar_shop_url text')
+    }
+  }
 }
 
 export async function socialStore(): Promise<BazaarStore> {

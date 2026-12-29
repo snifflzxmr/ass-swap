@@ -25,6 +25,22 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <p className="social-muted">Shortcodes such as :xmr: and :leaf: show a small logo. {[...COIN_EMOJIS, ...STONER_EMOJIS].map(coin => `:${coin.shortcode}:`).join(' ')}</p>
         <button type="submit">Save bio</button>
       </form>
+      <form action="/api/social/shop" method="post" className="social-form">
+        <HiddenPreview previewName={previewName} />
+        <label>
+          Bazaar shop link
+          <input
+            name="shopUrl"
+            type="url"
+            inputMode="url"
+            maxLength={300}
+            placeholder="https://www.leprechaunswap.io/bazaar/seller/yourname"
+            defaultValue={user.bazaar_shop_url ?? ''}
+          />
+        </label>
+        <p className="social-muted">Optional. Only a Leprechaun Bazaar URL. Leave it blank to hide the link. Social does not check that the shop is yours.</p>
+        <button type="submit">Save shop link</button>
+      </form>
     </div>
   )
 }

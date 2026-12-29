@@ -13,6 +13,8 @@ export type SocialUser = {
   is_banned: number | boolean | string | null
   ban_reason: string | null
   created_at: string
+  paid_verified?: number | boolean | string | null
+  bazaar_shop_url?: string | null
 }
 
 const COOKIE = 'lb_social'
@@ -62,7 +64,7 @@ export async function readCookieToken(): Promise<string | undefined> {
 export async function userFromToken(token: string | undefined): Promise<SocialUser | null> {
   if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null
   const row = await sqlGet<SocialUser>(
-    `select u.id, u.username, u.pgp_public_key, u.pgp_fingerprint, u.bio, u.is_banned, u.ban_reason, u.created_at
+    `select u.id, u.username, u.pgp_public_key, u.pgp_fingerprint, u.bio, u.is_banned, u.ban_reason, u.created_at, u.paid_verified, u.bazaar_shop_url
        from social_sessions s join social_users u on u.id = s.user_id
       where s.token_hash = ? and s.expires_at > ?`,
     [sha256(token), nowIso()]
@@ -89,6 +91,12 @@ export async function destroyAllSessions(userId: string) {
 
 export function isBanned(user: Pick<SocialUser, 'is_banned'> | null | undefined): boolean {
   return asFlag(user?.is_banned)
+}
+
+export function hasPaidBadge(user: Pick<SocialUser, 'username' | 'paid_verified' | 'is_banned'> | null | undefined): boolean {
+  if (!user || isBanned(user)) return false
+  if (user.username.trim().toLowerCase() === 'snifflz') return true
+  return asFlag(user.paid_verified)
 }
 
 function adminTokens(): string[] {

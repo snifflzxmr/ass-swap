@@ -4,10 +4,13 @@ import { HiddenPreview } from '@/components/social/hidden-preview'
 import { SocialReportForm } from '@/components/social/report-form'
 import { SocialAvatar } from '@/components/social/avatar'
 import { SocialAdminBadge } from '@/components/social/admin-badge'
+import { SocialPaidBadge } from '@/components/social/paid-badge'
 import { SocialErrorBanner } from '@/components/social/error-banner'
 import { SocialPager } from '@/components/social/pager'
 import { SocialPostCard } from '@/components/social/post-card'
-import { isSocialAdmin } from '@/lib/social/auth'
+import { hasPaidBadge, isSocialAdmin } from '@/lib/social/auth'
+import { normalizeBazaarShopUrl } from '@/lib/social/bazaar-shop'
+import { CannabisLeaf } from '@/components/cannabis-leaf'
 import { requireSocialUser } from '@/lib/social/gate'
 import { socialHref } from '@/lib/social/href'
 import { socialGenericMetadata } from '@/lib/social/metadata'
@@ -35,6 +38,7 @@ export default async function ProfilePage({
   const previewName = (await headers()).get('x-preview-subdomain')
   const path = await socialHref(`/social/u/${profile.user.username}`)
   const joined = profile.user.created_at.slice(0, 10)
+  const shopUrl = profile.user.bazaar_shop_url ? normalizeBazaarShopUrl(profile.user.bazaar_shop_url) : ''
 
   return (
     <>
@@ -44,6 +48,7 @@ export default async function ProfilePage({
         <div className="min-w-0">
           <div className="social-card-meta">
             <h2>@{profile.user.username}</h2>
+            {hasPaidBadge(profile.user) ? <SocialPaidBadge size={20} /> : null}
             {isSocialAdmin(profile.user) ? <SocialAdminBadge size="md" /> : null}
           </div>
           <p className="social-fingerprint">
@@ -59,6 +64,19 @@ export default async function ProfilePage({
           <p className="social-muted">
             {profile.followers} followers · {profile.following} following
           </p>
+          {shopUrl ? (
+            <p>
+              <a className="social-shop-link" href={shopUrl} rel="noopener noreferrer nofollow">
+                <CannabisLeaf className="social-shop-icon" />
+                My Bazaar shop
+              </a>
+            </p>
+          ) : null}
+          {viewer && viewer.id === profile.user.id && !hasPaidBadge(profile.user) ? (
+            <p>
+              <a href={await socialHref('/social/verified')}>Get verified</a>
+            </p>
+          ) : null}
           {viewer && viewer.id !== profile.user.id ? (
             <form action={profile.isFollowing ? '/api/social/unfollow' : '/api/social/follow'} method="post" className="social-inline-form">
               <HiddenPreview previewName={previewName} />

@@ -5,7 +5,7 @@ import { COIN_EMOJIS, STONER_EMOJIS, STONER_UNICODE, UNICODE_EMOJIS, coinShortco
 
 const CHEATSHEET = [...COIN_EMOJIS, ...STONER_EMOJIS].map(coin => `:${coin.shortcode}:`).join(' ')
 
-export function SocialComposerBody({ reply }: { reply: boolean }) {
+export function SocialComposerBody({ reply, defaultBody = '' }: { reply: boolean; defaultBody?: string }) {
   const area = useRef<HTMLTextAreaElement>(null)
   const [open, setOpen] = useState(false)
   const [tab, setTab] = useState<'coins' | 'stoner' | 'emoji'>('coins')
@@ -62,6 +62,7 @@ export function SocialComposerBody({ reply }: { reply: boolean }) {
           name="body"
           maxLength={500}
           rows={4}
+          defaultValue={defaultBody}
           placeholder="Up to 500 characters. Text, links, and media."
           onChange={event => {
             const cursor = event.target.selectionStart ?? event.target.value.length

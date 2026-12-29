@@ -30,7 +30,19 @@ Finished media is stored in private Vercel Blob when `BLOB_READ_WRITE_TOKEN` is 
 
 Posts, replies, and bios can use shortcodes such as `:xmr:`, `:monero:`, or `:leaf:`. The stored text keeps the shortcode. The page renders a whitelisted shortcode as a same-origin image, with the shortcode as the alt text. Coin logos come from `/networks/`. Stoner icons are WebP files under `/social/emoji/`. Unknown codes, including `:zec:`, stay plain text. The composer emoji button has Coins, Stoner, and Emoji tabs. Monero is first on Coins, and the leaf is first on Stoner. Typing `:` plus letters suggests matching shortcodes. Without JavaScript, the composer shows the shortcode list.
 
-Optional clearsigned posts show a Verified signature badge. Encrypted DMs are a follow-up. Pay-with-Monero-to-post is a follow-up.
+Optional clearsigned posts show a Verified signature badge. Encrypted DMs are a follow-up.
+
+## Verified badge
+
+`/social/verified` sells a lifetime badge for $10 in XMR. The server locks the XMR amount from the same `/api/xmr-price` quote for 30 minutes and shows the address and a QR code. Payment goes to `SOCIAL_VERIFIED_XMR_ADDRESS`. If `SOCIAL_VERIFIED_VIEW_KEY` is also set, each order gets a fresh subaddress. The buyer pastes a transaction id and transaction key. The server checks that proof with the Bazaar Monero verifier (`MONERO_NODE_URL` and the existing fallback nodes), accepts 1 confirmation, and allows up to 2% underpayment. The transaction id is stored only as a SHA-256 hash. The key is not stored. A banned account loses the badge. Admins can grant or revoke it. The handle `snifflz` is verified automatically.
+
+## Bazaar shop link
+
+Profile settings can store one optional Bazaar URL. Allowed links are `https://www.leprechaunswap.io/bazaar/...`, the same path on `https://leprechaunswap.io`, `https://market.leprechaunswap.io/...`, and `http://leprecha4x6re2nyn4vsdj6st6kontreavrrkrgxr3tgi2pzouteq6ad.onion/bazaar/...`. Other hosts, `javascript:`, data URLs, and other schemes are rejected. The profile shows the saved link as “My Bazaar shop” with `rel="noopener noreferrer nofollow"`. Social does not fetch Bazaar listings, share accounts, or check shop ownership. Bazaar still has no Social links, and `/bazaar/chat` still returns 308.
+
+## Share a Bazaar listing
+
+A Bazaar listing page has a Share to Social button. It opens `/social/share?url=` with that listing URL. Signed-out visitors log in and return through the safe `next` path. The composer opens with a short editable note and the listing link. A Social post that contains a live public listing URL shows a preview card built from the same database: image, title, price in XMR, and a View on Bazaar link. The image is served same-origin from the existing listing cover route. A missing or hidden listing falls back to the plain link. Social and Bazaar still do not share accounts or sessions, and Bazaar chat stays retired.
 
 ## Privacy
 

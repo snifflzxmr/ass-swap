@@ -21,6 +21,7 @@ export type SocialPost = {
   username: string
   pgp_fingerprint: string
   author_banned: number | boolean | string | null
+  author_verified: number | boolean | string | null
 }
 
 export type TimelineItem = SocialPost & {
@@ -29,11 +30,12 @@ export type TimelineItem = SocialPost & {
   followingAuthor: boolean
   isAdmin: boolean
   verified: boolean
+  paidBadge: boolean
   media: Array<{ id: string; kind: 'image' | 'gif' | 'video'; contentType: string; href: string }>
 }
 
 const POST_SELECT = `p.id, p.user_id, p.parent_id, p.body, p.signed_body, p.signature_verified, p.like_count, p.reply_count, p.repost_count,
-            p.deleted_at, p.created_at, u.username, u.pgp_fingerprint, u.is_banned as author_banned`
+            p.deleted_at, p.created_at, u.username, u.pgp_fingerprint, u.is_banned as author_banned, u.paid_verified as author_verified`
 
 function assertCanWrite(user: SocialUser) {
   if (isBanned(user)) throw new SocialError('This account is banned and cannot post.', 403)
@@ -155,6 +157,7 @@ async function decorate(rows: SocialPost[], viewer: SocialUser | null): Promise<
     followingAuthor: following.has(row.user_id),
     isAdmin: isSocialAdmin({ username: row.username, pgp_fingerprint: row.pgp_fingerprint }),
     verified: asFlag(row.signature_verified),
+    paidBadge: row.username === 'snifflz' || asFlag(row.author_verified),
     media: media.get(row.id) ?? []
   }))
 }
@@ -163,11 +166,12 @@ export type SocialMember = {
   username: string
   pgp_fingerprint: string
   created_at: string
+  paid_verified?: number | boolean | string | null
 }
 
 export async function newestMembers(limit = 6): Promise<SocialMember[]> {
   return sqlAll<SocialMember>(
-    `select username, pgp_fingerprint, created_at from social_users
+    `select username, pgp_fingerprint, created_at, paid_verified from social_users
       where is_banned = 0
       order by created_at desc
       limit ?`,
@@ -178,7 +182,7 @@ export async function newestMembers(limit = 6): Promise<SocialMember[]> {
 export async function suggestedMembers(viewer: SocialUser | null, limit = 6): Promise<SocialMember[]> {
   if (!viewer) return newestMembers(limit)
   return sqlAll<SocialMember>(
-    `select username, pgp_fingerprint, created_at from social_users
+    `select username, pgp_fingerprint, created_at, paid_verified from social_users
       where is_banned = 0 and id <> ?
         and id not in (select followee_id from social_follows where follower_id = ?)
       order by created_at desc

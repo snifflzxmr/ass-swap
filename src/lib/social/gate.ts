@@ -13,8 +13,9 @@ export function isPublicSocialPath(pathname: string): boolean {
 export function safeSocialReturnPath(value: string | null | undefined): string {
   const raw = String(value ?? '').trim()
   if (!raw.startsWith('/social')) return '/social'
-  if (raw.startsWith('//') || raw.includes('\\') || raw.includes('://')) return '/social'
-  if (raw.includes('..')) return '/social'
+  if (raw.startsWith('//') || raw.includes('\\') || raw.includes('..')) return '/social'
+  const path = raw.split('?')[0] ?? raw
+  if (path.includes('://') || path.includes('//')) return '/social'
   return raw
 }
 

@@ -9,6 +9,7 @@ export type SocialReport = {
   id: string
   reporter_id: string
   reporter_username: string
+  reporter_verified?: number | boolean | string | null
   target_type: string
   target_id: string
   reason: string
@@ -56,7 +57,7 @@ export async function listOpenReports(admin: SocialUser): Promise<SocialReport[]
   if (!isSocialAdmin(admin)) throw new SocialError('Admin access required.', 403)
   await resolveReportsForMissingPosts()
   return sqlAll<SocialReport>(
-    `select r.id, r.reporter_id, u.username as reporter_username, r.target_type, r.target_id, r.reason, r.status, r.created_at
+    `select r.id, r.reporter_id, u.username as reporter_username, u.paid_verified as reporter_verified, r.target_type, r.target_id, r.reason, r.status, r.created_at
        from social_reports r join social_users u on u.id = r.reporter_id
       where r.status = 'open'
       order by r.created_at desc

@@ -1,11 +1,12 @@
 import { headers } from 'next/headers'
 import { CannabisLeaf } from '@/components/cannabis-leaf'
-import { currentUser, isSocialAdmin } from '@/lib/social/auth'
+import { currentUser, hasPaidBadge, isSocialAdmin } from '@/lib/social/auth'
 import { socialHref } from '@/lib/social/href'
 import { activePosts, suggestedMembers } from '@/lib/social/service'
 import { onionUrl } from '@/lib/onion'
 import { SocialAvatar } from './avatar'
 import { SocialAdminBadge } from './admin-badge'
+import { SocialPaidBadge } from './paid-badge'
 import { HiddenPreview } from './hidden-preview'
 import { TelegramSupportButton } from '@/components/telegram-support-button'
 
@@ -13,7 +14,7 @@ export async function SocialShell({ children }: { children: React.ReactNode }) {
   const user = await currentUser()
   const headerList = await headers()
   const previewName = headerList.get('x-preview-subdomain')
-  const [home, following, login, register, rules, admin, profile, settings, members, active] = await Promise.all([
+  const [home, following, login, register, rules, admin, profile, settings, verified, members, active] = await Promise.all([
     socialHref('/social'),
     socialHref('/social/following'),
     socialHref('/social/login'),
@@ -22,6 +23,7 @@ export async function SocialShell({ children }: { children: React.ReactNode }) {
     socialHref('/social/admin'),
     user ? socialHref(`/social/u/${user.username}`) : Promise.resolve(''),
     socialHref('/social/settings'),
+    socialHref('/social/verified'),
     user ? suggestedMembers(user, 6) : Promise.resolve([]),
     user ? activePosts(user, 5) : Promise.resolve([])
   ])
@@ -41,6 +43,7 @@ export async function SocialShell({ children }: { children: React.ReactNode }) {
         <>
           <a href={profile}>@{user.username}</a>
           <a href={settings}>Settings</a>
+          <a href={verified}>Get verified</a>
           {isSocialAdmin(user) ? <a href={admin}>Admin</a> : null}
           <form action="/api/social/auth/logout" method="post" className="inline">
             <HiddenPreview previewName={previewName} />
@@ -85,6 +88,7 @@ export async function SocialShell({ children }: { children: React.ReactNode }) {
                 <a href={profile} className="social-card-name">
                   @{user.username}
                 </a>
+                {hasPaidBadge(user) ? <SocialPaidBadge /> : null}
                 {isSocialAdmin(user) ? <SocialAdminBadge size="sm" /> : null}
               </div>
             </div>
@@ -139,6 +143,7 @@ export async function SocialShell({ children }: { children: React.ReactNode }) {
                   <a href={memberHrefs[index]} className="social-side-member">
                     <SocialAvatar fingerprint={member.pgp_fingerprint} size={28} />
                     @{member.username}
+                    {member.username === 'snifflz' || member.paid_verified ? <SocialPaidBadge size={14} /> : null}
                   </a>
                 </li>
               ))}

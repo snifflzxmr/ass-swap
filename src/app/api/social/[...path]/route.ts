@@ -9,7 +9,7 @@ import {
   userFromRequest,
   type SocialUser
 } from '@/lib/social/auth'
-import { finishLogin, finishRegister, startLogin, startRegister, updateBio, userByUsername } from '@/lib/social/accounts'
+import { finishLogin, finishRegister, startLogin, startRegister, updateBazaarShopUrl, updateBio, userByUsername } from '@/lib/social/accounts'
 import { redirectPath, withQuery } from '@/lib/social/href'
 import { assertBrowserWrite, json, publicError, rateLimited, readPayload, SocialError, wantsJson } from '@/lib/social/http'
 import { loadSocialChallenge } from '@/lib/social/pgp'
@@ -26,6 +26,7 @@ import { socialStore } from '@/lib/social/db'
 import { adminPurgeUserMedia, loadMediaForServe } from '@/lib/social/media'
 import { NOJS_UPLOAD_MAX_BYTES, UPLOADS_PER_HOUR } from '@/lib/social/flags'
 import { appendUploadChunk, finishUpload, purgeExpiredUploads, startUpload } from '@/lib/social/uploads'
+import { grantVerified, startVerifiedOrder, submitVerifiedProof } from '@/lib/social/verified'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -276,6 +277,12 @@ export async function POST(request: Request, ctx: Ctx) {
       return ok(request, payload, { ok: true }, `/social/u/${actor.username}`)
     }
 
+    if (path === 'shop') {
+      const actor = requireUser(user)
+      await updateBazaarShopUrl(actor, payload.shopUrl ?? '')
+      return ok(request, payload, { ok: true }, `/social/u/${actor.username}`)
+    }
+
     if (path === 'report') {
       const actor = requireUser(user)
       if (rateLimited(`report:${actor.id}`, 10, 60 * 60 * 1000)) throw new SocialError('Too many reports. Wait a bit.', 429)
@@ -309,6 +316,25 @@ export async function POST(request: Request, ctx: Ctx) {
     if (path === 'admin/unban') {
       const actor = requireUser(user)
       await adminUnban(actor, payload.username ?? '')
+      return ok(request, payload, { ok: true }, '/social/admin')
+    }
+
+    if (path === 'verified/start') {
+      const actor = requireUser(user)
+      await startVerifiedOrder(actor)
+      return ok(request, payload, { ok: true }, '/social/verified')
+    }
+
+    if (path === 'verified/proof') {
+      const actor = requireUser(user)
+      if (rateLimited(`vrf:${actor.id}`, 8, 15 * 60 * 1000)) throw new SocialError('Too many payment checks. Wait a few minutes.', 429)
+      await submitVerifiedProof(actor, payload.txid ?? '', payload.txKey ?? '')
+      return ok(request, payload, { ok: true }, '/social/verified')
+    }
+
+    if (path === 'admin/verified') {
+      const actor = requireUser(user)
+      await grantVerified(actor, payload.username ?? '', payload.grant !== '0')
       return ok(request, payload, { ok: true }, '/social/admin')
     }
 

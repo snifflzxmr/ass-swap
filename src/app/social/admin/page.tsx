@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { HiddenPreview } from '@/components/social/hidden-preview'
 import { SocialErrorBanner } from '@/components/social/error-banner'
 import { isSocialAdmin } from '@/lib/social/auth'
+import { SocialPaidBadge } from '@/components/social/paid-badge'
 import { requireSocialUser } from '@/lib/social/gate'
 import { socialHref } from '@/lib/social/href'
 import { socialGenericMetadata } from '@/lib/social/metadata'
@@ -35,6 +36,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             <div>
               <p>
                 <strong>{report.target_type}</strong> {report.target_id} · from @{report.reporter_username}
+                {report.reporter_username === 'snifflz' || report.reporter_verified ? <SocialPaidBadge size={14} /> : null}
               </p>
               <p>{report.reason}</p>
               {report.target_type === 'post' && (reportMedia.get(report.target_id) ?? []).length > 0 ? (
@@ -86,6 +88,23 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <input name="reason" maxLength={400} />
         </label>
         <button type="submit">Ban and purge media</button>
+      </form>
+
+      <h3>Verified badge</h3>
+      <form action="/api/social/admin/verified" method="post" className="social-form">
+        <HiddenPreview previewName={previewName} />
+        <label>
+          Username
+          <input name="username" required />
+        </label>
+        <label>
+          Action
+          <select name="grant" defaultValue="1">
+            <option value="1">Grant for free</option>
+            <option value="0">Revoke</option>
+          </select>
+        </label>
+        <button type="submit">Update badge</button>
       </form>
 
       <h3>Banned accounts</h3>

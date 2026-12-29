@@ -3,14 +3,14 @@ import { HiddenPreview } from './hidden-preview'
 import { SocialComposerBody } from './composer-body'
 import { SocialComposerFields } from './composer-fields'
 
-export async function SocialComposer({ parentId, next }: { parentId?: string; next: string }) {
+export async function SocialComposer({ parentId, next, defaultBody }: { parentId?: string; next: string; defaultBody?: string }) {
   const previewName = (await headers()).get('x-preview-subdomain')
   return (
     <form action="/api/social/posts" method="post" encType="multipart/form-data" className="social-composer" id={parentId ? 'reply' : 'compose'}>
       <HiddenPreview previewName={previewName} />
       {parentId ? <input type="hidden" name="parentId" value={parentId} /> : null}
       <input type="hidden" name="next" value={next} />
-      <SocialComposerBody reply={Boolean(parentId)} />
+      <SocialComposerBody reply={Boolean(parentId)} defaultBody={defaultBody} />
       <SocialComposerFields />
       <details>
         <summary>Optional: paste a clearsigned post</summary>

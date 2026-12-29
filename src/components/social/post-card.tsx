@@ -6,9 +6,12 @@ import type { TimelineItem } from '@/lib/social/service'
 import { renderPostHtml } from '@/lib/social/text'
 import { SocialAvatar } from './avatar'
 import { SocialAdminBadge } from './admin-badge'
+import { SocialPaidBadge } from './paid-badge'
 import { HiddenPreview } from './hidden-preview'
 import { SocialReportForm } from './report-form'
 import { SocialPostMedia } from './post-media'
+import { SocialListingCard } from './listing-card'
+import { listingPreviewForBody } from '@/lib/social/bazaar-listing'
 
 function when(iso: string): string {
   return iso.replace('T', ' ').replace(/\.\d+Z$/, ' UTC')
@@ -30,6 +33,7 @@ export async function SocialPostCard({
   const profile = await socialHref(`/social/u/${post.username}`)
   const thread = await socialHref(`/social/p/${post.id}`)
   const admin = viewer ? isSocialAdmin(viewer) : false
+  const listing = await listingPreviewForBody(post.body)
 
   return (
     <article className="social-card">
@@ -41,6 +45,7 @@ export async function SocialPostCard({
           <a href={profile} className="social-card-name">
             @{post.username}
           </a>
+          {post.paidBadge ? <SocialPaidBadge /> : null}
           {post.isAdmin ? <SocialAdminBadge size="sm" /> : null}
           {post.verified ? <span className="social-verified">Verified signature</span> : null}
           <a href={thread} className="social-card-time">
@@ -49,6 +54,7 @@ export async function SocialPostCard({
         </div>
         <div className="social-card-body" dangerouslySetInnerHTML={{ __html: renderPostHtml(post.body) }} />
         <SocialPostMedia media={post.media ?? []} />
+        {listing ? <SocialListingCard listing={listing} /> : null}
         <div className="social-card-actions">
           <a href={thread}>
             Replies {post.reply_count}
