@@ -5,7 +5,9 @@ import { socialHref } from '@/lib/social/href'
 import { socialGenericMetadata } from '@/lib/social/metadata'
 
 export const dynamic = 'force-dynamic'
-export const metadata = socialGenericMetadata('/social/register', true)
+export function generateMetadata() {
+  return socialGenericMetadata('/social/register', true)
+}
 
 export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const params = await searchParams

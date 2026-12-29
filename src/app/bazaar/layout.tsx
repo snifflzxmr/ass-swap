@@ -3,7 +3,9 @@ import { Header } from '@/components/header/header'
 import { BazaarShell } from '@/components/bazaar/shell'
 import { bazaarLayoutMetadata } from '@/lib/bazaar/metadata'
 
-export const metadata = bazaarLayoutMetadata()
+export function generateMetadata() {
+  return bazaarLayoutMetadata()
+}
 
 export default function BazaarLayout({ children }: { children: React.ReactNode }) {
   return (

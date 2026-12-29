@@ -114,6 +114,15 @@ export const SOCIAL_SCHEMA = [
     )`,
   `create table if not exists social_verified_tx (
       tx_hash text primary key
+    )`,
+  `create table if not exists social_avatars (
+      user_id text primary key references social_users(id),
+      content_type text not null,
+      animated integer not null default 0,
+      key_48 text not null,
+      key_96 text not null,
+      key_256 text not null,
+      key_400 text not null
     )`
 ]
 
@@ -137,6 +146,7 @@ async function ensureSchema(store: BazaarStore) {
   if (store.kind === 'postgres') {
     await store.run('alter table social_users add column if not exists paid_verified integer not null default 0')
     await store.run('alter table social_users add column if not exists bazaar_shop_url text')
+    await store.run('alter table social_users add column if not exists avatar_updated_at text')
   } else {
     const columns = await store.all<{ name: string }>('pragma table_info(social_users)')
     if (!columns.some(column => column.name === 'paid_verified')) {
@@ -144,6 +154,9 @@ async function ensureSchema(store: BazaarStore) {
     }
     if (!columns.some(column => column.name === 'bazaar_shop_url')) {
       await store.run('alter table social_users add column bazaar_shop_url text')
+    }
+    if (!columns.some(column => column.name === 'avatar_updated_at')) {
+      await store.run('alter table social_users add column avatar_updated_at text')
     }
   }
 }

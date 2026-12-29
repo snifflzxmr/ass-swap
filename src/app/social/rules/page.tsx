@@ -1,11 +1,13 @@
 import { socialShareMetadata } from '@/lib/social/metadata'
 
-export const metadata = socialShareMetadata({
-  title: 'Leprechaun Social rules',
-  description: 'House rules for Leprechaun Social, and how moderators handle reports.',
-  path: '/social/rules',
-  noindex: true
-})
+export function generateMetadata() {
+  return socialShareMetadata({
+    title: 'Leprechaun Social rules',
+    description: 'House rules for Leprechaun Social, and how moderators handle reports.',
+    path: '/social/rules',
+    noindex: true
+  })
+}
 
 export default function RulesPage() {
   return (

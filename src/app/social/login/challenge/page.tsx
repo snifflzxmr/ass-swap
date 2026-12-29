@@ -8,7 +8,9 @@ import { socialHref } from '@/lib/social/href'
 import { socialGenericMetadata } from '@/lib/social/metadata'
 
 export const dynamic = 'force-dynamic'
-export const metadata = socialGenericMetadata('/social/login/challenge', true)
+export function generateMetadata() {
+  return socialGenericMetadata('/social/login/challenge', true)
+}
 
 export default async function LoginChallengePage({
   searchParams

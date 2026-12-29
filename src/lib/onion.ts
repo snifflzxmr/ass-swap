@@ -62,7 +62,21 @@ export function requestHostname(hostHeader: string | null | undefined): string {
 // The onion mirror may reach the app with the onion in Host, or with a
 // clearnet Host and the onion in X-Forwarded-Host. Either onion name wins,
 // so a Tor visit never gets treated as the clearnet site.
-export function visitorHostname(hostHeader: string | null | undefined, forwardedHostHeader?: string | null): string {
+// Caddy on the onion mirror reverse-proxies to Vercel. Vercel's edge overwrites
+// X-Forwarded-Host, so the mirror also sends this header. Spoofing it only
+// switches the visitor onto path routing, which is the onion behaviour.
+export const ONION_MIRROR_HEADER = 'x-leprechaun-onion'
+
+export function onionHeaderSet(value: string | null | undefined): boolean {
+  return String(value ?? '').trim() === '1'
+}
+
+export function visitorHostname(
+  hostHeader: string | null | undefined,
+  forwardedHostHeader?: string | null,
+  onionHeader?: string | null
+): string {
+  if (onionHeaderSet(onionHeader)) return onionHost()
   const host = requestHostname(hostHeader)
   const forwarded = requestHostname(forwardedHostHeader)
   if (hostnameIsOnion(host)) return host
@@ -82,7 +96,8 @@ export function logoHref(hostname?: string | null): string {
 // onion mirror stays on http://<onion>. Every other host keeps fallback,
 // which is the allowlisted clearnet, preview, or local origin. A different
 // .onion is not this mirror and does not get reflected.
-export function browsingOrigin(hostHeader: string | null | undefined, fallback: string): string {
+export function browsingOrigin(hostHeader: string | null | undefined, fallback: string, onionHeader?: string | null): string {
+  if (onionHeaderSet(onionHeader)) return onionOrigin()
   const name = requestHostname(hostHeader)
   if (name && name === onionHost()) return onionOrigin()
   return fallback

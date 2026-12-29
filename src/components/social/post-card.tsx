@@ -12,6 +12,7 @@ import { SocialReportForm } from './report-form'
 import { SocialPostMedia } from './post-media'
 import { SocialListingCard } from './listing-card'
 import { listingPreviewForBody } from '@/lib/social/bazaar-listing'
+import { SocialLikeForm, SocialReplyCount, SocialRepostForm } from './action-forms'
 
 function when(iso: string): string {
   return iso.replace('T', ' ').replace(/\.\d+Z$/, ' UTC')
@@ -36,9 +37,15 @@ export async function SocialPostCard({
   const listing = await listingPreviewForBody(post.body)
 
   return (
-    <article className="social-card">
+    <article className="social-card" data-social-post={post.id}>
       <a href={profile} className="social-card-avatar">
-        <SocialAvatar fingerprint={post.pgp_fingerprint} size={48} alt="" />
+        <SocialAvatar
+          fingerprint={post.pgp_fingerprint}
+          username={post.username}
+          avatarUpdatedAt={post.author_avatar_updated_at}
+          size={48}
+          alt=""
+        />
       </a>
       <div className="min-w-0 flex-1">
         <div className="social-card-meta">
@@ -56,22 +63,24 @@ export async function SocialPostCard({
         <SocialPostMedia media={post.media ?? []} />
         {listing ? <SocialListingCard listing={listing} /> : null}
         <div className="social-card-actions">
-          <a href={thread}>
-            Replies {post.reply_count}
-          </a>
+          <SocialReplyCount postId={post.id} count={post.reply_count} href={thread} />
           {viewer ? (
             <>
-              <form action={`/api/social/posts/${post.id}/like`} method="post">
-                <HiddenPreview previewName={previewName} />
-                <input type="hidden" name="next" value={next} />
-                <button type="submit">{post.liked ? 'Liked' : 'Like'} {post.like_count}</button>
-              </form>
+              <SocialLikeForm
+                postId={post.id}
+                liked={post.liked}
+                likeCount={post.like_count}
+                next={next}
+                previewName={previewName}
+              />
               {!post.parent_id ? (
-                <form action={`/api/social/posts/${post.id}/repost`} method="post">
-                  <HiddenPreview previewName={previewName} />
-                  <input type="hidden" name="next" value={next} />
-                  <button type="submit">{post.reposted ? 'Reposted' : 'Repost'} {post.repost_count}</button>
-                </form>
+                <SocialRepostForm
+                  postId={post.id}
+                  reposted={post.reposted}
+                  repostCount={post.repost_count}
+                  next={next}
+                  previewName={previewName}
+                />
               ) : null}
               {showReply ? (
                 <a href={`${thread}#reply`}>Reply</a>

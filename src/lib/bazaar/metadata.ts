@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { AppConfig } from '@/config'
-import { canonicalUrl } from '@/lib/site-hosts'
+import { requestCanonicalUrl } from '@/lib/site-href'
 import { listingImagesFromStored, publicListingImage } from './image'
 import { getListing, sellerProfile } from './service'
 
@@ -28,7 +28,7 @@ type ShareImage = {
   type?: string
 }
 
-export function bazaarShareMetadata(input: {
+export async function bazaarShareMetadata(input: {
   title: string
   description: string
   path: string
@@ -37,7 +37,7 @@ export function bazaarShareMetadata(input: {
   imageWidth?: number
   imageHeight?: number
   imageType?: string
-}): Metadata {
+}): Promise<Metadata> {
   const image: ShareImage = input.imageUrl
     ? {
         url: input.imageUrl,
@@ -46,7 +46,7 @@ export function bazaarShareMetadata(input: {
         ...(input.imageType ? { type: input.imageType } : {})
       }
     : bazaarOgImage
-  const url = canonicalUrl(input.path)
+  const url = await requestCanonicalUrl(input.path)
   return {
     title: input.title,
     description: input.description,
@@ -71,7 +71,7 @@ export function bazaarShareMetadata(input: {
   }
 }
 
-export function bazaarLayoutMetadata(): Metadata {
+export function bazaarLayoutMetadata(): Promise<Metadata> {
   return bazaarShareMetadata({
     title: BAZAAR_TITLE,
     description: BAZAAR_DESCRIPTION,
@@ -139,7 +139,7 @@ function rasterSize(bytes: Buffer): { width: number; height: number } | null {
 }
 
 export async function listingShareMetadata(id: string): Promise<Metadata> {
-  const fallback = bazaarShareMetadata({
+  const fallback = await bazaarShareMetadata({
     title: BAZAAR_TITLE,
     description: BAZAAR_DESCRIPTION,
     path: `/bazaar/listing/${encodeURIComponent(id)}`
@@ -168,7 +168,7 @@ export async function listingShareMetadata(id: string): Promise<Metadata> {
 
 export async function sellerShareMetadata(username: string): Promise<Metadata> {
   const safeName = username.trim().toLowerCase()
-  const fallback = bazaarShareMetadata({
+  const fallback = await bazaarShareMetadata({
     title: BAZAAR_TITLE,
     description: BAZAAR_DESCRIPTION,
     path: `/bazaar/seller/${encodeURIComponent(safeName || username)}`

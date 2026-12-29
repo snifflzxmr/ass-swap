@@ -122,10 +122,11 @@ export async function proxy(req: NextRequest) {
     return nip05Response(req, nonce)
   }
 
-  const visitorHost = visitorHostname(req.headers.get('host'), req.headers.get('x-forwarded-host'))
+  const visitorHost = visitorHostname(req.headers.get('host'), req.headers.get('x-forwarded-host'), req.headers.get('x-leprechaun-onion'))
   const routing = effectiveRoutingHost({
     hostHeader: req.headers.get('host'),
     forwardedHostHeader: req.headers.get('x-forwarded-host'),
+    onionHeader: req.headers.get('x-leprechaun-onion'),
     fallbackHostname: req.nextUrl.hostname,
     searchParams: req.nextUrl.searchParams,
     cookieHeader: req.headers.get('cookie')

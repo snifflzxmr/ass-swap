@@ -141,6 +141,8 @@ export async function purgeMediaForUser(userId: string): Promise<void> {
     await deleteMediaBytes(row.storage_key)
     await sqlRun('delete from social_media where id = ?', [row.id])
   }
+  const { purgeAvatarForUser } = await import('./profile-avatar')
+  await purgeAvatarForUser(userId)
 }
 
 export async function adminPurgeUserMedia(admin: SocialUser, username: string): Promise<void> {

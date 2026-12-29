@@ -1,8 +1,9 @@
 import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
-import { HiddenPreview } from '@/components/social/hidden-preview'
 import { SocialReportForm } from '@/components/social/report-form'
 import { SocialAvatar } from '@/components/social/avatar'
+import { SocialFollowForm, SocialProfileCounts } from '@/components/social/action-forms'
+import { SocialLiveRoot } from '@/components/social/live'
 import { SocialAdminBadge } from '@/components/social/admin-badge'
 import { SocialPaidBadge } from '@/components/social/paid-badge'
 import { SocialErrorBanner } from '@/components/social/error-banner'
@@ -42,9 +43,15 @@ export default async function ProfilePage({
 
   return (
     <>
+      <SocialLiveRoot profileUser={profile.user.username}>
       <SocialErrorBanner error={query.error} />
       <section className="social-profile">
-        <SocialAvatar fingerprint={profile.user.pgp_fingerprint} size={88} />
+        <SocialAvatar
+          fingerprint={profile.user.pgp_fingerprint}
+          username={profile.user.username}
+          avatarUpdatedAt={profile.user.avatar_updated_at}
+          size={88}
+        />
         <div className="min-w-0">
           <div className="social-card-meta">
             <h2>@{profile.user.username}</h2>
@@ -61,9 +68,7 @@ export default async function ProfilePage({
           ) : (
             <p>No bio yet.</p>
           )}
-          <p className="social-muted">
-            {profile.followers} followers · {profile.following} following
-          </p>
+          <SocialProfileCounts username={profile.user.username} followers={profile.followers} following={profile.following} />
           {shopUrl ? (
             <p>
               <a className="social-shop-link" href={shopUrl} rel="noopener noreferrer nofollow">
@@ -78,12 +83,12 @@ export default async function ProfilePage({
             </p>
           ) : null}
           {viewer && viewer.id !== profile.user.id ? (
-            <form action={profile.isFollowing ? '/api/social/unfollow' : '/api/social/follow'} method="post" className="social-inline-form">
-              <HiddenPreview previewName={previewName} />
-              <input type="hidden" name="username" value={profile.user.username} />
-              <input type="hidden" name="next" value={path} />
-              <button type="submit">{profile.isFollowing ? 'Unfollow' : 'Follow'}</button>
-            </form>
+            <SocialFollowForm
+              username={profile.user.username}
+              following={profile.isFollowing}
+              next={path}
+              previewName={previewName}
+            />
           ) : null}
           {viewer ? (
             <SocialReportForm previewName={previewName} targetType="profile" targetId={profile.user.username} next={path} />
@@ -100,6 +105,7 @@ export default async function ProfilePage({
         ))}
       </div>
       <SocialPager path={path} page={profile.page} hasMore={profile.hasMore} />
+      </SocialLiveRoot>
     </>
   )
 }
