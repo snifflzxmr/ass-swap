@@ -65,6 +65,11 @@ test('the header and drawer render every required section from the shared config
 
   assert.match(header, /site-masthead-scroll/)
   assert.match(header, /OnionSiteButton/)
+  assert.match(header, /site-nav-theme/)
+  assert.match(header, /<ThemeSwitchButton \/>/)
+  const css = readFileSync(new URL('../src/app/swap-instrument.css', import.meta.url), 'utf8')
+  assert.match(css, /\.site-nav-theme/)
+  assert.match(css, /\.site-nav-onion,\n\.site-nav-theme \{\n  display: inline-flex;/)
   assert.match(header, /href=\{socialHref\}/)
   for (const path of ['/', '/bazaar', '/social', '/pay', '/track', '/node', '/status', '/guides', '/pools', '/paper-wallet', '/signals', '/time-machine', '/rescue', '/verify', '/developers']) {
     assert.match(menu, new RegExp(`hrefFor\\('${path}'\\)`), path)

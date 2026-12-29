@@ -93,12 +93,12 @@ export function Header() {
             </nav>
 
             <div className="site-nav site-masthead-tools">
-              {/* Onion stays in the header. Theme, language, history, and wallet
-                  stay on the desktop bar and move into the drawer on a phone. */}
+              {/* Onion and theme stay in the header at every width. Language,
+                  history, and wallet stay on the desktop bar and in the drawer. */}
               <span className="site-nav-onion">
                 <OnionSiteButton tone="header" />
               </span>
-              <span className="site-nav-extra">
+              <span className="site-nav-theme">
                 <ThemeSwitchButton />
               </span>
               <span className="site-nav-desktop">
