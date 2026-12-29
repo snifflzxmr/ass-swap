@@ -13,8 +13,12 @@ import { TelegramSupportButton } from '@/components/telegram-support-button'
 import { AppConfig, officialChannels } from '@/config'
 import { logoHref } from '@/lib/onion'
 import { usePathname } from 'next/navigation'
+import { useEffect, useRef } from 'react'
+import { useDialog } from '@/components/global-dialog'
 import { useSiteHost } from '@/components/site-host'
-import { siteHref, subdomainRouteByHost } from '@/lib/site-hosts'
+import { siteHref } from '@/lib/site-hosts'
+import { currentSiteSection } from '@/lib/site-nav'
+import { lockPageScroll, unlockPageScroll } from '@/lib/scroll-lock'
 import { MONERO_NODE_LOGO_PNG, MONERO_NODE_LOGO_WEBP } from '@/lib/monero-node'
 
 const SOCIAL_ICONS: Record<string, string> = {
@@ -52,11 +56,12 @@ interface TileProps {
   imageFallback?: string
   framed?: boolean
   href: string
+  current?: boolean
   onClick?: () => void
   delay: number
 }
 
-function MenuTile({ label, imageSrc, imageFallback, framed, href, onClick, delay }: TileProps) {
+function MenuTile({ label, imageSrc, imageFallback, framed, href, current, onClick, delay }: TileProps) {
   const frame = Boolean(imageFallback || framed)
   const mark = imageFallback ? (
     <picture>
@@ -78,13 +83,15 @@ function MenuTile({ label, imageSrc, imageFallback, framed, href, onClick, delay
     <a
       href={href}
       onClick={onClick}
+      aria-current={current ? 'page' : undefined}
       style={{ animationDelay: `${delay}ms` }}
       className={cn(
         'menu-tile group flex h-24 items-center gap-3 rounded-2xl border border-menu-tile-border bg-menu-tile px-4 text-left',
         'transition-[background-color,border-color,box-shadow,transform] duration-150',
         'hover:-translate-y-0.5 hover:border-menu-gold hover:bg-menu-tile-hover hover:shadow-[0_0_32px_-10px_var(--menu-glow)]',
         'focus-visible:border-menu-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--menu-gold)]',
-        'md:h-52 md:flex-col md:items-stretch md:gap-0 md:px-4 md:pt-4 md:pb-4'
+        'md:h-52 md:flex-col md:items-stretch md:gap-0 md:px-4 md:pt-4 md:pb-4',
+        current && 'border-menu-gold bg-menu-tile-hover'
       )}
     >
       <span className="line-clamp-2 min-w-0 flex-1 text-base leading-tight font-medium text-white md:h-12 md:flex-none md:text-lg">{label}</span>
@@ -102,34 +109,60 @@ interface SendMemoMenuProps {
 
 export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
   const t = useTranslations('menu')
+  const header = useTranslations('header')
   const home = useTranslations('home')
   const footer = useTranslations('footer')
   const host = useSiteHost()
   const pathname = usePathname()
+  const { openDialog } = useDialog()
   const hrefFor = (path: string) => siteHref(path, host)
-  const bazaar = subdomainRouteByHost(host.routingHost)?.path === '/bazaar' || pathname === '/bazaar' || Boolean(pathname?.startsWith('/bazaar/'))
+  const current = currentSiteSection({ pathname, routingHost: host.routingHost, previewName: host.previewName })
+  const seenPath = useRef(pathname)
 
   const closeMenu = () => onOpenChange(false)
 
+  useEffect(() => {
+    if (seenPath.current !== pathname) {
+      seenPath.current = pathname
+      if (isOpen) onOpenChange(false)
+    }
+  }, [pathname, isOpen, onOpenChange])
+
+  useEffect(() => {
+    if (!isOpen) return
+    lockPageScroll()
+    const onResize = () => {
+      if (window.innerWidth >= 640) onOpenChange(false)
+    }
+    window.addEventListener('resize', onResize)
+    return () => {
+      window.removeEventListener('resize', onResize)
+      unlockPageScroll()
+    }
+  }, [isOpen, onOpenChange])
+
   const tiles: TileProps[] = [
-    { label: t('swap'), imageSrc: '/menu-swap.svg', framed: true, href: hrefFor('/'), onClick: closeMenu, delay: 40 },
-    { label: t('track'), imageSrc: '/menu-track.svg', href: hrefFor('/track'), onClick: closeMenu, delay: 80 },
-    { label: t('rescue'), imageSrc: '/menu-rescue.svg', href: hrefFor('/rescue'), onClick: closeMenu, delay: 85 },
-    { label: t('pay'), imageSrc: '/menu-pay.svg', href: hrefFor('/pay'), onClick: closeMenu, delay: 87 },
-    { label: t('paperWallet'), imageSrc: '/monero-symbol.svg', framed: true, href: hrefFor('/paper-wallet'), onClick: closeMenu, delay: 88 },
-    { label: t('signals'), imageSrc: '/menu-signals.svg', href: hrefFor('/signals'), onClick: closeMenu, delay: 90 },
-    { label: t('pools'), imageSrc: '/networks/thor.svg', framed: true, href: hrefFor('/pools'), onClick: closeMenu, delay: 91 },
-    { label: t('monero'), imageSrc: '/monero-symbol.svg', framed: true, href: hrefFor('/monero'), onClick: closeMenu, delay: 92 },
-    { label: t('bazaar'), imageSrc: '/bazaar-tile.webp', imageFallback: '/bazaar-tile.png', href: hrefFor('/bazaar'), onClick: closeMenu, delay: 94 },
-    ...(bazaar ? [] : [{ label: t('social'), imageSrc: '/cannabis-leaf.png', framed: true, href: hrefFor('/social'), onClick: closeMenu, delay: 94 }]),
-    { label: t('node'), imageSrc: MONERO_NODE_LOGO_WEBP, imageFallback: MONERO_NODE_LOGO_PNG, href: hrefFor('/node'), onClick: closeMenu, delay: 93 },
-    { label: t('timeMachine'), imageSrc: '/menu-time.svg', href: hrefFor('/time-machine'), onClick: closeMenu, delay: 95 },
-    { label: t('noJs'), imageSrc: '/menu-nojs.svg', href: hrefFor('/nojs'), onClick: closeMenu, delay: 100 },
-    { label: t('pairs'), imageSrc: '/menu-pairs.svg', href: hrefFor('/swap'), onClick: closeMenu, delay: 120 },
-    { label: home('aboutEyebrow'), imageSrc: '/about-tile.webp', imageFallback: '/about-tile.png', href: hrefFor('/leprechaun'), onClick: closeMenu, delay: 160 },
-    { label: t('faq'), imageSrc: '/menu-faq.svg', href: hrefFor('/faq'), onClick: closeMenu, delay: 200 },
-    { label: footer('privacyProof'), imageSrc: '/menu-proof.svg', href: hrefFor('/privacy-proof'), onClick: closeMenu, delay: 240 },
-    { label: footer('developers'), imageSrc: '/menu-dev.svg', href: hrefFor('/developers'), onClick: closeMenu, delay: 280 }
+    { label: t('swap'), imageSrc: '/menu-swap.svg', framed: true, href: hrefFor('/'), current: current === 'swap', onClick: closeMenu, delay: 40 },
+    { label: header('market'), imageSrc: '/bazaar-tile.webp', imageFallback: '/bazaar-tile.png', href: hrefFor('/bazaar'), current: current === 'market', onClick: closeMenu, delay: 44 },
+    { label: header('social'), imageSrc: '/cannabis-leaf.png', framed: true, href: hrefFor('/social'), current: current === 'social', onClick: closeMenu, delay: 48 },
+    { label: t('pay'), imageSrc: '/menu-pay.svg', href: hrefFor('/pay'), current: current === 'pay', onClick: closeMenu, delay: 52 },
+    { label: t('track'), imageSrc: '/menu-track.svg', href: hrefFor('/track'), current: current === 'track', onClick: closeMenu, delay: 56 },
+    { label: t('node'), imageSrc: MONERO_NODE_LOGO_WEBP, imageFallback: MONERO_NODE_LOGO_PNG, href: hrefFor('/node'), current: current === 'node', onClick: closeMenu, delay: 60 },
+    { label: t('status'), imageSrc: '/menu-track.svg', href: hrefFor('/status'), current: current === 'status', onClick: closeMenu, delay: 64 },
+    { label: t('guides'), imageSrc: '/menu-faq.svg', href: hrefFor('/guides'), current: current === 'guides', onClick: closeMenu, delay: 68 },
+    { label: t('pools'), imageSrc: '/networks/thor.svg', framed: true, href: hrefFor('/pools'), current: current === 'pools', onClick: closeMenu, delay: 72 },
+    { label: t('paperWallet'), imageSrc: '/monero-symbol.svg', framed: true, href: hrefFor('/paper-wallet'), current: current === 'paper', onClick: closeMenu, delay: 76 },
+    { label: t('signals'), imageSrc: '/menu-signals.svg', href: hrefFor('/signals'), current: current === 'signals', onClick: closeMenu, delay: 80 },
+    { label: t('timeMachine'), imageSrc: '/menu-time.svg', href: hrefFor('/time-machine'), current: current === 'time-machine', onClick: closeMenu, delay: 84 },
+    { label: t('rescue'), imageSrc: '/menu-rescue.svg', href: hrefFor('/rescue'), current: current === 'rescue', onClick: closeMenu, delay: 88 },
+    { label: t('verify'), imageSrc: '/menu-proof.svg', href: hrefFor('/verify'), current: current === 'verify', onClick: closeMenu, delay: 92 },
+    { label: footer('developers'), imageSrc: '/menu-dev.svg', href: hrefFor('/developers'), current: current === 'developers', onClick: closeMenu, delay: 96 },
+    { label: t('monero'), imageSrc: '/monero-symbol.svg', framed: true, href: hrefFor('/monero'), onClick: closeMenu, delay: 100 },
+    { label: t('noJs'), imageSrc: '/menu-nojs.svg', href: hrefFor('/nojs'), onClick: closeMenu, delay: 104 },
+    { label: t('pairs'), imageSrc: '/menu-pairs.svg', href: hrefFor('/swap'), onClick: closeMenu, delay: 108 },
+    { label: home('aboutEyebrow'), imageSrc: '/about-tile.webp', imageFallback: '/about-tile.png', href: hrefFor('/leprechaun'), onClick: closeMenu, delay: 112 },
+    { label: t('faq'), imageSrc: '/menu-faq.svg', href: hrefFor('/faq'), onClick: closeMenu, delay: 116 },
+    { label: footer('privacyProof'), imageSrc: '/menu-proof.svg', href: hrefFor('/privacy-proof'), onClick: closeMenu, delay: 120 }
   ]
 
   const legal = [
@@ -138,16 +171,33 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
     { href: hrefFor('/contact'), label: 'Contact' }
   ]
 
+  const openHistory = () => {
+    closeMenu()
+    void import('@/components/header/transaction-history-dialog').then(({ TransactionHistoryDialog }) => {
+      openDialog(TransactionHistoryDialog, {})
+    })
+  }
+
+  const openWallet = () => {
+    closeMenu()
+    void import('@/components/wallet-sidebar/wallet-sidebar').then(({ WalletSidebar }) => openDialog(WalletSidebar, {}))
+  }
+
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogPortal>
         <DialogPrimitive.Content
+          id="site-nav-drawer"
           className={cn(
-            'bg-menu-canvas fixed inset-0 z-50 overflow-y-auto text-white subpixel-antialiased',
+            'bg-menu-canvas fixed inset-0 z-50 overflow-y-auto overscroll-contain text-white subpixel-antialiased',
             'data-[state=open]:animate-in data-[state=closed]:animate-out',
             'data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
             'duration-200'
           )}
+          onClick={event => {
+            const target = event.target
+            if (target instanceof Element && target.closest('a')) closeMenu()
+          }}
         >
           <VisuallyHidden>
             <DialogPrimitive.Title>Navigation Menu</DialogPrimitive.Title>
@@ -218,11 +268,27 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
             <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-6 px-4 py-6 md:px-8 lg:flex-row lg:items-center">
               <nav aria-label="Navigation Menu" className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {tiles.map(tile => (
-                  <MenuTile key={tile.href} {...tile} />
+                  <MenuTile key={`${tile.href}-${tile.label}`} {...tile} />
                 ))}
               </nav>
 
               <aside className="flex w-full flex-col gap-4 rounded-3xl border border-white/10 bg-black/25 p-4 lg:w-64 lg:shrink-0">
+                <div className="flex flex-col gap-2">
+                  <button
+                    type="button"
+                    onClick={openHistory}
+                    className="inline-flex min-h-11 items-center rounded-xl border border-white/10 bg-black/20 px-3 text-left text-base font-medium text-white hover:border-menu-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--menu-gold)]"
+                  >
+                    {header('history')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={openWallet}
+                    className="inline-flex min-h-11 items-center rounded-xl border border-white/10 bg-black/20 px-3 text-left text-base font-medium text-white hover:border-menu-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--menu-gold)]"
+                  >
+                    {header('wallet')}
+                  </button>
+                </div>
                 <OnionSiteButton tone="menu" beforeOpen={closeMenu} />
                 <div className="flex flex-wrap items-center gap-2">
                   <ThemeSwitchButton tone="onDark" />

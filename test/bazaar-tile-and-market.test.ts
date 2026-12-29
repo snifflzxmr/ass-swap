@@ -44,13 +44,13 @@ test('pages without the main header link to the Market', () => {
   ]
   for (const path of pages) {
     const source = read(path)
-    assert.match(source, /PlainSiteHeader/, `${path} should use the plain site header`)
+    assert.match(source, /PlainSiteHeader|Header/, `${path} should use the shared site header`)
   }
   const header = read('src/components/plain-site-header.tsx')
-  assert.match(header, /requestSiteHref\('\/'\)/)
-  assert.match(header, />\s*Swap\s*</)
-  assert.match(header, /requestSiteHref\('\/bazaar'\)/)
-  assert.match(header, />\s*Market\s*</)
+  assert.match(header, /<Header \/>/)
+  const main = read('src/components/header/header.tsx')
+  assert.match(main, /useSiteHref\('\/bazaar'\)/)
+  assert.match(main, /\{t\('market'\)\}/)
   const widget = read('src/app/widget/page.tsx')
   assert.equal(widget.includes('Market'), false)
   assert.equal(widget.includes('/bazaar'), false)
