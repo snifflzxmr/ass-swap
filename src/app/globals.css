@@ -7114,7 +7114,9 @@ html.psilocybin .swap-card.bg-modal.rounded-20 {
 .social-emoji-unicode { font-size: 1.2rem; }
 .social-card-body a { color: var(--lp-emerald-bright, #3ddc97); text-decoration: underline; }
 .social-card-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.7rem; align-items: center; }
-.social-paid-badge { display: inline-block; vertical-align: -0.15em; margin-left: 0.2rem; }
+.social-paid-badge { display: inline-block; width: 18px; height: 18px; vertical-align: -0.22em; margin-left: 0.2rem; }
+.social-paid-badge img { display: block; width: 100%; height: 100%; }
+.social-paid-badge-lg { width: 128px; height: 128px; margin-left: 0; vertical-align: middle; }
 .social-shop-link {
   display: inline-flex;
   align-items: center;
@@ -7140,25 +7142,6 @@ html.psilocybin .swap-card.bg-modal.rounded-20 {
 .social-verified-preview { display: flex; justify-content: center; padding: 1.2rem 0; }
 .social-verified-qr { width: min(220px, 100%); margin: 0.8rem 0; padding: 0.6rem; background: #f4f1e6; border-radius: 0.8rem; }
 .social-verified-qr svg { width: 100%; height: auto; display: block; }
-.social-paid-sheen { transform-box: fill-box; }
-@media (prefers-reduced-motion: no-preference) {
-  .social-paid-badge-lg .social-paid-sheen { animation: social-paid-sheen 5.5s ease-in-out infinite; }
-  .social-paid-badge-lg .social-paid-twinkle { animation: social-paid-twinkle 2.8s ease-in-out infinite; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .social-paid-sheen { display: none; }
-  .social-paid-twinkle { opacity: 0.85; }
-}
-@keyframes social-paid-twinkle {
-  0%, 100% { opacity: 0.25; }
-  50% { opacity: 1; }
-}
-@keyframes social-paid-sheen {
-  0%, 62% { transform: rotate(24deg) translateX(0); opacity: 0; }
-  72% { opacity: 1; }
-  88% { transform: rotate(24deg) translateX(28px); opacity: 0; }
-  100% { transform: rotate(24deg) translateX(28px); opacity: 0; }
-}
 .social-verified {
   border-radius: 999px;
   padding: 0.12rem 0.5rem;

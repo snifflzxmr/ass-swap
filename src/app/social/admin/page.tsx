@@ -36,7 +36,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             <div>
               <p>
                 <strong>{report.target_type}</strong> {report.target_id} · from @{report.reporter_username}
-                {report.reporter_username === 'snifflz' || report.reporter_verified ? <SocialPaidBadge size={14} /> : null}
+                {report.reporter_username === 'snifflz' || report.reporter_verified ? <SocialPaidBadge /> : null}
               </p>
               <p>{report.reason}</p>
               {report.target_type === 'post' && (reportMedia.get(report.target_id) ?? []).length > 0 ? (

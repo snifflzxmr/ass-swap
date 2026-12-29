@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { unlinkSync } from 'node:fs'
+import { existsSync, readFileSync, unlinkSync } from 'node:fs'
+import { join } from 'node:path'
 import { TEST_XMR_ADDRESS } from './bazaar-fixtures.ts'
 import { isPublicSocialPath } from '../src/lib/social/gate.ts'
 import { acceptsPayment, setVerifiedTestHooks, startVerifiedOrder, submitVerifiedProof, txHash, xmrForUsd } from '../src/lib/social/verified.ts'
@@ -22,6 +23,19 @@ test('verified checkout stays behind sign-in', () => {
   assert.equal(isPublicSocialPath('/social/verified'), false)
   assert.equal(hasPaidBadge({ username: 'snifflz', paid_verified: 0, is_banned: 0 }), true)
   assert.equal(hasPaidBadge({ username: 'alice', paid_verified: 1, is_banned: 1 }), false)
+})
+
+test('verified badge uses same-origin raster assets', () => {
+  const source = readFileSync(join(process.cwd(), 'src/components/social/paid-badge.tsx'), 'utf8')
+  assert.equal(source.includes('<svg'), false)
+  assert.match(source, /alt="Verified"/)
+  assert.match(source, /title="Verified: paid with Monero"/)
+  for (const size of [32, 48, 64, 256, 512]) {
+    assert.equal(existsSync(join(process.cwd(), `public/social/verified-badge-${size}.webp`)), true)
+    assert.equal(existsSync(join(process.cwd(), `public/social/verified-badge-${size}.png`)), true)
+    assert.match(source, new RegExp(`/social/verified-badge-${size}\\.webp`))
+    assert.match(source, new RegExp(`/social/verified-badge-${size}\\.png`))
+  }
 })
 
 test('quote lock, underpayment, and txid reuse', { concurrency: false }, async () => {

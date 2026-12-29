@@ -48,7 +48,7 @@ export default async function ProfilePage({
         <div className="min-w-0">
           <div className="social-card-meta">
             <h2>@{profile.user.username}</h2>
-            {hasPaidBadge(profile.user) ? <SocialPaidBadge size={20} /> : null}
+            {hasPaidBadge(profile.user) ? <SocialPaidBadge /> : null}
             {isSocialAdmin(profile.user) ? <SocialAdminBadge size="md" /> : null}
           </div>
           <p className="social-fingerprint">

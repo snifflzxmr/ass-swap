@@ -143,7 +143,7 @@ export async function SocialShell({ children }: { children: React.ReactNode }) {
                   <a href={memberHrefs[index]} className="social-side-member">
                     <SocialAvatar fingerprint={member.pgp_fingerprint} size={28} />
                     @{member.username}
-                    {member.username === 'snifflz' || member.paid_verified ? <SocialPaidBadge size={14} /> : null}
+                    {member.username === 'snifflz' || member.paid_verified ? <SocialPaidBadge /> : null}
                   </a>
                 </li>
               ))}

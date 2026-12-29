@@ -36,7 +36,7 @@ export default async function VerifiedPage({ searchParams }: { searchParams: Pro
       <h2>Get verified</h2>
       <p>One payment, ${VERIFIED_USD} in Monero at the locked price. The badge stays on this PGP account thereafter. No email and no subscription.</p>
       <div className="social-verified-preview">
-        <SocialPaidBadge size={88} />
+        <SocialPaidBadge size={128} />
       </div>
       {verified ? (
         <p>
