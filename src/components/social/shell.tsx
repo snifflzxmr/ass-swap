@@ -83,7 +83,12 @@ export async function SocialShell({ children }: { children: React.ReactNode }) {
         {user ? (
           <section className="social-side-card">
             <div className="social-card-meta">
-              <SocialAvatar fingerprint={user.pgp_fingerprint} size={48} />
+              <SocialAvatar
+                fingerprint={user.pgp_fingerprint}
+                username={user.username}
+                avatarUpdatedAt={user.avatar_updated_at}
+                size={48}
+              />
               <div>
                 <a href={profile} className="social-card-name">
                   @{user.username}
@@ -141,7 +146,12 @@ export async function SocialShell({ children }: { children: React.ReactNode }) {
               {members.map((member, index) => (
                 <li key={member.username}>
                   <a href={memberHrefs[index]} className="social-side-member">
-                    <SocialAvatar fingerprint={member.pgp_fingerprint} size={28} />
+                    <SocialAvatar
+                      fingerprint={member.pgp_fingerprint}
+                      username={member.username}
+                      avatarUpdatedAt={member.avatar_updated_at}
+                      size={28}
+                    />
                     @{member.username}
                     {member.username === 'snifflz' || member.paid_verified ? <SocialPaidBadge /> : null}
                   </a>

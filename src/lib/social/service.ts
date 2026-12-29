@@ -22,6 +22,7 @@ export type SocialPost = {
   pgp_fingerprint: string
   author_banned: number | boolean | string | null
   author_verified: number | boolean | string | null
+  author_avatar_updated_at?: string | null
 }
 
 export type TimelineItem = SocialPost & {
@@ -35,7 +36,8 @@ export type TimelineItem = SocialPost & {
 }
 
 const POST_SELECT = `p.id, p.user_id, p.parent_id, p.body, p.signed_body, p.signature_verified, p.like_count, p.reply_count, p.repost_count,
-            p.deleted_at, p.created_at, u.username, u.pgp_fingerprint, u.is_banned as author_banned, u.paid_verified as author_verified`
+            p.deleted_at, p.created_at, u.username, u.pgp_fingerprint, u.is_banned as author_banned, u.paid_verified as author_verified,
+            u.avatar_updated_at as author_avatar_updated_at`
 
 function assertCanWrite(user: SocialUser) {
   if (isBanned(user)) throw new SocialError('This account is banned and cannot post.', 403)
@@ -167,11 +169,12 @@ export type SocialMember = {
   pgp_fingerprint: string
   created_at: string
   paid_verified?: number | boolean | string | null
+  avatar_updated_at?: string | null
 }
 
 export async function newestMembers(limit = 6): Promise<SocialMember[]> {
   return sqlAll<SocialMember>(
-    `select username, pgp_fingerprint, created_at, paid_verified from social_users
+    `select username, pgp_fingerprint, created_at, paid_verified, avatar_updated_at from social_users
       where is_banned = 0
       order by created_at desc
       limit ?`,
@@ -182,7 +185,7 @@ export async function newestMembers(limit = 6): Promise<SocialMember[]> {
 export async function suggestedMembers(viewer: SocialUser | null, limit = 6): Promise<SocialMember[]> {
   if (!viewer) return newestMembers(limit)
   return sqlAll<SocialMember>(
-    `select username, pgp_fingerprint, created_at, paid_verified from social_users
+    `select username, pgp_fingerprint, created_at, paid_verified, avatar_updated_at from social_users
       where is_banned = 0 and id <> ?
         and id not in (select followee_id from social_follows where follower_id = ?)
       order by created_at desc
@@ -282,7 +285,7 @@ export async function threadFor(postId: string, viewer: SocialUser | null) {
   return { root: rootItem, replies: await decorate(replies, viewer) }
 }
 
-export async function toggleLike(user: SocialUser, postId: string): Promise<boolean> {
+export async function toggleLike(user: SocialUser, postId: string): Promise<{ liked: boolean; like_count: number }> {
   assertCanWrite(user)
   const post = await getPost(postId)
   if (!post || post.deleted_at) throw new SocialError('Post not found.', 404)
@@ -290,14 +293,15 @@ export async function toggleLike(user: SocialUser, postId: string): Promise<bool
   if (existing) {
     await sqlRun('delete from social_likes where user_id = ? and post_id = ?', [user.id, postId])
     await sqlRun('update social_posts set like_count = case when like_count > 0 then like_count - 1 else 0 end where id = ?', [postId])
-    return false
+  } else {
+    await sqlRun('insert into social_likes (user_id, post_id, created_at) values (?, ?, ?)', [user.id, postId, nowIso()])
+    await sqlRun('update social_posts set like_count = like_count + 1 where id = ?', [postId])
   }
-  await sqlRun('insert into social_likes (user_id, post_id, created_at) values (?, ?, ?)', [user.id, postId, nowIso()])
-  await sqlRun('update social_posts set like_count = like_count + 1 where id = ?', [postId])
-  return true
+  const next = await sqlGet<{ like_count: number }>('select like_count from social_posts where id = ?', [postId])
+  return { liked: !existing, like_count: Number(next?.like_count ?? 0) }
 }
 
-export async function toggleRepost(user: SocialUser, postId: string): Promise<boolean> {
+export async function toggleRepost(user: SocialUser, postId: string): Promise<{ reposted: boolean; repost_count: number }> {
   assertCanWrite(user)
   const post = await getPost(postId)
   if (!post || post.deleted_at || post.parent_id) throw new SocialError('Post not found.', 404)
@@ -305,14 +309,24 @@ export async function toggleRepost(user: SocialUser, postId: string): Promise<bo
   if (existing) {
     await sqlRun('delete from social_reposts where user_id = ? and post_id = ?', [user.id, postId])
     await sqlRun('update social_posts set repost_count = case when repost_count > 0 then repost_count - 1 else 0 end where id = ?', [postId])
-    return false
+  } else {
+    await sqlRun('insert into social_reposts (user_id, post_id, created_at) values (?, ?, ?)', [user.id, postId, nowIso()])
+    await sqlRun('update social_posts set repost_count = repost_count + 1 where id = ?', [postId])
   }
-  await sqlRun('insert into social_reposts (user_id, post_id, created_at) values (?, ?, ?)', [user.id, postId, nowIso()])
-  await sqlRun('update social_posts set repost_count = repost_count + 1 where id = ?', [postId])
-  return true
+  const next = await sqlGet<{ repost_count: number }>('select repost_count from social_posts where id = ?', [postId])
+  return { reposted: !existing, repost_count: Number(next?.repost_count ?? 0) }
 }
 
-export async function followUser(user: SocialUser, username: string): Promise<void> {
+async function followCounts(userId: string): Promise<{ followers: number; followingCount: number }> {
+  const followers = await sqlGet<{ n: number }>('select count(*) as n from social_follows where followee_id = ?', [userId])
+  const following = await sqlGet<{ n: number }>('select count(*) as n from social_follows where follower_id = ?', [userId])
+  return { followers: Number(followers?.n ?? 0), followingCount: Number(following?.n ?? 0) }
+}
+
+export async function followUser(
+  user: SocialUser,
+  username: string
+): Promise<{ isFollowing: boolean; followers: number; followingCount: number }> {
   assertCanWrite(user)
   const target = await userByUsername(username)
   if (!target || isBanned(target)) throw new SocialError('User not found.', 404)
@@ -321,10 +335,15 @@ export async function followUser(user: SocialUser, username: string): Promise<vo
   if (!existing) {
     await sqlRun('insert into social_follows (follower_id, followee_id, created_at) values (?, ?, ?)', [user.id, target.id, nowIso()])
   }
+  return { isFollowing: true, ...(await followCounts(target.id)) }
 }
 
-export async function unfollowUser(user: SocialUser, username: string): Promise<void> {
+export async function unfollowUser(
+  user: SocialUser,
+  username: string
+): Promise<{ isFollowing: boolean; followers: number; followingCount: number }> {
   const target = await userByUsername(username)
   if (!target) throw new SocialError('User not found.', 404)
   await sqlRun('delete from social_follows where follower_id = ? and followee_id = ?', [user.id, target.id])
+  return { isFollowing: false, ...(await followCounts(target.id)) }
 }

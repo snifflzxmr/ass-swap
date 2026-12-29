@@ -5,6 +5,7 @@ import { SUBDOMAIN_ROUTES } from '../src/config.ts'
 import { proxy } from '../src/proxy.ts'
 import {
   canonicalUrl,
+  canonicalUrlForHost,
   developerAliasTarget,
   previewOverrideAllowed,
   publicPathFor,
@@ -13,6 +14,7 @@ import {
   rewritePathFor,
   siteHref
 } from '../src/lib/site-hosts.ts'
+import { visitorHostname } from '../src/lib/onion.ts'
 
 function request(url: string, headers: Record<string, string> = {}) {
   const parsed = new URL(url)
@@ -198,6 +200,37 @@ test('retired Bazaar chat URLs redirect to the Bazaar home', async () => {
   const local = await proxy(request('http://localhost:3000/bazaar/chat'))
   assert.equal(local.status, 308)
   assert.equal(local.headers.get('location'), 'http://localhost:3000/bazaar')
+})
+
+test('X-Leprechaun-Onion keeps section paths on the mirror when Vercel overwrites forwarded host', async () => {
+  const onion = 'leprecha4x6re2nyn4vsdj6st6kontreavrrkrgxr3tgi2pzouteq6ad.onion'
+  const sections = ['/bazaar', '/social', '/pay', '/node']
+  for (const path of sections) {
+    const marked = await proxy(
+      request(`https://www.leprechaunswap.io${path}`, {
+        host: 'www.leprechaunswap.io',
+        'x-forwarded-host': 'www.leprechaunswap.io',
+        'x-leprechaun-onion': '1'
+      })
+    )
+    assert.equal(marked.status === 308, false, path)
+    assert.equal(marked.headers.get('location'), null, path)
+  }
+
+  const spoofClearnet = await proxy(request('https://www.leprechaunswap.io/social'))
+  assert.equal(spoofClearnet.status, 308)
+  assert.equal(spoofClearnet.headers.get('location'), 'https://social.leprechaunswap.io/')
+
+  assert.equal(
+    siteHref('/social', { requestHost: onion, routingHost: onion, previewName: null }),
+    '/social'
+  )
+  assert.equal(canonicalUrlForHost('/social', onion), `http://${onion}/social`)
+  assert.equal(canonicalUrlForHost('/bazaar', onion), `http://${onion}/bazaar`)
+  assert.equal(
+    visitorHostname('www.leprechaunswap.io', 'www.leprechaunswap.io', '1'),
+    onion
+  )
 })
 
 test('an onion visitor stays on path routes even when the mirror forwards a clearnet Host', async () => {

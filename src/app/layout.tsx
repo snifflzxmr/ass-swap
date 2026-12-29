@@ -166,10 +166,13 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const runic = locale === 'en-Runr'
   const routing = effectiveRoutingHost({
     hostHeader: headerList.get('host'),
-    forwardedHostHeader: headerList.get('x-forwarded-host')
+    forwardedHostHeader: headerList.get('x-forwarded-host'),
+    onionHeader: headerList.get('x-leprechaun-onion')
   })
   const siteHost = {
-    requestHost: visitorHostname(headerList.get('host'), headerList.get('x-forwarded-host')) || routing.requestHost,
+    requestHost:
+      visitorHostname(headerList.get('host'), headerList.get('x-forwarded-host'), headerList.get('x-leprechaun-onion')) ||
+      routing.requestHost,
     routingHost: headerList.get('x-routing-host') || routing.routingHost,
     previewName: headerList.get('x-preview-subdomain') || routing.previewName
   }

@@ -9,9 +9,19 @@ import { socialHref } from '@/lib/social/href'
 import { socialGenericMetadata } from '@/lib/social/metadata'
 import { listBannedUsers, listOpenReports } from '@/lib/social/moderation'
 import { mediaForPosts } from '@/lib/social/media'
+import { SocialAvatar } from '@/components/social/avatar'
+import { userByUsername } from '@/lib/social/accounts'
 
 export const dynamic = 'force-dynamic'
-export const metadata = socialGenericMetadata('/social/admin', true)
+export function generateMetadata() {
+  return socialGenericMetadata('/social/admin', true)
+}
+
+async function AdminBannedAvatar({ username }: { username: string }) {
+  const user = await userByUsername(username)
+  if (!user) return null
+  return <SocialAvatar fingerprint={user.pgp_fingerprint} username={user.username} avatarUpdatedAt={user.avatar_updated_at} size={28} />
+}
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const user = await requireSocialUser('/social/admin')
@@ -90,6 +100,16 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <button type="submit">Ban and purge media</button>
       </form>
 
+      <h3>Remove a profile picture</h3>
+      <form action="/api/social/admin/remove-avatar" method="post" className="social-form">
+        <HiddenPreview previewName={previewName} />
+        <label>
+          Username
+          <input name="username" required />
+        </label>
+        <button type="submit">Remove avatar</button>
+      </form>
+
       <h3>Verified badge</h3>
       <form action="/api/social/admin/verified" method="post" className="social-form">
         <HiddenPreview previewName={previewName} />
@@ -112,6 +132,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <ul className="social-admin-list">
         {banned.map(row => (
           <li key={row.username} className="social-inline-form">
+            <AdminBannedAvatar username={row.username} />
             @{row.username} {row.ban_reason ? `· ${row.ban_reason}` : ''}
             <form action="/api/social/admin/unban" method="post">
               <HiddenPreview previewName={previewName} />

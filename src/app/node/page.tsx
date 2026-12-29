@@ -8,7 +8,7 @@ import { AppConfig } from '@/config'
 import { jsonForInlineScript } from '@/lib/json-script'
 import { moneroNodeLogo } from '@/lib/monero-node-logo'
 import { MONERO_NODE_LOGO_ALT, MONERO_NODE_NAME, loadMoneroNodeStatus } from '@/lib/monero-node'
-import { canonicalUrl } from '@/lib/site-hosts'
+import { requestCanonicalUrl } from '@/lib/site-href'
 
 const description =
   'A full, unpruned Monero node over Tor, with restricted RPC on port 18089. Leprechaun Swap does not swap Monero on this node.'
@@ -21,11 +21,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: MONERO_NODE_NAME,
     description,
-    alternates: { canonical: `${canonicalUrl('/node')}` },
+    alternates: { canonical: `${await requestCanonicalUrl('/node')}` },
     openGraph: {
       title: MONERO_NODE_NAME,
       description,
-      url: `${canonicalUrl('/node')}`,
+      url: `${await requestCanonicalUrl('/node')}`,
       siteName: AppConfig.appName,
       type: 'website',
       images: [{ url: image, width: logo ? 512 : 1200, height: logo ? 512 : 630, alt: logo ? MONERO_NODE_LOGO_ALT : MONERO_NODE_NAME }]
@@ -48,7 +48,7 @@ export default async function NodePage() {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
     name: MONERO_NODE_NAME,
-    url: `${canonicalUrl('/node')}`,
+    url: `${await requestCanonicalUrl('/node')}`,
     description,
     isPartOf: { '@id': `${AppConfig.baseUrl}/#website` }
   }

@@ -47,6 +47,8 @@ test('an onion Host or forwarded host identifies the Tor visitor', () => {
   assert.equal(visitorHostname(ONION_HOST_DEFAULT, 'www.leprechaunswap.io'), ONION_HOST_DEFAULT)
   assert.equal(visitorHostname('www.leprechaunswap.io', ONION_HOST_DEFAULT), ONION_HOST_DEFAULT)
   assert.equal(visitorHostname('www.leprechaunswap.io', 'www.leprechaunswap.io'), 'www.leprechaunswap.io')
+  assert.equal(visitorHostname('www.leprechaunswap.io', 'www.leprechaunswap.io', '1'), ONION_HOST_DEFAULT)
+  assert.equal(browsingOrigin('www.leprechaunswap.io', 'https://www.leprechaunswap.io', '1'), `http://${ONION_HOST_DEFAULT}`)
 })
 
 test('hostname check is the .onion suffix only', () => {

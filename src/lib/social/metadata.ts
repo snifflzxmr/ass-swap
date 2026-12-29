@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { AppConfig } from '@/config'
-import { canonicalUrl } from '@/lib/site-hosts'
+import { requestCanonicalUrl } from '@/lib/site-href'
 
 export const SOCIAL_TITLE = 'Leprechaun Social'
 export const SOCIAL_DESCRIPTION =
@@ -18,8 +18,8 @@ const socialOgImage = {
   type: 'image/png'
 }
 
-export function socialShareMetadata(input: { title: string; description: string; path: string; noindex?: boolean }): Metadata {
-  const url = canonicalUrl(input.path)
+export async function socialShareMetadata(input: { title: string; description: string; path: string; noindex?: boolean }): Promise<Metadata> {
+  const url = await requestCanonicalUrl(input.path)
   return {
     title: input.title,
     description: input.description,
@@ -45,7 +45,7 @@ export function socialShareMetadata(input: { title: string; description: string;
   }
 }
 
-export function socialLayoutMetadata(): Metadata {
+export function socialLayoutMetadata(): Promise<Metadata> {
   return socialShareMetadata({
     title: SOCIAL_TITLE,
     description: SOCIAL_DESCRIPTION,
@@ -53,7 +53,7 @@ export function socialLayoutMetadata(): Metadata {
   })
 }
 
-export function socialGenericMetadata(path: string, noindex = false): Metadata {
+export function socialGenericMetadata(path: string, noindex = false): Promise<Metadata> {
   return socialShareMetadata({
     title: SOCIAL_TITLE,
     description: SOCIAL_DESCRIPTION,

@@ -2,6 +2,7 @@ import { SocialComposer } from '@/components/social/composer'
 import { SocialErrorBanner } from '@/components/social/error-banner'
 import { SocialPager } from '@/components/social/pager'
 import { SocialPostCard } from '@/components/social/post-card'
+import { SocialLiveRoot } from '@/components/social/live'
 import { currentUser } from '@/lib/social/auth'
 import { socialHref } from '@/lib/social/href'
 import { socialShareMetadata } from '@/lib/social/metadata'
@@ -9,11 +10,13 @@ import { globalTimeline } from '@/lib/social/service'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata = socialShareMetadata({
-  title: 'Leprechaun Social',
-  description: 'A privacy-first social network. Register with a username and a PGP key. No email, no password, and no phone.',
-  path: '/social'
-})
+export function generateMetadata() {
+  return socialShareMetadata({
+    title: 'Leprechaun Social',
+    description: 'A privacy-first social network. Register with a username and a PGP key. No email, no password, and no phone.',
+    path: '/social'
+  })
+}
 
 export default async function SocialHomePage({
   searchParams
@@ -81,7 +84,7 @@ export default async function SocialHomePage({
   const home = await socialHref('/social')
 
   return (
-    <>
+    <SocialLiveRoot feed="global" newestAt={timeline.posts[0]?.created_at}>
       <SocialErrorBanner error={params.error} />
       <SocialComposer next={home} />
       <div className="social-feed">
@@ -91,6 +94,6 @@ export default async function SocialHomePage({
         ))}
       </div>
       <SocialPager path={home} page={timeline.page} hasMore={timeline.hasMore} />
-    </>
+    </SocialLiveRoot>
   )
 }

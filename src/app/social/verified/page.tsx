@@ -10,7 +10,9 @@ import { VerifiedExpiry } from '@/components/social/verified-expiry'
 import { headers } from 'next/headers'
 
 export const dynamic = 'force-dynamic'
-export const metadata = socialGenericMetadata('/social/verified', true)
+export function generateMetadata() {
+  return socialGenericMetadata('/social/verified', true)
+}
 
 export default async function VerifiedPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const user = await requireSocialUser('/social/verified')

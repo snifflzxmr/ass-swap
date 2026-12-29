@@ -10,7 +10,7 @@ import {
 import { SocialError } from './http'
 import { detectMedia } from './media-detect'
 import { deleteMediaBytes, getMediaBytes, putMediaBytes } from './media-store'
-import { stripAndValidate } from './media-strip'
+import { assertRealImage, stripAndValidate } from './media-strip'
 
 export type SocialMediaItem = {
   id: string
@@ -48,8 +48,9 @@ export async function prepareUploads(files: File[]): Promise<Array<{ detected: N
   for (const file of files) {
     const original = Buffer.from(await file.arrayBuffer())
     const detected = detectMedia(original)
-    if (!detected) throw new SocialError('Attachments must be JPEG, PNG, WebP, GIF, MP4, or WebM.', 400)
+    if (!detected) throw new SocialError("That file isn't a valid image.", 400)
     assertUploadSize(detected.kind, original.length)
+    if (detected.kind !== 'video') await assertRealImage(original)
     const bytes = await stripAndValidate(original, detected)
     prepared.push({ detected, bytes })
   }
@@ -141,6 +142,8 @@ export async function purgeMediaForUser(userId: string): Promise<void> {
     await deleteMediaBytes(row.storage_key)
     await sqlRun('delete from social_media where id = ?', [row.id])
   }
+  const { purgeAvatarForUser } = await import('./profile-avatar')
+  await purgeAvatarForUser(userId)
 }
 
 export async function adminPurgeUserMedia(admin: SocialUser, username: string): Promise<void> {

@@ -3,7 +3,9 @@ import { Header } from '@/components/header/header'
 import { SocialShell } from '@/components/social/shell'
 import { socialLayoutMetadata } from '@/lib/social/metadata'
 
-export const metadata = socialLayoutMetadata()
+export function generateMetadata() {
+  return socialLayoutMetadata()
+}
 export const dynamic = 'force-dynamic'
 
 export default function SocialLayout({ children }: { children: React.ReactNode }) {

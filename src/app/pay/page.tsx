@@ -4,13 +4,13 @@ import { Footer } from '@/components/footer/footer'
 import { Header } from '@/components/header/header'
 import { PayPanel } from '@/components/pay/pay-panel'
 import { buildPageMetadata } from '@/lib/page-metadata'
-import { canonicalUrl } from '@/lib/site-hosts'
+import { requestCanonicalUrl } from '@/lib/site-href'
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('pay')
   const title = t('metaTitle')
   const description = t('metaDescription')
-  const canonical = `${canonicalUrl('/pay')}`
+  const canonical = `${await requestCanonicalUrl('/pay')}`
   const metadata = buildPageMetadata({ title, description })
   return {
     ...metadata,

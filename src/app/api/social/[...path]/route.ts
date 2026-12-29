@@ -27,6 +27,9 @@ import { adminPurgeUserMedia, loadMediaForServe } from '@/lib/social/media'
 import { NOJS_UPLOAD_MAX_BYTES, UPLOADS_PER_HOUR } from '@/lib/social/flags'
 import { appendUploadChunk, finishUpload, purgeExpiredUploads, startUpload } from '@/lib/social/uploads'
 import { grantVerified, startVerifiedOrder, submitVerifiedProof } from '@/lib/social/verified'
+import { liveSnapshot } from '@/lib/social/live'
+import { adminRemoveAvatar, loadAvatarForServe, removeOwnAvatar, saveAvatar } from '@/lib/social/profile-avatar'
+import { IMAGE_MAX_BYTES } from '@/lib/social/flags'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -70,6 +73,34 @@ export async function GET(request: Request, ctx: Ctx) {
   const user = await userFromRequest(request)
   try {
     if (path === 'me') return json({ user: user ? publicUser(user) : null })
+    if (path === 'live') {
+      const actor = requireUser(user)
+      const url = new URL(request.url)
+      return json(
+        await liveSnapshot(actor, {
+          posts: url.searchParams.get('posts'),
+          user: url.searchParams.get('user'),
+          feed: url.searchParams.get('feed'),
+          since: url.searchParams.get('since')
+        })
+      )
+    }
+    if (path.startsWith('avatar/')) {
+      if (!user) return json({ error: 'Sign in required.' }, 401)
+      const url = new URL(request.url)
+      const avatar = await loadAvatarForServe(path.slice('avatar/'.length), Number(url.searchParams.get('s') ?? '96'))
+      if (!avatar) return json({ error: 'not found' }, 404)
+      return new Response(new Uint8Array(avatar.bytes), {
+        status: 200,
+        headers: {
+          'content-type': avatar.contentType,
+          'content-disposition': 'inline',
+          'x-content-type-options': 'nosniff',
+          'cache-control': 'private, no-store',
+          'content-length': String(avatar.bytes.length)
+        }
+      })
+    }
     if (path.startsWith('challenge/')) {
       const row = await loadSocialChallenge(path.slice('challenge/'.length))
       if (!row) return json({ error: 'not found' }, 404)
@@ -140,7 +171,7 @@ export async function POST(request: Request, ctx: Ctx) {
       const form = await request.formData()
       for (const [key, value] of form.entries()) {
         if (typeof value === 'string') payload[key] = value
-        else if (key === 'media' && value.size > 0) files.push(value)
+        else if ((key === 'media' || key === 'avatar') && value.size > 0) files.push(value)
       }
       const total = files.reduce((sum, file) => sum + file.size, 0)
       if (total > NOJS_UPLOAD_MAX_BYTES) {
@@ -246,29 +277,55 @@ export async function POST(request: Request, ctx: Ctx) {
       const actor = requireUser(user)
       if (rateLimited(`like:${actor.id}`, 60, 10 * 60 * 1000)) throw new SocialError('Slow down.', 429)
       const id = path.slice('posts/'.length, -'/like'.length)
-      const liked = await toggleLike(actor, id)
-      return ok(request, payload, { liked }, next || `/social/p/${id}`)
+      const result = await toggleLike(actor, id)
+      return ok(request, payload, result, next || `/social/p/${id}`)
     }
 
     if (path.startsWith('posts/') && path.endsWith('/repost')) {
       const actor = requireUser(user)
       if (rateLimited(`repost:${actor.id}`, 30, 10 * 60 * 1000)) throw new SocialError('Slow down.', 429)
       const id = path.slice('posts/'.length, -'/repost'.length)
-      const reposted = await toggleRepost(actor, id)
-      return ok(request, payload, { reposted }, next || `/social/p/${id}`)
+      const result = await toggleRepost(actor, id)
+      return ok(request, payload, result, next || `/social/p/${id}`)
     }
 
     if (path === 'follow') {
       const actor = requireUser(user)
       if (rateLimited(`follow:${actor.id}`, 40, 10 * 60 * 1000)) throw new SocialError('Slow down.', 429)
-      await followUser(actor, payload.username ?? '')
-      return ok(request, payload, { ok: true }, next || `/social/u/${payload.username}`)
+      const result = await followUser(actor, payload.username ?? '')
+      return ok(request, payload, result, next || `/social/u/${payload.username}`)
     }
 
     if (path === 'unfollow') {
       const actor = requireUser(user)
-      await unfollowUser(actor, payload.username ?? '')
-      return ok(request, payload, { ok: true }, next || `/social/u/${payload.username}`)
+      const result = await unfollowUser(actor, payload.username ?? '')
+      return ok(request, payload, result, next || `/social/u/${payload.username}`)
+    }
+
+    if (path === 'avatar') {
+      const actor = requireUser(user)
+      if (rateLimited(`avatar:${actor.id}`, 12, 60 * 60 * 1000)) throw new SocialError('Too many profile picture changes. Wait a bit.', 429)
+      const declared = Number(request.headers.get('content-length') ?? '0')
+      if (Number.isFinite(declared) && declared > IMAGE_MAX_BYTES + 64_000) {
+        throw new SocialError('Profile pictures must be 1 MB or smaller.', 413)
+      }
+      const file = files[0]
+      if (!file) throw new SocialError('Choose a profile picture.', 400)
+      if (file.size > IMAGE_MAX_BYTES) throw new SocialError('Profile pictures must be 1 MB or smaller.', 413)
+      await saveAvatar(actor, Buffer.from(await file.arrayBuffer()))
+      return ok(request, payload, { ok: true }, '/social/settings')
+    }
+
+    if (path === 'avatar/remove') {
+      const actor = requireUser(user)
+      await removeOwnAvatar(actor)
+      return ok(request, payload, { ok: true }, '/social/settings')
+    }
+
+    if (path === 'admin/remove-avatar') {
+      const actor = requireUser(user)
+      await adminRemoveAvatar(actor, payload.username ?? '')
+      return ok(request, payload, { ok: true }, '/social/admin')
     }
 
     if (path === 'bio') {

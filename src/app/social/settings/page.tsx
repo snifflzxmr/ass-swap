@@ -4,9 +4,12 @@ import { SocialErrorBanner } from '@/components/social/error-banner'
 import { requireSocialUser } from '@/lib/social/gate'
 import { socialGenericMetadata } from '@/lib/social/metadata'
 import { COIN_EMOJIS, STONER_EMOJIS } from '@/lib/social/emoji'
+import { SocialAvatarSettings } from '@/components/social/avatar-settings'
 
 export const dynamic = 'force-dynamic'
-export const metadata = socialGenericMetadata('/social/settings', true)
+export function generateMetadata() {
+  return socialGenericMetadata('/social/settings', true)
+}
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const user = await requireSocialUser('/social/settings')
@@ -16,6 +19,12 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     <div className="social-panel">
       <h2>Profile settings</h2>
       <SocialErrorBanner error={params.error} />
+      <SocialAvatarSettings
+        fingerprint={user.pgp_fingerprint}
+        username={user.username}
+        avatarUpdatedAt={user.avatar_updated_at}
+        previewName={previewName}
+      />
       <form action="/api/social/bio" method="post" className="social-form">
         <HiddenPreview previewName={previewName} />
         <label>

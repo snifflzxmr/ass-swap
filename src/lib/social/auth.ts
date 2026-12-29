@@ -15,7 +15,11 @@ export type SocialUser = {
   created_at: string
   paid_verified?: number | boolean | string | null
   bazaar_shop_url?: string | null
+  avatar_updated_at?: string | null
 }
+
+export const SOCIAL_USER_COLUMNS =
+  'id, username, pgp_public_key, pgp_fingerprint, bio, is_banned, ban_reason, created_at, paid_verified, bazaar_shop_url, avatar_updated_at'
 
 const COOKIE = 'lb_social'
 const MAX_AGE = 60 * 60 * 24 * 14
@@ -64,7 +68,7 @@ export async function readCookieToken(): Promise<string | undefined> {
 export async function userFromToken(token: string | undefined): Promise<SocialUser | null> {
   if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null
   const row = await sqlGet<SocialUser>(
-    `select u.id, u.username, u.pgp_public_key, u.pgp_fingerprint, u.bio, u.is_banned, u.ban_reason, u.created_at, u.paid_verified, u.bazaar_shop_url
+    `select u.id, u.username, u.pgp_public_key, u.pgp_fingerprint, u.bio, u.is_banned, u.ban_reason, u.created_at, u.paid_verified, u.bazaar_shop_url, u.avatar_updated_at
        from social_sessions s join social_users u on u.id = s.user_id
       where s.token_hash = ? and s.expires_at > ?`,
     [sha256(token), nowIso()]
@@ -128,7 +132,9 @@ export function publicUser(user: SocialUser) {
     bio: user.bio,
     createdAt: user.created_at,
     isAdmin: isSocialAdmin(user),
-    isBanned: isBanned(user)
+    isBanned: isBanned(user),
+    hasAvatar: Boolean(user.avatar_updated_at),
+    avatarUpdatedAt: user.avatar_updated_at ?? null
   }
 }
 

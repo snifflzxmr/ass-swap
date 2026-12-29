@@ -7115,6 +7115,29 @@ html.psilocybin .swap-card.bg-modal.rounded-20 {
 .social-emoji-unicode { font-size: 1.2rem; }
 .social-card-body a { color: var(--lp-emerald-bright, #3ddc97); text-decoration: underline; }
 .social-card-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.7rem; align-items: center; }
+.social-inline-error { color: #f0a0a0; font-size: 0.78rem; }
+.social-new-posts {
+  display: block;
+  width: 100%;
+  margin: 0 0 0.8rem;
+  border: 1px solid var(--lp-emerald);
+  border-radius: 999px;
+  padding: 0.45rem 0.9rem;
+  background: color-mix(in oklab, var(--lp-emerald) 22%, transparent);
+  color: inherit;
+}
+.social-avatar-settings, .social-crop { display: grid; gap: 0.6rem; margin-bottom: 1rem; }
+.social-crop-canvas {
+  width: 256px;
+  height: 256px;
+  max-width: 100%;
+  border-radius: 1rem;
+  border: 1px solid var(--hairline);
+  touch-action: none;
+  cursor: grab;
+  background: #06110d;
+}
+.social-composer-avatar { margin-bottom: 0.4rem; }
 .social-paid-badge { display: inline-flex; flex: none; align-items: center; width: 22px; height: 22px; margin-left: 0; vertical-align: middle; }
 .social-admin-badge {
   display: inline-flex;

@@ -6,7 +6,9 @@ import { socialGenericMetadata } from '@/lib/social/metadata'
 import { parseBazaarListingUrl, shareComposerText } from '@/lib/social/bazaar-listing'
 
 export const dynamic = 'force-dynamic'
-export const metadata = socialGenericMetadata('/social/share', true)
+export function generateMetadata() {
+  return socialGenericMetadata('/social/share', true)
+}
 
 export default async function SharePage({
   searchParams

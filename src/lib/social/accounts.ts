@@ -1,5 +1,5 @@
 import { USERNAME_RE, BIO_MAX, RESERVED_USERNAMES } from './flags'
-import { createSession, destroyAllSessions, isBanned, type SocialUser } from './auth'
+import { createSession, destroyAllSessions, isBanned, SOCIAL_USER_COLUMNS, type SocialUser } from './auth'
 import { newId, nowIso, sqlGet, sqlRun } from './db'
 import { SocialError, boundedText, looksLikeSeed } from './http'
 import { BAZAAR_SHOP_ERROR, normalizeBazaarShopUrl } from './bazaar-shop'
@@ -46,7 +46,7 @@ export async function finishRegister(challengeId: string, proof: string): Promis
     [id, username, row.public_key, row.fingerprint, created]
   )
   const user = await sqlGet<SocialUser>(
-    'select id, username, pgp_public_key, pgp_fingerprint, bio, is_banned, ban_reason, created_at, paid_verified, bazaar_shop_url from social_users where id = ?',
+    `select ${SOCIAL_USER_COLUMNS} from social_users where id = ?`,
     [id]
   )
   if (!user) throw new SocialError('Account could not be created.', 500)
@@ -59,7 +59,7 @@ async function findLoginUser(identity: string): Promise<SocialUser | null> {
   if (isPgpFingerprint(raw)) {
     return (
       (await sqlGet<SocialUser>(
-        'select id, username, pgp_public_key, pgp_fingerprint, bio, is_banned, ban_reason, created_at, paid_verified, bazaar_shop_url from social_users where pgp_fingerprint = ?',
+        `select ${SOCIAL_USER_COLUMNS} from social_users where pgp_fingerprint = ?`,
         [normalizeFingerprint(raw)]
       )) ?? null
     )
@@ -68,7 +68,7 @@ async function findLoginUser(identity: string): Promise<SocialUser | null> {
   if (!USERNAME_RE.test(username)) return null
   return (
     (await sqlGet<SocialUser>(
-      'select id, username, pgp_public_key, pgp_fingerprint, bio, is_banned, ban_reason, created_at, paid_verified, bazaar_shop_url from social_users where username = ?',
+      `select ${SOCIAL_USER_COLUMNS} from social_users where username = ?`,
       [username]
     )) ?? null
   )
@@ -90,7 +90,7 @@ export async function finishLogin(challengeId: string, proof: string): Promise<{
   const row = await consumeSocialChallenge({ challengeId, purpose: 'login', code: proof })
   if (!row.user_id) throw new SocialError('That PGP challenge is invalid.', 400)
   const user = await sqlGet<SocialUser>(
-    'select id, username, pgp_public_key, pgp_fingerprint, bio, is_banned, ban_reason, created_at, paid_verified, bazaar_shop_url from social_users where id = ?',
+    `select ${SOCIAL_USER_COLUMNS} from social_users where id = ?`,
     [row.user_id]
   )
   if (!user) throw new SocialError('Account not found.', 404)
@@ -120,7 +120,7 @@ export async function userByUsername(username: string): Promise<SocialUser | nul
   if (!USERNAME_RE.test(name)) return null
   return (
     (await sqlGet<SocialUser>(
-      'select id, username, pgp_public_key, pgp_fingerprint, bio, is_banned, ban_reason, created_at, paid_verified, bazaar_shop_url from social_users where username = ?',
+      `select ${SOCIAL_USER_COLUMNS} from social_users where username = ?`,
       [name]
     )) ?? null
   )
@@ -136,6 +136,8 @@ export async function banUser(admin: SocialUser, username: string, reason: strin
   await destroyAllSessions(target.id)
   const { purgeMediaForUser } = await import('./media')
   await purgeMediaForUser(target.id)
+  const { purgeAvatarForUser } = await import('./profile-avatar')
+  await purgeAvatarForUser(target.id)
 }
 
 export async function unbanUser(username: string): Promise<void> {

@@ -2,13 +2,16 @@ import { SocialComposer } from '@/components/social/composer'
 import { SocialErrorBanner } from '@/components/social/error-banner'
 import { SocialPager } from '@/components/social/pager'
 import { SocialPostCard } from '@/components/social/post-card'
+import { SocialLiveRoot } from '@/components/social/live'
 import { requireSocialUser } from '@/lib/social/gate'
 import { socialHref } from '@/lib/social/href'
 import { socialGenericMetadata } from '@/lib/social/metadata'
 import { followingTimeline } from '@/lib/social/service'
 
 export const dynamic = 'force-dynamic'
-export const metadata = socialGenericMetadata('/social/following', true)
+export function generateMetadata() {
+  return socialGenericMetadata('/social/following', true)
+}
 
 export default async function FollowingPage({
   searchParams
@@ -22,7 +25,7 @@ export default async function FollowingPage({
   const path = await socialHref('/social/following')
 
   return (
-    <>
+    <SocialLiveRoot feed="following" newestAt={timeline.posts[0]?.created_at}>
       <SocialErrorBanner error={params.error} />
       <SocialComposer next={path} />
       <div className="social-feed">
@@ -32,6 +35,6 @@ export default async function FollowingPage({
         ))}
       </div>
       <SocialPager path={path} page={timeline.page} hasMore={timeline.hasMore} />
-    </>
+    </SocialLiveRoot>
   )
 }
