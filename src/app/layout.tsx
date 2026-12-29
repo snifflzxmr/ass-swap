@@ -21,10 +21,12 @@ import { visitorHostname } from '@/lib/onion'
 import { canonicalUrl, effectiveRoutingHost } from '@/lib/site-hosts'
 import { OnionDialogHost } from '@/components/onion-site'
 import { GlobalDialog } from '@/components/global-dialog'
-import { headers } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { NonceScript } from '@/components/nonce-script'
+import { ThemeCookieSync } from '@/components/theme-cookie-sync'
 import { jsonForInlineScript } from '@/lib/json-script'
 import { themeInitScript } from '@/lib/theme-init'
+import { parseThemePreference, THEME_COOKIE } from '@/lib/theme-preference'
 import { torInitScript } from '@/lib/tor-context'
 import { getLangDir, type Locale } from '@/i18n/config'
 import { clientMessagesForPath } from '@/i18n/client-messages'
@@ -159,8 +161,11 @@ const notoRunic = Noto_Sans_Runic({
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   // headers() opts the tree into dynamic rendering, which a per-request nonce requires.
-  const [locale, messages, headerList] = await Promise.all([getLocale(), getMessages(), headers()])
+  const [locale, messages, headerList, cookieStore] = await Promise.all([getLocale(), getMessages(), headers(), cookies()])
   const nonce = headerList.get('x-nonce') ?? undefined
+  // Cookie holds only the theme name. Used here so the first paint matches the
+  // choice made on another *.leprechaunswap.io host. Not logged.
+  const themeClass = parseThemePreference(cookieStore.get(THEME_COOKIE)?.value)
   const pathname = headerList.get('x-pathname') ?? ''
   const clientMessages = clientMessagesForPath(pathname, messages as Record<string, unknown>)
   const runic = locale === 'en-Runr'
@@ -183,7 +188,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     siteHost.previewName === 'social'
 
   return (
-    <html lang={locale as Locale} dir={getLangDir(locale as Locale)} data-brand={AppConfig.id} suppressHydrationWarning>
+    <html lang={locale as Locale} dir={getLangDir(locale as Locale)} data-brand={AppConfig.id} className={themeClass ?? undefined} suppressHydrationWarning>
       <head>
         <NonceScript id="theme-init" html={themeInitScript} />
         <NonceScript id="onion-host" html={torInitScript} />
@@ -204,6 +209,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <SiteHostProvider value={siteHost}>
           <NextIntlClientProvider locale={locale} messages={clientMessages}>
             <ThemeProvider nonce={nonce} attribute="class" defaultTheme="dark" enableSystem={false} themes={['dark', 'plasma', 'tor', 'monero', 'cannabis', 'psilocybin']} storageKey="theme">
+              <ThemeCookieSync />
               <FallingLeaves />
               <FallingMushrooms />
               {children}

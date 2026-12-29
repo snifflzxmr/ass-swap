@@ -13,4 +13,5 @@ e.classList.remove('light','dark','plasma','tor','monero','cannabis','psilocybin
 e.classList.add('dark')
 e.style.colorScheme='dark'
 localStorage.setItem('theme','dark')
+// The embed follows the host page. Do not write the site-wide theme cookie.
 }catch(e){}})(${JSON.stringify(theme)})`
