@@ -61,7 +61,7 @@ export default async function PoolsPage({ searchParams }: { searchParams: Promis
         <p className="text-xs font-medium tracking-[0.16em] text-[var(--eyebrow)] uppercase">THORChain</p>
         <h1 className="text-txt-high-contrast mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Pool stats</h1>
         <p className="text-txt-med-contrast mt-3 max-w-3xl text-sm leading-relaxed sm:text-base">
-          Every pool the public endpoints returned, with depth in USD. This page does not add or withdraw liquidity. That form stays at{' '}
+          Every pool the public endpoints returned, with depth in USD. APR and APY are the pool&apos;s recent return for liquidity providers. Savers and Synth are older THORChain products and can read zero. This page does not add or withdraw liquidity. That form stays at{' '}
           <a className="text-[var(--eyebrow)] underline underline-offset-2" href={href.pool}>
             /pool
           </a>

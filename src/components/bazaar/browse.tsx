@@ -144,54 +144,76 @@ export function BazaarBrowse() {
   return (
     <div>
       <div className="grid gap-3 md:grid-cols-4">
-        <input
-          className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm md:col-span-2"
-          placeholder="Search listings, sellers, or keywords"
-          value={q}
-          onChange={event => setQ(event.target.value)}
-        />
-        <select className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm" value={sort} onChange={event => setSort(event.target.value)}>
-          <option value="newest">Newest</option>
-          <option value="price_asc">Price: Low to High</option>
-          <option value="price_desc">Price: High to Low</option>
-          <option value="rating">Top rated</option>
-          <option value="trades">Most trades</option>
-        </select>
-        <select
-          className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm"
-          value={paymentMode}
-          onChange={event => setPaymentMode(event.target.value)}
-        >
-          <option value="all">All payments</option>
-          <option value="escrow">Escrow</option>
-          <option value="direct">Direct</option>
-        </select>
+        <label className="grid gap-1 text-sm md:col-span-2">
+          <span className="text-txt-med-contrast">Search</span>
+          <input
+            className="min-h-11 rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm"
+            placeholder="Search listings, sellers, or keywords"
+            value={q}
+            autoComplete="off"
+            onChange={event => setQ(event.target.value)}
+          />
+        </label>
+        <label className="grid gap-1 text-sm">
+          <span className="text-txt-med-contrast">Sort</span>
+          <select className="min-h-11 rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm" value={sort} onChange={event => setSort(event.target.value)}>
+            <option value="newest">Newest</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+            <option value="rating">Top rated</option>
+            <option value="trades">Most trades</option>
+          </select>
+        </label>
+        <label className="grid gap-1 text-sm">
+          <span className="text-txt-med-contrast">Payment</span>
+          <select
+            className="min-h-11 rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm"
+            value={paymentMode}
+            onChange={event => setPaymentMode(event.target.value)}
+          >
+            <option value="all">All payments</option>
+            <option value="escrow">Escrow</option>
+            <option value="direct">Direct</option>
+          </select>
+        </label>
       </div>
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
-        <input
-          className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm"
-          placeholder="Ships from / region"
-          value={region}
-          onChange={event => setRegion(event.target.value)}
-        />
-        <input
-          className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm"
-          placeholder="Min XMR"
-          inputMode="decimal"
-          value={minXmr}
-          onChange={event => setMinXmr(event.target.value)}
-        />
-        <input
-          className="rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm"
-          placeholder="Max XMR"
-          inputMode="decimal"
-          value={maxXmr}
-          onChange={event => setMaxXmr(event.target.value)}
-        />
+        <label className="grid gap-1 text-sm">
+          <span className="text-txt-med-contrast">Ships from</span>
+          <input
+            className="min-h-11 rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm"
+            placeholder="Region"
+            value={region}
+            autoComplete="off"
+            onChange={event => setRegion(event.target.value)}
+          />
+        </label>
+        <label className="grid gap-1 text-sm">
+          <span className="text-txt-med-contrast">Min XMR</span>
+          <input
+            className="min-h-11 rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm"
+            placeholder="0.00"
+            inputMode="decimal"
+            autoComplete="off"
+            value={minXmr}
+            onChange={event => setMinXmr(event.target.value)}
+          />
+        </label>
+        <label className="grid gap-1 text-sm">
+          <span className="text-txt-med-contrast">Max XMR</span>
+          <input
+            className="min-h-11 rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm"
+            placeholder="0.00"
+            inputMode="decimal"
+            autoComplete="off"
+            value={maxXmr}
+            onChange={event => setMaxXmr(event.target.value)}
+          />
+        </label>
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
         <button
-          className={`rounded-full border px-3 py-1 text-sm ${category === '' ? 'border-[var(--lp-gold)] bg-[var(--lp-emerald)]/10' : 'border-[var(--hairline)]'}`}
+            className={`min-h-11 rounded-full border px-3 py-1 text-sm ${category === '' ? 'border-[var(--lp-gold)] bg-[var(--lp-emerald)]/10' : 'border-[var(--hairline)]'}`}
           onClick={() => setCategory('')}
         >
           All · {total}
@@ -199,7 +221,7 @@ export function BazaarBrowse() {
         {categories.map(item => (
           <button
             key={item.slug}
-            className={`rounded-full border px-3 py-1 text-sm ${category === item.slug ? 'border-[var(--lp-gold)] bg-[var(--lp-emerald)]/10' : 'border-[var(--hairline)]'}`}
+            className={`min-h-11 rounded-full border px-3 py-1 text-sm ${category === item.slug ? 'border-[var(--lp-gold)] bg-[var(--lp-emerald)]/10' : 'border-[var(--hairline)]'}`}
             onClick={() => setCategory(item.slug)}
           >
             {item.name} · {item.listingCount}
@@ -216,19 +238,20 @@ export function BazaarBrowse() {
         ).map(([on, setOn, label]) => (
           <button
             key={label}
-            className={`rounded-full border px-3 py-1 text-sm ${on ? 'border-[var(--lp-gold)] bg-[var(--lp-gold)]/15' : 'border-[var(--hairline)]'}`}
+            className={`min-h-11 rounded-full border px-3 py-1 text-sm ${on ? 'border-[var(--lp-gold)] bg-[var(--lp-gold)]/15' : 'border-[var(--hairline)]'}`}
             onClick={() => setOn(!on)}
           >
             {label}
           </button>
         ))}
         {filtersOn ? (
-          <button className="rounded-full border border-[var(--hairline)] px-3 py-1 text-sm" onClick={clearFilters}>
+          <button className="min-h-11 rounded-full border border-[var(--hairline)] px-3 py-1 text-sm" onClick={clearFilters}>
             Clear filters
           </button>
         ) : null}
       </div>
       {error ? <p className="mt-4 text-sm">{error}</p> : null}
+      {!loaded && !error ? <p className="text-txt-med-contrast mt-5 text-sm">Loading listings…</p> : null}
       {loaded && listings.length === 0 && !error ? (
         <p className="text-txt-med-contrast mt-5 text-sm">
           {filtersOn ? 'No listings match these filters.' : 'No listings yet. Sign in and publish the first listing.'}

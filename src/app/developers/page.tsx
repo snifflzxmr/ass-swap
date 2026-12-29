@@ -86,6 +86,7 @@ function Code({ children }: { children: React.ReactNode }) {
 }
 
 export default async function DevelopersPage() {
+  const swapHref = await requestSiteHref('/')
   const href = {
     markdown: await requestSiteHref('/developers.md'),
     mcp: await requestSiteHref('/developers/mcp'),
@@ -105,6 +106,13 @@ export default async function DevelopersPage() {
       <NonceScript type="application/ld+json" html={jsonForInlineScript(developersJsonLd)} />
       <article className="developers-doc container mx-auto max-w-3xl px-4 pt-10 pb-28">
         <h1 className="text-txt-high-contrast text-3xl font-bold">Leprechaun Swap Developer Resources</h1>
+        <p className="text-txt-med-contrast mt-4 text-sm leading-relaxed">
+          Looking to swap rather than build?{' '}
+          <a className="underline" href={swapHref}>
+            Open the swap
+          </a>
+          .
+        </p>
         <p className="text-txt-med-contrast mt-4 text-sm leading-relaxed">
           Developer resources for the swap interface — API docs, OpenAPI spec, auth docs, and MCP server — for Leprechaun Swap, the public
           web interface for native cross-chain swaps. Everything on this page is also available as markdown at{' '}

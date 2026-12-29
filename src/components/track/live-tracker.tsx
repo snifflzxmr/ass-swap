@@ -10,6 +10,7 @@ import { useSiteHost } from '@/components/site-host'
 import { siteHref } from '@/lib/site-hosts'
 import { useVisiblePoll } from '@/hooks/use-visible-poll'
 import { normalizeLookupInput } from '@/lib/swap-status-model'
+import { PasteButton } from '@/components/paste-button'
 
 type TrackPayload = TrackSnapshot & { progress?: SwapProgress }
 
@@ -72,19 +73,28 @@ export function LiveTracker({ hash, preview }: { hash?: string; preview?: string
   return (
     <div className="space-y-4">
       <form onSubmit={submit} className="bg-modal space-y-3 rounded-2xl border p-4">
-        <label htmlFor="track-hash" className="text-txt-high-contrast block text-sm font-medium">
-          Transaction hash or private order id
-        </label>
+        <div className="flex items-center justify-between gap-2">
+          <label htmlFor="track-hash" className="text-txt-high-contrast text-sm font-medium">
+            Transaction hash or private order id
+          </label>
+          <PasteButton onPaste={setDraft} />
+        </div>
         <input
           id="track-hash"
           value={draft}
           maxLength={80}
           autoComplete="off"
+          autoCapitalize="off"
           spellCheck={false}
           placeholder="64 character hash or order id"
           onChange={event => setDraft(event.target.value)}
-          className="text-txt-high-contrast bg-body w-full rounded-xl border p-3 text-sm outline-none"
+          className="text-txt-high-contrast bg-body min-h-11 w-full rounded-xl border p-3 text-sm outline-none"
         />
+        {draft.trim() && normalizeLookupInput(draft).kind === 'invalid' && (
+          <p role="alert" className="text-lucian text-sm">
+            That does not look like a transaction hash or order id. Paste the hash from your wallet or the explorer link.
+          </p>
+        )}
         {normalizeLookupInput(draft).kind === 'order' && (
           <>
             <label htmlFor="track-secret" className="text-txt-high-contrast block text-sm font-medium">
@@ -102,11 +112,12 @@ export function LiveTracker({ hash, preview }: { hash?: string; preview?: string
             />
           </>
         )}
-        <button type="submit" className="bg-green-default text-txt-green-default rounded-full px-4 py-2 text-sm font-semibold" disabled={!draft.trim()}>
+        <button type="submit" className="bg-green-default text-txt-green-default min-h-11 rounded-full px-4 py-2 text-sm font-semibold" disabled={!draft.trim() || normalizeLookupInput(draft).kind === 'invalid'}>
           Track
         </button>
       </form>
 
+      {active && !snap && !down && <p className="text-txt-med-contrast text-sm">Checking this swap…</p>}
       {active && down && <p className="text-txt-med-contrast text-sm">The status feed did not answer. This page will try again.</p>}
       {active && snap && !snap.found && !snap.progress?.found && <p className="text-txt-med-contrast text-sm">Not observed yet. The page keeps checking.</p>}
       {active && (

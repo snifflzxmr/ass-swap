@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import type { RescueView } from '@/lib/rescue/types'
+import { PasteButton } from '@/components/paste-button'
 
 const HASH = /^(?:0x)?[0-9a-fA-F]{64}$/
 
@@ -107,19 +108,23 @@ export function RescuePanel() {
     <div className="mt-6 space-y-4">
       <form method="post" action="/nojs/rescue" onSubmit={onSubmit} className="bg-modal space-y-4 rounded-2xl border p-4">
         <div>
-          <label htmlFor="rescue-hash" className="text-txt-high-contrast mb-2 block text-sm font-medium">
-            {t('hashLabel')}
-          </label>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <label htmlFor="rescue-hash" className="text-txt-high-contrast text-sm font-medium">
+              {t('hashLabel')}
+            </label>
+            <PasteButton onPaste={setHash} />
+          </div>
           <input
             id="rescue-hash"
             name="hash"
             value={hash}
             maxLength={300}
             autoComplete="off"
+            autoCapitalize="off"
             spellCheck={false}
             placeholder={t('hashPlaceholder')}
             onChange={event => setHash(event.target.value)}
-            className="text-txt-high-contrast bg-body w-full rounded-xl border p-3 text-base outline-none"
+            className="text-txt-high-contrast bg-body min-h-11 w-full rounded-xl border p-3 text-base outline-none"
           />
           <p className="text-txt-label-small mt-2 text-xs leading-relaxed">{t('hashHint')}</p>
         </div>

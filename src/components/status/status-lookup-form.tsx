@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { GenericButton } from '@/components/generic-button'
+import { PasteButton } from '@/components/paste-button'
 import { Input } from '@/components/ui/input'
 import type { StatusNetwork } from '@/lib/swap-status'
 import { useSiteHost } from '@/components/site-host'
@@ -22,9 +23,10 @@ export function StatusLookupForm() {
   const pathname = usePathname()
   const host = useSiteHost()
   const searchParams = useSearchParams()
+  // /status is the lookup page, not a hash. A bare /<hash> path is still accepted.
   const currentHash = pathname.startsWith('/status/')
     ? decodeURIComponent(pathname.slice('/status/'.length))
-    : pathname !== '/' && !pathname.slice(1).includes('/')
+    : pathname !== '/' && pathname !== '/status' && !pathname.slice(1).includes('/')
       ? decodeURIComponent(pathname.slice(1))
       : ''
   const currentNetwork = networkFrom(searchParams.get('network'))
@@ -62,15 +64,24 @@ export function StatusLookupForm() {
   return (
     <form onSubmit={onSubmit} className="bg-modal mt-6 space-y-4 rounded-2xl border p-4">
       <div>
-        <label htmlFor="swap-status-hash" className="text-txt-high-contrast mb-2 block text-sm font-medium">
-          {t('hashLabel')}
-        </label>
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <label htmlFor="swap-status-hash" className="text-txt-high-contrast text-sm font-medium">
+            {t('hashLabel')}
+          </label>
+          <PasteButton
+            onPaste={text => {
+              setSubmitting(false)
+              setHash(text)
+            }}
+          />
+        </div>
         <Input
           id="swap-status-hash"
           name="hash"
           value={hash}
           maxLength={300}
           autoComplete="off"
+          autoCapitalize="off"
           spellCheck={false}
           placeholder={t('hashPlaceholder')}
           onChange={event => {
