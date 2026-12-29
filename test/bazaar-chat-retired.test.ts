@@ -36,10 +36,10 @@ test('Bazaar members chat is gone and chat APIs stay closed', { concurrency: fal
     const header = readFileSync(new URL('../src/components/header/header.tsx', import.meta.url), 'utf8')
     const shell = readFileSync(new URL('../src/components/bazaar/shell.tsx', import.meta.url), 'utf8')
     const menu = readFileSync(new URL('../src/components/global-menu/global-menu.tsx', import.meta.url), 'utf8')
-    assert.match(header, /bazaar \? null/)
+    assert.match(header, /href=\{socialHref\}/)
     assert.equal(shell.includes('/bazaar/chat'), false)
     assert.equal(shell.includes('Leprechaun Social'), false)
-    assert.match(menu, /bazaar \? \[\]/)
+    assert.match(menu, /hrefFor\('\/social'\)/)
   } finally {
     if (previousDatabase === undefined) delete process.env.DATABASE_URL
     else process.env.DATABASE_URL = previousDatabase

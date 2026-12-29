@@ -5328,7 +5328,8 @@ button.swap-cta:not(:disabled)::after {
   }
 
   .site-header {
-    height: 68px;
+    height: auto;
+    min-height: 68px;
   }
 
   .swap-shell {

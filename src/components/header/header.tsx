@@ -11,26 +11,17 @@ import { LanguageSwitchButton } from '@/components/header/language-switch-button
 import { TransactionHistoryButton } from '@/components/header/transaction-history-button'
 import { useDialog } from '@/components/global-dialog'
 import { GenericButton } from '@/components/generic-button'
-import { Icon } from '@/components/icons'
 import { ReplacementOrderWatcher } from '@/components/swap/replacement-order-watcher'
 import { TelegramSupportButton } from '@/components/telegram-support-button'
 import { XmrTicker } from '@/components/xmr-ticker'
 import { logoHref } from '@/lib/onion'
 import { useSiteHost, useSiteHref } from '@/components/site-host'
+import { currentSiteSection } from '@/lib/site-nav'
 import { subdomainRouteByHost } from '@/lib/site-hosts'
 
 function isBazaarPath(pathname: string | null, routingHost: string): boolean {
   if (subdomainRouteByHost(routingHost)?.path === '/bazaar') return true
   return pathname === '/bazaar' || Boolean(pathname?.startsWith('/bazaar/'))
-}
-
-function isSocialPath(pathname: string | null, routingHost: string): boolean {
-  if (subdomainRouteByHost(routingHost)?.path === '/social') return true
-  return pathname === '/social' || Boolean(pathname?.startsWith('/social/'))
-}
-
-function isSwapPath(pathname: string | null): boolean {
-  return pathname === '/' || Boolean(pathname?.startsWith('/swap'))
 }
 
 export function Header() {
@@ -39,11 +30,12 @@ export function Header() {
   const pathname = usePathname()
   const site = useSiteHost()
   const bazaar = isBazaarPath(pathname, site.routingHost)
-  const social = isSocialPath(pathname, site.routingHost)
-  const swap = isSwapPath(pathname) && subdomainRouteByHost(site.routingHost) == null
+  const current = currentSiteSection({ pathname, routingHost: site.routingHost, previewName: site.previewName })
   const homeHref = useSiteHref('/')
   const marketHref = useSiteHref('/bazaar')
   const socialHref = useSiteHref('/social')
+  const trackHref = useSiteHref('/track')
+  const swap = current === 'swap'
 
   return (
     <>
@@ -95,42 +87,35 @@ export function Header() {
               <a href={marketHref} className="site-masthead-tab" aria-current={bazaar ? 'page' : undefined}>
                 {t('market')}
               </a>
-              {bazaar ? null : (
-                <a href={socialHref} className="site-masthead-tab" aria-current={social ? 'page' : undefined}>
-                  {t('social')}
-                </a>
-              )}
+              <a href={socialHref} className="site-masthead-tab" aria-current={current === 'social' ? 'page' : undefined}>
+                {t('social')}
+              </a>
             </nav>
 
             <div className="site-nav site-masthead-tools">
-              {/* Onion and theme also live in the menu. Below 640px the price and
-                  page tabs need that room so the logo stays fully visible. */}
-              <span className="site-nav-extra">
+              {/* Onion stays in the header. Theme, language, history, and wallet
+                  stay on the desktop bar and move into the drawer on a phone. */}
+              <span className="site-nav-onion">
                 <OnionSiteButton tone="header" />
               </span>
               <span className="site-nav-extra">
                 <ThemeSwitchButton />
               </span>
-              <LanguageSwitchButton />
-              <TransactionHistoryButton />
+              <span className="site-nav-desktop">
+                <LanguageSwitchButton />
+              </span>
+              <span className="site-nav-desktop">
+                <TransactionHistoryButton />
+              </span>
               <GenericButton
                 size="medium"
-                className="site-nav-link site-masthead-wallet max-sm:hidden"
+                className="site-nav-link site-masthead-wallet site-nav-desktop"
                 onClick={() => {
                   void import('@/components/wallet-sidebar/wallet-sidebar').then(({ WalletSidebar }) => openDialog(WalletSidebar, {}))
                 }}
               >
                 {t('wallet')}
               </GenericButton>
-              <GenericButton
-                size="medium"
-                icon={<Icon name="wallet" />}
-                aria-label={t('wallet')}
-                className="site-masthead-wallet sm:hidden"
-                onClick={() => {
-                  void import('@/components/wallet-sidebar/wallet-sidebar').then(({ WalletSidebar }) => openDialog(WalletSidebar, {}))
-                }}
-              />
               <span className="support-header">
                 <TelegramSupportButton tone="header" />
               </span>
@@ -138,6 +123,21 @@ export function Header() {
             </div>
           </div>
         </div>
+
+        <nav className="site-masthead-scroll" aria-label={t('sections')}>
+          <a href={homeHref} className="site-masthead-tab" aria-current={swap ? 'page' : undefined}>
+            {t('swap')}
+          </a>
+          <a href={marketHref} className="site-masthead-tab" aria-current={bazaar ? 'page' : undefined}>
+            {t('market')}
+          </a>
+          <a href={socialHref} className="site-masthead-tab" aria-current={current === 'social' ? 'page' : undefined}>
+            {t('social')}
+          </a>
+          <a href={trackHref} className="site-masthead-tab" aria-current={current === 'track' ? 'page' : undefined}>
+            {t('track')}
+          </a>
+        </nav>
       </header>
     </>
   )
