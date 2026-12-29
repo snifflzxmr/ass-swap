@@ -4107,6 +4107,20 @@ h2 {
   padding: 0.1em 0.35em;
 }
 
+.developers-doc,
+.developers-doc a,
+.developers-doc code,
+.developers-doc li,
+.developers-doc p {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.developers-doc pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 /* Cinematic stage. Aurora layers are gradients (no blur filter). The canvas
    paints a few coins and pauses when the stage leaves the screen. */
 

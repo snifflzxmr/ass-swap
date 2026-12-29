@@ -144,6 +144,10 @@
   display: none;
 }
 
+#site-nav-drawer {
+  overscroll-behavior: contain;
+}
+
 .site-masthead .site-nav button,
 .site-masthead .site-nav a,
 .site-masthead .onion-pill-header {

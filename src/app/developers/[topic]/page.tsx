@@ -86,7 +86,7 @@ export default async function DeveloperDocPage({ params }: { params: Promise<{ t
       />
 
       <NonceScript type="application/ld+json" html={jsonForInlineScript(jsonLd)} />
-      <article className="container mx-auto max-w-3xl px-4 pt-10 pb-28" lang="en">
+      <article className="developers-doc container mx-auto max-w-3xl px-4 pt-10 pb-28" lang="en">
         <nav className="text-txt-med-contrast text-xs">
           <Link className="underline" href={developersHref}>
             Leprechaun Swap developer resources

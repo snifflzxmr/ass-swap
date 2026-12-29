@@ -18,6 +18,7 @@ import { useDialog } from '@/components/global-dialog'
 import { useSiteHost } from '@/components/site-host'
 import { siteHref } from '@/lib/site-hosts'
 import { currentSiteSection } from '@/lib/site-nav'
+import { lockPageScroll, unlockPageScroll } from '@/lib/scroll-lock'
 import { MONERO_NODE_LOGO_PNG, MONERO_NODE_LOGO_WEBP } from '@/lib/monero-node'
 
 const SOCIAL_ICONS: Record<string, string> = {
@@ -127,6 +128,19 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
     }
   }, [pathname, isOpen, onOpenChange])
 
+  useEffect(() => {
+    if (!isOpen) return
+    lockPageScroll()
+    const onResize = () => {
+      if (window.innerWidth >= 640) onOpenChange(false)
+    }
+    window.addEventListener('resize', onResize)
+    return () => {
+      window.removeEventListener('resize', onResize)
+      unlockPageScroll()
+    }
+  }, [isOpen, onOpenChange])
+
   const tiles: TileProps[] = [
     { label: t('swap'), imageSrc: '/menu-swap.svg', framed: true, href: hrefFor('/'), current: current === 'swap', onClick: closeMenu, delay: 40 },
     { label: header('market'), imageSrc: '/bazaar-tile.webp', imageFallback: '/bazaar-tile.png', href: hrefFor('/bazaar'), current: current === 'market', onClick: closeMenu, delay: 44 },
@@ -175,11 +189,15 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
         <DialogPrimitive.Content
           id="site-nav-drawer"
           className={cn(
-            'bg-menu-canvas fixed inset-0 z-50 overflow-y-auto text-white subpixel-antialiased',
+            'bg-menu-canvas fixed inset-0 z-50 overflow-y-auto overscroll-contain text-white subpixel-antialiased',
             'data-[state=open]:animate-in data-[state=closed]:animate-out',
             'data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
             'duration-200'
           )}
+          onClick={event => {
+            const target = event.target
+            if (target instanceof Element && target.closest('a')) closeMenu()
+          }}
         >
           <VisuallyHidden>
             <DialogPrimitive.Title>Navigation Menu</DialogPrimitive.Title>

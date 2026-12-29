@@ -103,7 +103,7 @@ export default async function DevelopersPage() {
       <PlainSiteHeader />
 
       <NonceScript type="application/ld+json" html={jsonForInlineScript(developersJsonLd)} />
-      <article className="container mx-auto max-w-3xl px-4 pt-10 pb-28">
+      <article className="developers-doc container mx-auto max-w-3xl px-4 pt-10 pb-28">
         <h1 className="text-txt-high-contrast text-3xl font-bold">Leprechaun Swap Developer Resources</h1>
         <p className="text-txt-med-contrast mt-4 text-sm leading-relaxed">
           Developer resources for the swap interface — API docs, OpenAPI spec, auth docs, and MCP server — for Leprechaun Swap, the public
