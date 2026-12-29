@@ -44,8 +44,17 @@ export async function createReport(user: SocialUser, input: { targetType: string
   )
 }
 
+async function resolveReportsForMissingPosts() {
+  await sqlRun(
+    `update social_reports set status = 'resolved'
+      where status = 'open' and target_type = 'post'
+        and target_id not in (select id from social_posts where deleted_at is null)`
+  )
+}
+
 export async function listOpenReports(admin: SocialUser): Promise<SocialReport[]> {
   if (!isSocialAdmin(admin)) throw new SocialError('Admin access required.', 403)
+  await resolveReportsForMissingPosts()
   return sqlAll<SocialReport>(
     `select r.id, r.reporter_id, u.username as reporter_username, r.target_type, r.target_id, r.reason, r.status, r.created_at
        from social_reports r join social_users u on u.id = r.reporter_id

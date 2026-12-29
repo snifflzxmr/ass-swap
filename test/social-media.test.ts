@@ -284,6 +284,17 @@ test('uploads enforce limits, media stays session-gated, and admin delete remove
     })
     const reportBody = (await jsonOf(openReports)) as { reports?: Array<{ target_id: string }> }
     assert.equal((reportBody.reports ?? []).some(report => report.target_id === postId), false)
+    await db.sqlRun(
+      `insert into social_reports (id, reporter_id, target_type, target_id, reason, status, created_at)
+       values ('rpt_orphanedreport01', (select id from social_users where username = 'mediaalice'), 'post', 'pst_d47d528fa5f64908', 'Spam or scams', 'open', '2026-12-29T00:00:00.000Z')`
+    )
+    const orphanList = await route.GET(browserRequest('admin/reports', { token: adminToken }), {
+      params: Promise.resolve({ path: ['admin', 'reports'] })
+    })
+    const orphanBody = (await jsonOf(orphanList)) as { reports?: Array<{ target_id: string }> }
+    assert.equal((orphanBody.reports ?? []).some(report => report.target_id === 'pst_d47d528fa5f64908'), false)
+    const orphan = await db.sqlGet<{ status: string }>('select status from social_reports where id = ?', ['rpt_orphanedreport01'])
+    assert.equal(orphan?.status, 'resolved')
     assert.equal(await store.getMediaBytes(mediaRow!.storage_key), null)
     const gone = await db.sqlGet('select id from social_media where id = ?', [mediaRow!.id])
     assert.equal(gone, undefined)

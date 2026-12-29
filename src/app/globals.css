@@ -7002,6 +7002,7 @@ html.psilocybin .swap-card.bg-modal.rounded-20 {
 .social-rail-nav .social-nav { flex-direction: column; align-items: stretch; margin: 0; }
 .social-rail-nav .social-nav a, .social-rail-nav .social-nav button { text-align: left; }
 .social-mobile-chrome { display: none; }
+.social-support-inline { display: none; }
 .social-side-card {
   display: grid;
   gap: 0.55rem;
@@ -7209,6 +7210,12 @@ html.psilocybin .swap-card.bg-modal.rounded-20 {
     grid-template-columns: 240px minmax(0, 1fr);
   }
   .social-rail-right { display: none; }
+  .social-support-inline { display: flex; justify-content: flex-start; margin: 0 0 0.75rem; }
+  .social-support-inline .support-btn {
+    background: var(--lp-emerald);
+    border-color: var(--lp-emerald);
+    color: white;
+  }
 }
 @media (max-width: 1099px) {
   html[data-support-dock] .social-shell {

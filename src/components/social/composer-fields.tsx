@@ -67,6 +67,7 @@ export function SocialComposerFields() {
   const [previews, setPreviews] = useState<Preview[]>([])
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [invalid, setInvalid] = useState(false)
 
   useEffect(() => {
     const next = files.map(file => ({
@@ -80,10 +81,23 @@ export function SocialComposerFields() {
   }, [files])
 
   useEffect(() => {
+    const input = root.current?.querySelector<HTMLInputElement>('input[type="file"]')
+    if (input) input.removeAttribute('name')
+  }, [])
+
+  useEffect(() => {
     const form = root.current?.closest('form')
     if (!form) return
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')
+    if (button) button.disabled = busy || invalid
     const onSubmit = (event: SubmitEvent) => {
-      if (files.length === 0 || busy) return
+      const input = root.current?.querySelector<HTMLInputElement>('input[type="file"]')
+      if (input) input.removeAttribute('name')
+      if (invalid || busy) {
+        event.preventDefault()
+        return
+      }
+      if (files.length === 0) return
       event.preventDefault()
       void (async () => {
         setBusy(true)
@@ -110,29 +124,47 @@ export function SocialComposerFields() {
     }
     form.addEventListener('submit', onSubmit)
     return () => form.removeEventListener('submit', onSubmit)
-  }, [files, busy])
+  }, [files, busy, invalid])
+
+  function clearInput() {
+    const input = root.current?.querySelector<HTMLInputElement>('input[type="file"]')
+    if (input) input.value = ''
+  }
 
   function apply(next: File[]) {
     if (next.length > MAX_COUNT) {
       setError('A post can have at most 4 attachments.')
+      setInvalid(true)
+      setFiles([])
+      clearInput()
       return
     }
     for (const file of next) {
       const kind = kindOf(file)
       if (!kind) {
         setError('Attachments must be JPEG, PNG, WebP, GIF, MP4, or WebM.')
+        setInvalid(true)
+        setFiles([])
+        clearInput()
         return
       }
       if (kind === 'image' && file.size > IMAGE_MAX) {
         setError('Images and GIFs must be 1 MB or smaller.')
+        setInvalid(true)
+        setFiles([])
+        clearInput()
         return
       }
       if (kind === 'video' && file.size > VIDEO_MAX) {
         setError('Videos must be 10 MB or smaller.')
+        setInvalid(true)
+        setFiles([])
+        clearInput()
         return
       }
     }
     setError('')
+    setInvalid(false)
     setFiles(next)
   }
 
@@ -166,7 +198,7 @@ export function SocialComposerFields() {
               <button
                 type="button"
                 onClick={() => {
-                  const input = root.current?.querySelector<HTMLInputElement>('input[name="media"]')
+                  const input = root.current?.querySelector<HTMLInputElement>('input[type="file"]')
                   const next = files.filter((_, itemIndex) => itemIndex !== index)
                   apply(next)
                   if (input) {

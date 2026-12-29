@@ -7,6 +7,7 @@ import { onionUrl } from '@/lib/onion'
 import { SocialAvatar } from './avatar'
 import { SocialAdminBadge } from './admin-badge'
 import { HiddenPreview } from './hidden-preview'
+import { TelegramSupportButton } from '@/components/telegram-support-button'
 
 export async function SocialShell({ children }: { children: React.ReactNode }) {
   const user = await currentUser()
@@ -109,6 +110,9 @@ export async function SocialShell({ children }: { children: React.ReactNode }) {
         <div className="social-mobile-chrome">
           {brand}
           {nav}
+        </div>
+        <div className="social-support-inline">
+          <TelegramSupportButton tone="inline" />
         </div>
         <div className="social-body">{children}</div>
       </div>
