@@ -7143,9 +7143,15 @@ html.psilocybin .swap-card.bg-modal.rounded-20 {
 .social-paid-sheen { transform-box: fill-box; }
 @media (prefers-reduced-motion: no-preference) {
   .social-paid-badge-lg .social-paid-sheen { animation: social-paid-sheen 5.5s ease-in-out infinite; }
+  .social-paid-badge-lg .social-paid-twinkle { animation: social-paid-twinkle 2.8s ease-in-out infinite; }
 }
 @media (prefers-reduced-motion: reduce) {
   .social-paid-sheen { display: none; }
+  .social-paid-twinkle { opacity: 0.85; }
+}
+@keyframes social-paid-twinkle {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
 }
 @keyframes social-paid-sheen {
   0%, 62% { transform: rotate(24deg) translateX(0); opacity: 0; }
