@@ -24,6 +24,8 @@ import { loadUSwap } from '@/lib/load-uswap'
 import { useIsLimitSwap, useLimitSwapBuyAmount } from '@/store/limit-swap-store'
 import { useReplacementOrderStore, useSetReplacementOrder } from '@/store/replacement-order-store'
 import { useSetTransaction } from '@/store/transaction-store'
+import { SwapProgressDialog } from '@/components/swap/swap-progress-dialog'
+import { useDialog } from '@/components/global-dialog'
 
 interface SwapDialogProps {
   provider: ProviderName
@@ -44,6 +46,7 @@ export const SwapDialog = ({ provider, isOpen, onOpenChange }: SwapDialogProps) 
   const isLimitSwap = useIsLimitSwap()
   const limitSwapBuyAmount = useLimitSwapBuyAmount()
   const { rateFrom, rateTo } = useSwapRates()
+  const { openDialog } = useDialog()
 
   // A replacement order gets exactly one confirm screen: placed or dismissed, it is not offered again.
   useEffect(() => {
@@ -128,6 +131,7 @@ export const SwapDialog = ({ provider, isOpen, onOpenChange }: SwapDialogProps) 
         setReplacementOrder(undefined)
 
         onOpenChange(false)
+        openDialog(SwapProgressDialog, { txUid: uid })
         return hash
       })
     })

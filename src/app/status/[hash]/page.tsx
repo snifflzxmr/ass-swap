@@ -29,6 +29,7 @@ export async function generateMetadata({ params }: StatusHashPageProps): Promise
 export default async function StatusHashPage({ params, searchParams }: StatusHashPageProps) {
   const { hash } = await params
   const query = await searchParams
-  const lookup = await lookupSwapStatus(decodeURIComponent(hash), parseNetwork(query.network), query.secret)
-  return <StatusResult lookup={lookup} />
+  const decoded = decodeURIComponent(hash)
+  const lookup = await lookupSwapStatus(decoded, parseNetwork(query.network), query.secret)
+  return <StatusResult lookup={lookup} hash={decoded} network={query.network} secret={query.secret} />
 }

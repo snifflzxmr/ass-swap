@@ -6,6 +6,7 @@ import { FortuneButton } from '@/components/fortune-card'
 import { truncate } from '@/lib/utils'
 import type { StatusAmount, StatusLink, StatusLookup } from '@/lib/swap-status'
 import { requestSiteHref } from '@/lib/site-href'
+import { StatusLive } from '@/components/status/status-live'
 
 const badgeClass: Record<string, string> = {
   pending: 'text-txt-high-contrast border-menu-gold',
@@ -15,7 +16,7 @@ const badgeClass: Record<string, string> = {
   failed: 'text-lucian border-lucian'
 }
 
-export async function StatusResult({ lookup }: { lookup: StatusLookup }) {
+export async function StatusResult({ lookup, hash, network, secret }: { lookup: StatusLookup; hash?: string; network?: string; secret?: string }) {
   const t = await getTranslations('status')
 
   if (lookup.kind !== 'found') {
@@ -56,6 +57,7 @@ export async function StatusResult({ lookup }: { lookup: StatusLookup }) {
         {swap.via === 'private' && <span className="text-txt-label-small text-xs">{t('viaPrivate')}</span>}
       </div>
       <p className="text-txt-med-contrast text-sm leading-relaxed">{t(`detail.${swap.detail}`)}</p>
+      {hash && <StatusLive hash={hash} network={network} secret={secret} initial={swap} />}
 
       <div className="grid gap-3 sm:grid-cols-2">
         <AmountCard label={t('sent')} amount={swap.sent} estimatedLabel={t('estimated')} />

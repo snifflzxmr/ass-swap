@@ -22,6 +22,7 @@ import { isXmrAssetId, isXmrChain } from '@/lib/xmr'
 import { isZanoAssetId, isZanoChain } from '@/lib/zano'
 import { cn } from '@/lib/utils'
 import { hasDepositArrived, useTransaction } from '@/store/transaction-store'
+import { SwapProgressLive } from '@/components/swap/swap-progress-live'
 
 interface SwapMemolessChannelProps {
   assetFrom: Asset
@@ -104,9 +105,15 @@ export const InstantSwap = ({ assetFrom, assetTo, channel, onClose }: InstantSwa
       <ScrollArea className="flex min-h-0 flex-1 px-4 md:px-8" classNameViewport="flex-1 h-auto">
         <div className="flex flex-col gap-4 pb-8">
           {status ? (
-            <DepositStatus state={status} ticker={assetFrom.ticker} onClose={onClose} />
+            <>
+              <DepositStatus state={status} ticker={assetFrom.ticker} onClose={onClose} />
+              {tx && status !== 'expired' && <SwapProgressLive txUid={channel.txUid} startedAt={new Date(tx.timestamp).getTime()} />}
+            </>
           ) : (
-            <DepositDetails assetFrom={assetFrom} assetTo={assetTo} channel={channel} isTracked={!!tx} now={now} />
+            <>
+              <DepositDetails assetFrom={assetFrom} assetTo={assetTo} channel={channel} isTracked={!!tx} now={now} />
+              {tx && <SwapProgressLive txUid={channel.txUid} startedAt={new Date(tx.timestamp).getTime()} compact />}
+            </>
           )}
         </div>
       </ScrollArea>

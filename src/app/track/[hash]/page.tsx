@@ -1,25 +1,27 @@
 import type { Metadata } from 'next'
+import { Suspense } from 'react'
 import { Footer } from '@/components/footer/footer'
 import { Header } from '@/components/header/header'
 import { LiveTracker } from '@/components/track/live-tracker'
 import { canonicalUrl } from '@/lib/site-hosts'
 
-type Props = { params: Promise<{ hash: string }> }
+type Props = { params: Promise<{ hash: string }>; searchParams: Promise<{ preview?: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { hash } = await params
   const decoded = decodeURIComponent(hash)
   return {
     title: 'Swap progress',
-    description: 'Live THORChain swap stages for one inbound transaction.',
+    description: 'Live swap stages for one inbound transaction or private order.',
     alternates: { canonical: canonicalUrl(`/track/${encodeURIComponent(decoded)}`) },
     robots: { index: false, follow: true }
   }
 }
 
-export default async function TrackHashPage({ params }: Props) {
+export default async function TrackHashPage({ params, searchParams }: Props) {
   const { hash } = await params
   const decoded = decodeURIComponent(hash)
+  const preview = (await searchParams).preview
   return (
     <main className="bg-body min-h-screen">
       <noscript>
@@ -41,7 +43,9 @@ export default async function TrackHashPage({ params }: Props) {
           </a>
         </p>
         <div className="mt-6">
-          <LiveTracker hash={decoded} />
+          <Suspense>
+            <LiveTracker hash={decoded} preview={preview} />
+          </Suspense>
         </div>
       </div>
       <Footer />
