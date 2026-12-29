@@ -58,7 +58,7 @@ test('avatar parser accepts png jpeg webp and rejects svg invalid and oversized 
   assert.throws(() => image.parseAvatarImage(`data:image/png;base64,${huge.toString('base64')}`), /too large/)
 })
 
-test('avatar upload stays signed-in, csrf-checked, removable, and visible on profile and chat', { concurrency: false }, async () => {
+test('avatar upload stays signed-in, csrf-checked, removable, and visible on profile', { concurrency: false }, async () => {
   const previousDatabase = process.env.DATABASE_URL
   const previousPostgres = process.env.POSTGRES_URL
   const previousPath = process.env.BAZAAR_DB_PATH
@@ -118,16 +118,6 @@ test('avatar upload stays signed-in, csrf-checked, removable, and visible on pro
     })
     const profileBody = (await profile.json()) as { profile: { avatarUrl: string | null } }
     assert.equal(profileBody.profile.avatarUrl?.startsWith('data:image/png;base64,'), true)
-
-    const posted = await route.POST(
-      browserRequest('chat', { method: 'POST', token, body: JSON.stringify({ body: 'avatar check' }) }),
-      { params: Promise.resolve({ path: ['chat'] }) }
-    )
-    assert.equal(posted.status, 200)
-    const chat = await route.GET(browserRequest('chat', { token }), { params: Promise.resolve({ path: ['chat'] }) })
-    const chatBody = (await chat.json()) as { messages: Array<{ avatarUrl: string | null; username: string }> }
-    assert.equal(chatBody.messages.at(-1)?.username, 'avatar_alice')
-    assert.equal(chatBody.messages.at(-1)?.avatarUrl?.startsWith('data:image/png;base64,'), true)
 
     const removed = await route.POST(
       browserRequest('account/avatar', { method: 'POST', token, body: JSON.stringify({ avatarUrl: null }) }),

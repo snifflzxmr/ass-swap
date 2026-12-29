@@ -8,15 +8,18 @@ function pngSize(bytes: Buffer): { width: number; height: number } {
   return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) }
 }
 
-test('Bazaar and Leprechaun Swap share cards are 1200x630 PNGs', () => {
+test('Bazaar, Social, and Leprechaun Swap share cards are 1200x630 PNGs', () => {
   const bazaar = readFileSync(new URL('../public/bazaar-og-image.png', import.meta.url))
+  const social = readFileSync(new URL('../public/social-og-image.png', import.meta.url))
   const swap = readFileSync(new URL('../public/og-image.png', import.meta.url))
   assert.deepEqual(pngSize(bazaar), { width: 1200, height: 630 })
+  assert.deepEqual(pngSize(social), { width: 1200, height: 630 })
   assert.deepEqual(pngSize(swap), { width: 1200, height: 630 })
 })
 
 test('Bazaar metadata points at the Bazaar share card, and Swap metadata keeps the cannabis-leaf card', () => {
   const bazaar = readFileSync(new URL('../src/lib/bazaar/metadata.ts', import.meta.url), 'utf8')
+  const social = readFileSync(new URL('../src/lib/social/metadata.ts', import.meta.url), 'utf8')
   const layout = readFileSync(new URL('../src/app/layout.tsx', import.meta.url), 'utf8')
   const page = readFileSync(new URL('../src/lib/page-metadata.ts', import.meta.url), 'utf8')
   const signals = readFileSync(new URL('../src/lib/signals/card-image.tsx', import.meta.url), 'utf8')
@@ -25,6 +28,11 @@ test('Bazaar metadata points at the Bazaar share card, and Swap metadata keeps t
   assert.match(bazaar, /\/bazaar-og-image\.png/)
   assert.match(bazaar, /BAZAAR_OG_IMAGE_WIDTH = 1200/)
   assert.match(bazaar, /BAZAAR_OG_IMAGE_HEIGHT = 630/)
+  assert.match(social, /\/social-og-image\.png/)
+  assert.match(social, /SOCIAL_TITLE = 'Leprechaun Social'/)
+  assert.equal(social.includes('PGP-only'), false)
+  assert.match(social, /SOCIAL_OG_IMAGE_WIDTH = 1200/)
+  assert.match(social, /SOCIAL_OG_IMAGE_HEIGHT = 630/)
   assert.equal(bazaar.includes('/bazaar-logo.png'), false)
   assert.match(layout, /\/og-image\.png/)
   assert.match(layout, /width: 1200/)
@@ -40,11 +48,15 @@ test('Bazaar metadata points at the Bazaar share card, and Swap metadata keeps t
 test('share-card images are readable cross-origin and allowed for Twitterbot', () => {
   assert.equal(isShareCardPath('/og-image.png'), true)
   assert.equal(isShareCardPath('/bazaar-og-image.png'), true)
+  assert.equal(isShareCardPath('/social-og-image.png'), true)
   assert.equal(corpForPath('/og-image.png', false), 'cross-origin')
   assert.equal(corpForPath('/bazaar-og-image.png', false), 'cross-origin')
+  assert.equal(corpForPath('/social-og-image.png', false), 'cross-origin')
   assert.equal(corpForPath('/bazaar', false), 'same-origin')
   const robots = readFileSync(new URL('../src/app/robots.ts', import.meta.url), 'utf8')
   assert.match(robots, /\/bazaar/)
+  assert.match(robots, /\/social/)
   assert.match(robots, /\/bazaar-og-image\.png/)
+  assert.match(robots, /\/social-og-image\.png/)
   assert.match(robots, /\/og-image\.png/)
 })

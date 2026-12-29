@@ -241,6 +241,25 @@ function destinationFor(route: SubdomainRoute | null, mappedPath: string, search
   return `https://${host}${path}${search}`
 }
 
+export function retiredBazaarChatTarget(input: {
+  requestHost: string
+  routingHost: string
+  previewName: string | null
+  pathname: string
+}): string | null {
+  const path = barePath(input.pathname)
+  const marketChat = path === '/chat' || path.startsWith('/chat/')
+  const bazaarChat = path === '/bazaar/chat' || path.startsWith('/bazaar/chat/')
+  if (!bazaarChat && !(marketChat && (input.routingHost === 'market.leprechaunswap.io' || input.previewName === 'market'))) {
+    return null
+  }
+  if (input.previewName === 'market') return withPreviewParam('/', 'market')
+  if (isProductionSiteHost(input.routingHost) && !input.previewName) {
+    return 'https://market.leprechaunswap.io/'
+  }
+  return '/bazaar'
+}
+
 export function redirectTargetFor(input: {
   requestHost: string
   routingHost: string

@@ -1,0 +1,45 @@
+export const USERNAME_RE = /^[a-z0-9_]{3,24}$/
+export const POST_ID_RE = /^pst_[a-z0-9]+$/
+export const USER_ID_RE = /^usr_[a-z0-9]+$/
+export const REPORT_ID_RE = /^rpt_[a-z0-9]+$/
+export const MEDIA_ID_RE = /^med_[a-z0-9]+$/
+export const POST_MAX = 500
+export const MEDIA_MAX_COUNT = 4
+export const IMAGE_MAX_BYTES = 1_000_000
+export const VIDEO_MAX_BYTES = 10_000_000
+export const VIDEO_MAX_SECONDS = 180
+export const UPLOADS_PER_HOUR = 20
+export const UPLOAD_ID_RE = /^upl_[a-z0-9]+$/
+export const CHUNK_MAX_BYTES = 3_000_000
+export const NOJS_UPLOAD_MAX_BYTES = 4_200_000
+export const PENDING_UPLOAD_TTL_MS = 30 * 60 * 1000
+export const BIO_MAX = 280
+export const PAGE_SIZE = 20
+export const REPORT_REASONS = [
+  'Child sexual abuse material or sexual content involving minors',
+  'Doxxing or posting private info',
+  'Spam or scams',
+  'Impersonation',
+  'Other'
+] as const
+
+export const RESERVED_USERNAMES = new Set([
+  'admin',
+  'administrator',
+  'social',
+  'login',
+  'register',
+  'logout',
+  'following',
+  'global',
+  'rules',
+  'settings',
+  'support',
+  'moderator',
+  'moderation',
+  'help',
+  'api',
+  'www',
+  'u',
+  'p'
+])

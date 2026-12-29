@@ -21,6 +21,12 @@ const eslintConfig = [
     }
   },
   {
+    files: ['src/lib/social/**/*.{ts,tsx}', 'src/app/social/**/*.{ts,tsx}', 'src/app/api/social/**/*.{ts,tsx}', 'src/components/social/**/*.{ts,tsx}'],
+    rules: {
+      'no-console': 'error'
+    }
+  },
+  {
     ignores: ['rujira.js/**', '.next/**', 'node_modules/**', 'sdk/**', 'scripts/paper-wallet-offline/**']
   }
 ]

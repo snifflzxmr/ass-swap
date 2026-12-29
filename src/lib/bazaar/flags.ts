@@ -9,4 +9,3 @@ export const ORDER_ID_RE = /^ord_[a-z0-9]+$/
 export const OFFER_ID_RE = /^ofr_[a-z0-9]+$/
 export const REVIEW_ID_RE = /^rev_[a-z0-9]+$/
 export const NOTICE_ID_RE = /^ntf_[a-z0-9]+$/
-export const CHAT_ID_RE = /^cht_[a-z0-9]+$/

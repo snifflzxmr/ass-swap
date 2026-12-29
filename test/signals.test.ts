@@ -332,6 +332,7 @@ test('the share card query is the reading, not the planner', () => {
   assert.equal(corpForPath('/time-machine/card', false), 'cross-origin')
   assert.equal(corpForPath('/og-image.png', false), 'cross-origin')
   assert.equal(corpForPath('/bazaar-og-image.png', false), 'cross-origin')
+  assert.equal(corpForPath('/social-og-image.png', false), 'cross-origin')
   assert.equal(corpForPath('/signals', false), 'same-origin')
   assert.equal(corpForPath('/signals/btc', false), 'same-origin')
   assert.equal(sharePageUrl('https://www.leprechaunswap.io', 'SELL--81-34788', 'btc'), 'https://signals.leprechaunswap.io/btc?c=SELL--81-34788')

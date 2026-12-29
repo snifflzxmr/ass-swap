@@ -49,6 +49,7 @@
     "@tcswap/plugins": "4.2.35",
     "@tcswap/toolboxes": "4.3.35",
     "@tcswap/wallets": "4.3.39",
+    "@vercel/blob": "^3.0.1",
     "axios": "1.22.0",
     "bitcoinjs-lib": "^7.0.5",
     "cashaddrjs": "^0.4.4",

@@ -35,7 +35,7 @@ const nextConfig: NextConfig = {
     '/*': ['./public/canary.txt']
   },
   poweredByHeader: false,
-  serverExternalPackages: ['xmr-pay', 'monero-ts', '@neondatabase/serverless'],
+  serverExternalPackages: ['xmr-pay', 'monero-ts', '@neondatabase/serverless', 'sharp', '@vercel/blob'],
   // Next blocks dev assets when the browser host is not localhost. Local checks use 127.0.0.1.
   allowedDevOrigins: ['127.0.0.1'],
   // Stable path under /_next/static. A random id would change every build.
@@ -61,6 +61,14 @@ const nextConfig: NextConfig = {
       {
         source: '/build-manifest.json',
         headers: [{ key: 'Cache-Control', value: 'no-cache' }]
+      },
+      {
+        source: '/networks/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }]
+      },
+      {
+        source: '/social/emoji/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }]
       },
       {
         source: '/:path*',

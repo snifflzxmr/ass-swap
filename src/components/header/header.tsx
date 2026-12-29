@@ -24,6 +24,11 @@ function isBazaarPath(pathname: string | null, routingHost: string): boolean {
   return pathname === '/bazaar' || Boolean(pathname?.startsWith('/bazaar/'))
 }
 
+function isSocialPath(pathname: string | null, routingHost: string): boolean {
+  if (subdomainRouteByHost(routingHost)?.path === '/social') return true
+  return pathname === '/social' || Boolean(pathname?.startsWith('/social/'))
+}
+
 function isSwapPath(pathname: string | null): boolean {
   return pathname === '/' || Boolean(pathname?.startsWith('/swap'))
 }
@@ -34,9 +39,11 @@ export function Header() {
   const pathname = usePathname()
   const site = useSiteHost()
   const bazaar = isBazaarPath(pathname, site.routingHost)
+  const social = isSocialPath(pathname, site.routingHost)
   const swap = isSwapPath(pathname) && subdomainRouteByHost(site.routingHost) == null
   const homeHref = useSiteHref('/')
   const marketHref = useSiteHref('/bazaar')
+  const socialHref = useSiteHref('/social')
 
   return (
     <>
@@ -88,6 +95,11 @@ export function Header() {
               <a href={marketHref} className="site-masthead-tab" aria-current={bazaar ? 'page' : undefined}>
                 {t('market')}
               </a>
+              {bazaar ? null : (
+                <a href={socialHref} className="site-masthead-tab" aria-current={social ? 'page' : undefined}>
+                  {t('social')}
+                </a>
+              )}
             </nav>
 
             <div className="site-nav site-masthead-tools">

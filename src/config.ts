@@ -40,6 +40,7 @@ export const PRIMARY_HOST = 'www.leprechaunswap.io'
 // Preview, localhost, and the onion mirror keep the path-based URLs.
 export const SUBDOMAIN_ROUTES = [
   { name: 'market', path: '/bazaar', host: 'market.leprechaunswap.io' },
+  { name: 'social', path: '/social', host: 'social.leprechaunswap.io' },
   { name: 'pay', path: '/pay', host: 'pay.leprechaunswap.io' },
   { name: 'paper', path: '/paper-wallet', host: 'paper.leprechaunswap.io' },
   { name: 'signals', path: '/signals', host: 'signals.leprechaunswap.io' },

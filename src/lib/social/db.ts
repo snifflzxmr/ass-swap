@@ -1,0 +1,171 @@
+import { bazaarStore, newId, nowIso, type BazaarStore, type SqlParam } from '@/lib/bazaar/db'
+
+export { newId, nowIso }
+
+export const SOCIAL_SCHEMA = [
+  `create table if not exists social_users (
+      id text primary key,
+      username text not null unique,
+      pgp_public_key text not null,
+      pgp_fingerprint text not null unique,
+      bio text not null default '',
+      is_banned integer not null default 0,
+      ban_reason text,
+      created_at text not null
+    )`,
+  `create table if not exists social_sessions (
+      id text primary key,
+      user_id text not null references social_users(id),
+      token_hash text not null unique,
+      expires_at text not null
+    )`,
+  `create table if not exists social_pgp_challenges (
+      id text primary key,
+      purpose text not null,
+      username text,
+      user_id text,
+      fingerprint text not null,
+      public_key text not null,
+      code_hash text not null,
+      challenge text not null,
+      encrypted_challenge text not null,
+      expires_at text not null,
+      consumed_at text,
+      created_at text not null
+    )`,
+  `create table if not exists social_posts (
+      id text primary key,
+      user_id text not null references social_users(id),
+      parent_id text,
+      body text not null,
+      signed_body text,
+      signature_verified integer not null default 0,
+      like_count integer not null default 0,
+      reply_count integer not null default 0,
+      repost_count integer not null default 0,
+      deleted_at text,
+      created_at text not null
+    )`,
+  `create table if not exists social_likes (
+      user_id text not null references social_users(id),
+      post_id text not null references social_posts(id),
+      created_at text not null,
+      primary key (user_id, post_id)
+    )`,
+  `create table if not exists social_reposts (
+      user_id text not null references social_users(id),
+      post_id text not null references social_posts(id),
+      created_at text not null,
+      primary key (user_id, post_id)
+    )`,
+  `create table if not exists social_follows (
+      follower_id text not null references social_users(id),
+      followee_id text not null references social_users(id),
+      created_at text not null,
+      primary key (follower_id, followee_id)
+    )`,
+  `create table if not exists social_reports (
+      id text primary key,
+      reporter_id text not null references social_users(id),
+      target_type text not null,
+      target_id text not null,
+      reason text not null,
+      status text not null default 'open',
+      created_at text not null
+    )`,
+  `create table if not exists social_media (
+      id text primary key,
+      post_id text not null references social_posts(id),
+      user_id text not null references social_users(id),
+      kind text not null,
+      content_type text not null,
+      byte_size integer not null,
+      sort_index integer not null,
+      storage_key text not null
+    )`,
+  `create table if not exists social_media_blobs (
+      id text primary key,
+      bytes_b64 text not null
+    )`,
+  `create table if not exists social_uploads (
+      id text primary key,
+      user_id text not null references social_users(id),
+      expected_bytes integer not null,
+      received_bytes integer not null default 0,
+      status text not null,
+      expires_at text not null
+    )`,
+  `create table if not exists social_upload_chunks (
+      upload_id text not null references social_uploads(id),
+      chunk_index integer not null,
+      bytes_b64 text not null,
+      primary key (upload_id, chunk_index)
+    )`,
+  `create table if not exists social_verified_orders (
+      id text primary key,
+      user_id text not null references social_users(id),
+      fingerprint text not null,
+      address text not null,
+      amount_xmr text not null,
+      usd_per_xmr text not null,
+      status text not null,
+      expires_at text not null,
+      created_at text not null
+    )`,
+  `create table if not exists social_verified_tx (
+      tx_hash text primary key
+    )`
+]
+
+const INDEXES = [
+  'create index if not exists social_sessions_user_idx on social_sessions(user_id)',
+  'create index if not exists social_pgp_challenges_expires_idx on social_pgp_challenges(expires_at)',
+  'create index if not exists social_posts_created_idx on social_posts(created_at)',
+  'create index if not exists social_posts_user_idx on social_posts(user_id, created_at)',
+  'create index if not exists social_posts_parent_idx on social_posts(parent_id, created_at)',
+  'create index if not exists social_follows_followee_idx on social_follows(followee_id)',
+  'create index if not exists social_reports_status_idx on social_reports(status, created_at)',
+  'create index if not exists social_media_post_idx on social_media(post_id, sort_index)',
+  'create index if not exists social_media_user_idx on social_media(user_id)'
+]
+
+const cache = globalThis as unknown as { socialSchema?: Promise<void> }
+
+async function ensureSchema(store: BazaarStore) {
+  for (const statement of SOCIAL_SCHEMA) await store.run(statement)
+  for (const statement of INDEXES) await store.run(statement)
+  if (store.kind === 'postgres') {
+    await store.run('alter table social_users add column if not exists paid_verified integer not null default 0')
+    await store.run('alter table social_users add column if not exists bazaar_shop_url text')
+  } else {
+    const columns = await store.all<{ name: string }>('pragma table_info(social_users)')
+    if (!columns.some(column => column.name === 'paid_verified')) {
+      await store.run('alter table social_users add column paid_verified integer not null default 0')
+    }
+    if (!columns.some(column => column.name === 'bazaar_shop_url')) {
+      await store.run('alter table social_users add column bazaar_shop_url text')
+    }
+  }
+}
+
+export async function socialStore(): Promise<BazaarStore> {
+  const store = await bazaarStore()
+  cache.socialSchema ??= ensureSchema(store).catch(error => {
+    cache.socialSchema = undefined
+    throw error
+  })
+  await cache.socialSchema
+  return store
+}
+
+export async function sqlGet<T>(sql: string, params: SqlParam[] = []): Promise<T | undefined> {
+  return (await socialStore()).get<T>(sql, params)
+}
+
+export async function sqlAll<T>(sql: string, params: SqlParam[] = []): Promise<T[]> {
+  return (await socialStore()).all<T>(sql, params)
+}
+
+export async function sqlRun(sql: string, params: SqlParam[] = []): Promise<void> {
+  await (await socialStore()).run(sql, params)
+}

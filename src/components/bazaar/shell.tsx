@@ -106,9 +106,6 @@ export function BazaarShell({ children }: { children: React.ReactNode }) {
             </span>
           ) : null}
         </Link>
-        <Link className="rounded-full border border-[var(--hairline)] px-3 py-1" href={hrefFor('/bazaar/chat')}>
-          Chat
-        </Link>
         {me?.user ? <BazaarNotificationBell /> : null}
         <Link className="rounded-full border border-[var(--hairline)] px-3 py-1" href={hrefFor('/bazaar/settings')}>
           XMRPay

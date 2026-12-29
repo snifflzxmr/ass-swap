@@ -18,6 +18,8 @@ function hidesDock(path: string) {
     return false
   }
   if (path === '/') return true
+  if (path === '/social' || path.startsWith('/social/')) return true
+  if (typeof window !== 'undefined' && window.location.hostname.startsWith('social.')) return true
   const [segment] = path.split('/').filter(Boolean)
   return segment !== undefined && /^sell-.+-buy-.+$/.test(segment) && path.split('/').filter(Boolean).length === 1
 }

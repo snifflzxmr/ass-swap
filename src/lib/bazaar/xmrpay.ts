@@ -74,7 +74,7 @@ export function safeQrSvg(svg: string): string {
 
 export function paymentBundle(address: string, amount: string, orderId: string) {
   if (!isValidMoneroAddress(address)) throw new Error('QR unavailable')
-  if (!/^ord_[a-z0-9]+$/.test(orderId)) throw new Error('QR unavailable')
+  if (!/^ord_[a-z0-9]+$/.test(orderId) && !/^vrf_[a-z0-9]+$/.test(orderId)) throw new Error('QR unavailable')
   const exact = twelveDecimal(amount)
   if (!/^\d+\.\d{12}$/.test(exact)) throw new Error('QR unavailable')
   const uri = core().makePaymentURI({

@@ -1,9 +1,9 @@
 import { destroyAllSessions, isBazaarAdminUsername, type BazaarUser } from './auth'
 import { sqlGet, sqlRun } from './db'
-import { asFlag, CHAT_ID_RE, LISTING_ID_RE, USERNAME_RE } from './flags'
+import { asFlag, LISTING_ID_RE, USERNAME_RE } from './flags'
 import { BazaarError, looksLikeSeed } from './http'
 
-export type ModerationAction = 'ban' | 'unban' | 'mute' | 'unmute'
+export type ModerationAction = 'ban' | 'unban'
 
 export async function userFlags(userId: string): Promise<{ banned: boolean; muted: boolean; banReason: string | null }> {
   const row = await sqlGet<{ is_banned: unknown; is_muted: unknown; ban_reason: string | null }>(
@@ -20,12 +20,6 @@ export async function userFlags(userId: string): Promise<{ banned: boolean; mute
 export async function assertNotBanned(user: BazaarUser, action = 'use the Bazaar'): Promise<void> {
   const flags = await userFlags(user.id)
   if (flags.banned) throw new BazaarError(`This account is banned and cannot ${action}.`, 403)
-}
-
-export async function assertNotMuted(user: BazaarUser): Promise<void> {
-  const flags = await userFlags(user.id)
-  if (flags.banned) throw new BazaarError('This account is banned and cannot post in chat.', 403)
-  if (flags.muted) throw new BazaarError('This account is muted and cannot post in chat.', 403)
 }
 
 export async function usernameBanned(username: string): Promise<boolean> {
@@ -47,15 +41,6 @@ export async function toggleListingHidden(admin: BazaarUser, listingId: string):
   return { hidden }
 }
 
-export async function adminDeleteChatMessage(admin: BazaarUser, rawId: unknown): Promise<void> {
-  requireAdmin(admin)
-  const id = String(rawId ?? '').trim()
-  if (!CHAT_ID_RE.test(id)) throw new BazaarError('Message not found.', 404)
-  const row = await sqlGet<{ id: string }>('select id from bazaar_chat_messages where id = ?', [id])
-  if (!row) throw new BazaarError('Message not found.', 404)
-  await sqlRun('delete from bazaar_chat_messages where id = ?', [id])
-}
-
 export async function moderateUser(
   admin: BazaarUser,
   username: string,
@@ -65,8 +50,8 @@ export async function moderateUser(
   requireAdmin(admin)
   const name = username.trim().toLowerCase()
   if (!USERNAME_RE.test(name)) throw new BazaarError('User not found.', 404)
-  if (name === admin.username.trim().toLowerCase()) throw new BazaarError('You cannot ban or mute yourself.', 403)
-  const allowed: ModerationAction[] = ['ban', 'unban', 'mute', 'unmute']
+  if (name === admin.username.trim().toLowerCase()) throw new BazaarError('You cannot ban yourself.', 403)
+  const allowed: ModerationAction[] = ['ban', 'unban']
   if (!allowed.includes(action as ModerationAction)) throw new BazaarError('Unknown moderation action.', 400)
   const target = await sqlGet<{ id: string; username: string }>('select id, username from users where username = ?', [name])
   if (!target) throw new BazaarError('User not found.', 404)
@@ -77,12 +62,8 @@ export async function moderateUser(
   if (action === 'ban') {
     await sqlRun('update users set is_banned = ?, ban_reason = ? where id = ?', [1, note || null, target.id])
     await destroyAllSessions(target.id)
-  } else if (action === 'unban') {
-    await sqlRun('update users set is_banned = ?, ban_reason = ? where id = ?', [0, null, target.id])
-  } else if (action === 'mute') {
-    await sqlRun('update users set is_muted = ? where id = ?', [1, target.id])
   } else {
-    await sqlRun('update users set is_muted = ? where id = ?', [0, target.id])
+    await sqlRun('update users set is_banned = ?, ban_reason = ? where id = ?', [0, null, target.id])
   }
 
   const flags = await userFlags(target.id)
