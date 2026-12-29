@@ -1,6 +1,6 @@
 import { PRIMARY_HOST, SUBDOMAIN_ROUTES } from '@/config'
 import { APEX_HOST } from '@/lib/nostr-nip05'
-import { hostnameIsOnion, requestHostname } from '@/lib/onion'
+import { hostnameIsOnion, visitorHostname } from '@/lib/onion'
 
 // Production section hosts. Path-based routes stay on preview, localhost, and
 // the onion mirror. Preview routing is opted in with ?__subdomain=<name>.
@@ -91,12 +91,13 @@ export function previewSubdomainName(input: {
 
 export function effectiveRoutingHost(input: {
   hostHeader?: string | null
+  forwardedHostHeader?: string | null
   fallbackHostname?: string
   searchParams?: URLSearchParams | null
   cookieHeader?: string | null
   vercelEnv?: string
 }): { requestHost: string; routingHost: string; previewName: string | null } {
-  const requestHost = requestHostname(input.hostHeader) || (input.fallbackHostname ?? '').replace(/\.$/, '').toLowerCase()
+  const requestHost = visitorHostname(input.hostHeader, input.forwardedHostHeader) || (input.fallbackHostname ?? '').replace(/\.$/, '').toLowerCase()
   const previewName = previewSubdomainName({
     host: requestHost,
     searchParams: input.searchParams,

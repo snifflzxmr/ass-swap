@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { AppConfig, PRIMARY_HOST } from '@/config'
 import { CDN, NO_STORE_HEADERS, publicCdnHeaders } from '@/lib/cdn-cache'
-import { onionUrl, requestHostname } from '@/lib/onion'
+import { hostnameIsOnion, onionUrl, requestHostname, visitorHostname } from '@/lib/onion'
 import { contentSecurityPolicy, corpForPath, documentSecurityHeaders } from '@/lib/security-headers'
 import { agentModeJson, agentModeMarkdown } from '@/lib/agent/agent-mode'
 import { discoveryFiles } from '@/lib/agent/discovery-files'
@@ -10,6 +10,7 @@ import { MCP_ENDPOINT_ALIASES } from '@/lib/agent/mcp-tools'
 import { coreMcpServerCardResponse, redirectToCoreMcp } from '@/lib/agent/core-mcp'
 import { apexCanonicalUrl, isApexHost, isNip05Path, NIP05_HEADERS, nip05Document } from '@/lib/nostr-nip05'
 import { PREVIEW_SUBDOMAIN_PARAM, developerAliasTarget, effectiveRoutingHost, onionPathFor, redirectTargetFor, retiredBazaarChatTarget, rewritePathFor } from '@/lib/site-hosts'
+import { socialRobotsTag } from '@/lib/social/robots'
 
 function prefersMarkdown(req: NextRequest) {
   const accept = req.headers.get('accept')?.toLowerCase()
@@ -38,9 +39,10 @@ function requestNonce() {
 }
 
 // next.config headers are not applied to a response this proxy returns itself.
-function withSecurityHeaders(response: NextResponse, pathname: string, nonce: string, onionPath = pathname) {
+function withSecurityHeaders(response: NextResponse, pathname: string, nonce: string, onionPath = pathname, robots?: string | null) {
   for (const header of documentSecurityHeaders(allowsFraming(pathname), nonce)) response.headers.set(header.key, header.value)
   response.headers.set('Onion-Location', onionUrl(onionPath))
+  if (robots) response.headers.set('X-Robots-Tag', robots)
   return response
 }
 
@@ -59,7 +61,7 @@ function applyCorp(response: NextResponse, pathname: string) {
 // Next reads the CSP on the request and stamps that nonce onto its own scripts.
 // Prefetches are left alone: a nonce baked into a prefetch would not match the
 // document that is actually shown.
-function nextWithNonce(req: NextRequest, rewritePath?: string | null, onionPath?: string, routingHost?: string, previewName?: string | null) {
+function nextWithNonce(req: NextRequest, rewritePath?: string | null, onionPath?: string, routingHost?: string, previewName?: string | null, robots?: string | null) {
   if (isPrefetch(req) && !rewritePath) return NextResponse.next()
   const nonce = requestNonce()
   const pathname = rewritePath || req.nextUrl.pathname
@@ -82,6 +84,7 @@ function nextWithNonce(req: NextRequest, rewritePath?: string | null, onionPath?
   }
   response.headers.set('Content-Security-Policy', csp)
   response.headers.set('Onion-Location', onionUrl(onionPath ?? pathname))
+  if (robots) response.headers.set('X-Robots-Tag', robots)
   return applyCorp(response, pathname)
 }
 
@@ -103,10 +106,10 @@ function nip05Response(req: NextRequest, nonce: string) {
   return response
 }
 
-function redirectPreserving(req: NextRequest, location: string, nonce: string, onionPath: string) {
+function redirectPreserving(req: NextRequest, location: string, nonce: string, onionPath: string, robots?: string | null) {
   const url = location.startsWith('http') ? location : new URL(location, req.nextUrl.origin).toString()
   const response = NextResponse.redirect(url, 308)
-  return withSecurityHeaders(response, req.nextUrl.pathname, nonce, onionPath)
+  return withSecurityHeaders(response, req.nextUrl.pathname, nonce, onionPath, robots)
 }
 
 export async function proxy(req: NextRequest) {
@@ -119,13 +122,16 @@ export async function proxy(req: NextRequest) {
     return nip05Response(req, nonce)
   }
 
+  const visitorHost = visitorHostname(req.headers.get('host'), req.headers.get('x-forwarded-host'))
   const routing = effectiveRoutingHost({
     hostHeader: req.headers.get('host'),
+    forwardedHostHeader: req.headers.get('x-forwarded-host'),
     fallbackHostname: req.nextUrl.hostname,
     searchParams: req.nextUrl.searchParams,
     cookieHeader: req.headers.get('cookie')
   })
   const onionPath = onionPathFor(pathname, routing.routingHost)
+  const robots = socialRobotsTag(pathname, routing.routingHost)
 
   const alias = developerAliasTarget({
     requestHost: routing.requestHost,
@@ -135,7 +141,7 @@ export async function proxy(req: NextRequest) {
     search: req.nextUrl.search
   })
   if (alias) {
-    return redirectPreserving(req, alias, nonce, onionPath)
+    return redirectPreserving(req, alias, nonce, onionPath, robots)
   }
 
   const retiredChat = retiredBazaarChatTarget({
@@ -145,7 +151,7 @@ export async function proxy(req: NextRequest) {
     pathname
   })
   if (retiredChat) {
-    return redirectPreserving(req, retiredChat, nonce, onionPath)
+    return redirectPreserving(req, retiredChat, nonce, onionPath, robots)
   }
 
   const redirected = redirectTargetFor({
@@ -156,13 +162,13 @@ export async function proxy(req: NextRequest) {
     search: req.nextUrl.search
   })
   if (redirected) {
-    return redirectPreserving(req, redirected, nonce, onionPath)
+    return redirectPreserving(req, redirected, nonce, onionPath, robots)
   }
 
   // Once Vercel serves the apex host directly, keep canonical URLs on www.
   // /.well-known/nostr.json is excluded above so NIP-05 stays on a 200.
   // Section paths on the apex already redirected to their subdomain above.
-  if (isApexHost(req.headers.get('host'), req.nextUrl.hostname)) {
+  if (!hostnameIsOnion(visitorHost) && isApexHost(req.headers.get('host'), req.nextUrl.hostname)) {
     return NextResponse.redirect(apexCanonicalUrl(pathname, req.nextUrl.search), 308)
   }
 
@@ -185,7 +191,7 @@ export async function proxy(req: NextRequest) {
       if (pathname === '/.well-known/api-catalog' || internalPath === '/.well-known/api-catalog') {
         headers.Link = `<${AppConfig.baseUrl}/.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"`
       }
-      return withSecurityHeaders(new NextResponse(req.method === 'HEAD' ? null : file.body, { headers }), pathname, nonce, onionPath)
+      return withSecurityHeaders(new NextResponse(req.method === 'HEAD' ? null : file.body, { headers }), pathname, nonce, onionPath, robots)
     }
 
     // Markdown twin for any content page: appending .md to a page URL returns
@@ -199,12 +205,13 @@ export async function proxy(req: NextRequest) {
         }),
         pathname,
         nonce,
-        onionPath
+        onionPath,
+        robots
       )
     }
   }
 
-  const host = requestHostname(req.headers.get('host')) || (req.headers.get('host') || '').split(':')[0]
+  const host = visitorHost || requestHostname(req.headers.get('host')) || (req.headers.get('host') || '').split(':')[0]
   // Preview, localhost, onion, and unknown hosts skip production-only extras
   // below. They still need the per-request nonce, or Next renders without one.
   const productionPrimary = routing.routingHost === PRIMARY_HOST && !routing.previewName
@@ -222,10 +229,11 @@ export async function proxy(req: NextRequest) {
         }),
         pathname,
         nonce,
-        onionPath
+        onionPath,
+        robots
       )
     }
-    return nextWithNonce(req, rewritePath, onionPath, routing.routingHost, routing.previewName)
+    return nextWithNonce(req, rewritePath, onionPath, routing.routingHost, routing.previewName, robots)
   }
 
   const { search } = req.nextUrl
@@ -243,7 +251,9 @@ export async function proxy(req: NextRequest) {
         }
       }),
       pathname,
-      nonce
+      nonce,
+      onionPath,
+      robots
     )
   }
 
@@ -262,12 +272,14 @@ export async function proxy(req: NextRequest) {
         }
       }),
       pathname,
-      nonce
+      nonce,
+      onionPath,
+      robots
     )
   }
 
   void search
-  return nextWithNonce(req, rewritePath, onionPath, routing.routingHost, routing.previewName)
+  return nextWithNonce(req, rewritePath, onionPath, routing.routingHost, routing.previewName, robots)
 }
 
 export const config = {

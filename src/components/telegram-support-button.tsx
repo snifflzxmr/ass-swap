@@ -13,13 +13,17 @@ type SupportTone = 'header' | 'dock' | 'inline' | 'footer' | 'menu'
 // those routes. The header pill (wide) and the in-flow pill (narrow) cover them.
 function hidesDock(path: string) {
   if (path === '/widget' || path.startsWith('/widget/')) return true
+  if (path === '/social' || path.startsWith('/social/')) return true
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname
+    if (host === 'social.leprechaunswap.io' || host.startsWith('social.')) return true
+    if (new URLSearchParams(window.location.search).get('__subdomain') === 'social') return true
+  }
   // Section hosts use / as their own index, not the swap card.
   if (path === '/' && typeof window !== 'undefined' && window.location.hostname !== 'www.leprechaunswap.io' && !window.location.hostname.endsWith('.onion') && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1' && !window.location.hostname.endsWith('.vercel.app')) {
     return false
   }
   if (path === '/') return true
-  if (path === '/social' || path.startsWith('/social/')) return true
-  if (typeof window !== 'undefined' && window.location.hostname.startsWith('social.')) return true
   const [segment] = path.split('/').filter(Boolean)
   return segment !== undefined && /^sell-.+-buy-.+$/.test(segment) && path.split('/').filter(Boolean).length === 1
 }

@@ -1,16 +1,17 @@
 import { headers } from 'next/headers'
-import { requestHostname } from '@/lib/onion'
+import { visitorHostname } from '@/lib/onion'
 import { effectiveRoutingHost, siteHref } from '@/lib/site-hosts'
 
 export async function requestSiteHref(path: string): Promise<string> {
   const headerList = await headers()
   const routing = effectiveRoutingHost({
-    hostHeader: headerList.get('host')
+    hostHeader: headerList.get('host'),
+    forwardedHostHeader: headerList.get('x-forwarded-host')
   })
   const previewName = headerList.get('x-preview-subdomain') || routing.previewName
   const routingHost = headerList.get('x-routing-host') || routing.routingHost
   return siteHref(path, {
-    requestHost: requestHostname(headerList.get('host')) || routing.requestHost,
+    requestHost: visitorHostname(headerList.get('host'), headerList.get('x-forwarded-host')) || routing.requestHost,
     routingHost,
     previewName
   })

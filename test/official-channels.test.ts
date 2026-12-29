@@ -37,6 +37,8 @@ test('telegram sits beside X in the footer, menu, structured data, and channel p
   assertBlankAnchor(footer, 'channel.href', 'footer')
 
   const support = read('../src/components/telegram-support-button.tsx')
+  assert.match(support, /social\.leprechaunswap\.io/)
+  assert.match(support, /path === '\/social'/)
   assertBlankAnchor(support, 'AppConfig.telegramLink', 'support button')
   assert.match(support, /aria-label=\{t\('telegramSupport'\)\}/)
   assert.match(support, /name="telegram"/)
@@ -56,6 +58,7 @@ test('telegram sits beside X in the footer, menu, structured data, and channel p
 
   const layout = read('../src/app/layout.tsx')
   assert.match(layout, /TelegramSupportDock/)
+  assert.match(layout, /socialPage \? null : <TelegramSupportDock \/>/)
   const sameAs = [...layout.matchAll(/sameAs:\s*officialChannels\.map\(channel => channel\.href\)/g)]
   assert.equal(sameAs.length, 2, 'Organization and WebApplication should both publish sameAs')
 

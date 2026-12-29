@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
-import { browsingOrigin, hostnameIsOnion, inPagePath, logoHref, ONION_HOST_DEFAULT, onionHost, onionOrigin, onionUrl } from '../src/lib/onion.ts'
+import { browsingOrigin, hostnameIsOnion, inPagePath, logoHref, ONION_HOST_DEFAULT, onionHost, onionOrigin, onionUrl, visitorHostname } from '../src/lib/onion.ts'
 
 const saved = process.env.NEXT_PUBLIC_ONION_HOST
 
@@ -41,6 +41,12 @@ test('a non-onion override is ignored', () => {
   } finally {
     restoreEnv()
   }
+})
+
+test('an onion Host or forwarded host identifies the Tor visitor', () => {
+  assert.equal(visitorHostname(ONION_HOST_DEFAULT, 'www.leprechaunswap.io'), ONION_HOST_DEFAULT)
+  assert.equal(visitorHostname('www.leprechaunswap.io', ONION_HOST_DEFAULT), ONION_HOST_DEFAULT)
+  assert.equal(visitorHostname('www.leprechaunswap.io', 'www.leprechaunswap.io'), 'www.leprechaunswap.io')
 })
 
 test('hostname check is the .onion suffix only', () => {
