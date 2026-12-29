@@ -108,7 +108,8 @@ const EXPLORER: Record<string, { style: 'evm' | 'utxo' | 'tx' | 'xrp'; base: str
   GAIA: { style: 'tx', base: 'https://www.mintscan.io/cosmos' },
   THOR: { style: 'tx', base: 'https://runescan.io' },
   MAYA: { style: 'tx', base: 'https://www.mayascan.org' },
-  XRP: { style: 'xrp', base: 'https://livenet.xrpl.org' }
+  XRP: { style: 'xrp', base: 'https://livenet.xrpl.org' },
+  XMR: { style: 'tx', base: 'https://xmrchain.net' }
 }
 
 const CHAIN_ID_CODE: Record<string, string> = {

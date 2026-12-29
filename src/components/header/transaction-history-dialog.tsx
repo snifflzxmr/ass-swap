@@ -34,6 +34,7 @@ import { HistoryControls } from '@/components/header/history-controls'
 import { SwapReceipt } from '@/components/swap/swap-receipt'
 import { receiptMinutes } from '@/lib/receipt-card'
 import { hasDepositArrived, isTxPending, Transaction, useTransactions } from '@/store/transaction-store'
+import { SwapProgressLive } from '@/components/swap/swap-progress-live'
 
 interface HistoryDialogProps {
   isOpen: boolean
@@ -327,6 +328,12 @@ export const TransactionHistoryDialog = ({ isOpen, onOpenChange }: HistoryDialog
                             )}
                           </div>
                         )}
+                      </div>
+                    )}
+
+                    {isExpanded && !isSend && (
+                      <div className="mt-3 border-t py-3">
+                        <SwapProgressLive txUid={tx.uid} startedAt={txDate.getTime()} compact />
                       </div>
                     )}
 

@@ -52,10 +52,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         status: tracking.status,
+        rawStatus: order.status,
         depositSeen: tracking.depositSeen,
         hash: tracking.depositSeen ? tracking.hash : undefined,
+        outHash: tracking.depositSeen ? tracking.outHash : undefined,
         fromAmount: order.fromAmount || order.depositAmount,
         toAmount: order.toAmount,
+        fromTicker: order.fromTicker,
+        toTicker: order.toTicker,
+        etaSeconds: order.etaSeconds,
         depositAddress: order.depositAddress,
         depositAmount: order.depositAmount,
         depositMemo: order.depositMemo,

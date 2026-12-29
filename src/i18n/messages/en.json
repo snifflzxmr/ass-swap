@@ -1006,6 +1006,50 @@
       "send": "Send {ticker}",
       "privateRoute": "Route {ticker} privately",
       "swap": "Swap {from} to {to}"
+    },
+    "progress": {
+      "title": "Swap progress",
+      "preview": "Preview of this step. A live swap uses the same bar.",
+      "copied": "Copied",
+      "copy": "Copy {label}",
+      "confirmationsLabel": "Confirmations",
+      "confirmations": "{current} of {total} confirmations",
+      "confirmationsLeft": "{seconds}s of confirmations left",
+      "confirmationsNeed": "{total} confirmations required",
+      "eta": "Estimated time remaining",
+      "elapsed": "Elapsed",
+      "amountIn": "Amount in",
+      "amountOut": "Amount out",
+      "estimated": "estimated",
+      "inbound": "Inbound transaction",
+      "outbound": "Outbound transaction",
+      "success": "The payout is on its way to the destination wallet.",
+      "swapAgain": "Swap again",
+      "rescue": "Diagnose a stuck swap",
+      "nextRescue": "The coins did not complete this swap. Check the inbound transaction, then use the rescue page for the next step.",
+      "nextExpired": "This order expired before a deposit arrived. Start a new swap to get a fresh deposit address.",
+      "step": {
+        "awaiting": "Awaiting deposit",
+        "detected": "Deposit detected",
+        "confirming": "Confirming",
+        "swapping": "Swapping",
+        "payout": "Sending payout",
+        "complete": "Complete",
+        "refunded": "Refunded",
+        "failed": "Failed",
+        "expired": "Expired"
+      },
+      "headline": {
+        "awaiting": "Waiting for your deposit",
+        "detected": "The deposit has been seen",
+        "confirming": "Waiting for confirmations",
+        "swapping": "The swap is running",
+        "payout": "Sending the payout",
+        "complete": "Swap complete",
+        "refunded": "This swap was refunded",
+        "failed": "This swap did not complete",
+        "expired": "The deposit window expired"
+      }
     }
   },
   "privacy": {

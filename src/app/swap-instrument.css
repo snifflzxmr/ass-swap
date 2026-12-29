@@ -1081,3 +1081,301 @@ html.psilocybin .home .swap-hall {
     backdrop-filter: none;
   }
 }
+
+.swap-progress {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--gold-edge);
+  border-radius: 1.25rem;
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--lp-gold-bright) 8%, transparent), transparent 42%),
+    color-mix(in oklab, var(--modal) 92%, black);
+  padding: 1rem;
+}
+
+.swap-progress-preview {
+  margin: 0 0 0.75rem;
+  color: var(--eyebrow);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.swap-progress-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.swap-progress-kicker {
+  margin: 0;
+  color: var(--eyebrow);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.swap-progress-title {
+  margin: 0.2rem 0 0;
+  color: var(--txt-high-contrast);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.swap-progress-percent {
+  margin: 0;
+  color: var(--lp-gold-bright);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.swap-progress-track {
+  margin-top: 0.9rem;
+  height: 0.55rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--lp-emerald) 18%, transparent);
+}
+
+.swap-progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--lp-emerald), var(--lp-gold-bright));
+  transition: width 700ms cubic-bezier(0.16, 0.84, 0.24, 1);
+}
+
+.swap-progress-refund .swap-progress-fill,
+.swap-progress-fail .swap-progress-fill {
+  background: linear-gradient(90deg, #b45309, #f0c85a);
+}
+
+.swap-progress-fail .swap-progress-fill {
+  background: linear-gradient(90deg, #9f1239, #fb7185);
+}
+
+.swap-progress-steps {
+  display: grid;
+  gap: 0.55rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.swap-progress-step {
+  display: grid;
+  grid-template-columns: 1.35rem minmax(0, 1fr);
+  gap: 0.15rem 0.55rem;
+  align-items: center;
+  color: var(--txt-label-small);
+  font-size: 0.82rem;
+}
+
+.swap-progress-step.is-done,
+.swap-progress-step.is-current {
+  color: var(--txt-high-contrast);
+}
+
+.swap-progress-mark {
+  display: inline-flex;
+  width: 1.35rem;
+  height: 1.35rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid color-mix(in oklab, var(--gold-edge) 70%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--body) 70%, transparent);
+  color: var(--lp-emerald-bright);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.swap-progress-step.is-current .swap-progress-mark {
+  border-color: var(--lp-gold-bright);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--lp-gold-bright) 18%, transparent);
+  animation: swap-progress-pulse 1.6s ease-in-out infinite;
+}
+
+.swap-progress-step.is-failed .swap-progress-mark {
+  border-color: #fb7185;
+  color: #fb7185;
+}
+
+.swap-progress-detail {
+  grid-column: 2;
+  color: var(--eyebrow);
+  font-size: 0.72rem;
+}
+
+.swap-progress-live {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem 0.8rem;
+  margin: 1rem 0 0;
+}
+
+.swap-progress-live dt {
+  color: var(--txt-label-small);
+  font-size: 0.7rem;
+}
+
+.swap-progress-live dd {
+  margin: 0.15rem 0 0;
+  color: var(--txt-high-contrast);
+  font-size: 0.88rem;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.swap-progress-links {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.9rem;
+}
+
+.swap-progress-hash {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  color: var(--txt-label-small);
+  font-size: 0.75rem;
+}
+
+.swap-progress-hash-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--green-contrast);
+}
+
+.swap-progress-hash a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.swap-progress-copy {
+  display: inline-flex;
+  min-width: 2rem;
+  min-height: 2rem;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--txt-high-contrast);
+}
+
+.swap-progress-celebrate {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 1rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid color-mix(in oklab, var(--lp-emerald-bright) 45%, transparent);
+  border-radius: 1rem;
+  color: var(--txt-high-contrast);
+  font-size: 0.88rem;
+}
+
+.swap-progress-celebrate-leaf,
+.swap-progress-leaf {
+  width: 1.8rem;
+  height: 1.8rem;
+  max-width: 1.8rem;
+  max-height: 1.8rem;
+}
+
+.swap-progress-leaves {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.swap-progress-leaf {
+  position: absolute;
+  width: 1.1rem;
+  height: 1.1rem;
+  max-width: 1.1rem;
+  max-height: 1.1rem;
+  opacity: 0.85;
+  animation: swap-progress-leaf 2.4s ease-out both;
+}
+
+.swap-progress-leaf-1 { left: 8%; top: 18%; animation-delay: 0ms; }
+.swap-progress-leaf-2 { left: 22%; top: 62%; animation-delay: 80ms; }
+.swap-progress-leaf-3 { left: 40%; top: 12%; animation-delay: 140ms; }
+.swap-progress-leaf-4 { left: 58%; top: 70%; animation-delay: 40ms; }
+.swap-progress-leaf-5 { left: 72%; top: 22%; animation-delay: 180ms; }
+.swap-progress-leaf-6 { left: 84%; top: 58%; animation-delay: 110ms; }
+.swap-progress-leaf-7 { left: 50%; top: 40%; animation-delay: 220ms; }
+
+.swap-progress-next {
+  margin: 0.9rem 0 0;
+  color: var(--txt-med-contrast);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.swap-progress-rescue,
+.swap-progress-again {
+  color: var(--green-contrast);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.swap-progress-again {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.9rem;
+  padding: 0 1.1rem;
+  border-radius: 999px;
+  background: var(--green-default);
+  color: var(--txt-green-default);
+  text-decoration: none;
+}
+
+.swap-progress.is-compact {
+  padding: 0.85rem;
+}
+
+.swap-progress.is-still .swap-progress-fill,
+.swap-progress.is-still .swap-progress-step.is-current .swap-progress-mark,
+.swap-progress.is-still .swap-progress-leaf {
+  animation: none;
+  transition: none;
+}
+
+@keyframes swap-progress-pulse {
+  0%,
+  100% { box-shadow: 0 0 0 3px color-mix(in oklab, var(--lp-gold-bright) 14%, transparent); }
+  50% { box-shadow: 0 0 0 7px color-mix(in oklab, var(--lp-gold-bright) 8%, transparent); }
+}
+
+@keyframes swap-progress-leaf {
+  0% { transform: translateY(10px) rotate(-12deg); opacity: 0; }
+  35% { opacity: 0.9; }
+  100% { transform: translateY(-18px) rotate(10deg); opacity: 0; }
+}
+
+@media (min-width: 640px) {
+  .swap-progress-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swap-progress-fill,
+  .swap-progress-step.is-current .swap-progress-mark,
+  .swap-progress-leaf {
+    animation: none;
+    transition: none;
+  }
+}
