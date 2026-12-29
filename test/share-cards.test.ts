@@ -29,6 +29,8 @@ test('Bazaar metadata points at the Bazaar share card, and Swap metadata keeps t
   assert.match(bazaar, /BAZAAR_OG_IMAGE_WIDTH = 1200/)
   assert.match(bazaar, /BAZAAR_OG_IMAGE_HEIGHT = 630/)
   assert.match(social, /\/social-og-image\.png/)
+  assert.match(social, /SOCIAL_TITLE = 'Leprechaun Social'/)
+  assert.equal(social.includes('PGP-only'), false)
   assert.match(social, /SOCIAL_OG_IMAGE_WIDTH = 1200/)
   assert.match(social, /SOCIAL_OG_IMAGE_HEIGHT = 630/)
   assert.equal(bazaar.includes('/bazaar-logo.png'), false)

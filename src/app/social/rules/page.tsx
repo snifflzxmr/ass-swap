@@ -10,7 +10,7 @@ export default function RulesPage() {
   return (
     <article className="social-panel prose">
       <h2>Leprechaun Social rules</h2>
-      <p>This is an anonymous, PGP-only network. Moderators remove illegal content and banned accounts.</p>
+      <p>Accounts are a username and a PGP key. Moderators remove illegal content and banned accounts.</p>
       <h3>Banned</h3>
       <ul>
         <li>Illegal content of any kind.</li>

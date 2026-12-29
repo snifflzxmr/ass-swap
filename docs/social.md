@@ -1,6 +1,6 @@
 # Leprechaun Social
 
-PGP-only social network served at `social.leprechaunswap.io`. Preview, localhost, and the onion mirror keep the path route `/social`. Preview hosts can opt into subdomain routing with `?__subdomain=social`.
+Served at `social.leprechaunswap.io`. Preview, localhost, and the onion mirror keep the path route `/social`. Preview hosts can opt into subdomain routing with `?__subdomain=social`. Registration is PGP-only: a username plus a public key, proved by decrypting a one-time challenge.
 
 ## Accounts
 

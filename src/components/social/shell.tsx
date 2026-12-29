@@ -31,7 +31,7 @@ export async function SocialShell({ children }: { children: React.ReactNode }) {
           <p className="social-kicker">Leprechaun Swap</p>
           <h1 className="social-title">Leprechaun Social</h1>
           <p className="social-lead">
-            A PGP-only social network. No email, no password, no phone. Your private key stays on your machine.
+            No email, no password, no phone. Your private key stays on your machine.
           </p>
         </div>
       </section>

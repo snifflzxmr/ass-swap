@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { AppConfig } from '@/config'
 import { canonicalUrl } from '@/lib/site-hosts'
 
-export const SOCIAL_TITLE = 'Leprechaun Social — PGP-only private social network'
+export const SOCIAL_TITLE = 'Leprechaun Social'
 export const SOCIAL_DESCRIPTION =
   'A privacy-first social network. Register with a username and a PGP key. No email, no password, no phone, no uploads.'
 

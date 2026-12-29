@@ -10,7 +10,7 @@ import { globalTimeline } from '@/lib/social/service'
 export const dynamic = 'force-dynamic'
 
 export const metadata = socialShareMetadata({
-  title: 'Leprechaun Social — PGP-only private social network',
+  title: 'Leprechaun Social',
   description: 'A privacy-first social network. Register with a username and a PGP key. No email, no password, no phone, no uploads.',
   path: '/social'
 })
@@ -38,7 +38,7 @@ export default async function SocialHomePage({
           <p>Read the global timeline without an account. Register with a PGP key to post, reply, follow, and like.</p>
           <div className="social-cta-row">
             <a href={register} className="social-nav-cta">
-              Register with PGP
+              Register
             </a>
             <a href={login}>Log in</a>
           </div>
