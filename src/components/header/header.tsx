@@ -95,9 +95,11 @@ export function Header() {
               <a href={marketHref} className="site-masthead-tab" aria-current={bazaar ? 'page' : undefined}>
                 {t('market')}
               </a>
-              <a href={socialHref} className="site-masthead-tab" aria-current={social ? 'page' : undefined}>
-                {t('social')}
-              </a>
+              {bazaar ? null : (
+                <a href={socialHref} className="site-masthead-tab" aria-current={social ? 'page' : undefined}>
+                  {t('social')}
+                </a>
+              )}
             </nav>
 
             <div className="site-nav site-masthead-tools">

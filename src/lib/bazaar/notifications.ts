@@ -80,21 +80,3 @@ export async function markNotificationsRead(user: BazaarUser, body: Record<strin
   )
   return { unread: Number(unreadRow?.n ?? 0) }
 }
-
-const MENTION_RE = /@([a-z0-9_]{3,24})\b/gi
-
-export async function notifyChatMentions(author: BazaarUser, body: string): Promise<void> {
-  const seen = new Set<string>()
-  for (const match of body.matchAll(MENTION_RE)) {
-    const username = match[1]?.toLowerCase() ?? ''
-    if (!username || username === author.username || seen.has(username)) continue
-    seen.add(username)
-    await notifyUser({
-      username,
-      type: 'mention',
-      title: 'You were mentioned in Bazaar Chat',
-      body: `${author.username} mentioned you.`,
-      href: '/bazaar/chat'
-    })
-  }
-}

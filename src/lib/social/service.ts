@@ -29,6 +29,7 @@ export type TimelineItem = SocialPost & {
   followingAuthor: boolean
   isAdmin: boolean
   verified: boolean
+  media: Array<{ id: string; kind: 'image' | 'gif' | 'video'; contentType: string; href: string }>
 }
 
 const POST_SELECT = `p.id, p.user_id, p.parent_id, p.body, p.signed_body, p.signature_verified, p.like_count, p.reply_count, p.repost_count,
@@ -38,9 +39,9 @@ function assertCanWrite(user: SocialUser) {
   if (isBanned(user)) throw new SocialError('This account is banned and cannot post.', 403)
 }
 
-function cleanBody(value: string): string {
+function cleanBody(value: string, allowEmpty = false): string {
   const text = boundedText(value, POST_MAX)
-  if (!text) throw new SocialError('Write something first.', 400)
+  if (!text && !allowEmpty) throw new SocialError('Write something first.', 400)
   if (text.length > POST_MAX) throw new SocialError(`Posts must be ${POST_MAX} characters or fewer.`, 400)
   if (looksLikeSeed(text) || text.toUpperCase().includes('BEGIN PGP PRIVATE KEY')) {
     throw new SocialError('Do not paste a seed phrase or private key.', 400)
@@ -61,7 +62,10 @@ async function insertPost(user: SocialUser, body: string, parentId: string | nul
   return id
 }
 
-export async function createPost(user: SocialUser, input: { body?: string; signedBody?: string; parentId?: string | null }) {
+export async function createPost(
+  user: SocialUser,
+  input: { body?: string; signedBody?: string; parentId?: string | null; files?: File[] }
+) {
   assertCanWrite(user)
   let parentId: string | null = null
   if (input.parentId) {
@@ -70,13 +74,27 @@ export async function createPost(user: SocialUser, input: { body?: string; signe
     if (!parent || parent.deleted_at) throw new SocialError('Post not found.', 404)
     parentId = parent.parent_id ? parent.parent_id : parent.id
   }
+  const files = (input.files ?? []).filter(file => file.size > 0)
   const signed = String(input.signedBody ?? '').trim()
+  let id: string
   if (signed) {
     const clear = await verifySignedPost(user.pgp_public_key, signed)
-    const body = cleanBody(clear)
-    return insertPost(user, body, parentId, signed, true)
+    const body = cleanBody(clear, files.length > 0)
+    id = await insertPost(user, body, parentId, signed, true)
+  } else {
+    id = await insertPost(user, cleanBody(String(input.body ?? ''), files.length > 0), parentId, null, false)
   }
-  return insertPost(user, cleanBody(String(input.body ?? '')), parentId, null, false)
+  if (files.length) {
+    const { attachMedia, deleteMediaForPost } = await import('./media')
+    try {
+      await attachMedia(id, user.id, files)
+    } catch (error) {
+      await deleteMediaForPost(id)
+      await sqlRun('update social_posts set deleted_at = ? where id = ?', [nowIso(), id])
+      throw error
+    }
+  }
+  return id
 }
 
 export async function getPost(id: string): Promise<SocialPost | null> {
@@ -96,6 +114,8 @@ export async function deletePost(actor: SocialUser, postId: string) {
   if (!post || post.deleted_at) throw new SocialError('Post not found.', 404)
   if (post.user_id !== actor.id && !isSocialAdmin(actor)) throw new SocialError('You cannot delete that post.', 403)
   await sqlRun('update social_posts set deleted_at = ? where id = ?', [nowIso(), postId])
+  const { deleteMediaForPost } = await import('./media')
+  await deleteMediaForPost(postId)
 }
 
 async function decorate(rows: SocialPost[], viewer: SocialUser | null): Promise<TimelineItem[]> {
@@ -119,16 +139,18 @@ async function decorate(rows: SocialPost[], viewer: SocialUser | null): Promise<
     const followRows = await sqlAll<{ followee_id: string }>('select followee_id from social_follows where follower_id = ?', [viewer.id])
     for (const row of followRows) following.add(row.followee_id)
   }
-  return rows
-    .filter(row => !row.deleted_at && !asFlag(row.author_banned))
-    .map(row => ({
-      ...row,
-      liked: liked.has(row.id),
-      reposted: reposted.has(row.id),
-      followingAuthor: following.has(row.user_id),
-      isAdmin: isSocialAdmin({ username: row.username, pgp_fingerprint: row.pgp_fingerprint }),
-      verified: asFlag(row.signature_verified)
-    }))
+  const visible = rows.filter(row => !row.deleted_at && !asFlag(row.author_banned))
+  const { mediaForPosts } = await import('./media')
+  const media = await mediaForPosts(visible.map(row => row.id))
+  return visible.map(row => ({
+    ...row,
+    liked: liked.has(row.id),
+    reposted: reposted.has(row.id),
+    followingAuthor: following.has(row.user_id),
+    isAdmin: isSocialAdmin({ username: row.username, pgp_fingerprint: row.pgp_fingerprint }),
+    verified: asFlag(row.signature_verified),
+    media: media.get(row.id) ?? []
+  }))
 }
 
 export type SocialMember = {

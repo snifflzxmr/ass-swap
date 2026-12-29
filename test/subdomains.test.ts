@@ -9,6 +9,7 @@ import {
   previewOverrideAllowed,
   publicPathFor,
   redirectTargetFor,
+  retiredBazaarChatTarget,
   rewritePathFor,
   siteHref
 } from '../src/lib/site-hosts.ts'
@@ -159,6 +160,44 @@ test('status and pay hrefs keep preview query parameters', () => {
     siteHref('/pay', { requestHost: 'localhost', routingHost: 'pay.leprechaunswap.io', previewName: 'pay' }),
     '/?__subdomain=pay'
   )
+})
+
+test('retired Bazaar chat URLs redirect to the Bazaar home', async () => {
+  assert.equal(
+    retiredBazaarChatTarget({
+      requestHost: 'market.leprechaunswap.io',
+      routingHost: 'market.leprechaunswap.io',
+      previewName: null,
+      pathname: '/chat'
+    }),
+    'https://market.leprechaunswap.io/'
+  )
+  assert.equal(
+    retiredBazaarChatTarget({
+      requestHost: 'www.leprechaunswap.io',
+      routingHost: 'www.leprechaunswap.io',
+      previewName: null,
+      pathname: '/bazaar/chat'
+    }),
+    'https://market.leprechaunswap.io/'
+  )
+  assert.equal(
+    retiredBazaarChatTarget({
+      requestHost: 'localhost',
+      routingHost: 'localhost',
+      previewName: null,
+      pathname: '/bazaar/chat'
+    }),
+    '/bazaar'
+  )
+
+  const market = await proxy(request('https://market.leprechaunswap.io/chat', { host: 'market.leprechaunswap.io' }))
+  assert.equal(market.status, 308)
+  assert.equal(market.headers.get('location'), 'https://market.leprechaunswap.io/')
+
+  const local = await proxy(request('http://localhost:3000/bazaar/chat'))
+  assert.equal(local.status, 308)
+  assert.equal(local.headers.get('location'), 'http://localhost:3000/bazaar')
 })
 
 test('apex section paths go to the subdomain and other apex paths still go to www', () => {

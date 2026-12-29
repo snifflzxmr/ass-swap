@@ -142,39 +142,6 @@ test('bazaar APIs mark snifflz as admin and reject spoofed client flags', { conc
     assert.equal(otherProfileBody.username, 'plain_seller')
     assert.equal(otherProfileBody.isAdmin, false)
 
-    const postedAdmin = await route.POST(
-      browserRequest('chat', {
-        method: 'POST',
-        token: adminToken,
-        body: JSON.stringify({ body: 'admin checking in', isAdmin: false, username: 'plain_buyer' })
-      }),
-      { params: Promise.resolve({ path: ['chat'] }) }
-    )
-    assert.equal(postedAdmin.status, 200)
-    const postedAdminMessage = (await jsonOf(postedAdmin)).message as { username: string; isAdmin: boolean }
-    assert.equal(postedAdminMessage.username, 'snifflz')
-    assert.equal(postedAdminMessage.isAdmin, true)
-
-    const postedBuyer = await route.POST(
-      browserRequest('chat', {
-        method: 'POST',
-        token: buyerToken,
-        body: JSON.stringify({ body: 'buyer checking in', isAdmin: true, username: 'snifflz' })
-      }),
-      { params: Promise.resolve({ path: ['chat'] }) }
-    )
-    assert.equal(postedBuyer.status, 200)
-    const postedBuyerMessage = (await jsonOf(postedBuyer)).message as { username: string; isAdmin: boolean }
-    assert.equal(postedBuyerMessage.username, 'plain_buyer')
-    assert.equal(postedBuyerMessage.isAdmin, false)
-
-    const chat = await route.GET(browserRequest('chat', { token: buyerToken }), { params: Promise.resolve({ path: ['chat'] }) })
-    const chatBody = (await chat.json()) as { messages: Array<{ username: string; isAdmin: boolean }> }
-    const adminChat = chatBody.messages.find(item => item.username === 'snifflz')
-    const buyerChat = chatBody.messages.find(item => item.username === 'plain_buyer')
-    assert.equal(adminChat?.isAdmin, true)
-    assert.equal(buyerChat?.isAdmin, false)
-
     const mediators = await route.GET(new Request('http://127.0.0.1/api/bazaar/mediators'), {
       params: Promise.resolve({ path: ['mediators'] })
     })
@@ -228,7 +195,6 @@ test('admin badge UI reads server flags and keeps CSP-safe shimmer CSS', () => {
   const badge = readFileSync(new URL('../src/components/bazaar/admin-badge.tsx', import.meta.url), 'utf8')
   const css = readFileSync(new URL('../src/app/globals.css', import.meta.url), 'utf8')
   const seller = readFileSync(new URL('../src/components/bazaar/seller.tsx', import.meta.url), 'utf8')
-  const chat = readFileSync(new URL('../src/components/bazaar/chat.tsx', import.meta.url), 'utf8')
   const mediators = readFileSync(new URL('../src/components/bazaar/mediators.tsx', import.meta.url), 'utf8')
   const browse = readFileSync(new URL('../src/components/bazaar/browse.tsx', import.meta.url), 'utf8')
   const listing = readFileSync(new URL('../src/components/bazaar/listing.tsx', import.meta.url), 'utf8')
@@ -242,12 +208,11 @@ test('admin badge UI reads server flags and keeps CSP-safe shimmer CSS', () => {
   assert.match(css, /prefers-reduced-motion: reduce/)
   assert.match(css, /rgba\(245, 158, 11, 0\.28\)/)
   assert.match(seller, /profile\.isAdmin \? <AdminBadge size="md" \/>/)
-  assert.match(chat, /message\.isAdmin \? <AdminBadge size="sm" \/>/)
   assert.match(mediators, /mediator\.isAdmin \? <AdminBadge size="sm" \/>/)
   assert.match(browse, /listing\.sellerIsAdmin \? <AdminBadge size="sm" \/>/)
   assert.match(listing, /listing\.sellerIsAdmin \? <AdminBadge size="sm" \/>/)
   assert.match(account, /me\.user\.isAdmin \? <AdminBadge size="sm" \/>/)
-  for (const source of [seller, chat, mediators, browse, listing, account]) {
+  for (const source of [seller, mediators, browse, listing, account]) {
     assert.equal(source.includes("username === 'snifflz'"), false)
     assert.equal(source.includes('username === "snifflz"'), false)
   }

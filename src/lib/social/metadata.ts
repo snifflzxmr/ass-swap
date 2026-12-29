@@ -4,7 +4,7 @@ import { canonicalUrl } from '@/lib/site-hosts'
 
 export const SOCIAL_TITLE = 'Leprechaun Social'
 export const SOCIAL_DESCRIPTION =
-  'A privacy-first social network. Register with a username and a PGP key. No email, no password, no phone, no uploads.'
+  'A privacy-first social network. Register with a username and a PGP key. No email, no password, and no phone.'
 
 export const SOCIAL_OG_IMAGE_PATH = '/social-og-image.png'
 export const SOCIAL_OG_IMAGE_WIDTH = 1200

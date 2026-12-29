@@ -57,19 +57,24 @@ export async function SocialShell({ children }: { children: React.ReactNode }) {
     </nav>
   )
 
+  const brand = (
+    <section className="social-hero">
+      <div className="social-hero-mark">
+        <CannabisLeaf className="h-14 w-14" />
+      </div>
+      <div className="min-w-0">
+        <p className="social-kicker">Leprechaun Swap</p>
+        <h1 className="social-title">Leprechaun Social</h1>
+        <p className="social-lead">No email, no password, no phone. Your private key stays on your machine.</p>
+      </div>
+    </section>
+  )
+
   return (
     <div className="social-shell">
+      <header className="social-brand-strip">{brand}</header>
+
       <aside className="social-rail social-rail-left">
-        <section className="social-hero">
-          <div className="social-hero-mark">
-            <CannabisLeaf className="h-14 w-14" />
-          </div>
-          <div className="min-w-0">
-            <p className="social-kicker">Leprechaun Swap</p>
-            <h1 className="social-title">Leprechaun Social</h1>
-            <p className="social-lead">No email, no password, no phone. Your private key stays on your machine.</p>
-          </div>
-        </section>
         <div className="social-rail-nav">{nav}</div>
         {user ? (
           <section className="social-side-card">
@@ -102,35 +107,28 @@ export async function SocialShell({ children }: { children: React.ReactNode }) {
 
       <div className="social-main">
         <div className="social-mobile-chrome">
-          <section className="social-hero">
-            <div className="social-hero-mark">
-              <CannabisLeaf className="h-14 w-14" />
-            </div>
-            <div className="min-w-0">
-              <p className="social-kicker">Leprechaun Swap</p>
-              <h1 className="social-title">Leprechaun Social</h1>
-              <p className="social-lead">No email, no password, no phone. Your private key stays on your machine.</p>
-            </div>
-          </section>
+          {brand}
           {nav}
         </div>
         <div className="social-body">{children}</div>
       </div>
 
       <aside className="social-rail social-rail-right">
-        <section className="social-side-card">
-          <h2>Rules</h2>
-          <ol className="social-side-list">
-            <li>No child sexual abuse material or any sexual content involving minors. Zero tolerance, instant ban.</li>
-            <li>No doxxing or posting people’s private info.</li>
-            <li>No spam or scams.</li>
-            <li>No impersonation.</li>
-          </ol>
-          <a href={rules}>Read the rules</a>
-        </section>
+        {user ? (
+          <section className="social-side-card">
+            <h2>Rules</h2>
+            <ol className="social-side-list">
+              <li>No child sexual abuse material or any sexual content involving minors. Zero tolerance, instant ban.</li>
+              <li>No doxxing or posting people’s private info.</li>
+              <li>No spam or scams.</li>
+              <li>No impersonation.</li>
+            </ol>
+            <a href={rules}>Read the rules</a>
+          </section>
+        ) : null}
         {members.length > 0 ? (
           <section className="social-side-card">
-            <h2>{user ? 'Who to follow' : 'Newest members'}</h2>
+            <h2>Who to follow</h2>
             <ul className="social-side-list">
               {members.map((member, index) => (
                 <li key={member.username}>

@@ -12,8 +12,9 @@ import { OnionSiteButton } from '@/components/onion-site'
 import { TelegramSupportButton } from '@/components/telegram-support-button'
 import { AppConfig, officialChannels } from '@/config'
 import { logoHref } from '@/lib/onion'
+import { usePathname } from 'next/navigation'
 import { useSiteHost } from '@/components/site-host'
-import { siteHref } from '@/lib/site-hosts'
+import { siteHref, subdomainRouteByHost } from '@/lib/site-hosts'
 import { MONERO_NODE_LOGO_PNG, MONERO_NODE_LOGO_WEBP } from '@/lib/monero-node'
 
 const SOCIAL_ICONS: Record<string, string> = {
@@ -104,7 +105,9 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
   const home = useTranslations('home')
   const footer = useTranslations('footer')
   const host = useSiteHost()
+  const pathname = usePathname()
   const hrefFor = (path: string) => siteHref(path, host)
+  const bazaar = subdomainRouteByHost(host.routingHost)?.path === '/bazaar' || pathname === '/bazaar' || Boolean(pathname?.startsWith('/bazaar/'))
 
   const closeMenu = () => onOpenChange(false)
 
@@ -118,7 +121,7 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
     { label: t('pools'), imageSrc: '/networks/thor.svg', framed: true, href: hrefFor('/pools'), onClick: closeMenu, delay: 91 },
     { label: t('monero'), imageSrc: '/monero-symbol.svg', framed: true, href: hrefFor('/monero'), onClick: closeMenu, delay: 92 },
     { label: t('bazaar'), imageSrc: '/bazaar-tile.webp', imageFallback: '/bazaar-tile.png', href: hrefFor('/bazaar'), onClick: closeMenu, delay: 94 },
-    { label: t('social'), imageSrc: '/cannabis-leaf.png', framed: true, href: hrefFor('/social'), onClick: closeMenu, delay: 94 },
+    ...(bazaar ? [] : [{ label: t('social'), imageSrc: '/cannabis-leaf.png', framed: true, href: hrefFor('/social'), onClick: closeMenu, delay: 94 }]),
     { label: t('node'), imageSrc: MONERO_NODE_LOGO_WEBP, imageFallback: MONERO_NODE_LOGO_PNG, href: hrefFor('/node'), onClick: closeMenu, delay: 93 },
     { label: t('timeMachine'), imageSrc: '/menu-time.svg', href: hrefFor('/time-machine'), onClick: closeMenu, delay: 95 },
     { label: t('noJs'), imageSrc: '/menu-nojs.svg', href: hrefFor('/nojs'), onClick: closeMenu, delay: 100 },

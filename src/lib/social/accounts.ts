@@ -126,6 +126,8 @@ export async function banUser(admin: SocialUser, username: string, reason: strin
   if (note.length > 400) throw new SocialError('Ban reason must be 400 characters or fewer.', 400)
   await sqlRun('update social_users set is_banned = 1, ban_reason = ? where id = ?', [note || null, target.id])
   await destroyAllSessions(target.id)
+  const { purgeMediaForUser } = await import('./media')
+  await purgeMediaForUser(target.id)
 }
 
 export async function unbanUser(username: string): Promise<void> {

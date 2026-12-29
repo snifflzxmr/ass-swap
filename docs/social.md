@@ -18,10 +18,16 @@ Sessions use a host-only `HttpOnly` cookie named `lb_social`. Production cookies
 
 The handle `snifflz` is always a Social admin. Extra admins are granted with `SOCIAL_ADMINS`, a comma-separated list of usernames or PGP fingerprints. Admins see the same badge style as Bazaar.
 
-## v1 limits
+## Posts and media
 
-Text posts only, about 500 characters. No image or file uploads. Optional clearsigned posts show a Verified signature badge. Encrypted DMs are a follow-up. Pay-with-Monero-to-post is a follow-up.
+Text posts are about 500 characters. A post can also carry up to 4 attachments: JPEG, PNG, WebP, or GIF (including animated) up to 1 MB each, or MP4/WebM up to 10 MB each and 3 minutes. The server checks magic bytes, not the filename or the browser MIME type, and rejects SVG, HTML, and every other type. Original filenames are never stored.
+
+Images and GIFs are re-encoded with Sharp, which drops EXIF, GPS, XMP, ICC profiles, and comments. Video is remuxed with ffmpeg when that tool is present (`-map_metadata -1 -map_chapters -1`). If ffmpeg is missing, MP4 `udta`/`meta`/`uuid` boxes are removed and WebM Tags are stripped. Pixel data is copied when remux succeeds. Duration is read from the container or ffprobe.
+
+Media is stored in private Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set. Otherwise the stripped bytes stay in the Social database. Either way, files are served only through `/api/social/media/<id>` after a Social session check. The onion path route uses that same URL.
+
+Optional clearsigned posts show a Verified signature badge. Encrypted DMs are a follow-up. Pay-with-Monero-to-post is a follow-up.
 
 ## Privacy
 
-Rate limits key on username, fingerprint, or account id. The Social code does not log or store IP addresses, user agents, or browser fingerprints.
+Rate limits key on username, fingerprint, challenge id, or account id. They live in memory and never persist an IP address. The Social code does not log or store IP addresses, user agents, request headers, filenames, or browser fingerprints. Media rows keep no upload timestamp beyond the post `created_at`. EXIF is stripped before storage and is not written to any table.

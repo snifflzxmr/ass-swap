@@ -7,6 +7,7 @@ import { requireSocialUser } from '@/lib/social/gate'
 import { socialHref } from '@/lib/social/href'
 import { socialGenericMetadata } from '@/lib/social/metadata'
 import { listBannedUsers, listOpenReports } from '@/lib/social/moderation'
+import { mediaForPosts } from '@/lib/social/media'
 
 export const dynamic = 'force-dynamic'
 export const metadata = socialGenericMetadata('/social/admin', true)
@@ -18,6 +19,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const previewName = (await headers()).get('x-preview-subdomain')
   const reports = await listOpenReports(user)
   const banned = await listBannedUsers(user)
+  const reportMedia = await mediaForPosts(reports.filter(report => report.target_type === 'post').map(report => report.target_id))
 
   return (
     <div className="social-panel">
@@ -35,6 +37,17 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 <strong>{report.target_type}</strong> {report.target_id} · from @{report.reporter_username}
               </p>
               <p>{report.reason}</p>
+              {report.target_type === 'post' && (reportMedia.get(report.target_id) ?? []).length > 0 ? (
+                <div className="social-admin-thumbs">
+                  {(reportMedia.get(report.target_id) ?? []).map(item =>
+                    item.kind === 'video' ? (
+                      <video key={item.id} src={item.href} muted preload="metadata" />
+                    ) : (
+                      <img key={item.id} src={item.href} alt="" />
+                    )
+                  )}
+                </div>
+              ) : null}
               <div className="social-card-actions">
                 {report.target_type === 'post' ? (
                   <form action="/api/social/admin/delete-post" method="post">
@@ -47,7 +60,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                     <HiddenPreview previewName={previewName} />
                     <input type="hidden" name="username" value={report.target_id} />
                     <input type="hidden" name="reason" value={report.reason} />
-                    <button type="submit">Ban account</button>
+                    <button type="submit">Ban account and purge media</button>
                   </form>
                 )}
                 <form action="/api/social/admin/resolve" method="post">
@@ -72,7 +85,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           Reason
           <input name="reason" maxLength={400} />
         </label>
-        <button type="submit">Ban</button>
+        <button type="submit">Ban and purge media</button>
       </form>
 
       <h3>Banned accounts</h3>
@@ -85,6 +98,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <HiddenPreview previewName={previewName} />
               <input type="hidden" name="username" value={row.username} />
               <button type="submit">Unban</button>
+            </form>
+            <form action="/api/social/admin/purge-media" method="post">
+              <HiddenPreview previewName={previewName} />
+              <input type="hidden" name="username" value={row.username} />
+              <button type="submit">Purge all media</button>
             </form>
           </li>
         ))}

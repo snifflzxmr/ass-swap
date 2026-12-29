@@ -48,10 +48,9 @@ import { createCategory, listCategories } from '@/lib/bazaar/categories'
 import { handleXmrpayWebhook } from '@/lib/bazaar/webhook'
 import { probeMoneroNode, signWebhook } from '@/lib/bazaar/xmrpay'
 import { getDirectThread, listDirectThreads, sendDirectMessage, unreadDirectCount } from '@/lib/bazaar/dm'
-import { deleteChatMessage, listChatMessages, postChatMessage } from '@/lib/bazaar/chat'
 import { listingCoverImage } from '@/lib/bazaar/metadata'
 import { parseAvatarImage } from '@/lib/bazaar/image'
-import { usernameBanned, toggleListingHidden, adminDeleteChatMessage, moderateUser, assertNotBanned } from '@/lib/bazaar/moderation'
+import { usernameBanned, toggleListingHidden, moderateUser, assertNotBanned } from '@/lib/bazaar/moderation'
 import { addBuyerReview } from '@/lib/bazaar/reviews'
 import { listNotifications, markNotificationsRead } from '@/lib/bazaar/notifications'
 import { createOffer, listOffers, respondToOffer } from '@/lib/bazaar/offers'
@@ -181,15 +180,6 @@ export async function GET(request: Request, ctx: Ctx) {
       const username = decodeURIComponent(path.slice('dm/'.length))
       if (!username || username.includes('/')) return json({ error: 'not found' }, 404)
       return json(await getDirectThread(user, username))
-    }
-    if (path === 'chat') {
-      if (!user) return json({ error: 'sign in required' }, 401)
-      return json({
-        messages: await listChatMessages(user, {
-          after: url.searchParams.get('after'),
-          limit: url.searchParams.get('limit')
-        })
-      })
     }
     if (path === 'notifications') {
       if (!user) return json({ error: 'sign in required' }, 401)
@@ -410,16 +400,6 @@ export async function POST(request: Request, ctx: Ctx) {
       )
     }
 
-    if (path === 'chat') {
-      if (rateLimited(`chat:${user.id}`, 20, 60_000)) return json({ error: 'slow down' }, 429)
-      return json({ message: await postChatMessage(user, body.body) })
-    }
-    if (path === 'chat/delete') {
-      if (rateLimited(`chat-delete:${user.id}`, 30, 60_000)) return json({ error: 'slow down' }, 429)
-      await deleteChatMessage(user, body.id)
-      return json({ ok: true })
-    }
-
     if (path === 'categories') {
       if (rateLimited(`category:${clientKey(request)}`, 10, 60_000)) return json({ error: 'slow down' }, 429)
       return json(await createCategory(user.id, body.name))
@@ -585,20 +565,6 @@ export async function DELETE(request: Request, ctx: Ctx) {
   const user = await userFromRequest(request)
   try {
     if (!user) return json({ error: 'sign in required' }, 401)
-    if (path.startsWith('admin/chat/')) {
-      const id = path.slice('admin/chat/'.length)
-      if (!id || id.includes('/')) return json({ error: 'not found' }, 404)
-      if (rateLimited(`chat-delete:${user.id}`, 30, 60_000)) return json({ error: 'slow down' }, 429)
-      await adminDeleteChatMessage(user, id)
-      return json({ ok: true })
-    }
-    if (path.startsWith('chat/')) {
-      const id = path.slice('chat/'.length)
-      if (!id || id.includes('/') || id === 'delete') return json({ error: 'not found' }, 404)
-      if (rateLimited(`chat-delete:${user.id}`, 30, 60_000)) return json({ error: 'slow down' }, 429)
-      await deleteChatMessage(user, id)
-      return json({ ok: true })
-    }
     if (path.startsWith('watchlist/')) {
       const listingId = path.slice('watchlist/'.length)
       if (!listingId || listingId.includes('/')) return json({ error: 'not found' }, 404)

@@ -760,9 +760,12 @@ button.swap-cta:disabled,
   }
 }
 
-@media (max-width: 1535px) {
-  .site-masthead .xmr-spark-slot,
-  .site-masthead .xmr-change {
+.site-masthead .xmr-change {
+  display: none;
+}
+
+@media (max-width: 1439px) {
+  .site-masthead .xmr-spark-slot {
     display: none;
   }
 }

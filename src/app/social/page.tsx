@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic'
 
 export const metadata = socialShareMetadata({
   title: 'Leprechaun Social',
-  description: 'A privacy-first social network. Register with a username and a PGP key. No email, no password, no phone, no uploads.',
+  description: 'A privacy-first social network. Register with a username and a PGP key. No email, no password, and no phone.',
   path: '/social'
 })
 
@@ -28,25 +28,50 @@ export default async function SocialHomePage({
 
   if (!user) {
     return (
-      <div className="social-panel">
-        <h2>Leprechaun Social</h2>
-        <p>
-          Sign up with a username and a PGP public key. The site encrypts a one-time challenge to that key. You decrypt it yourself and paste
-          the code back. No email, no password, and no phone.
-        </p>
-        <ol className="social-side-list">
-          <li>No child sexual abuse material or any sexual content involving minors. Zero tolerance, instant ban.</li>
-          <li>No doxxing or posting people’s private info.</li>
-          <li>No spam or scams.</li>
-          <li>No impersonation.</li>
+      <div className="social-landing">
+        <section className="social-landing-hero">
+          <p className="social-kicker">PGP-only sign-up</p>
+          <h2>Talk in public. Keep the keys.</h2>
+          <p className="social-landing-pitch">
+            Leprechaun Social is a text network with no email, no password, and no phone. You register with a username and a PGP public key.
+            The private key never leaves your machine.
+          </p>
+          <div className="social-cta-row">
+            <a href={register} className="social-nav-cta">
+              Register
+            </a>
+            <a href={login}>Log in</a>
+          </div>
+        </section>
+
+        <ol className="social-steps">
+          <li>
+            <span>1</span>
+            <strong>Paste your public key</strong>
+            <p>Pick a username and paste an armored PGP public key. Secret keys are rejected.</p>
+          </li>
+          <li>
+            <span>2</span>
+            <strong>Decrypt the challenge</strong>
+            <p>The site encrypts a one-time code to that key. Decrypt it offline with GnuPG, Kleopatra, or PGPony.</p>
+          </li>
+          <li>
+            <span>3</span>
+            <strong>Paste the code back</strong>
+            <p>The account is created only after that proof. The challenge expires in 10 minutes and works once.</p>
+          </li>
         </ol>
-        <div className="social-cta-row">
-          <a href={register} className="social-nav-cta">
-            Register
-          </a>
-          <a href={login}>Log in</a>
-          <a href={rules}>Rules</a>
-        </div>
+
+        <section className="social-landing-rules">
+          <h3>House rules</h3>
+          <ol>
+            <li>No child sexual abuse material or any sexual content involving minors. Zero tolerance, instant ban.</li>
+            <li>No doxxing or posting people’s private info.</li>
+            <li>No spam or scams.</li>
+            <li>No impersonation.</li>
+          </ol>
+          <a href={rules}>Read the rules</a>
+        </section>
       </div>
     )
   }

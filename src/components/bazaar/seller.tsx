@@ -116,9 +116,7 @@ export function BazaarSeller({ username }: { username: string }) {
       {me?.user?.isAdmin && me.user.username !== profile.username ? (
         <div className="mt-4 rounded-2xl border border-[var(--hairline)] p-4">
           <h3 className="font-semibold">Admin moderation</h3>
-          <p className="text-txt-med-contrast mt-1 text-sm">
-            {profile.isBanned ? 'Banned' : 'Not banned'} · {profile.isMuted ? 'Muted' : 'Not muted'}
-          </p>
+          <p className="text-txt-med-contrast mt-1 text-sm">{profile.isBanned ? 'Banned' : 'Not banned'}</p>
           <input
             className="mt-3 w-full rounded-xl border border-[var(--hairline)] bg-transparent px-3 py-2 text-sm"
             placeholder="Optional ban reason"
@@ -126,7 +124,7 @@ export function BazaarSeller({ username }: { username: string }) {
             onChange={event => setReason(event.target.value)}
           />
           <div className="mt-2 flex flex-wrap gap-2">
-            {(['ban', 'unban', 'mute', 'unmute'] as const).map(action => (
+            {(['ban', 'unban'] as const).map(action => (
               <button
                 key={action}
                 className="rounded-xl border border-[var(--hairline)] px-3 py-1 text-sm"

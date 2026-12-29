@@ -72,6 +72,20 @@ export const SOCIAL_SCHEMA = [
       reason text not null,
       status text not null default 'open',
       created_at text not null
+    )`,
+  `create table if not exists social_media (
+      id text primary key,
+      post_id text not null references social_posts(id),
+      user_id text not null references social_users(id),
+      kind text not null,
+      content_type text not null,
+      byte_size integer not null,
+      sort_index integer not null,
+      storage_key text not null
+    )`,
+  `create table if not exists social_media_blobs (
+      id text primary key,
+      bytes_b64 text not null
     )`
 ]
 
@@ -82,7 +96,9 @@ const INDEXES = [
   'create index if not exists social_posts_user_idx on social_posts(user_id, created_at)',
   'create index if not exists social_posts_parent_idx on social_posts(parent_id, created_at)',
   'create index if not exists social_follows_followee_idx on social_follows(followee_id)',
-  'create index if not exists social_reports_status_idx on social_reports(status, created_at)'
+  'create index if not exists social_reports_status_idx on social_reports(status, created_at)',
+  'create index if not exists social_media_post_idx on social_media(post_id, sort_index)',
+  'create index if not exists social_media_user_idx on social_media(user_id)'
 ]
 
 const cache = globalThis as unknown as { socialSchema?: Promise<void> }

@@ -8,6 +8,7 @@ import { SocialAvatar } from './avatar'
 import { SocialAdminBadge } from './admin-badge'
 import { HiddenPreview } from './hidden-preview'
 import { SocialReportForm } from './report-form'
+import { SocialPostMedia } from './post-media'
 
 function when(iso: string): string {
   return iso.replace('T', ' ').replace(/\.\d+Z$/, ' UTC')
@@ -47,6 +48,7 @@ export async function SocialPostCard({
           </a>
         </div>
         <div className="social-card-body" dangerouslySetInnerHTML={{ __html: renderPostHtml(post.body) }} />
+        <SocialPostMedia media={post.media ?? []} />
         <div className="social-card-actions">
           <a href={thread}>
             Replies {post.reply_count}

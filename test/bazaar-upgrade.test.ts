@@ -144,11 +144,7 @@ test('marketplace upgrade covers reviews, moderation, search, notices, offers, f
       }),
       { params: Promise.resolve({ path: ['admin', 'users', seller.username, 'moderate'] }) }
     )
-    assert.equal(muted.status, 200)
-    const mutedChat = await route.POST(browserRequest('chat', { method: 'POST', token: sellerToken, body: JSON.stringify({ body: 'muted hello' }) }), {
-      params: Promise.resolve({ path: ['chat'] })
-    })
-    assert.equal(mutedChat.status, 403)
+    assert.equal(muted.status, 400)
 
     const banned = await route.POST(
       browserRequest(`admin/users/${other.username}/moderate`, {
@@ -180,18 +176,6 @@ test('marketplace upgrade covers reviews, moderation, search, notices, offers, f
     assert.equal(hidden.status, 200)
     const publicList = await service.searchListings({})
     assert.equal(publicList.some(item => item.id === otherListingId), false)
-
-    const mention = await route.POST(
-      browserRequest('chat', { method: 'POST', token: buyerToken, body: JSON.stringify({ body: 'hello @upgrade_seller' }) }),
-      { params: Promise.resolve({ path: ['chat'] }) }
-    )
-    assert.equal(mention.status, 200)
-    const sellerNotes = await route.GET(browserRequest('notifications', { token: sellerToken }), {
-      params: Promise.resolve({ path: ['notifications'] })
-    })
-    const sellerNotesBody = (await jsonOf(sellerNotes)) as { unread: number; notifications: Array<{ type: string }> }
-    assert.equal(sellerNotesBody.unread >= 1, true)
-    assert.equal(sellerNotesBody.notifications.some(item => item.type === 'mention'), true)
 
     const unsignedNotes = await route.GET(new Request('http://127.0.0.1/api/bazaar/notifications'), {
       params: Promise.resolve({ path: ['notifications'] })
@@ -368,15 +352,6 @@ test('marketplace upgrade covers reviews, moderation, search, notices, offers, f
     })
     assert.equal(readAll.status, 200)
     assert.equal(((await jsonOf(readAll)) as { unread: number }).unread, 0)
-
-    const chat = await route.POST(browserRequest('chat', { method: 'POST', token: buyerToken, body: JSON.stringify({ body: 'admin delete me' }) }), {
-      params: Promise.resolve({ path: ['chat'] })
-    })
-    const chatId = String(((await jsonOf(chat)).message as { id: string }).id)
-    const adminDelete = await route.DELETE(browserRequest(`admin/chat/${chatId}`, { method: 'DELETE', token: adminToken }), {
-      params: Promise.resolve({ path: ['admin', 'chat', chatId] })
-    })
-    assert.equal(adminDelete.status, 200)
   } finally {
     if (previousDatabase === undefined) delete process.env.DATABASE_URL
     else process.env.DATABASE_URL = previousDatabase

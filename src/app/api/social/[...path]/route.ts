@@ -23,6 +23,8 @@ import {
 } from '@/lib/social/moderation'
 import { createPost, deletePost, followUser, toggleLike, toggleRepost, unfollowUser } from '@/lib/social/service'
 import { socialStore } from '@/lib/social/db'
+import { adminPurgeUserMedia, loadMediaForServe } from '@/lib/social/media'
+import { UPLOADS_PER_HOUR } from '@/lib/social/flags'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -83,6 +85,21 @@ export async function GET(request: Request, ctx: Ctx) {
       const admin = requireUser(user)
       return json({ reports: await listOpenReports(admin), banned: await listBannedUsers(admin) })
     }
+    if (path.startsWith('media/')) {
+      if (!user) return json({ error: 'Sign in required.' }, 401)
+      const media = await loadMediaForServe(path.slice('media/'.length))
+      if (!media) return json({ error: 'not found' }, 404)
+      return new Response(new Uint8Array(media.bytes), {
+        status: 200,
+        headers: {
+          'content-type': media.item.content_type,
+          'content-disposition': 'inline',
+          'x-content-type-options': 'nosniff',
+          'cache-control': 'private, no-store',
+          'content-length': String(media.bytes.length)
+        }
+      })
+    }
     return json({ error: 'not found' }, 404)
   } catch (error) {
     if (error instanceof SocialError) return json({ error: error.message }, error.status)
@@ -97,8 +114,18 @@ export async function POST(request: Request, ctx: Ctx) {
   await socialStore()
   const user = await userFromRequest(request)
   let payload: Record<string, string> = {}
+  const files: File[] = []
   try {
-    payload = await readPayload(request)
+    const contentType = request.headers.get('content-type') ?? ''
+    if (contentType.includes('multipart/form-data')) {
+      const form = await request.formData()
+      for (const [key, value] of form.entries()) {
+        if (typeof value === 'string') payload[key] = value
+        else if (key === 'media' && value.size > 0) files.push(value)
+      }
+    } else {
+      payload = await readPayload(request)
+    }
     const next = payload.next
 
     if (path === 'auth/register/start') {
@@ -153,7 +180,15 @@ export async function POST(request: Request, ctx: Ctx) {
     if (path === 'posts') {
       const actor = requireUser(user)
       if (rateLimited(`post:${actor.id}`, 12, 10 * 60 * 1000)) throw new SocialError('You are posting too quickly. Wait a few minutes.', 429)
-      const id = await createPost(actor, { body: payload.body, signedBody: payload.signedBody, parentId: payload.parentId || null })
+      if (files.length && rateLimited(`upload:${actor.id}`, UPLOADS_PER_HOUR, 60 * 60 * 1000)) {
+        throw new SocialError('Too many uploads this hour. Wait a bit.', 429)
+      }
+      const id = await createPost(actor, {
+        body: payload.body,
+        signedBody: payload.signedBody,
+        parentId: payload.parentId || null,
+        files
+      })
       return ok(request, payload, { id }, payload.parentId ? `/social/p/${payload.parentId}` : '/social')
     }
 
@@ -220,6 +255,12 @@ export async function POST(request: Request, ctx: Ctx) {
     if (path === 'admin/ban') {
       const actor = requireUser(user)
       await adminBan(actor, payload.username ?? '', payload.reason ?? '')
+      return ok(request, payload, { ok: true }, '/social/admin')
+    }
+
+    if (path === 'admin/purge-media') {
+      const actor = requireUser(user)
+      await adminPurgeUserMedia(actor, payload.username ?? '')
       return ok(request, payload, { ok: true }, '/social/admin')
     }
 
