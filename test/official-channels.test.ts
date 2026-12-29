@@ -37,8 +37,9 @@ test('telegram sits beside X in the footer, menu, structured data, and channel p
   assertBlankAnchor(footer, 'channel.href', 'footer')
 
   const support = read('../src/components/telegram-support-button.tsx')
-  assert.match(support, /social\.leprechaunswap\.io/)
-  assert.match(support, /path === '\/social'/)
+  assert.match(support, /hidesSupportDock/)
+  assert.match(read('../src/lib/support-dock.ts'), /social\.leprechaunswap\.io/)
+  assert.match(read('../src/lib/support-dock.ts'), /path === '\/social'/)
   assertBlankAnchor(support, 'AppConfig.telegramLink', 'support button')
   assert.match(support, /aria-label=\{t\('telegramSupport'\)\}/)
   assert.match(support, /name="telegram"/)
