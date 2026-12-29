@@ -3,7 +3,8 @@ import { persist } from 'zustand/middleware'
 import { Asset } from '@/components/swap/asset'
 import { isPrivateSendMode, useLimitSwapStore } from '@/store/limit-swap-store'
 
-const INITIAL_AMOUNT_FROM = 1
+// Start empty so a first visit does not quote 1 BTC before the visitor types an amount.
+const INITIAL_AMOUNT_FROM = ''
 
 const isSending = () => isPrivateSendMode(useLimitSwapStore.getState())
 
@@ -50,7 +51,7 @@ export const useSwapStore = create<SwapState>()(
       customInterval: INITIAL_CUSTOM_INTERVAL,
       customQuantity: INITIAL_CUSTOM_QUANTITY,
       streaming: true,
-      amountFrom: INITIAL_AMOUNT_FROM.toString(),
+      amountFrom: INITIAL_AMOUNT_FROM,
       feeWarning: '500',
       hasHydrated: false,
 

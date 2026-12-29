@@ -8,6 +8,8 @@ import { LoaderCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import { Credenza, CredenzaContent, CredenzaDescription, CredenzaHeader, CredenzaTitle } from '@/components/ui/credenza'
 import { Input } from '@/components/ui/input'
+import { AddressScan } from '@/components/address-scan'
+import { parseAddressUri } from '@/lib/address-uri'
 import { CopyButton } from '@/components/button-copy'
 import { GenericButton } from '@/components/generic-button'
 import { SwapError } from '@/components/swap/swap-error'
@@ -507,7 +509,13 @@ export const RoutedSwapDialog = ({ isOpen, onOpenChange, resume }: RoutedSwapDia
             <div className="space-y-3">
               <label className="block space-y-1">
                 <span className="text-txt-label-small text-xs font-semibold">{t('routed.bridgeAddress', { ticker: session?.bridgeTicker || 'BTC' })}</span>
-                <Input value={intermediates[0] || ''} onChange={event => setIntermediates(current => [event.target.value, ...current.slice(1)])} autoComplete="off" spellCheck={false} />
+                <div className="flex items-center gap-2">
+                  <Input value={intermediates[0] || ''} onChange={event => setIntermediates(current => [event.target.value, ...current.slice(1)])} autoComplete="off" autoCapitalize="off" spellCheck={false} />
+                  <AddressScan onAddress={address => setIntermediates(current => [parseAddressUri(address).address, ...current.slice(1)])} />
+                  <button type="button" className="min-h-11 shrink-0 text-xs font-semibold" onClick={() => void navigator.clipboard.readText().then(text => setIntermediates(current => [parseAddressUri(text).address, ...current.slice(1)])).catch(() => undefined)}>
+                    {t('routed.paste')}
+                  </button>
+                </div>
                 {problems.intermediate && intermediates[0] && (
                   <span className="text-lucian text-xs">{addressProblemMessage(problems.intermediate, session?.bridgeTicker || 'BTC')}</span>
                 )}
@@ -517,18 +525,48 @@ export const RoutedSwapDialog = ({ isOpen, onOpenChange, resume }: RoutedSwapDia
                 return (
                   <label key={asset} className="block space-y-1">
                     <span className="text-txt-label-small text-xs font-semibold">{t('routed.secondBridgeAddress', { ticker: asset.split('.')[1] || asset })}</span>
-                    <Input
-                      value={intermediates[index + 1] || ''}
-                      onChange={event =>
-                        setIntermediates(current => {
-                          const next = [...current]
-                          next[index + 1] = event.target.value
-                          return next
-                        })
-                      }
-                      autoComplete="off"
-                      spellCheck={false}
-                    />
+                    <div className="flex items-center gap-2">
+                      <Input
+                        value={intermediates[index + 1] || ''}
+                        onChange={event =>
+                          setIntermediates(current => {
+                            const next = [...current]
+                            next[index + 1] = event.target.value
+                            return next
+                          })
+                        }
+                        autoComplete="off"
+                        autoCapitalize="off"
+                        spellCheck={false}
+                      />
+                      <AddressScan
+                        onAddress={address =>
+                          setIntermediates(current => {
+                            const next = [...current]
+                            next[index + 1] = parseAddressUri(address).address
+                            return next
+                          })
+                        }
+                      />
+                      <button
+                        type="button"
+                        className="min-h-11 shrink-0 text-xs font-semibold"
+                        onClick={() =>
+                          void navigator.clipboard
+                            .readText()
+                            .then(text =>
+                              setIntermediates(current => {
+                                const next = [...current]
+                                next[index + 1] = parseAddressUri(text).address
+                                return next
+                              })
+                            )
+                            .catch(() => undefined)
+                        }
+                      >
+                        {t('routed.paste')}
+                      </button>
+                    </div>
                     {problem && intermediates[index + 1] && (
                       <span className="text-lucian text-xs">{addressProblemMessage(problem, asset.split('.')[1] || asset)}</span>
                     )}
@@ -537,7 +575,13 @@ export const RoutedSwapDialog = ({ isOpen, onOpenChange, resume }: RoutedSwapDia
               })}
               <label className="block space-y-1">
                 <span className="text-txt-label-small text-xs font-semibold">{t('routed.destinationAddress', { ticker: session?.buyTicker || assetTo?.ticker || '' })}</span>
-                <Input value={destination} onChange={event => setDestination(event.target.value)} autoComplete="off" spellCheck={false} />
+                <div className="flex items-center gap-2">
+                  <Input value={destination} onChange={event => setDestination(event.target.value)} autoComplete="off" autoCapitalize="off" spellCheck={false} />
+                  <AddressScan onAddress={address => setDestination(parseAddressUri(address).address)} />
+                  <button type="button" className="min-h-11 shrink-0 text-xs font-semibold" onClick={() => void navigator.clipboard.readText().then(text => setDestination(parseAddressUri(text).address)).catch(() => undefined)}>
+                    {t('routed.paste')}
+                  </button>
+                </div>
                 {problems.destination && destination && (
                   <span className="text-lucian text-xs">{addressProblemMessage(problems.destination, session?.buyTicker || '')}</span>
                 )}

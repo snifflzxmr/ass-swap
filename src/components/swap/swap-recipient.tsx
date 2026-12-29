@@ -10,6 +10,8 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { AddressSafety } from '@/components/address-safety'
+import { AddressScan } from '@/components/address-scan'
+import { parseAddressUri } from '@/lib/address-uri'
 import { chainLabel } from '@/components/connect-wallet/config'
 import { Icon } from '@/components/icons'
 import { Asset } from '@/components/swap/asset'
@@ -211,18 +213,27 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
     const isInvalid = check.isInvalid && !resolving
     const busy = check.isChecking || resolving
 
+    const fieldId = field === 'refund' ? 'swap-refund-address' : 'swap-destination-address'
+    const applyAddress = (raw: string, fromPaste = false) => {
+      const next = fromPaste ? parseAddressUri(raw).address : raw
+      setAddress(next)
+      if (fromPaste) setPastedField(current => ({ ...current, [field]: true }))
+      if (!next.trim()) setPastedField(current => ({ ...current, [field]: false }))
+    }
+
     return (
       <>
         <div className="relative">
           <Textarea
+            id={fieldId}
             placeholder={t('recipient.addressPlaceholder', { chain: chainLabel(asset.chain) })}
             value={address}
             aria-invalid={isInvalid}
-            onChange={e => {
-              const next = e.target.value
-              setAddress(next)
-              if (!next.trim()) setPastedField(current => ({ ...current, [field]: false }))
-            }}
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            onChange={e => applyAddress(e.target.value)}
             onPaste={() => setPastedField(current => ({ ...current, [field]: true }))}
             enterKeyHint="done"
             readOnly={isMobile && editingField !== field}
@@ -230,7 +241,7 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
             onBlur={() => setEditingField(undefined)}
             className={cn(
               'bg-input-modal-bg-active border-border-sub-container-modal-low',
-              address.length ? 'pe-20' : options.length ? 'pe-28' : 'md:pe-24',
+              address.length ? 'pe-20' : 'pe-36',
               { 'pl-12': currentOption }
             )}
             tabIndex={isMobile ? -1 : 0}
@@ -254,33 +265,30 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
               <GenericButton
                 size="small"
                 icon={<Icon name="trash" />}
-                className="absolute end-4 top-1/2 -translate-y-1/2"
-                onClick={() => {
-                  setAddress('')
-                }}
+                aria-label={t('recipient.clearAddress')}
+                className="absolute end-4 top-1/2 min-h-11 min-w-11 -translate-y-1/2"
+                onClick={() => applyAddress('')}
               />
             </>
           ) : (
-            <div className="absolute end-4 top-1/2 flex -translate-y-1/2 gap-2">
+            <div className="absolute end-4 top-1/2 flex -translate-y-1/2 items-center gap-2">
               {[...options].map((account, index) => (
                 <Tooltip key={index} content={truncate(account.address)}>
                   <GenericButton
                     size="small"
-                    className="rounded-xl"
+                    className="min-h-11 min-w-11 rounded-xl"
                     icon={<WalletIcon walletKey={account.provider.toLowerCase()} alt={account.provider} width={24} height={24} />}
-                    onClick={() => setDestinationAddress(account.address)}
+                    onClick={() => applyAddress(account.address)}
                   />
                 </Tooltip>
               ))}
 
+              <AddressScan onAddress={address => applyAddress(address, true)} />
               <GenericButton
                 size="small"
-                className="recipient-paste"
+                className="recipient-paste min-h-11"
                 onClick={() => {
-                  navigator.clipboard.readText().then(text => {
-                    setPastedField(current => ({ ...current, [field]: true }))
-                    setAddress(text.trim())
-                  })
+                  navigator.clipboard.readText().then(text => applyAddress(text, true)).catch(() => undefined)
                 }}
               >
                 {t('recipient.paste')}
@@ -319,14 +327,18 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
             <div className="flex flex-col gap-6">
               {refundRequired && (
                 <div className="flex flex-col gap-3">
-                  <div className="text-txt-label-small text-sm font-semibold">{t('recipient.enterRefundAddress')}</div>
+                  <label htmlFor="swap-refund-address" className="text-txt-label-small text-sm font-semibold">
+                    {t('recipient.enterRefundAddress')}
+                  </label>
                   {sellingXmr && <p className="text-txt-label-small text-xs leading-relaxed">{XMR_REFUND_HINT}</p>}
                   {addressInput('refund', assetFrom, refundAddress, setRefundAddress, refundCheck, refundName.isResolving)}
                 </div>
               )}
 
               <div className="flex flex-col gap-3">
-                {refundRequired && <div className="text-txt-label-small text-sm font-semibold">{t('recipient.enterReceivingAddress')}</div>}
+                <label htmlFor="swap-destination-address" className="text-txt-label-small text-sm font-semibold">
+                  {t('recipient.enterReceivingAddress')}
+                </label>
                 {addressInput(
                   'destination',
                   assetTo,
@@ -345,10 +357,13 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
               {hasMemo && (
                 <div className="flex flex-col gap-3">
                   <Input
+                    id="swap-destination-memo"
                     value={destinationMemo}
                     onChange={e => setDestinationMemo(e.target.value)}
                     placeholder={t('recipient.memoPlaceholder')}
                     aria-invalid={isMemoInvalid}
+                    autoComplete="off"
+                    spellCheck={false}
                     className="bg-input-modal-bg-active border-border-sub-container-modal-low"
                   />
                   {isMemoInvalid && (
@@ -385,7 +400,19 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
         <div className="from-modal pointer-events-none absolute inset-x-0 -bottom-px h-4 bg-linear-to-t to-transparent" />
       </ScrollArea>
 
-      <div className={isMobile ? 'px-4 pt-2 pb-4' : 'p-8 pt-2'}>{nextButton}</div>
+      <div className={isMobile ? 'px-4 pt-2 pb-4' : 'p-8 pt-2'}>
+        {!quoting && !buttonEnabled && (
+          <p className="text-txt-label-small mb-2 text-center text-xs">
+            {refundRequired && !(refundCheck.isValid && refundAddress.length)
+              ? t('recipient.needRefund')
+              : t('recipient.needAddress')}
+          </p>
+        )}
+        {!quoting && buttonEnabled && ((!isPrivate && !warningChecked) || (isLTC && !warningCheckedLTC)) && (
+          <p className="text-txt-label-small mb-2 text-center text-xs">{t('recipient.needWarning')}</p>
+        )}
+        {nextButton}
+      </div>
     </>
   )
 }

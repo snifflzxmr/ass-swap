@@ -179,6 +179,11 @@ export const SwapSelectAsset = ({ isOpen, onOpenChange, selected, onSelectAsset 
         return aPriority - bPriority
       }
 
+      // ETH exists on several chains. Prefer the native coin when the tickers match.
+      const aNative = a.chain.toLowerCase() === a.ticker.toLowerCase()
+      const bNative = b.chain.toLowerCase() === b.ticker.toLowerCase()
+      if (aNative !== bNative) return aNative ? -1 : 1
+
       return aTickerLower.localeCompare(bTickerLower)
     })
   }, [chainMap, selectedChain, searchQuery])
@@ -232,11 +237,13 @@ export const SwapSelectAsset = ({ isOpen, onOpenChange, selected, onSelectAsset 
             <div className="mx-4 mb-4 flex w-max gap-2 md:mx-0 md:mb-8 md:block md:w-full">
               {chains.map((chain, index) => (
                 <Fragment key={index}>
-                  <div
+                  <button
+                    type="button"
                     onClick={() => handleChainSelect(chain)}
                     data-selected={selectedChain === chain ? 'true' : undefined}
+                    aria-pressed={selectedChain === chain}
                     className={cn(
-                      'chain-row hover:bg-sub-container-modal/50 m-0 flex cursor-pointer items-center gap-3 rounded-xl border border-transparent px-4 py-2 md:mr-10 md:mb-2 md:py-3',
+                      'chain-row hover:bg-sub-container-modal/50 m-0 flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-transparent px-4 py-2 text-left md:mr-10 md:mb-2 md:py-3',
                       {
                         'border-border-btn-modal-hover': selectedChain === chain
                       }
@@ -252,20 +259,22 @@ export const SwapSelectAsset = ({ isOpen, onOpenChange, selected, onSelectAsset 
                       />
                     </div>
                     <span className="text-txt-high-contrast text-sm">{chain === Filter.All ? t('selectAsset.allChains') : chainLabel(chain)}</span>
-                  </div>
+                  </button>
 
                   {chain === Filter.All && (
-                    <div
+                    <button
+                      type="button"
                       onClick={() => setShowSecuredAssets(prev => !prev)}
+                      aria-pressed={showSecuredAssets}
                       className={cn(
-                        'hover:bg-sub-container-modal/50 m-0 flex cursor-pointer items-center justify-center rounded-lg border border-transparent px-4 py-2 md:mr-10 md:mb-2 md:py-3',
+                        'hover:bg-sub-container-modal/50 m-0 flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-transparent px-4 py-2 md:mr-10 md:mb-2 md:py-3',
                         {
                           'border-border-btn-modal-hover': showSecuredAssets
                         }
                       )}
                     >
                       <span className="text-txt-high-contrast text-sm font-medium">{t('selectAsset.showSecuredAssets')}</span>
-                    </div>
+                    </button>
                   )}
                 </Fragment>
               ))}
@@ -277,15 +286,23 @@ export const SwapSelectAsset = ({ isOpen, onOpenChange, selected, onSelectAsset 
             <div className="asset-search relative mx-4 md:mr-8 md:ml-0">
               <Search className="text-txt-label-small absolute top-1/2 left-4 -translate-y-1/2 transform" size={24} />
               <Input
+                id="swap-coin-search"
+                aria-label={t('selectAsset.searchLabel')}
                 placeholder={t('selectAsset.search')}
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
+                autoComplete="off"
+                spellCheck={false}
                 className="bg-input-modal-bg rounded-3xl border-0 py-3 pl-12"
-                tabIndex={isMobile ? -1 : 0}
               />
             </div>
 
             <div className="mt-4 flex min-h-0 flex-1">
+              {!assets?.length ? (
+                <p className="text-txt-label-small px-4 text-sm">{t('selectAsset.loading')}</p>
+              ) : chainAssets.length === 0 ? (
+                <p className="text-txt-label-small px-4 text-sm">{t('selectAsset.empty')}</p>
+              ) : null}
               <ScrollArea className="flex-1" ref={parentRef}>
                 <div
                   style={{
@@ -309,11 +326,13 @@ export const SwapSelectAsset = ({ isOpen, onOpenChange, selected, onSelectAsset 
                           transform: `translateY(${virtualItem.start}px)`
                         }}
                       >
-                        <div
+                        <button
+                          type="button"
                           onClick={() => handleAssetSelect(asset)}
+                          disabled={isHalted(asset)}
                           data-selected={asset.identifier === selected?.identifier ? 'true' : undefined}
                           className={cn(
-                            'asset-row mx-4 flex items-center justify-between gap-3 rounded-2xl border border-transparent px-3 py-2.5 md:mr-8 md:ml-0',
+                            'asset-row mx-4 flex min-h-11 w-[calc(100%-2rem)] items-center justify-between gap-3 rounded-2xl border border-transparent px-3 py-2.5 text-left md:mr-8 md:ml-0 md:w-[calc(100%-2rem)]',
                             isHalted(asset) ? 'cursor-not-allowed' : 'hover:bg-sub-container-modal/50 cursor-pointer'
                           )}
                           style={{ '--coin-glow': coinGlow(asset.ticker, asset.chain) } as CSSProperties}
@@ -359,7 +378,7 @@ export const SwapSelectAsset = ({ isOpen, onOpenChange, selected, onSelectAsset 
                               </div>
                             )
                           )}
-                        </div>
+                        </button>
                       </div>
                     )
                   })}

@@ -87,7 +87,7 @@ export function AddressScan({ onAddress }: { onAddress: (address: string) => voi
 
   return (
     <>
-      <button type="button" className="text-txt-high-contrast text-xs font-semibold" onClick={() => { setMessage(''); setOpen(true) }} aria-label="Scan address QR">
+      <button type="button" className="text-txt-high-contrast inline-flex min-h-11 items-center px-2 text-xs font-semibold" onClick={() => { setMessage(''); setOpen(true) }} aria-label="Scan address QR">
         Scan
       </button>
       {message && <span className="text-txt-label-small sr-only">{message}</span>}
