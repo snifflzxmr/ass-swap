@@ -1,10 +1,11 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const IMAGE_MAX = 1_000_000
 const VIDEO_MAX = 10_000_000
 const MAX_COUNT = 4
+const CHUNK = 3_000_000
 
 type Preview = { url: string; kind: 'image' | 'video' }
 
@@ -20,10 +21,52 @@ function previewUrl(file: File): string {
   return match ? `blob:${match[1]}` : ''
 }
 
+async function readError(response: Response): Promise<string> {
+  try {
+    const data = (await response.json()) as { error?: string }
+    if (data.error) return data.error
+  } catch {
+    // The site error is shown below.
+  }
+  return 'That upload could not be finished.'
+}
+
+async function uploadFile(file: File): Promise<string> {
+  const start = await fetch('/api/social/uploads/start', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify({ bytes: String(file.size) })
+  })
+  if (!start.ok) throw new Error(await readError(start))
+  const issued = (await start.json()) as { id?: string; chunkSize?: number }
+  if (!issued.id) throw new Error('That upload could not be finished.')
+  const chunkSize = issued.chunkSize && issued.chunkSize > 0 ? issued.chunkSize : CHUNK
+  let index = 0
+  for (let offset = 0; offset < file.size; offset += chunkSize) {
+    const chunk = file.slice(offset, offset + chunkSize)
+    const sent = await fetch(`/api/social/uploads/${issued.id}/chunk?index=${index}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/octet-stream', accept: 'application/json' },
+      body: chunk
+    })
+    if (!sent.ok) throw new Error(await readError(sent))
+    index += 1
+  }
+  const finish = await fetch(`/api/social/uploads/${issued.id}/finish`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json' },
+    body: '{}'
+  })
+  if (!finish.ok) throw new Error(await readError(finish))
+  return issued.id
+}
+
 export function SocialComposerFields() {
+  const root = useRef<HTMLDivElement>(null)
   const [files, setFiles] = useState<File[]>([])
   const [previews, setPreviews] = useState<Preview[]>([])
   const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
 
   useEffect(() => {
     const next = files.map(file => ({
@@ -35,6 +78,39 @@ export function SocialComposerFields() {
       for (const preview of next) URL.revokeObjectURL(preview.url)
     }
   }, [files])
+
+  useEffect(() => {
+    const form = root.current?.closest('form')
+    if (!form) return
+    const onSubmit = (event: SubmitEvent) => {
+      if (files.length === 0 || busy) return
+      event.preventDefault()
+      void (async () => {
+        setBusy(true)
+        setError('')
+        try {
+          const ids: string[] = []
+          for (const file of files) ids.push(await uploadFile(file))
+          const data = new FormData(form)
+          data.delete('media')
+          data.set('mediaIds', ids.join(','))
+          const response = await fetch(form.action, {
+            method: 'POST',
+            headers: { accept: 'application/json' },
+            body: data
+          })
+          if (!response.ok) throw new Error(await readError(response))
+          const next = String(data.get('next') || '/social')
+          window.location.assign(next.startsWith('/') ? next : '/social')
+        } catch (caught) {
+          setError(caught instanceof Error ? caught.message : 'That upload could not be finished.')
+          setBusy(false)
+        }
+      })()
+    }
+    form.addEventListener('submit', onSubmit)
+    return () => form.removeEventListener('submit', onSubmit)
+  }, [files, busy])
 
   function apply(next: File[]) {
     if (next.length > MAX_COUNT) {
@@ -61,7 +137,7 @@ export function SocialComposerFields() {
   }
 
   return (
-    <div className="social-attach">
+    <div className="social-attach" ref={root}>
       <label>
         Attach media
         <input
@@ -73,7 +149,11 @@ export function SocialComposerFields() {
         />
       </label>
       <p className="social-muted">Images up to 1 MB · Videos up to 10 MB</p>
+      <noscript>
+        <p className="social-muted">Without JavaScript, each upload must stay under 4 MB. Larger videos need JavaScript.</p>
+      </noscript>
       {error ? <p className="social-error">{error}</p> : null}
+      {busy ? <p className="social-muted">Uploading…</p> : null}
       {previews.length > 0 ? (
         <ul className="social-attach-previews">
           {previews.map((preview, index) => (
@@ -86,7 +166,7 @@ export function SocialComposerFields() {
               <button
                 type="button"
                 onClick={() => {
-                  const input = document.querySelector<HTMLInputElement>('input[name="media"]')
+                  const input = root.current?.querySelector<HTMLInputElement>('input[name="media"]')
                   const next = files.filter((_, itemIndex) => itemIndex !== index)
                   apply(next)
                   if (input) {

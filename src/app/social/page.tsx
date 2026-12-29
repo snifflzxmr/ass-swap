@@ -33,7 +33,7 @@ export default async function SocialHomePage({
           <p className="social-kicker">PGP-only sign-up</p>
           <h2>Talk in public. Keep the keys.</h2>
           <p className="social-landing-pitch">
-            Leprechaun Social is a text network with no email, no password, and no phone. You register with a username and a PGP public key.
+            Leprechaun Social is a privacy-first network for text and media, with no email, no password, and no phone. You register with a username and a PGP public key.
             The private key never leaves your machine.
           </p>
           <div className="social-cta-row">

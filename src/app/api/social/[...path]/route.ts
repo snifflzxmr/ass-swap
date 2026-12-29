@@ -24,7 +24,8 @@ import {
 import { createPost, deletePost, followUser, toggleLike, toggleRepost, unfollowUser } from '@/lib/social/service'
 import { socialStore } from '@/lib/social/db'
 import { adminPurgeUserMedia, loadMediaForServe } from '@/lib/social/media'
-import { UPLOADS_PER_HOUR } from '@/lib/social/flags'
+import { NOJS_UPLOAD_MAX_BYTES, UPLOADS_PER_HOUR } from '@/lib/social/flags'
+import { appendUploadChunk, finishUpload, purgeExpiredUploads, startUpload } from '@/lib/social/uploads'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -116,6 +117,23 @@ export async function POST(request: Request, ctx: Ctx) {
   let payload: Record<string, string> = {}
   const files: File[] = []
   try {
+    const declaredLength = Number(request.headers.get('content-length') ?? '0')
+    if (Number.isFinite(declaredLength) && declaredLength > NOJS_UPLOAD_MAX_BYTES && !path.startsWith('uploads/')) {
+      await request.arrayBuffer().catch(() => undefined)
+      throw new SocialError('That upload is too large for this form. Use a browser with JavaScript for videos over 4 MB.', 413)
+    }
+    if (path.startsWith('uploads/') && path.endsWith('/chunk')) {
+      const actor = requireUser(user)
+      if (Number.isFinite(declaredLength) && declaredLength > NOJS_UPLOAD_MAX_BYTES) {
+        await request.arrayBuffer().catch(() => undefined)
+        throw new SocialError('That upload chunk is too large.', 413)
+      }
+      const uploadId = path.slice('uploads/'.length, -'/chunk'.length)
+      const chunkIndex = Number(new URL(request.url).searchParams.get('index') ?? '')
+      const bytes = Buffer.from(await request.arrayBuffer())
+      await appendUploadChunk(actor, uploadId, chunkIndex, bytes)
+      return json({ ok: true })
+    }
     const contentType = request.headers.get('content-type') ?? ''
     if (contentType.includes('multipart/form-data')) {
       const form = await request.formData()
@@ -123,8 +141,12 @@ export async function POST(request: Request, ctx: Ctx) {
         if (typeof value === 'string') payload[key] = value
         else if (key === 'media' && value.size > 0) files.push(value)
       }
+      const total = files.reduce((sum, file) => sum + file.size, 0)
+      if (total > NOJS_UPLOAD_MAX_BYTES) {
+        throw new SocialError('That upload is too large for this form. Use a browser with JavaScript for videos over 4 MB.', 413)
+      }
     } else {
-      payload = await readPayload(request)
+      payload = await readPayload(request, path.startsWith('uploads/') ? 8_000 : 48_000)
     }
     const next = payload.next
 
@@ -177,17 +199,37 @@ export async function POST(request: Request, ctx: Ctx) {
       return ok(request, payload, { ok: true }, '/social', clearSessionCookie())
     }
 
+    if (path === 'uploads/start') {
+      const actor = requireUser(user)
+      await purgeExpiredUploads()
+      if (rateLimited(`upload:${actor.id}`, UPLOADS_PER_HOUR, 60 * 60 * 1000)) {
+        throw new SocialError('Too many uploads this hour. Wait a bit.', 429)
+      }
+      return json(await startUpload(actor, Number(payload.bytes ?? '0')))
+    }
+
+    if (path.startsWith('uploads/') && path.endsWith('/finish')) {
+      const actor = requireUser(user)
+      const uploadId = path.slice('uploads/'.length, -'/finish'.length)
+      return json(await finishUpload(actor, uploadId))
+    }
+
     if (path === 'posts') {
       const actor = requireUser(user)
       if (rateLimited(`post:${actor.id}`, 12, 10 * 60 * 1000)) throw new SocialError('You are posting too quickly. Wait a few minutes.', 429)
-      if (files.length && rateLimited(`upload:${actor.id}`, UPLOADS_PER_HOUR, 60 * 60 * 1000)) {
+      const uploadIds = String(payload.mediaIds ?? '')
+        .split(',')
+        .map(value => value.trim())
+        .filter(Boolean)
+      if ((files.length || uploadIds.length) && rateLimited(`upload:${actor.id}`, UPLOADS_PER_HOUR, 60 * 60 * 1000)) {
         throw new SocialError('Too many uploads this hour. Wait a bit.', 429)
       }
       const id = await createPost(actor, {
         body: payload.body,
         signedBody: payload.signedBody,
         parentId: payload.parentId || null,
-        files
+        files,
+        uploadIds
       })
       return ok(request, payload, { id }, payload.parentId ? `/social/p/${payload.parentId}` : '/social')
     }

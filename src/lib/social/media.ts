@@ -56,17 +56,40 @@ export async function prepareUploads(files: File[]): Promise<Array<{ detected: N
   return prepared
 }
 
-export async function attachMedia(postId: string, userId: string, files: File[]): Promise<void> {
-  const prepared = await prepareUploads(files)
-  for (const [index, item] of prepared.entries()) {
+async function storePrepared(
+  postId: string,
+  userId: string,
+  items: Array<{ kind: 'image' | 'gif' | 'video'; contentType: string; bytes: Buffer }>
+) {
+  for (const [index, item] of items.entries()) {
     const id = newId('med')
-    const storageKey = await putMediaBytes(id, item.bytes, item.detected.contentType)
+    const storageKey = await putMediaBytes(id, item.bytes, item.contentType)
     await sqlRun(
       `insert into social_media (id, post_id, user_id, kind, content_type, byte_size, sort_index, storage_key)
        values (?, ?, ?, ?, ?, ?, ?, ?)`,
-      [id, postId, userId, item.detected.kind, item.detected.contentType, item.bytes.length, index, storageKey]
+      [id, postId, userId, item.kind, item.contentType, item.bytes.length, index, storageKey]
     )
   }
+}
+
+export async function attachMedia(postId: string, userId: string, files: File[]): Promise<void> {
+  const prepared = await prepareUploads(files)
+  await storePrepared(
+    postId,
+    userId,
+    prepared.map(item => ({ kind: item.detected.kind, contentType: item.detected.contentType, bytes: item.bytes }))
+  )
+}
+
+export async function attachReadyUploads(postId: string, user: SocialUser, uploadIds: string[]): Promise<void> {
+  if (uploadIds.length > MEDIA_MAX_COUNT) throw new SocialError('A post can have at most 4 attachments.', 400)
+  const { takeReadyUpload } = await import('./uploads')
+  const items = []
+  for (const uploadId of uploadIds) {
+    const taken = await takeReadyUpload(user, uploadId)
+    items.push({ kind: taken.kind, contentType: taken.contentType, bytes: taken.bytes })
+  }
+  await storePrepared(postId, user.id, items)
 }
 
 export async function mediaForPosts(postIds: string[]): Promise<Map<string, PublicMedia[]>> {

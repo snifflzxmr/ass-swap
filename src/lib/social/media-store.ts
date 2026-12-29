@@ -15,6 +15,7 @@ export async function putMediaBytes(id: string, bytes: Buffer, contentType: stri
     })
     return stored.pathname
   }
+  await sqlRun('delete from social_media_blobs where id = ?', [id])
   await sqlRun('insert into social_media_blobs (id, bytes_b64) values (?, ?)', [id, bytes.toString('base64')])
   return `db:${id}`
 }

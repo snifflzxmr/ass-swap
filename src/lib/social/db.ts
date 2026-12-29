@@ -86,6 +86,20 @@ export const SOCIAL_SCHEMA = [
   `create table if not exists social_media_blobs (
       id text primary key,
       bytes_b64 text not null
+    )`,
+  `create table if not exists social_uploads (
+      id text primary key,
+      user_id text not null references social_users(id),
+      expected_bytes integer not null,
+      received_bytes integer not null default 0,
+      status text not null,
+      expires_at text not null
+    )`,
+  `create table if not exists social_upload_chunks (
+      upload_id text not null references social_uploads(id),
+      chunk_index integer not null,
+      bytes_b64 text not null,
+      primary key (upload_id, chunk_index)
     )`
 ]
 

@@ -22,9 +22,11 @@ The handle `snifflz` is always a Social admin. Extra admins are granted with `SO
 
 Text posts are about 500 characters. A post can also carry up to 4 attachments: JPEG, PNG, WebP, or GIF (including animated) up to 1 MB each, or MP4/WebM up to 10 MB each and 3 minutes. The server checks magic bytes, not the filename or the browser MIME type, and rejects SVG, HTML, and every other type. Original filenames are never stored.
 
-Images and GIFs are re-encoded with Sharp, which drops EXIF, GPS, XMP, ICC profiles, and comments. Video is remuxed with ffmpeg when that tool is present (`-map_metadata -1 -map_chapters -1`). If ffmpeg is missing, MP4 `udta`/`meta`/`uuid` boxes are removed and WebM Tags are stripped. Pixel data is copied when remux succeeds. Duration is read from the container or ffprobe.
+Images and GIFs are re-encoded with Sharp, which drops EXIF, GPS, XMP, ICC profiles, and comments. MP4 is remuxed with ffmpeg when that tool is present (`-map_metadata -1 -map_chapters -1`); otherwise `udta`/`meta`/`uuid` boxes are removed. WebM is remuxed with an EBML parser that drops the Tags element and the Info title, then rewrites SeekHead and Cue positions. A WebM that cannot be remuxed cleanly is rejected. Duration is read from the container or ffprobe.
 
-Media is stored in private Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set. Otherwise the stripped bytes stay in the Social database. Either way, files are served only through `/api/social/media/<id>` after a Social session check. The onion path route uses that same URL.
+Uploads stay same-origin so the onion mirror never talks to a third-party blob host. With JavaScript, the browser sends each file to `/api/social/uploads/*` in chunks under 3 MB. The server checks the session, assembles the file, re-validates type and size, strips metadata, and keeps the result until the post references that upload id. Unattached uploads expire after 30 minutes. Without JavaScript, the post form can still send files, but the whole request must stay under 4 MB; larger videos need JavaScript. A request that reaches the app over that form limit is redirected back to Social with the site error.
+
+Finished media is stored in private Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set. Otherwise the stripped bytes stay in the Social database. Either way, files are served only through `/api/social/media/<id>` after a Social session check. The onion path route uses that same URL.
 
 Optional clearsigned posts show a Verified signature badge. Encrypted DMs are a follow-up. Pay-with-Monero-to-post is a follow-up.
 

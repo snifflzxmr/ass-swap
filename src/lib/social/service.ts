@@ -64,7 +64,7 @@ async function insertPost(user: SocialUser, body: string, parentId: string | nul
 
 export async function createPost(
   user: SocialUser,
-  input: { body?: string; signedBody?: string; parentId?: string | null; files?: File[] }
+  input: { body?: string; signedBody?: string; parentId?: string | null; files?: File[]; uploadIds?: string[] }
 ) {
   assertCanWrite(user)
   let parentId: string | null = null
@@ -75,19 +75,22 @@ export async function createPost(
     parentId = parent.parent_id ? parent.parent_id : parent.id
   }
   const files = (input.files ?? []).filter(file => file.size > 0)
+  const uploadIds = (input.uploadIds ?? []).map(value => value.trim()).filter(Boolean)
+  const hasMedia = files.length > 0 || uploadIds.length > 0
   const signed = String(input.signedBody ?? '').trim()
   let id: string
   if (signed) {
     const clear = await verifySignedPost(user.pgp_public_key, signed)
-    const body = cleanBody(clear, files.length > 0)
+    const body = cleanBody(clear, hasMedia)
     id = await insertPost(user, body, parentId, signed, true)
   } else {
-    id = await insertPost(user, cleanBody(String(input.body ?? ''), files.length > 0), parentId, null, false)
+    id = await insertPost(user, cleanBody(String(input.body ?? ''), hasMedia), parentId, null, false)
   }
-  if (files.length) {
-    const { attachMedia, deleteMediaForPost } = await import('./media')
+  if (hasMedia) {
+    const { attachMedia, attachReadyUploads, deleteMediaForPost } = await import('./media')
     try {
-      await attachMedia(id, user.id, files)
+      if (uploadIds.length) await attachReadyUploads(id, user, uploadIds)
+      if (files.length) await attachMedia(id, user.id, files)
     } catch (error) {
       await deleteMediaForPost(id)
       await sqlRun('update social_posts set deleted_at = ? where id = ?', [nowIso(), id])
@@ -116,6 +119,9 @@ export async function deletePost(actor: SocialUser, postId: string) {
   await sqlRun('update social_posts set deleted_at = ? where id = ?', [nowIso(), postId])
   const { deleteMediaForPost } = await import('./media')
   await deleteMediaForPost(postId)
+  if (isSocialAdmin(actor)) {
+    await sqlRun(`update social_reports set status = 'resolved' where target_type = 'post' and target_id = ? and status = 'open'`, [postId])
+  }
 }
 
 async function decorate(rows: SocialPost[], viewer: SocialUser | null): Promise<TimelineItem[]> {

@@ -6,6 +6,7 @@ import sharp from 'sharp'
 import { VIDEO_MAX_SECONDS } from './flags'
 import type { DetectedMedia } from './media-detect'
 import { SocialError } from './http'
+import { remuxWebm, webmHasTitleOrTags } from './media-webm'
 
 function run(command: string, args: string[]): Promise<{ code: number; stdout: string }> {
   return new Promise(resolve => {
@@ -82,12 +83,6 @@ function mp4DurationSeconds(bytes: Buffer): number | null {
   return timescale ? duration / timescale : null
 }
 
-function stripWebmTags(bytes: Buffer): Buffer {
-  const tags = Buffer.from([0x12, 0x54, 0xc3, 0x67])
-  const index = bytes.indexOf(tags)
-  if (index < 0) return bytes
-  return Buffer.concat([bytes.subarray(0, index), bytes.subarray(Math.min(bytes.length, index + 4))])
-}
 
 async function ffmpegStrip(bytes: Buffer, ext: string): Promise<Buffer | null> {
   const dir = await mkdtemp(join(tmpdir(), 'socmed-'))
@@ -133,7 +128,17 @@ export async function stripAndValidate(bytes: Buffer, detected: DetectedMedia): 
   if (duration != null && duration > VIDEO_MAX_SECONDS) {
     throw new SocialError('Videos must be 3 minutes or shorter.', 400)
   }
-  const stripped = (await ffmpegStrip(bytes, detected.ext)) ?? (detected.ext === 'mp4' ? stripMp4Boxes(bytes, 0, bytes.length) : stripWebmTags(bytes))
+  let stripped: Buffer
+  if (detected.ext === 'webm') {
+    try {
+      stripped = remuxWebm(bytes)
+    } catch {
+      throw new SocialError('That video could not be processed.', 400)
+    }
+    if (webmHasTitleOrTags(stripped)) throw new SocialError('That video could not be processed.', 400)
+  } else {
+    stripped = (await ffmpegStrip(bytes, detected.ext)) ?? stripMp4Boxes(bytes, 0, bytes.length)
+  }
   if (!stripped.length) throw new SocialError('That video could not be processed.', 400)
   return stripped
 }

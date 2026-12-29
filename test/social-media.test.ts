@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { unlinkSync } from 'node:fs'
+import { unlinkSync, readFileSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
 import * as openpgp from 'openpgp'
 import sharp from 'sharp'
 import { detectMedia } from '../src/lib/social/media-detect.ts'
 import { stripAndValidate, jpegHasGpsExif } from '../src/lib/social/media-strip.ts'
+import { remuxWebm, webmHasTitleOrTags } from '../src/lib/social/media-webm.ts'
 import { IMAGE_MAX_BYTES, VIDEO_MAX_BYTES } from '../src/lib/social/flags.ts'
 
 const dbPath = `/tmp/social-media-${process.pid}.sqlite`
@@ -136,7 +138,14 @@ test('uploads enforce limits, media stays session-gated, and admin delete remove
       params: Promise.resolve({ path: ['posts'] })
     })
     assert.equal(videoLimit.status, 413)
-    assert.match(String((await jsonOf(videoLimit)).error), /10 MB/)
+    assert.match(String((await jsonOf(videoLimit)).error), /4 MB|JavaScript/)
+
+    const hugeStart = await route.POST(
+      browserRequest('uploads/start', { method: 'POST', token, body: JSON.stringify({ bytes: String(VIDEO_MAX_BYTES + 1) }) }),
+      { params: Promise.resolve({ path: ['uploads', 'start'] }) }
+    )
+    assert.equal(hugeStart.status, 413)
+    assert.match(String((await jsonOf(hugeStart)).error), /10 MB/)
 
     const svg = new FormData()
     svg.set('body', 'svg')
@@ -205,14 +214,96 @@ test('uploads enforce limits, media stays session-gated, and admin delete remove
     const adminToken = (adminFinish.headers.get('set-cookie') ?? '').match(/lb_social=([^;]+)/)?.[1]
     assert.ok(adminToken)
 
+    const taggedPath = `/tmp/social-tagged-${process.pid}.webm`
+    const made = spawnSync('ffmpeg', [
+      '-y',
+      '-f',
+      'lavfi',
+      '-i',
+      'testsrc=size=64x64:rate=2',
+      '-t',
+      '1',
+      '-c:v',
+      'libvpx',
+      '-metadata',
+      'title=secret title',
+      taggedPath
+    ])
+    assert.equal(made.status, 0)
+    const clip = readFileSync(taggedPath)
+    const started = await route.POST(
+      browserRequest('uploads/start', { method: 'POST', token, body: JSON.stringify({ bytes: String(clip.length) }) }),
+      { params: Promise.resolve({ path: ['uploads', 'start'] }) }
+    )
+    assert.equal(started.status, 200)
+    const uploadId = String((await jsonOf(started)).id)
+    const chunked = await route.POST(
+      browserRequest(`uploads/${uploadId}/chunk?index=0`, {
+        method: 'POST',
+        token,
+        headers: { 'content-type': 'application/octet-stream' },
+        body: clip
+      }),
+      { params: Promise.resolve({ path: ['uploads', uploadId, 'chunk'] }) }
+    )
+    assert.equal(chunked.status, 200)
+    const finished = await route.POST(
+      browserRequest(`uploads/${uploadId}/finish`, { method: 'POST', token, body: JSON.stringify({}) }),
+      { params: Promise.resolve({ path: ['uploads', uploadId, 'finish'] }) }
+    )
+    assert.equal(finished.status, 200)
+    const videoPost = await route.POST(
+      browserRequest('posts', { method: 'POST', token, body: JSON.stringify({ body: 'clip', mediaIds: uploadId }) }),
+      { params: Promise.resolve({ path: ['posts'] }) }
+    )
+    assert.equal(videoPost.status, 200)
+    const videoPostId = String((await jsonOf(videoPost)).id)
+    const videoRow = await db.sqlGet<{ id: string; storage_key: string }>('select id, storage_key from social_media where post_id = ?', [videoPostId])
+    assert.ok(videoRow?.id)
+    const servedVideo = await store.getMediaBytes(videoRow!.storage_key)
+    assert.ok(servedVideo)
+    assert.equal(servedVideo!.includes(Buffer.from('secret title')), false)
+
+    const reported = await route.POST(
+      browserRequest('report', {
+        method: 'POST',
+        token,
+        body: JSON.stringify({ targetType: 'post', targetId: postId, reason: 'Spam or scams' })
+      }),
+      { params: Promise.resolve({ path: ['report'] }) }
+    )
+    assert.equal(reported.status, 200)
+
     const deleted = await route.POST(
       browserRequest('admin/delete-post', { method: 'POST', token: adminToken, body: JSON.stringify({ postId }) }),
       { params: Promise.resolve({ path: ['admin', 'delete-post'] }) }
     )
     assert.equal(deleted.status, 200)
+    const openReports = await route.GET(browserRequest('admin/reports', { token: adminToken }), {
+      params: Promise.resolve({ path: ['admin', 'reports'] })
+    })
+    const reportBody = (await jsonOf(openReports)) as { reports?: Array<{ target_id: string }> }
+    assert.equal((reportBody.reports ?? []).some(report => report.target_id === postId), false)
     assert.equal(await store.getMediaBytes(mediaRow!.storage_key), null)
     const gone = await db.sqlGet('select id from social_media where id = ?', [mediaRow!.id])
     assert.equal(gone, undefined)
+
+    const tagged = readFileSync(taggedPath)
+    assert.equal(webmHasTitleOrTags(tagged), true)
+    const remuxed = remuxWebm(tagged)
+    assert.equal(webmHasTitleOrTags(remuxed), false)
+    assert.equal(remuxed.includes(Buffer.from('secret title')), false)
+    const strippedPath = `/tmp/social-stripped-${process.pid}.webm`
+    writeFileSync(strippedPath, remuxed)
+    const probed = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', strippedPath])
+    assert.equal(probed.status, 0)
+    assert.equal(String(probed.stderr), '')
+    assert.ok(Number(String(probed.stdout).trim()) > 0)
+
+    const detected = detectMedia(tagged)
+    assert.equal(detected?.ext, 'webm')
+    const cleaned = await stripAndValidate(tagged, detected!)
+    assert.equal(cleaned.includes(Buffer.from('secret title')), false)
   } finally {
     if (previousDatabase === undefined) delete process.env.DATABASE_URL
     else process.env.DATABASE_URL = previousDatabase
