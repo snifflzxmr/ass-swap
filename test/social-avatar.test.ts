@@ -99,6 +99,71 @@ test('animated GIF avatars stay animated and under the 1 MB cap', async () => {
   assert.equal(frames.format, 'gif')
 })
 
+test('HTML renamed as fake.png is rejected and nothing is stored', { concurrency: false }, async () => {
+  const previousDatabase = process.env.DATABASE_URL
+  const previousPostgres = process.env.POSTGRES_URL
+  const previousPath = process.env.BAZAAR_DB_PATH
+  const previousBlob = process.env.BLOB_READ_WRITE_TOKEN
+  delete process.env.DATABASE_URL
+  delete process.env.POSTGRES_URL
+  delete process.env.BLOB_READ_WRITE_TOKEN
+  process.env.BAZAAR_DB_PATH = `/tmp/social-avatar-fake-${process.pid}.sqlite`
+  for (const suffix of ['', '-wal', '-shm']) {
+    try {
+      unlinkSync(`${process.env.BAZAAR_DB_PATH}${suffix}`)
+    } catch {
+      // Fresh file.
+    }
+  }
+  try {
+    const db = await import('../src/lib/social/db.ts')
+    const route = await import('../src/app/api/social/[...path]/route.ts')
+    await db.socialStore()
+    const token = await register(route, 'fakealice')
+    const html = Buffer.from('<!doctype html><html><body>not an image</body></html>')
+    const avatarForm = new FormData()
+    avatarForm.set('avatar', new File([html], 'fake.png', { type: 'image/png' }))
+    const avatar = await route.POST(browserRequest('avatar', { method: 'POST', token, body: avatarForm }), {
+      params: Promise.resolve({ path: ['avatar'] })
+    })
+    assert.equal(avatar.status, 400)
+    assert.equal((await jsonOf(avatar)).error, "That file isn't a valid image.")
+    const missing = await route.GET(browserRequest('avatar/fakealice?s=96', { token }), {
+      params: Promise.resolve({ path: ['avatar', 'fakealice'] })
+    })
+    assert.equal(missing.status, 404)
+    const stored = await db.sqlGet<{ n: number }>('select count(*) as n from social_avatars')
+    assert.equal(Number(stored?.n ?? 0), 0)
+
+    const postForm = new FormData()
+    postForm.set('body', 'not a picture')
+    postForm.set('media', new File([html], 'fake.png', { type: 'image/png' }))
+    const post = await route.POST(browserRequest('posts', { method: 'POST', token, body: postForm }), {
+      params: Promise.resolve({ path: ['posts'] })
+    })
+    assert.equal(post.status, 400)
+    assert.equal((await jsonOf(post)).error, "That file isn't a valid image.")
+    const media = await db.sqlGet<{ n: number }>('select count(*) as n from social_media')
+    assert.equal(Number(media?.n ?? 0), 0)
+    const posts = await db.sqlGet<{ n: number }>('select count(*) as n from social_posts where deleted_at is null')
+    assert.equal(Number(posts?.n ?? 0), 0)
+
+    const settings = readFileSync(new URL('../src/components/social/avatar-settings.tsx', import.meta.url), 'utf8')
+    const composer = readFileSync(new URL('../src/components/social/composer-fields.tsx', import.meta.url), 'utf8')
+    assert.match(settings, /That file isn't a valid image\./)
+    assert.match(composer, /That file isn't a valid image\./)
+  } finally {
+    if (previousDatabase === undefined) delete process.env.DATABASE_URL
+    else process.env.DATABASE_URL = previousDatabase
+    if (previousPostgres === undefined) delete process.env.POSTGRES_URL
+    else process.env.POSTGRES_URL = previousPostgres
+    if (previousPath === undefined) delete process.env.BAZAAR_DB_PATH
+    else process.env.BAZAAR_DB_PATH = previousPath
+    if (previousBlob === undefined) delete process.env.BLOB_READ_WRITE_TOKEN
+    else process.env.BLOB_READ_WRITE_TOKEN = previousBlob
+  }
+})
+
 test('avatars strip GPS, stay session-gated, resize, and purge with a ban', { concurrency: false }, async () => {
   const previousDatabase = process.env.DATABASE_URL
   const previousPostgres = process.env.POSTGRES_URL

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import sharp from 'sharp'
 import { VIDEO_MAX_SECONDS } from './flags'
-import type { DetectedMedia } from './media-detect'
+import { detectMedia, type DetectedMedia } from './media-detect'
 import { SocialError } from './http'
 import { remuxWebm, webmHasTitleOrTags } from './media-webm'
 
@@ -116,12 +116,30 @@ async function videoDuration(bytes: Buffer, ext: string): Promise<number | null>
   }
 }
 
+export async function assertRealImage(bytes: Buffer): Promise<DetectedMedia> {
+  const detected = detectMedia(bytes)
+  if (!detected || (detected.kind !== 'image' && detected.kind !== 'gif')) {
+    throw new SocialError("That file isn't a valid image.", 400)
+  }
+  try {
+    const image = sharp(bytes, { animated: detected.kind === 'gif', failOn: 'error' })
+    const meta = await image.metadata()
+    if (!meta.width || !meta.height || !meta.format) throw new Error('empty')
+    await image.resize(1, 1).toBuffer()
+  } catch (error) {
+    if (error instanceof SocialError) throw error
+    throw new SocialError("That file isn't a valid image.", 400)
+  }
+  return detected
+}
+
 export async function stripAndValidate(bytes: Buffer, detected: DetectedMedia): Promise<Buffer> {
   if (detected.kind !== 'video') {
+    await assertRealImage(bytes)
     try {
       return await stripImage(bytes, detected)
     } catch {
-      throw new SocialError('That image could not be processed.', 400)
+      throw new SocialError("That file isn't a valid image.", 400)
     }
   }
   const duration = await videoDuration(bytes, detected.ext)

@@ -9,7 +9,7 @@ import {
 } from './flags'
 import { SocialError } from './http'
 import { detectMedia } from './media-detect'
-import { stripAndValidate } from './media-strip'
+import { assertRealImage, stripAndValidate } from './media-strip'
 import { assertUploadSize } from './media'
 
 type UploadRow = {
@@ -74,8 +74,9 @@ export async function finishUpload(user: SocialUser, uploadId: string): Promise<
   const original = Buffer.concat(chunks.map(chunk => Buffer.from(chunk.bytes_b64, 'base64')))
   if (original.length !== row.expected_bytes) throw new SocialError('The upload did not finish.', 400)
   const detected = detectMedia(original)
-  if (!detected) throw new SocialError('Attachments must be JPEG, PNG, WebP, GIF, MP4, or WebM.', 400)
+  if (!detected) throw new SocialError("That file isn't a valid image.", 400)
   assertUploadSize(detected.kind, original.length)
+  if (detected.kind !== 'video') await assertRealImage(original)
   if (detected.kind !== 'video' && original.length > IMAGE_MAX_BYTES) {
     throw new SocialError('Images and GIFs must be 1 MB or smaller.', 413)
   }

@@ -3,9 +3,8 @@ import { nowIso, sqlGet, sqlRun } from './db'
 import { AVATAR_SIZES, IMAGE_MAX_BYTES, USERNAME_RE, type AvatarSize } from './flags'
 import { pickAvatarSize } from './avatar-href'
 import { SocialError } from './http'
-import { detectMedia } from './media-detect'
 import { deleteMediaBytes, getMediaBytes, putMediaBytes } from './media-store'
-import { stripAndValidate } from './media-strip'
+import { assertRealImage, stripAndValidate } from './media-strip'
 import { userByUsername } from './accounts'
 import sharp from 'sharp'
 
@@ -42,10 +41,7 @@ async function squareStill(bytes: Buffer, contentType: string, size: number): Pr
 
 export async function saveAvatar(user: SocialUser, bytes: Buffer): Promise<void> {
   if (bytes.length > IMAGE_MAX_BYTES) throw new SocialError('Profile pictures must be 1 MB or smaller.', 413)
-  const detected = detectMedia(bytes)
-  if (!detected || detected.kind === 'video') {
-    throw new SocialError('Profile pictures must be JPEG, PNG, WebP, or GIF.', 400)
-  }
+  const detected = await assertRealImage(bytes)
   const stripped = await stripAndValidate(bytes, detected)
   if (stripped.length > IMAGE_MAX_BYTES) throw new SocialError('Profile pictures must be 1 MB or smaller.', 413)
 
