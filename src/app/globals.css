@@ -7140,12 +7140,18 @@ html.psilocybin .swap-card.bg-modal.rounded-20 {
 .social-verified-preview { display: flex; justify-content: center; padding: 1.2rem 0; }
 .social-verified-qr { width: min(220px, 100%); margin: 0.8rem 0; padding: 0.6rem; background: #f4f1e6; border-radius: 0.8rem; }
 .social-verified-qr svg { width: 100%; height: auto; display: block; }
+.social-paid-sheen { transform-box: fill-box; }
 @media (prefers-reduced-motion: no-preference) {
-  .social-paid-badge { animation: social-paid-sheen 4.5s ease-in-out infinite; }
+  .social-paid-badge-lg .social-paid-sheen { animation: social-paid-sheen 5.5s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .social-paid-sheen { display: none; }
 }
 @keyframes social-paid-sheen {
-  0%, 100% { filter: brightness(1); }
-  50% { filter: brightness(1.18); }
+  0%, 62% { transform: rotate(24deg) translateX(0); opacity: 0; }
+  72% { opacity: 1; }
+  88% { transform: rotate(24deg) translateX(28px); opacity: 0; }
+  100% { transform: rotate(24deg) translateX(28px); opacity: 0; }
 }
 .social-verified {
   border-radius: 999px;

@@ -6,6 +6,7 @@ import { requireSocialUser } from '@/lib/social/gate'
 import { socialHref } from '@/lib/social/href'
 import { socialGenericMetadata } from '@/lib/social/metadata'
 import { currentOrder, orderPayment, VERIFIED_USD } from '@/lib/social/verified'
+import { VerifiedExpiry } from '@/components/social/verified-expiry'
 import { headers } from 'next/headers'
 
 export const dynamic = 'force-dynamic'
@@ -33,7 +34,7 @@ export default async function VerifiedPage({ searchParams }: { searchParams: Pro
       <SocialErrorBanner error={params.error || paymentError} />
       <p className="social-kicker">Lifetime badge</p>
       <h2>Get verified</h2>
-      <p>One payment, ${VERIFIED_USD} in Monero at the locked price. The badge stays on this PGP account. No email, no subscription, no refund theater.</p>
+      <p>One payment, ${VERIFIED_USD} in Monero at the locked price. The badge stays on this PGP account thereafter. No email and no subscription.</p>
       <div className="social-verified-preview">
         <SocialPaidBadge size={88} />
       </div>
@@ -53,7 +54,7 @@ export default async function VerifiedPage({ searchParams }: { searchParams: Pro
                 Status: <strong>{order.status}</strong>
               </p>
               <p>
-                Send exactly {payment.amount} XMR. The quote uses ${VERIFIED_USD} at {order.usd_per_xmr} USD per XMR and expires at {order.expires_at}.
+                Send exactly {payment.amount} XMR. The quote uses ${VERIFIED_USD} at {order.usd_per_xmr} USD per XMR and <VerifiedExpiry expiresAt={order.expires_at} />.
               </p>
               <p className="social-fingerprint">
                 Address

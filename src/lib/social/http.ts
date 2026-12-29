@@ -62,9 +62,9 @@ export function boundedText(value: unknown, max: number): string {
 export function publicError(error: unknown): string {
   if (error instanceof SocialError) return error.message
   const message = error instanceof Error ? error.message : ''
-  if (!message || message.length > 180) return 'request failed'
+  if (!message || message.length > 180) return 'Request failed.'
   if (/sql|sqlite|postgres|neon|econn|enoent|password_hash|database_url|postgres_url|secret|stack|https?:\/\/|\/tmp\/|\.sqlite/i.test(message)) {
-    return 'request failed'
+    return 'Request failed.'
   }
   return message
 }
@@ -77,13 +77,13 @@ export function wantsJson(request: Request): boolean {
 
 export async function readPayload(request: Request, maxBytes = 48_000): Promise<Record<string, string>> {
   const raw = await request.text()
-  if (raw.length > maxBytes) throw new SocialError('payload too large', 413)
+  if (raw.length > maxBytes) throw new SocialError('That request is too large.', 413)
   if (!raw) return {}
   const type = request.headers.get('content-type') ?? ''
   if (type.includes('application/json')) {
     try {
       const parsed = JSON.parse(raw) as unknown
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new SocialError('invalid json', 400)
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new SocialError('That request is not valid JSON.', 400)
       const out: Record<string, string> = {}
       for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
         if (value == null) continue
@@ -92,7 +92,7 @@ export async function readPayload(request: Request, maxBytes = 48_000): Promise<
       return out
     } catch (error) {
       if (error instanceof SocialError) throw error
-      throw new SocialError('invalid json', 400)
+      throw new SocialError('That request is not valid JSON.', 400)
     }
   }
   const params = new URLSearchParams(raw)

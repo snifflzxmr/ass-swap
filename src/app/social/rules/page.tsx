@@ -24,7 +24,7 @@ export default function RulesPage() {
       </p>
       <h3>What this site stores</h3>
       <p>
-        Accounts are a username and a PGP public key. Posts are text. There are no image or file uploads. The site does not store IP addresses,
+        Accounts are a username and a PGP public key. Posts can include text and media. The site does not store IP addresses,
         user agents, or browser fingerprints.
       </p>
     </article>
