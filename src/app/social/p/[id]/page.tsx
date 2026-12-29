@@ -2,11 +2,13 @@ import { notFound } from 'next/navigation'
 import { SocialComposer } from '@/components/social/composer'
 import { SocialErrorBanner } from '@/components/social/error-banner'
 import { SocialPostCard } from '@/components/social/post-card'
-import { currentUser } from '@/lib/social/auth'
+import { requireSocialUser } from '@/lib/social/gate'
 import { socialHref } from '@/lib/social/href'
+import { socialGenericMetadata } from '@/lib/social/metadata'
 import { threadFor } from '@/lib/social/service'
 
 export const dynamic = 'force-dynamic'
+export const metadata = socialGenericMetadata('/social', true)
 
 export default async function PostPage({
   params,
@@ -17,7 +19,7 @@ export default async function PostPage({
 }) {
   const { id } = await params
   const query = await searchParams
-  const viewer = await currentUser()
+  const viewer = await requireSocialUser(`/social/p/${id}`)
   const thread = await threadFor(id, viewer)
   if (!thread?.root) notFound()
   const path = await socialHref(`/social/p/${thread.root.id}`)

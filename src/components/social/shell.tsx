@@ -2,6 +2,8 @@ import { headers } from 'next/headers'
 import { CannabisLeaf } from '@/components/cannabis-leaf'
 import { currentUser, isSocialAdmin } from '@/lib/social/auth'
 import { socialHref } from '@/lib/social/href'
+import { activePosts, suggestedMembers } from '@/lib/social/service'
+import { onionUrl } from '@/lib/onion'
 import { SocialAvatar } from './avatar'
 import { SocialAdminBadge } from './admin-badge'
 import { HiddenPreview } from './hidden-preview'
@@ -10,7 +12,7 @@ export async function SocialShell({ children }: { children: React.ReactNode }) {
   const user = await currentUser()
   const headerList = await headers()
   const previewName = headerList.get('x-preview-subdomain')
-  const [home, following, login, register, rules, admin, profile, settings] = await Promise.all([
+  const [home, following, login, register, rules, admin, profile, settings, members, active] = await Promise.all([
     socialHref('/social'),
     socialHref('/social/following'),
     socialHref('/social/login'),
@@ -18,52 +20,150 @@ export async function SocialShell({ children }: { children: React.ReactNode }) {
     socialHref('/social/rules'),
     socialHref('/social/admin'),
     user ? socialHref(`/social/u/${user.username}`) : Promise.resolve(''),
-    socialHref('/social/settings')
+    socialHref('/social/settings'),
+    user ? suggestedMembers(user, 6) : Promise.resolve([]),
+    user ? activePosts(user, 5) : Promise.resolve([])
   ])
+  const memberHrefs = await Promise.all(members.map(member => socialHref(`/social/u/${member.username}`)))
+  const activeHrefs = await Promise.all(active.map(post => socialHref(`/social/p/${post.id}`)))
+
+  const nav = (
+    <nav className="social-nav" aria-label="Social">
+      {user ? (
+        <>
+          <a href={home}>Global</a>
+          <a href={following}>Following</a>
+        </>
+      ) : null}
+      <a href={rules}>Rules</a>
+      {user ? (
+        <>
+          <a href={profile}>@{user.username}</a>
+          <a href={settings}>Settings</a>
+          {isSocialAdmin(user) ? <a href={admin}>Admin</a> : null}
+          <form action="/api/social/auth/logout" method="post" className="inline">
+            <HiddenPreview previewName={previewName} />
+            <button type="submit">Sign out</button>
+          </form>
+        </>
+      ) : (
+        <>
+          <a href={login}>Log in</a>
+          <a href={register} className="social-nav-cta">
+            Register
+          </a>
+        </>
+      )}
+    </nav>
+  )
 
   return (
     <div className="social-shell">
-      <section className="social-hero">
-        <div className="social-hero-mark">
-          <CannabisLeaf className="h-14 w-14" />
-        </div>
-        <div className="min-w-0">
-          <p className="social-kicker">Leprechaun Swap</p>
-          <h1 className="social-title">Leprechaun Social</h1>
-          <p className="social-lead">
-            No email, no password, no phone. Your private key stays on your machine.
-          </p>
-        </div>
-      </section>
-
-      <nav className="social-nav" aria-label="Social">
-        <a href={home}>Global</a>
-        <a href={following}>Following</a>
-        <a href={rules}>Rules</a>
+      <aside className="social-rail social-rail-left">
+        <section className="social-hero">
+          <div className="social-hero-mark">
+            <CannabisLeaf className="h-14 w-14" />
+          </div>
+          <div className="min-w-0">
+            <p className="social-kicker">Leprechaun Swap</p>
+            <h1 className="social-title">Leprechaun Social</h1>
+            <p className="social-lead">No email, no password, no phone. Your private key stays on your machine.</p>
+          </div>
+        </section>
+        <div className="social-rail-nav">{nav}</div>
         {user ? (
-          <>
-            <a href={profile}>@{user.username}</a>
-            <a href={settings}>Settings</a>
-            {isSocialAdmin(user) ? <a href={admin}>Admin</a> : null}
-            <form action="/api/social/auth/logout" method="post" className="inline">
-              <HiddenPreview previewName={previewName} />
-              <button type="submit">Sign out</button>
-            </form>
-            <span className="social-nav-user">
-              <SocialAvatar fingerprint={user.pgp_fingerprint} size={28} />
-              {isSocialAdmin(user) ? <SocialAdminBadge size="sm" /> : null}
-            </span>
-          </>
+          <section className="social-side-card">
+            <div className="social-card-meta">
+              <SocialAvatar fingerprint={user.pgp_fingerprint} size={48} />
+              <div>
+                <a href={profile} className="social-card-name">
+                  @{user.username}
+                </a>
+                {isSocialAdmin(user) ? <SocialAdminBadge size="sm" /> : null}
+              </div>
+            </div>
+            <p className="social-fingerprint">
+              PGP fingerprint
+              <code>{user.pgp_fingerprint}</code>
+            </p>
+          </section>
         ) : (
-          <>
-            <a href={login}>Log in</a>
-            <a href={register} className="social-nav-cta">
-              Register
-            </a>
-          </>
+          <section className="social-side-card">
+            <p className="social-muted">Sign in with your PGP key to post, follow, and reply.</p>
+            <div className="social-cta-row">
+              <a href={login}>Log in</a>
+              <a href={register} className="social-nav-cta">
+                Register
+              </a>
+            </div>
+          </section>
         )}
-      </nav>
-      <div className="social-body">{children}</div>
+      </aside>
+
+      <div className="social-main">
+        <div className="social-mobile-chrome">
+          <section className="social-hero">
+            <div className="social-hero-mark">
+              <CannabisLeaf className="h-14 w-14" />
+            </div>
+            <div className="min-w-0">
+              <p className="social-kicker">Leprechaun Swap</p>
+              <h1 className="social-title">Leprechaun Social</h1>
+              <p className="social-lead">No email, no password, no phone. Your private key stays on your machine.</p>
+            </div>
+          </section>
+          {nav}
+        </div>
+        <div className="social-body">{children}</div>
+      </div>
+
+      <aside className="social-rail social-rail-right">
+        <section className="social-side-card">
+          <h2>Rules</h2>
+          <ol className="social-side-list">
+            <li>No child sexual abuse material or any sexual content involving minors. Zero tolerance, instant ban.</li>
+            <li>No doxxing or posting people’s private info.</li>
+            <li>No spam or scams.</li>
+            <li>No impersonation.</li>
+          </ol>
+          <a href={rules}>Read the rules</a>
+        </section>
+        {members.length > 0 ? (
+          <section className="social-side-card">
+            <h2>{user ? 'Who to follow' : 'Newest members'}</h2>
+            <ul className="social-side-list">
+              {members.map((member, index) => (
+                <li key={member.username}>
+                  <a href={memberHrefs[index]} className="social-side-member">
+                    <SocialAvatar fingerprint={member.pgp_fingerprint} size={28} />
+                    @{member.username}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+        {active.length > 0 ? (
+          <section className="social-side-card">
+            <h2>Active posts</h2>
+            <ul className="social-side-list">
+              {active.map((post, index) => (
+                <li key={post.id}>
+                  <a href={activeHrefs[index]}>
+                    @{post.username}: {post.body.slice(0, 80)}
+                    {post.body.length > 80 ? '…' : ''}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+        <section className="social-side-card">
+          <h2>Onion</h2>
+          <p className="social-muted">The same Social pages are on the Tor mirror.</p>
+          <a href={onionUrl('/social')}>Open the onion site</a>
+        </section>
+      </aside>
     </div>
   )
 }

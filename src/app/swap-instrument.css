@@ -69,6 +69,7 @@
   display: flex;
   justify-content: center;
   min-width: 0;
+  overflow: hidden;
 }
 
 .site-masthead .xmr-ticker,
@@ -93,7 +94,8 @@
   align-items: center;
   justify-content: flex-end;
   gap: 0.7rem;
-  min-width: 0;
+  min-width: max-content;
+  flex-shrink: 0;
 }
 
 .site-masthead-pages {
@@ -755,6 +757,25 @@ button.swap-cta:disabled,
 
   .site-masthead .support-header {
     display: inline-flex;
+  }
+}
+
+@media (max-width: 1535px) {
+  .site-masthead .xmr-spark-slot,
+  .site-masthead .xmr-change {
+    display: none;
+  }
+}
+
+@media (max-width: 1179px) {
+  .site-masthead .xmr-name,
+  .site-masthead .xmr-change,
+  .site-masthead .xmr-live {
+    display: none;
+  }
+
+  .site-brand-name {
+    display: none;
   }
 }
 

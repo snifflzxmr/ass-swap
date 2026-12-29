@@ -18,12 +18,13 @@ const socialOgImage = {
   type: 'image/png'
 }
 
-export function socialShareMetadata(input: { title: string; description: string; path: string }): Metadata {
+export function socialShareMetadata(input: { title: string; description: string; path: string; noindex?: boolean }): Metadata {
   const url = canonicalUrl(input.path)
   return {
     title: input.title,
     description: input.description,
     alternates: { canonical: url },
+    ...(input.noindex ? { robots: { index: false, follow: false } } : {}),
     openGraph: {
       title: input.title,
       description: input.description,
@@ -49,5 +50,14 @@ export function socialLayoutMetadata(): Metadata {
     title: SOCIAL_TITLE,
     description: SOCIAL_DESCRIPTION,
     path: '/social'
+  })
+}
+
+export function socialGenericMetadata(path: string, noindex = false): Metadata {
+  return socialShareMetadata({
+    title: SOCIAL_TITLE,
+    description: SOCIAL_DESCRIPTION,
+    path,
+    noindex
   })
 }

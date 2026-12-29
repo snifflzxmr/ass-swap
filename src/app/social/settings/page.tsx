@@ -1,15 +1,14 @@
 import { headers } from 'next/headers'
-import { redirect } from 'next/navigation'
 import { HiddenPreview } from '@/components/social/hidden-preview'
 import { SocialErrorBanner } from '@/components/social/error-banner'
-import { currentUser } from '@/lib/social/auth'
-import { socialHref } from '@/lib/social/href'
+import { requireSocialUser } from '@/lib/social/gate'
+import { socialGenericMetadata } from '@/lib/social/metadata'
 
 export const dynamic = 'force-dynamic'
+export const metadata = socialGenericMetadata('/social/settings', true)
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const user = await currentUser()
-  if (!user) redirect(await socialHref('/social/login'))
+  const user = await requireSocialUser('/social/settings')
   const params = await searchParams
   const previewName = (await headers()).get('x-preview-subdomain')
   return (

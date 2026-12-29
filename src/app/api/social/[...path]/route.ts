@@ -129,8 +129,9 @@ export async function POST(request: Request, ctx: Ctx) {
       }
       const issued = await startLogin(payload.identity || payload.username || '')
       if (wantsJson(request)) return json(issued)
+      const next = payload.next ? `&next=${encodeURIComponent(payload.next)}` : ''
       return NextResponse.redirect(
-        new URL(redirectPath(`/social/login/challenge?id=${issued.challengeId}`, request, previewFrom(request, payload)), request.url),
+        new URL(redirectPath(`/social/login/challenge?id=${issued.challengeId}${next}`, request, previewFrom(request, payload)), request.url),
         303
       )
     }
@@ -140,7 +141,8 @@ export async function POST(request: Request, ctx: Ctx) {
         throw new SocialError('Too many verification attempts. Wait a few minutes.', 429)
       }
       const result = await finishLogin(payload.challengeId ?? '', payload.proof ?? payload.code ?? '')
-      return ok(request, payload, { user: publicUser(result.user) }, next || '/social', sessionCookie(result.token))
+      const { safeSocialReturnPath } = await import('@/lib/social/gate')
+      return ok(request, payload, { user: publicUser(result.user) }, safeSocialReturnPath(next), sessionCookie(result.token))
     }
 
     if (path === 'auth/logout') {
@@ -234,6 +236,7 @@ export async function POST(request: Request, ctx: Ctx) {
     }
 
     if (path.startsWith('profile/')) {
+      requireUser(user)
       const profile = await userByUsername(path.slice('profile/'.length))
       return profile ? json({ user: publicUser(profile) }) : json({ error: 'not found' }, 404)
     }

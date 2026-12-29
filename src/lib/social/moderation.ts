@@ -1,7 +1,7 @@
 import { isBanned, isSocialAdmin, type SocialUser } from './auth'
 import { newId, nowIso, sqlAll, sqlGet, sqlRun } from './db'
-import { POST_ID_RE, REPORT_ID_RE, USERNAME_RE } from './flags'
-import { SocialError, boundedText, looksLikeSeed } from './http'
+import { POST_ID_RE, REPORT_ID_RE, REPORT_REASONS, USERNAME_RE } from './flags'
+import { SocialError, boundedText } from './http'
 import { getPost } from './service'
 import { banUser, unbanUser, userByUsername } from './accounts'
 
@@ -21,9 +21,9 @@ export async function createReport(user: SocialUser, input: { targetType: string
   const targetType = input.targetType === 'profile' ? 'profile' : input.targetType === 'post' ? 'post' : ''
   if (!targetType) throw new SocialError('Unknown report target.', 400)
   const reason = boundedText(input.reason, 400)
-  if (!reason) throw new SocialError('Say why you are reporting this.', 400)
-  if (reason.length > 400) throw new SocialError('Report reason must be 400 characters or fewer.', 400)
-  if (looksLikeSeed(reason)) throw new SocialError('Do not paste a seed phrase or private key.', 400)
+  if (!REPORT_REASONS.includes(reason as (typeof REPORT_REASONS)[number])) {
+    throw new SocialError('Choose a report reason.', 400)
+  }
 
   let targetId = input.targetId.trim()
   if (targetType === 'post') {

@@ -2,15 +2,17 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { HiddenPreview } from '@/components/social/hidden-preview'
 import { SocialErrorBanner } from '@/components/social/error-banner'
-import { currentUser, isSocialAdmin } from '@/lib/social/auth'
+import { isSocialAdmin } from '@/lib/social/auth'
+import { requireSocialUser } from '@/lib/social/gate'
 import { socialHref } from '@/lib/social/href'
+import { socialGenericMetadata } from '@/lib/social/metadata'
 import { listBannedUsers, listOpenReports } from '@/lib/social/moderation'
 
 export const dynamic = 'force-dynamic'
+export const metadata = socialGenericMetadata('/social/admin', true)
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const user = await currentUser()
-  if (!user) redirect(await socialHref('/social/login'))
+  const user = await requireSocialUser('/social/admin')
   if (!isSocialAdmin(user)) redirect(await socialHref('/social'))
   const params = await searchParams
   const previewName = (await headers()).get('x-preview-subdomain')

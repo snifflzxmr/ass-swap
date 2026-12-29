@@ -3912,6 +3912,13 @@ h2 {
   }
 }
 
+@media (max-width: 1535px) {
+  .site-masthead .xmr-spark-slot,
+  .site-masthead .xmr-change {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .xmr-live::before {
     animation: none;
@@ -6978,10 +6985,30 @@ html.psilocybin .swap-card.bg-modal.rounded-20 {
 
 /* Leprechaun Social */
 .social-shell {
+  display: grid;
+  grid-template-columns: minmax(15rem, 18rem) minmax(0, 1fr) minmax(15rem, 18rem);
+  gap: 1.1rem;
   margin: 0 auto;
-  width: min(760px, calc(100% - 2rem));
+  width: min(1280px, calc(100% - 2rem));
   padding: 1.5rem 0 7rem;
+  align-items: start;
 }
+.social-rail, .social-main { min-width: 0; }
+.social-rail { display: grid; gap: 0.8rem; }
+.social-rail-nav .social-nav { flex-direction: column; align-items: stretch; margin: 0; }
+.social-rail-nav .social-nav a, .social-rail-nav .social-nav button { text-align: left; }
+.social-mobile-chrome { display: none; }
+.social-side-card {
+  display: grid;
+  gap: 0.55rem;
+  padding: 1rem;
+  border: 1px solid var(--hairline);
+  border-radius: 1.2rem;
+  background: color-mix(in oklab, var(--body) 88%, white 4%);
+}
+.social-side-card h2 { font-size: 0.95rem; }
+.social-side-list { display: grid; gap: 0.45rem; padding: 0; list-style: none; }
+.social-side-member { display: inline-flex; align-items: center; gap: 0.45rem; }
 .social-hero {
   display: flex;
   gap: 1rem;
@@ -7064,7 +7091,7 @@ html.psilocybin .swap-card.bg-modal.rounded-20 {
 }
 .social-form, .social-composer { display: grid; gap: 0.7rem; }
 .social-form label, .social-composer label, .social-block, .social-report-form label { display: grid; gap: 0.3rem; font-size: 0.9rem; }
-.social-form input, .social-form textarea, .social-composer textarea, .social-block textarea, .social-report-form input {
+.social-form input, .social-form textarea, .social-composer textarea, .social-block textarea, .social-report-form input, .social-report-form select {
   width: 100%;
   border: 1px solid var(--hairline);
   border-radius: 0.9rem;
@@ -7081,6 +7108,14 @@ html.psilocybin .swap-card.bg-modal.rounded-20 {
 .social-admin-list { display: grid; gap: 0.6rem; padding: 0; list-style: none; }
 .social-report summary { cursor: pointer; }
 .social-inline-form { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+@media (max-width: 1099px) {
+  .social-shell {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(760px, calc(100% - 2rem));
+  }
+  .social-rail { display: none; }
+  .social-mobile-chrome { display: grid; gap: 0.8rem; margin-bottom: 1rem; }
+}
 @media (max-width: 640px) {
   .social-hero, .social-card, .social-profile { flex-direction: column; }
   .social-nav-user { margin-left: 0; }

@@ -1,26 +1,22 @@
 import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { HiddenPreview } from '@/components/social/hidden-preview'
+import { SocialReportForm } from '@/components/social/report-form'
 import { SocialAvatar } from '@/components/social/avatar'
 import { SocialAdminBadge } from '@/components/social/admin-badge'
 import { SocialErrorBanner } from '@/components/social/error-banner'
 import { SocialPager } from '@/components/social/pager'
 import { SocialPostCard } from '@/components/social/post-card'
-import { currentUser, isSocialAdmin } from '@/lib/social/auth'
+import { isSocialAdmin } from '@/lib/social/auth'
+import { requireSocialUser } from '@/lib/social/gate'
 import { socialHref } from '@/lib/social/href'
-import { socialShareMetadata } from '@/lib/social/metadata'
+import { socialGenericMetadata } from '@/lib/social/metadata'
 import { profilePosts } from '@/lib/social/service'
-import { clip } from '@/lib/social/text'
 
 export const dynamic = 'force-dynamic'
 
-export async function generateMetadata({ params }: { params: Promise<{ username: string }> }) {
-  const { username } = await params
-  return socialShareMetadata({
-    title: `@${username} · Leprechaun Social`,
-    description: clip(`PGP profile for ${username} on Leprechaun Social.`, 200),
-    path: `/social/u/${encodeURIComponent(username)}`
-  })
+export async function generateMetadata() {
+  return socialGenericMetadata('/social', true)
 }
 
 export default async function ProfilePage({
@@ -32,7 +28,7 @@ export default async function ProfilePage({
 }) {
   const { username } = await params
   const query = await searchParams
-  const viewer = await currentUser()
+  const viewer = await requireSocialUser(`/social/u/${decodeURIComponent(username)}`)
   const profile = await profilePosts(decodeURIComponent(username), viewer, Number(query.page ?? '1'))
   if (!profile) notFound()
   const previewName = (await headers()).get('x-preview-subdomain')
@@ -67,20 +63,7 @@ export default async function ProfilePage({
             </form>
           ) : null}
           {viewer ? (
-            <details className="social-report">
-              <summary>Report profile</summary>
-              <form action="/api/social/report" method="post" className="social-report-form">
-                <HiddenPreview previewName={previewName} />
-                <input type="hidden" name="targetType" value="profile" />
-                <input type="hidden" name="targetId" value={profile.user.username} />
-                <input type="hidden" name="next" value={path} />
-                <label>
-                  Why
-                  <input name="reason" required maxLength={400} />
-                </label>
-                <button type="submit">Send report</button>
-              </form>
-            </details>
+            <SocialReportForm previewName={previewName} targetType="profile" targetId={profile.user.username} next={path} />
           ) : null}
         </div>
       </section>

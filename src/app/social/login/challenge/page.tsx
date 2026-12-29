@@ -11,13 +11,14 @@ export const dynamic = 'force-dynamic'
 export default async function LoginChallengePage({
   searchParams
 }: {
-  searchParams: Promise<{ id?: string; error?: string }>
+  searchParams: Promise<{ id?: string; error?: string; next?: string }>
 }) {
   await socialStore()
   const params = await searchParams
   const previewName = (await headers()).get('x-preview-subdomain')
   const challenge = params.id ? await loadSocialChallenge(params.id) : null
   const login = await socialHref('/social/login')
+  const next = params.next ?? '/social'
   if (!challenge || challenge.purpose !== 'login') {
     return (
       <div className="social-panel">
@@ -45,7 +46,7 @@ export default async function LoginChallengePage({
       <form action="/api/social/auth/login/finish" method="post" className="social-form">
         <HiddenPreview previewName={previewName} />
         <input type="hidden" name="challengeId" value={challenge.id} />
-        <input type="hidden" name="next" value="/social" />
+        <input type="hidden" name="next" value={next} />
         <label>
           Decrypted code or signed challenge
           <textarea name="proof" required rows={6} className="font-mono text-xs" />

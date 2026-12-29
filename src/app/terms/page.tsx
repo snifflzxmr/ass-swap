@@ -22,8 +22,8 @@ export default function TermsPage() {
           <li>This interface is provided “as is” with no warranties.</li>
           <li>You will not use the site for illegal activity.</li>
           <li>
-            Leprechaun Social is a PGP-only section of this site. Illegal content, CSAM, doxxing, and spam are banned. Moderators remove that
-            content and can ban accounts. See the Social rules.
+            Leprechaun Social house rules ban child sexual abuse material and any sexual content involving minors, doxxing, spam, scams, and
+            impersonation. Moderators enforce those rules and can ban accounts. See the Social rules.
           </li>
           <li>We keep no logs of your activity.</li>
         </ol>

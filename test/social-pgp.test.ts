@@ -75,6 +75,9 @@ test('social pgp register, login, wrong code, expiry, and reuse', { concurrency:
   resetDbFiles()
   try {
     const db = await import('../src/lib/social/db.ts')
+    await db.socialStore()
+    const seeded = await db.sqlAll<{ n: number }>('select count(*) as n from social_users')
+    assert.equal(Number(seeded[0]?.n ?? 0), 0)
     const route = await import('../src/app/api/social/[...path]/route.ts')
     await db.socialStore()
 
@@ -169,6 +172,12 @@ test('social pgp register, login, wrong code, expiry, and reuse', { concurrency:
     const me = await route.GET(browserRequest('me', { token: aliceToken }), { params: Promise.resolve({ path: ['me'] }) })
     const meJson = await jsonOf(me)
     assert.equal((meJson.user as { username: string }).username, 'alice')
+
+    const users = await db.sqlAll<{ n: number }>('select count(*) as n from social_users')
+    assert.equal(Number(users[0]?.n ?? 0), 1)
+    const source = await import('node:fs').then(fs => fs.readFileSync(new URL('../src/lib/social/db.ts', import.meta.url), 'utf8'))
+    assert.equal(/insert into social_users/i.test(source), false)
+    assert.equal(/leafshot|demo_/i.test(source), false)
   } finally {
     if (previousDatabase === undefined) delete process.env.DATABASE_URL
     else process.env.DATABASE_URL = previousDatabase

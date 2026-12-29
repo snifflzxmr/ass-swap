@@ -131,6 +131,47 @@ async function decorate(rows: SocialPost[], viewer: SocialUser | null): Promise<
     }))
 }
 
+export type SocialMember = {
+  username: string
+  pgp_fingerprint: string
+  created_at: string
+}
+
+export async function newestMembers(limit = 6): Promise<SocialMember[]> {
+  return sqlAll<SocialMember>(
+    `select username, pgp_fingerprint, created_at from social_users
+      where is_banned = 0
+      order by created_at desc
+      limit ?`,
+    [limit]
+  )
+}
+
+export async function suggestedMembers(viewer: SocialUser | null, limit = 6): Promise<SocialMember[]> {
+  if (!viewer) return newestMembers(limit)
+  return sqlAll<SocialMember>(
+    `select username, pgp_fingerprint, created_at from social_users
+      where is_banned = 0 and id <> ?
+        and id not in (select followee_id from social_follows where follower_id = ?)
+      order by created_at desc
+      limit ?`,
+    [viewer.id, viewer.id, limit]
+  )
+}
+
+export async function activePosts(viewer: SocialUser | null, limit = 5): Promise<TimelineItem[]> {
+  const rows = await sqlAll<SocialPost>(
+    `select ${POST_SELECT}
+       from social_posts p join social_users u on u.id = p.user_id
+      where p.parent_id is null and p.deleted_at is null and u.is_banned = 0
+        and (p.like_count + p.reply_count + p.repost_count) > 0
+      order by (p.like_count + p.reply_count + p.repost_count) desc, p.created_at desc
+      limit ?`,
+    [limit]
+  )
+  return decorate(rows, viewer)
+}
+
 export async function globalTimeline(viewer: SocialUser | null, page: number): Promise<{ posts: TimelineItem[]; page: number; hasMore: boolean }> {
   const safePage = Math.max(1, Math.floor(page) || 1)
   const offset = (safePage - 1) * PAGE_SIZE

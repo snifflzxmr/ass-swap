@@ -155,7 +155,7 @@ test('social posting and moderation permissions', { concurrency: false }, async 
       browserRequest('report', {
         method: 'POST',
         token: admin,
-        body: JSON.stringify({ targetType: 'profile', targetId: 'alice', reason: 'spam' })
+        body: JSON.stringify({ targetType: 'profile', targetId: 'alice', reason: 'Spam or scams' })
       }),
       { params: Promise.resolve({ path: ['report'] }) }
     )

@@ -7,6 +7,7 @@ import { renderPostHtml } from '@/lib/social/text'
 import { SocialAvatar } from './avatar'
 import { SocialAdminBadge } from './admin-badge'
 import { HiddenPreview } from './hidden-preview'
+import { SocialReportForm } from './report-form'
 
 function when(iso: string): string {
   return iso.replace('T', ' ').replace(/\.\d+Z$/, ' UTC')
@@ -74,20 +75,7 @@ export async function SocialPostCard({
                   <button type="submit">Delete</button>
                 </form>
               ) : null}
-              <details className="social-report">
-                <summary>Report</summary>
-                <form action="/api/social/report" method="post" className="social-report-form">
-                  <HiddenPreview previewName={previewName} />
-                  <input type="hidden" name="targetType" value="post" />
-                  <input type="hidden" name="targetId" value={post.id} />
-                  <input type="hidden" name="next" value={next} />
-                  <label>
-                    Why
-                    <input name="reason" required maxLength={400} />
-                  </label>
-                  <button type="submit">Send report</button>
-                </form>
-              </details>
+              <SocialReportForm previewName={previewName} targetType="post" targetId={post.id} next={next} />
             </>
           ) : (
             <span>
