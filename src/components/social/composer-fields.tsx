@@ -16,7 +16,8 @@ function kindOf(file: File): 'image' | 'video' | null {
 
 function previewUrl(file: File): string {
   const url = URL.createObjectURL(file)
-  return url.startsWith('blob:') ? url : ''
+  const match = /^blob:(https?:\/\/[A-Za-z0-9._:-]+\/[A-Za-z0-9-]+)$/.exec(url)
+  return match ? `blob:${match[1]}` : ''
 }
 
 export function SocialComposerFields() {
@@ -77,11 +78,11 @@ export function SocialComposerFields() {
         <ul className="social-attach-previews">
           {previews.map((preview, index) => (
             <li key={preview.url}>
-              {preview.kind === 'video' ? (
+              {preview.url && preview.kind === 'video' ? (
                 <video src={preview.url} muted preload="metadata" />
-              ) : (
+              ) : preview.url ? (
                 <img src={preview.url} alt="" />
-              )}
+              ) : null}
               <button
                 type="button"
                 onClick={() => {
