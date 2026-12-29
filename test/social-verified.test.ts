@@ -30,12 +30,14 @@ test('verified badge uses same-origin raster assets', () => {
   assert.equal(source.includes('<svg'), false)
   assert.match(source, /alt="Verified"/)
   assert.match(source, /title="Verified: paid with Monero"/)
-  for (const size of [32, 48, 64, 256, 512]) {
+  for (const size of [24, 32, 44, 66, 96, 256, 512]) {
     assert.equal(existsSync(join(process.cwd(), `public/social/verified-badge-${size}.webp`)), true)
     assert.equal(existsSync(join(process.cwd(), `public/social/verified-badge-${size}.png`)), true)
     assert.match(source, new RegExp(`/social/verified-badge-${size}\\.webp`))
     assert.match(source, new RegExp(`/social/verified-badge-${size}\\.png`))
   }
+  assert.equal(existsSync(join(process.cwd(), 'public/social/verified-badge-64.webp')), false)
+  assert.equal(source.includes('drop-shadow'), false)
 })
 
 test('quote lock, underpayment, and txid reuse', { concurrency: false }, async () => {
