@@ -345,8 +345,8 @@ ${warrantCanaryMarkdown(AppConfig.baseUrl)}
 
 ## What it does handle
 
-- A language cookie remembers the language you picked.
-- This browser stores, on this device, the wallet you connected, recent swaps, the theme, whether Stealth is on, a dismissed announcement, and a referral code if you opened a referral link.
+- A language cookie remembers the language you picked. A theme cookie holds only the theme name, so the same choice follows you across this site's subdomains.
+- This browser stores, on this device, the wallet you connected, recent swaps, whether Stealth is on, a dismissed announcement, and a referral code if you opened a referral link.
 - Swap history stays in this browser. You can turn it off or clear it. It is not sent to a server.
 - A finished swap can notify this browser. That choice stays on the device. A Telegram or Nostr ping is sent only when the operator has set a key, and the server does not keep the chat, the key, an address, or a transaction id.
 - Addresses and amounts you type are sent to the swap services the page uses so a quote can be priced and a swap can be built. The forwarded request does not include your IP address, your browser, the page you were on, or your cookies.

@@ -5,12 +5,16 @@ export type WidgetTheme = 'light' | 'dark' | 'system'
 export const parseWidgetTheme = (value: string | string[] | undefined): WidgetTheme | undefined =>
   value === 'light' || value === 'dark' || value === 'system' ? value : undefined
 
-// Runs after next-themes' own inline script and before the first paint. The site no longer
-// has a light theme, so an embed always paints the forest theme.
+// The widget iframe is same-origin with the site, so next-themes must not use
+// the site key `theme`. This key stays inside the embed.
+export const WIDGET_THEME_STORAGE_KEY = 'widget-theme'
+
+// Runs after the root theme script and before the first paint. The site no longer
+// has a light theme, so an embed always paints the forest theme. Do not write
+// localStorage `theme` or the shared theme cookie.
 export const widgetThemeScript = (theme: WidgetTheme) => `(function(t){try{
 var e=document.documentElement
 e.classList.remove('light','dark','plasma','tor','monero','cannabis','psilocybin')
 e.classList.add('dark')
 e.style.colorScheme='dark'
-localStorage.setItem('theme','dark')
 }catch(e){}})(${JSON.stringify(theme)})`
