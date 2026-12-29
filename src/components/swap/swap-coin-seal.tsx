@@ -34,11 +34,11 @@ export function SwapCoinSeal({ asset }: { asset?: Asset }) {
       </span>
       <span className="coin-seal-meta">
         <span className="coin-seal-ticker" title={asset?.ticker}>
-          {asset ? asset.ticker : '···'}
+          {asset ? asset.ticker : 'Loading'}
           <Icon name="arrow-s-down" className="coin-seal-chevron size-3.5" />
         </span>
         <span className="coin-seal-chain" title={asset?.chain ? chainLabel(asset.chain) : undefined}>
-          {asset?.chain ? chainLabel(asset.chain) : '····'}
+          {asset?.chain ? chainLabel(asset.chain) : 'coins'}
         </span>
       </span>
     </span>

@@ -13,16 +13,17 @@ export const translateError = (message: string, sourceChain?: string): string =>
     message.includes('fail to add outbound tx') &&
     message.includes('not enough asset to pay for fees')
   ) {
-    return 'Insufficient asset returned to pay for outbound fee'
+    return 'This amount is too small to cover the fee for sending the coin you receive. Try a larger amount.'
   }
 
   if (message.includes('prepare outbound tx not successful') && message.includes('not enough asset to pay for fees'))
-    return 'Insufficient withdrawal to pay for outbound fee'
+    return 'This amount is too small to cover the fee for sending the coin you receive. Try a larger amount.'
 
-  if (message.includes('failed to simulate swap: failed to simulate handler') && message.includes('insufficient funds')) return 'Invalid swap'
+  if (message.includes('failed to simulate swap: failed to simulate handler') && message.includes('insufficient funds'))
+    return 'This swap could not be priced. Check the amount and try again.'
 
   if (message.includes('spendable balance') && message.includes('is smaller than') && message.includes('insufficient funds')) {
-    return 'Insufficient funds'
+    return 'This wallet does not have enough for that amount. Lower the amount or add funds.'
   }
 
   // The wallet's UTXOs could not fund the amount plus the source-chain transaction fee. The
@@ -53,28 +54,28 @@ export const translateError = (message: string, sourceChain?: string): string =>
     return reverted ? reverted[0] : 'Could not estimate the transaction fee. Try again shortly'
   }
 
-  if (message.includes('swap Source and Target cannot be the same')) return 'Source and Target cannot be the same'
+  if (message.includes('swap Source and Target cannot be the same')) return 'Pick two different coins.'
 
-  if (message.includes('user rejected action')) return 'Transaction Cancelled'
+  if (message.includes('user rejected action')) return 'The wallet request was cancelled. You can try again.'
 
-  if (message.includes('insufficient funds') || message.includes('missing revert data')) return 'Insufficient Funds'
+  if (message.includes('insufficient funds') || message.includes('missing revert data')) return 'This wallet does not have enough for that amount. Lower the amount or add funds.'
 
-  if (message.includes(`Invalid \\\"to\\\" address.`)) return `Invalid \"to\" address`
+  if (message.includes(`Invalid \\\"to\\\" address.`)) return 'That receiving address is not valid for this coin. Check it and try again.'
 
-  if (message.includes('account sequence mismatch')) return 'Pending Transaction. Try again shortly'
+  if (message.includes('account sequence mismatch')) return 'Another transaction from this wallet is still pending. Wait for it to finish, then try again.'
 
   if (message.includes('outbound amount does not meet requirements')) {
-    return 'Insufficient return amount'
+    return 'The amount you would receive is below the minimum for that coin. Try a larger amount.'
   }
 
   if (message.includes('failed to simulate swap: emit asset')) {
-    return 'Slippage tolerance exceeded'
+    return 'The price moved more than your protection allows. Refresh the quote or raise price protection in settings.'
   }
-  if (message.includes('amount cannot be zero')) return 'Amount cannot be zero'
-  if (message.includes('Invalid Tick Size')) return 'Invalid Price'
-  if (message.includes('Swap contract not found')) return 'Missing Configuration in Entry Adapter'
+  if (message.includes('amount cannot be zero')) return 'Enter an amount greater than zero.'
+  if (message.includes('Invalid Tick Size')) return 'That limit price is not valid. Enter a different price.'
+  if (message.includes('Swap contract not found')) return 'This route is not available right now. Try another pair or try again shortly.'
   if (/Insufficient ?Return expected/.test(message)) {
-    return 'Insufficient on-chain liquidity for one of the underlying assets. Try increasing the slippage tolerance.'
+    return 'There is not enough liquidity for this size. Try a smaller amount, or raise price protection in settings.'
   }
 
   const evmErr = message.match(/execution reverted: "([^"]+)"/)
