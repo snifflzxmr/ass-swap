@@ -18,6 +18,8 @@ import {
   type PayDraft
 } from '@/lib/pay/invoice'
 import { useSiteHost } from '@/components/site-host'
+import { AddressScan } from '@/components/address-scan'
+import { PasteButton } from '@/components/paste-button'
 import { siteHref } from '@/lib/site-hosts'
 
 function usdEstimate(amount: string, usd: number | null): string | null {
@@ -186,16 +188,23 @@ export function PayPanel() {
           <label htmlFor="pay-address" className="text-txt-high-contrast mb-2 block text-sm font-medium">
             {t('addressLabel')}
           </label>
-          <textarea
-            id="pay-address"
-            value={draft.address}
-            maxLength={120}
-            autoComplete="off"
-            spellCheck={false}
-            placeholder={t('addressPlaceholder')}
-            onChange={event => update({ address: event.target.value })}
-            className="text-txt-high-contrast bg-body min-h-20 w-full rounded-xl border p-3 text-base outline-none"
-          />
+          <div className="flex items-start gap-2">
+            <textarea
+              id="pay-address"
+              value={draft.address}
+              maxLength={120}
+              autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              placeholder={t('addressPlaceholder')}
+              onChange={event => update({ address: event.target.value })}
+              className="text-txt-high-contrast bg-body min-h-20 w-full rounded-xl border p-3 text-base outline-none"
+            />
+            <div className="flex flex-col gap-2 pt-1">
+              <AddressScan onAddress={address => update({ address })} />
+              <PasteButton onPaste={address => update({ address })} />
+            </div>
+          </div>
           {addressError && <p className="text-lucian mt-2 text-sm">{addressError}</p>}
         </div>
         <div className="grid gap-4 sm:grid-cols-2">

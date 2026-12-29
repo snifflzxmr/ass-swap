@@ -3,6 +3,7 @@ import { HiddenPreview } from '@/components/social/hidden-preview'
 import { SocialErrorBanner } from '@/components/social/error-banner'
 import { socialHref } from '@/lib/social/href'
 import { socialGenericMetadata } from '@/lib/social/metadata'
+import { PasteInto } from '@/components/social/paste-into'
 
 export const dynamic = 'force-dynamic'
 export function generateMetadata() {
@@ -25,12 +26,14 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
         <HiddenPreview previewName={previewName} />
         <label>
           Username
-          <input name="username" required minLength={3} maxLength={24} autoComplete="username" pattern="[a-z0-9_]{3,24}" />
+          <input name="username" required minLength={3} maxLength={24} autoComplete="username" autoCapitalize="off" spellCheck={false} pattern="[a-z0-9_]{3,24}" />
         </label>
+        <p className="social-muted">Use 3 to 24 lowercase letters, numbers, or underscores.</p>
         <label>
           Armored PGP public key
-          <textarea name="pgpPublicKey" required rows={10} className="font-mono text-xs" placeholder="-----BEGIN PGP PUBLIC KEY BLOCK-----" />
+          <textarea name="pgpPublicKey" required rows={10} className="font-mono text-xs" placeholder="-----BEGIN PGP PUBLIC KEY BLOCK-----" spellCheck={false} autoComplete="off" />
         </label>
+        <PasteInto name="pgpPublicKey" />
         <button type="submit">Create challenge</button>
       </form>
       <p className="social-muted">

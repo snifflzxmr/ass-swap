@@ -91,6 +91,8 @@ export const errorExample = `{
 
 export const developersMarkdown = `# Leprechaun Swap Developer Resources
 
+Looking to swap rather than build? Open the swap at ${canonicalUrl('/')}.
+
 Developer resources for the swap interface — API docs, OpenAPI spec, auth docs, and MCP server — for Leprechaun Swap (${AppConfig.baseUrl}), the public web interface for native cross-chain swaps.
 
 - HTML version: ${canonicalUrl('/developers')}

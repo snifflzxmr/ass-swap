@@ -7221,6 +7221,7 @@ html.psilocybin .swap-card.bg-modal.rounded-20 {
 .social-form label, .social-composer label, .social-block, .social-report-form label { display: grid; gap: 0.3rem; font-size: 0.9rem; }
 .social-form input, .social-form textarea, .social-composer textarea, .social-block textarea, .social-report-form input, .social-report-form select {
   width: 100%;
+  min-height: 2.75rem;
   border: 1px solid var(--hairline);
   border-radius: 0.9rem;
   background: transparent;
@@ -7228,6 +7229,7 @@ html.psilocybin .swap-card.bg-modal.rounded-20 {
   padding: 0.6rem 0.75rem;
 }
 .social-help { font-size: 0.9rem; padding: 0.8rem; border-radius: 1rem; border: 1px dashed var(--hairline); }
+.social-paste { min-height: 2.75rem; justify-self: start; border: 1px solid var(--hairline); border-radius: 999px; padding: 0 0.9rem; background: transparent; color: inherit; font-weight: 650; }
 .social-error { color: #ffb4b4; margin-bottom: 0.8rem; }
 .social-fingerprint { display: grid; gap: 0.2rem; margin: 0.4rem 0; }
 .social-fingerprint code { font-size: 0.78rem; overflow-wrap: anywhere; }

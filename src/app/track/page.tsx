@@ -32,7 +32,7 @@ export default async function TrackPage({ searchParams }: { searchParams: Promis
       <div className="mx-auto w-full max-w-2xl px-4 py-8 pb-28">
         <h1 className="text-txt-high-contrast text-3xl font-bold">Track a swap</h1>
         <p className="text-txt-med-contrast mt-3 text-sm leading-relaxed">
-          Paste the inbound transaction hash or a private order id. This page polls this site for observation, confirmations, the swap, the outbound, and any refund. The URL is the share. Nothing is written down.
+          Paste the inbound transaction hash or a private order id. This page checks whether the deposit was seen, confirmed, swapped, and sent. The URL is the share. Nothing is written down.
         </p>
         <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
           <a className="text-green-contrast underline underline-offset-2" href="/nojs/status">
