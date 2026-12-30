@@ -8,6 +8,7 @@ import { InstallAppButton } from '@/components/install-app'
 import { OnionSiteButton } from '@/components/onion-site'
 import { TelegramSupportButton } from '@/components/telegram-support-button'
 import { AppConfig, officialChannels } from '@/config'
+import { MONERO_EXPLORER_OPEN_HINT, MONERO_EXPLORER_URL } from '@/lib/monero-explorer'
 import { requestSiteHref } from '@/lib/site-href'
 
 function FooterCredit({ createdOn }: { createdOn: string }) {
@@ -123,6 +124,7 @@ export async function Footer() {
         { href: href.signals, label: 'Signals' },
         { href: href.monero, label: 'Monero' },
         { href: href.node, label: t('moneroNode') },
+        { href: MONERO_EXPLORER_URL, label: t('explorer'), external: true },
         { href: href.time, label: 'Time machine' },
         { href: href.nojs, label: t('noJs') },
         { href: href.faq, label: 'FAQ' }
@@ -186,9 +188,21 @@ export async function Footer() {
             <ul className="mt-3 space-y-2">
               {column.links.map(link => (
                 <li key={column.title + link.href + link.label}>
-                  <a href={link.href} className="text-sm text-[var(--ink-muted)] underline-offset-2 hover:underline">
-                    {link.label}
-                  </a>
+                  {'external' in link && link.external ? (
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={MONERO_EXPLORER_OPEN_HINT}
+                      className="text-sm text-[var(--ink-muted)] underline-offset-2 hover:underline"
+                    >
+                      {link.label}
+                    </a>
+                  ) : (
+                    <a href={link.href} className="text-sm text-[var(--ink-muted)] underline-offset-2 hover:underline">
+                      {link.label}
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>

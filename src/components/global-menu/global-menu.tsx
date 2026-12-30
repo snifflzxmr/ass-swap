@@ -10,7 +10,9 @@ import { ThemeSwitchButton } from '@/components/header/theme-switch-button'
 import { LanguageSwitchButton } from '@/components/header/language-switch-button'
 import { OnionSiteButton } from '@/components/onion-site'
 import { TelegramSupportButton } from '@/components/telegram-support-button'
+import { TorOnionLogo } from '@/components/tor-onion-logo'
 import { AppConfig, officialChannels } from '@/config'
+import { MONERO_EXPLORER_OPEN_HINT, MONERO_EXPLORER_URL } from '@/lib/monero-explorer'
 import { logoHref } from '@/lib/onion'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef } from 'react'
@@ -52,6 +54,7 @@ function RollingText({ text }: { text: string }) {
 
 interface TileProps {
   label: string
+  subtitle?: string
   imageSrc: string
   imageFallback?: string
   framed?: boolean
@@ -59,9 +62,12 @@ interface TileProps {
   current?: boolean
   onClick?: () => void
   delay: number
+  external?: boolean
+  torBadge?: boolean
+  title?: string
 }
 
-function MenuTile({ label, imageSrc, imageFallback, framed, href, current, onClick, delay }: TileProps) {
+function MenuTile({ label, subtitle, imageSrc, imageFallback, framed, href, current, onClick, delay, external, torBadge, title }: TileProps) {
   const frame = Boolean(imageFallback || framed)
   const mark = imageFallback ? (
     <picture>
@@ -84,9 +90,13 @@ function MenuTile({ label, imageSrc, imageFallback, framed, href, current, onCli
       href={href}
       onClick={onClick}
       aria-current={current ? 'page' : undefined}
+      target={external ? '_blank' : undefined}
+      rel={external ? 'noopener noreferrer' : undefined}
+      title={title}
       style={{ animationDelay: `${delay}ms` }}
       className={cn(
-        'menu-tile group flex h-24 items-center gap-3 rounded-2xl border border-menu-tile-border bg-menu-tile px-4 text-left',
+        'menu-tile group flex items-center gap-3 rounded-2xl border border-menu-tile-border bg-menu-tile px-4 text-left',
+        subtitle ? 'min-h-24 py-3' : 'h-24',
         'transition-[background-color,border-color,box-shadow,transform] duration-150',
         'hover:-translate-y-0.5 hover:border-menu-gold hover:bg-menu-tile-hover hover:shadow-[0_0_32px_-10px_var(--menu-glow)]',
         'focus-visible:border-menu-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--menu-gold)]',
@@ -94,7 +104,18 @@ function MenuTile({ label, imageSrc, imageFallback, framed, href, current, onCli
         current && 'border-menu-gold bg-menu-tile-hover'
       )}
     >
-      <span className="line-clamp-2 min-w-0 flex-1 text-base leading-tight font-medium text-white md:h-12 md:flex-none md:text-lg">{label}</span>
+      <span className="min-w-0 flex-1 md:flex-none">
+        <span className="flex items-center gap-2">
+          <span className="line-clamp-2 text-base leading-tight font-medium text-white md:text-lg">{label}</span>
+          {torBadge ? (
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/25 bg-black/25 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-white/85 uppercase">
+              <TorOnionLogo className="h-3 w-auto" />
+              Tor
+            </span>
+          ) : null}
+        </span>
+        {subtitle ? <span className="mt-1 line-clamp-2 block text-xs leading-snug font-normal text-white/70">{subtitle}</span> : null}
+      </span>
       <span className="flex size-16 shrink-0 items-center justify-center md:size-auto md:min-h-0 md:w-full md:flex-1">
         <span className={cn('size-16 md:size-24', frame && 'overflow-hidden rounded-xl')}>{mark}</span>
       </span>
@@ -112,6 +133,7 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
   const header = useTranslations('header')
   const home = useTranslations('home')
   const footer = useTranslations('footer')
+  const onion = useTranslations('onion')
   const host = useSiteHost()
   const pathname = usePathname()
   const { openDialog } = useDialog()
@@ -146,6 +168,17 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
     { label: t('pay'), imageSrc: '/menu-pay.svg', href: hrefFor('/pay'), current: current === 'pay', onClick: closeMenu, delay: 52 },
     { label: t('track'), imageSrc: '/menu-track.svg', href: hrefFor('/track'), current: current === 'track', onClick: closeMenu, delay: 56 },
     { label: t('node'), imageSrc: MONERO_NODE_LOGO_WEBP, imageFallback: MONERO_NODE_LOGO_PNG, href: hrefFor('/node'), current: current === 'node', onClick: closeMenu, delay: 60 },
+    {
+      label: t('explorer'),
+      subtitle: t('explorerDetail'),
+      imageSrc: '/menu-explorer.svg',
+      href: MONERO_EXPLORER_URL,
+      onClick: closeMenu,
+      delay: 62,
+      external: true,
+      torBadge: true,
+      title: onion('open') || MONERO_EXPLORER_OPEN_HINT
+    },
     { label: t('status'), imageSrc: '/menu-track.svg', href: hrefFor('/status'), current: current === 'status', onClick: closeMenu, delay: 64 },
     { label: t('guides'), imageSrc: '/menu-faq.svg', href: hrefFor('/guides'), current: current === 'guides', onClick: closeMenu, delay: 68 },
     { label: t('pools'), imageSrc: '/networks/thor.svg', framed: true, href: hrefFor('/pools'), current: current === 'pools', onClick: closeMenu, delay: 72 },
