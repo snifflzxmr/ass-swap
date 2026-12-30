@@ -360,6 +360,12 @@ async function grantAccess(order: CreatorOrder) {
 export async function submitCreatorProof(buyer: SocialUser, orderId: string, txid: string, txKey: string): Promise<CreatorOrder> {
   const order = await orderForBuyer(buyer, orderId)
   if (order.status === 'verified') return order
+  const creator = await sqlGet<SocialUser>(
+    `select id, username, pgp_public_key, pgp_fingerprint, bio, is_banned, ban_reason, created_at, creator_xmr_address, creator_enabled, creator_affirmed, creator_admin_disabled
+       from social_users where id = ?`,
+    [order.creator_id]
+  )
+  if (!creator || !monetizationOpen(creator)) throw new SocialError('This creator is not selling access.', 400)
   if (order.expires_at <= nowIso()) throw new SocialError('That quote expired. Start a new one.', 400)
   const cleanTxid = txid.trim().toLowerCase()
   const cleanKey = txKey.trim().toLowerCase()

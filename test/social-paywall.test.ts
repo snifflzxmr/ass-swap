@@ -484,6 +484,37 @@ test('paywall access, secret hiding, and payment verification', { concurrency: f
       { params: Promise.resolve({ path: ['admin', 'creator'] }) }
     )
     assert.equal(disabled.status, 200)
+    const openBeforeDisable = await db.sqlGet<{ amount_xmr: string }>(
+      'select amount_xmr from social_creator_orders where id = ?',
+      [tipOrderId]
+    )
+    let matched = false
+    setCreatorTestHooks({
+      price: async () => 200,
+      verify: async () => {
+        matched = true
+        return {
+          paid: true,
+          status: 'paid',
+          reason: '',
+          receivedXmr: Number(openBeforeDisable?.amount_xmr),
+          confirmations: 1,
+          txid: '33'.repeat(32),
+          nodesAgreed: 1
+        }
+      }
+    })
+    const refused = await route.POST(
+      browserRequest('pay/proof', {
+        method: 'POST',
+        token: fanTok,
+        body: JSON.stringify({ orderId: tipOrderId, txid: '33'.repeat(32), txKey: 'cd'.repeat(32) })
+      }),
+      { params: Promise.resolve({ path: ['pay', 'proof'] }) }
+    )
+    assert.equal(refused.status, 400)
+    assert.equal((await jsonOf(refused)).error, 'This creator is not selling access.')
+    assert.equal(matched, false)
     const blockedSale = await route.POST(
       browserRequest('subscribe', { method: 'POST', token: fanTok, body: JSON.stringify({ username: 'paycreator' }) }),
       { params: Promise.resolve({ path: ['subscribe'] }) }
