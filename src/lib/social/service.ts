@@ -29,6 +29,7 @@ export type TimelineItem = SocialPost & {
   liked: boolean
   reposted: boolean
   followingAuthor: boolean
+  bookmarked: boolean
   isAdmin: boolean
   verified: boolean
   paidBadge: boolean
@@ -153,6 +154,7 @@ async function decorate(rows: SocialPost[], viewer: SocialUser | null): Promise<
   const liked = new Set<string>()
   const reposted = new Set<string>()
   const following = new Set<string>()
+  const bookmarked = new Set<string>()
   if (viewer) {
     const likeRows = await sqlAll<{ post_id: string }>(
       `select post_id from social_likes where user_id = ? and post_id in (${placeholders})`,
@@ -166,6 +168,11 @@ async function decorate(rows: SocialPost[], viewer: SocialUser | null): Promise<
     for (const row of repostRows) reposted.add(row.post_id)
     const followRows = await sqlAll<{ followee_id: string }>('select followee_id from social_follows where follower_id = ?', [viewer.id])
     for (const row of followRows) following.add(row.followee_id)
+    const bookmarkRows = await sqlAll<{ post_id: string }>(
+      `select post_id from social_bookmarks where user_id = ? and post_id in (${placeholders})`,
+      [viewer.id, ...ids]
+    )
+    for (const row of bookmarkRows) bookmarked.add(row.post_id)
   }
   const visible = rows.filter(row => !row.deleted_at && !asFlag(row.author_banned))
   const { mediaForPosts } = await import('./media')
@@ -175,6 +182,7 @@ async function decorate(rows: SocialPost[], viewer: SocialUser | null): Promise<
     liked: liked.has(row.id),
     reposted: reposted.has(row.id),
     followingAuthor: following.has(row.user_id),
+    bookmarked: bookmarked.has(row.id),
     isAdmin: isSocialAdmin({ username: row.username, pgp_fingerprint: row.pgp_fingerprint }),
     verified: asFlag(row.signature_verified),
     paidBadge: row.username === 'snifflz' || asFlag(row.author_verified),

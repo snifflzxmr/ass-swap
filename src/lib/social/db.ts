@@ -146,6 +146,24 @@ export const SOCIAL_SCHEMA = [
       tag text not null,
       created_at text not null,
       primary key (post_id, tag)
+    )`,
+  `create table if not exists social_bookmarks (
+      user_id text not null references social_users(id),
+      post_id text not null references social_posts(id),
+      created_at text not null,
+      primary key (user_id, post_id)
+    )`,
+  `create table if not exists social_lists (
+      id text primary key,
+      user_id text not null references social_users(id),
+      name text not null,
+      created_at text not null
+    )`,
+  `create table if not exists social_list_members (
+      list_id text not null references social_lists(id),
+      user_id text not null references social_users(id),
+      created_at text not null,
+      primary key (list_id, user_id)
     )`
 ]
 
@@ -164,7 +182,10 @@ const INDEXES = [
   'create index if not exists social_notifications_created_idx on social_notifications(created_at)',
   'create index if not exists social_notifications_actor_idx on social_notifications(actor_id)',
   'create index if not exists social_post_tags_tag_idx on social_post_tags(tag, created_at)',
-  'create index if not exists social_post_tags_created_idx on social_post_tags(created_at)'
+  'create index if not exists social_post_tags_created_idx on social_post_tags(created_at)',
+  'create index if not exists social_bookmarks_user_idx on social_bookmarks(user_id, created_at)',
+  'create index if not exists social_lists_user_idx on social_lists(user_id, created_at)',
+  'create index if not exists social_list_members_user_idx on social_list_members(user_id)'
 ]
 
 const cache = globalThis as unknown as { socialSchema?: Promise<void> }

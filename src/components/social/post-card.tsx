@@ -82,6 +82,11 @@ export async function SocialPostCard({
                   previewName={previewName}
                 />
               ) : null}
+              <form action={`/api/social/posts/${post.id}/bookmark`} method="post">
+                <HiddenPreview previewName={previewName} />
+                <input type="hidden" name="next" value={next} />
+                <button type="submit">{post.bookmarked ? 'Bookmarked' : 'Bookmark'}</button>
+              </form>
               {showReply ? (
                 <a href={`${thread}#reply`}>Reply</a>
               ) : null}

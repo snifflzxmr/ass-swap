@@ -30,6 +30,17 @@ import { grantVerified, startVerifiedOrder, submitVerifiedProof } from '@/lib/so
 import { liveSnapshot } from '@/lib/social/live'
 import { listNotifications, markNotificationsRead, unreadNotificationCount } from '@/lib/social/notifications'
 import { postsForTag, searchSocial, trendingTags } from '@/lib/social/search'
+import { bookmarkTimeline, toggleBookmark } from '@/lib/social/bookmarks'
+import {
+  addListMember,
+  createList,
+  deleteList,
+  listMembers,
+  listTimeline,
+  listUserLists,
+  removeListMember,
+  renameList
+} from '@/lib/social/lists'
 import { adminRemoveAvatar, loadAvatarForServe, removeOwnAvatar, saveAvatar } from '@/lib/social/profile-avatar'
 import { IMAGE_MAX_BYTES } from '@/lib/social/flags'
 import { adminRemoveBanner, loadBannerForServe, removeOwnBanner, saveBanner } from '@/lib/social/profile-banner'
@@ -90,6 +101,22 @@ export async function GET(request: Request, ctx: Ctx) {
       const url = new URL(request.url)
       const feed = await postsForTag(actor, decodeURIComponent(path.slice('tag/'.length)), Number(url.searchParams.get('page') ?? '1'))
       return feed ? json(feed) : json({ error: 'not found' }, 404)
+    }
+    if (path === 'bookmarks') {
+      const actor = requireUser(user)
+      const url = new URL(request.url)
+      return json(await bookmarkTimeline(actor, Number(url.searchParams.get('page') ?? '1')))
+    }
+    if (path === 'lists') {
+      const actor = requireUser(user)
+      return json({ lists: await listUserLists(actor) })
+    }
+    if (path.startsWith('lists/')) {
+      const actor = requireUser(user)
+      const url = new URL(request.url)
+      const listId = path.slice('lists/'.length)
+      const feed = await listTimeline(actor, listId, Number(url.searchParams.get('page') ?? '1'))
+      return json({ ...feed, members: await listMembers(actor, listId) })
     }
     if (path === 'live') {
       const actor = requireUser(user)
@@ -324,6 +351,14 @@ export async function POST(request: Request, ctx: Ctx) {
       return ok(request, payload, result, next || `/social/p/${id}`)
     }
 
+    if (path.startsWith('posts/') && path.endsWith('/bookmark')) {
+      const actor = requireUser(user)
+      if (rateLimited(`bookmark:${actor.id}`, 60, 10 * 60 * 1000)) throw new SocialError('Slow down.', 429)
+      const id = path.slice('posts/'.length, -'/bookmark'.length)
+      const result = await toggleBookmark(actor, id)
+      return ok(request, payload, result, next || `/social/p/${id}`)
+    }
+
     if (path.startsWith('posts/') && path.endsWith('/repost')) {
       const actor = requireUser(user)
       if (rateLimited(`repost:${actor.id}`, 30, 10 * 60 * 1000)) throw new SocialError('Slow down.', 429)
@@ -355,6 +390,40 @@ export async function POST(request: Request, ctx: Ctx) {
       const actor = requireUser(user)
       if (rateLimited(`search:${actor.id}`, 40, 10 * 60 * 1000)) throw new SocialError('Slow down.', 429)
       return json(await searchSocial(actor, payload.q ?? ''))
+    }
+
+    if (path === 'lists') {
+      const actor = requireUser(user)
+      const list = await createList(actor, payload.name ?? '')
+      return ok(request, payload, list, `/social/lists/${list.id}`)
+    }
+
+    if (path.startsWith('lists/') && path.endsWith('/delete')) {
+      const actor = requireUser(user)
+      const listId = path.slice('lists/'.length, -'/delete'.length)
+      await deleteList(actor, listId)
+      return ok(request, payload, { ok: true }, '/social/lists')
+    }
+
+    if (path.startsWith('lists/') && path.endsWith('/rename')) {
+      const actor = requireUser(user)
+      const listId = path.slice('lists/'.length, -'/rename'.length)
+      const list = await renameList(actor, listId, payload.name ?? '')
+      return ok(request, payload, list, next || `/social/lists/${listId}`)
+    }
+
+    if (path.startsWith('lists/') && path.endsWith('/add')) {
+      const actor = requireUser(user)
+      const listId = path.slice('lists/'.length, -'/add'.length)
+      await addListMember(actor, listId, payload.username ?? '')
+      return ok(request, payload, { ok: true }, next || `/social/lists/${listId}`)
+    }
+
+    if (path.startsWith('lists/') && path.endsWith('/remove')) {
+      const actor = requireUser(user)
+      const listId = path.slice('lists/'.length, -'/remove'.length)
+      await removeListMember(actor, listId, payload.username ?? '')
+      return ok(request, payload, { ok: true }, next || `/social/lists/${listId}`)
     }
 
     if (path === 'avatar') {
