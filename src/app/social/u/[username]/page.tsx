@@ -17,7 +17,7 @@ import { requireSocialUser } from '@/lib/social/gate'
 import { socialHref } from '@/lib/social/href'
 import { socialGenericMetadata } from '@/lib/social/metadata'
 import { profilePosts } from '@/lib/social/service'
-import { renderPostHtml } from '@/lib/social/text'
+import { renderSocialHtml } from '@/lib/social/render'
 
 export const dynamic = 'force-dynamic'
 
@@ -67,7 +67,7 @@ export default async function ProfilePage({
           </p>
           <p className="social-muted">Joined {joined}</p>
           {profile.user.bio ? (
-            <p className="social-card-body" dangerouslySetInnerHTML={{ __html: renderPostHtml(profile.user.bio) }} />
+            <p className="social-card-body" dangerouslySetInnerHTML={{ __html: await renderSocialHtml(profile.user.bio) }} />
           ) : (
             <p>No bio yet.</p>
           )}

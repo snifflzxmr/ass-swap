@@ -2,6 +2,10 @@ export const USERNAME_RE = /^[a-z0-9_]{3,24}$/
 export const POST_ID_RE = /^pst_[a-z0-9]+$/
 export const USER_ID_RE = /^usr_[a-z0-9]+$/
 export const REPORT_ID_RE = /^rpt_[a-z0-9]+$/
+export const NOTIFICATION_ID_RE = /^ntf_[a-z0-9]+$/
+export const NOTIFICATION_TTL_MS = 90 * 24 * 60 * 60 * 1000
+export const NOTIFICATION_KINDS = ['like', 'repost', 'follow', 'reply', 'mention', 'subscribe', 'tip'] as const
+export type NotificationKind = (typeof NOTIFICATION_KINDS)[number]
 export const MEDIA_ID_RE = /^med_[a-z0-9]+$/
 export const POST_MAX = 500
 export const MEDIA_MAX_COUNT = 4
@@ -45,5 +49,6 @@ export const RESERVED_USERNAMES = new Set([
   'api',
   'www',
   'u',
-  'p'
+  'p',
+  'notifications'
 ])

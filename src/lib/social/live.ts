@@ -15,6 +15,7 @@ export type LiveSnapshot = {
   posts: Record<string, LivePostState>
   user: { username: string; followers: number; following: number; isFollowing: boolean } | null
   newPosts: number
+  unreadNotifications: number
 }
 
 function parseIds(raw: string | null): string[] {
@@ -109,5 +110,8 @@ export async function liveSnapshot(
     }
   }
 
-  return { posts, user, newPosts }
+  const { unreadNotificationCount } = await import('./notifications')
+  const unreadNotifications = await unreadNotificationCount(viewer)
+
+  return { posts, user, newPosts, unreadNotifications }
 }

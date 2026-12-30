@@ -7083,6 +7083,42 @@ html.psilocybin .swap-card.bg-modal.rounded-20 {
   color: white;
 }
 .social-nav-user { display: inline-flex; align-items: center; gap: 0.4rem; margin-left: auto; }
+.social-notify-link { display: inline-flex; align-items: center; gap: 0.4rem; }
+.social-notify-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.28rem;
+  border-radius: 999px;
+  background: var(--lp-gold);
+  color: #1a1205;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.social-notify-head { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; justify-content: space-between; }
+.social-notify-head form button {
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  background: transparent;
+  color: inherit;
+  font-size: 0.88rem;
+}
+.social-notify-list { display: grid; gap: 0.7rem; padding: 0; list-style: none; }
+.social-notify-item {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--hairline);
+  border-radius: 1rem;
+}
+.social-notify-unread {
+  border-color: color-mix(in oklab, var(--lp-gold) 55%, var(--hairline));
+  background: color-mix(in oklab, var(--lp-gold) 8%, transparent);
+}
 .social-avatar { border-radius: 1rem; display: block; }
 .social-feed, .social-thread { display: grid; gap: 0.8rem; }
 .social-thread { margin-top: 0.8rem; padding-left: 0.8rem; border-left: 2px solid color-mix(in oklab, var(--lp-emerald) 40%, transparent); }

@@ -131,6 +131,7 @@ test('likes, follows, and live counts stay gated and update without a reload pay
     assert.equal(profile.followers, 1)
     assert.equal(profile.isFollowing, true)
     assert.equal(typeof snapshot.newPosts, 'number')
+    assert.equal(typeof snapshot.unreadNotifications, 'number')
   } finally {
     if (previousDatabase === undefined) delete process.env.DATABASE_URL
     else process.env.DATABASE_URL = previousDatabase

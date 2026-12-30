@@ -9,24 +9,29 @@ import { SocialAdminBadge } from './admin-badge'
 import { SocialPaidBadge } from './paid-badge'
 import { HiddenPreview } from './hidden-preview'
 import { TelegramSupportButton } from '@/components/telegram-support-button'
+import { SocialNotifyBadge } from './notify-badge'
+import { unreadNotificationCount } from '@/lib/social/notifications'
 
 export async function SocialShell({ children }: { children: React.ReactNode }) {
   const user = await currentUser()
   const headerList = await headers()
   const previewName = headerList.get('x-preview-subdomain')
-  const [home, following, login, register, rules, admin, profile, settings, verified, members, active] = await Promise.all([
-    socialHref('/social'),
-    socialHref('/social/following'),
-    socialHref('/social/login'),
-    socialHref('/social/register'),
-    socialHref('/social/rules'),
-    socialHref('/social/admin'),
-    user ? socialHref(`/social/u/${user.username}`) : Promise.resolve(''),
-    socialHref('/social/settings'),
-    socialHref('/social/verified'),
-    user ? suggestedMembers(user, 6) : Promise.resolve([]),
-    user ? activePosts(user, 5) : Promise.resolve([])
-  ])
+  const [home, following, login, register, rules, admin, profile, settings, verified, notifications, members, active, unread] =
+    await Promise.all([
+      socialHref('/social'),
+      socialHref('/social/following'),
+      socialHref('/social/login'),
+      socialHref('/social/register'),
+      socialHref('/social/rules'),
+      socialHref('/social/admin'),
+      user ? socialHref(`/social/u/${user.username}`) : Promise.resolve(''),
+      socialHref('/social/settings'),
+      socialHref('/social/verified'),
+      socialHref('/social/notifications'),
+      user ? suggestedMembers(user, 6) : Promise.resolve([]),
+      user ? activePosts(user, 5) : Promise.resolve([]),
+      user ? unreadNotificationCount(user) : Promise.resolve(0)
+    ])
   const memberHrefs = await Promise.all(members.map(member => socialHref(`/social/u/${member.username}`)))
   const activeHrefs = await Promise.all(active.map(post => socialHref(`/social/p/${post.id}`)))
 
@@ -36,6 +41,10 @@ export async function SocialShell({ children }: { children: React.ReactNode }) {
         <>
           <a href={home}>Global</a>
           <a href={following}>Following</a>
+          <a href={notifications} className="social-notify-link">
+            Notifications
+            <SocialNotifyBadge initial={unread} />
+          </a>
         </>
       ) : null}
       <a href={rules}>Rules</a>

@@ -44,6 +44,7 @@ test('safe Social return paths stay on Social and reject open redirects', () => 
   assert.equal(isPublicSocialPath('/social/u/alice'), false)
   assert.equal(isPublicSocialPath('/social/following'), false)
   assert.equal(isPublicSocialPath('/social/p/pst_abc'), false)
+  assert.equal(isPublicSocialPath('/social/notifications'), false)
   const sitemap = readFileSync(new URL('../src/app/sitemap.ts', import.meta.url), 'utf8')
   assert.match(sitemap, /'\/social'/)
   assert.equal(sitemap.includes('/social/u'), false)

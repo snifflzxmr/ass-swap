@@ -28,6 +28,7 @@ import { NOJS_UPLOAD_MAX_BYTES, UPLOADS_PER_HOUR } from '@/lib/social/flags'
 import { appendUploadChunk, finishUpload, purgeExpiredUploads, startUpload } from '@/lib/social/uploads'
 import { grantVerified, startVerifiedOrder, submitVerifiedProof } from '@/lib/social/verified'
 import { liveSnapshot } from '@/lib/social/live'
+import { listNotifications, markNotificationsRead, unreadNotificationCount } from '@/lib/social/notifications'
 import { adminRemoveAvatar, loadAvatarForServe, removeOwnAvatar, saveAvatar } from '@/lib/social/profile-avatar'
 import { IMAGE_MAX_BYTES } from '@/lib/social/flags'
 import { adminRemoveBanner, loadBannerForServe, removeOwnBanner, saveBanner } from '@/lib/social/profile-banner'
@@ -85,6 +86,15 @@ export async function GET(request: Request, ctx: Ctx) {
           since: url.searchParams.get('since')
         })
       )
+    }
+    if (path === 'notifications') {
+      const actor = requireUser(user)
+      const url = new URL(request.url)
+      return json(await listNotifications(actor, Number(url.searchParams.get('page') ?? '1')))
+    }
+    if (path === 'notifications/unread') {
+      const actor = requireUser(user)
+      return json({ unread: await unreadNotificationCount(actor) })
     }
     if (path.startsWith('banner/')) {
       if (!user) return json({ error: 'Sign in required.' }, 401)
@@ -317,6 +327,12 @@ export async function POST(request: Request, ctx: Ctx) {
       const actor = requireUser(user)
       const result = await unfollowUser(actor, payload.username ?? '')
       return ok(request, payload, result, next || `/social/u/${payload.username}`)
+    }
+
+    if (path === 'notifications/read') {
+      const actor = requireUser(user)
+      await markNotificationsRead(actor, payload.id || null)
+      return ok(request, payload, { ok: true }, next || '/social/notifications')
     }
 
     if (path === 'avatar') {
