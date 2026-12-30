@@ -86,8 +86,9 @@ export async function unreadNotificationCount(user: SocialUser): Promise<number>
   const row = await sqlGet<{ n: number }>(
     `select count(*) as n from social_notifications n
        join social_users u on u.id = n.actor_id
-      where n.user_id = ? and n.read_at is null and u.is_banned = 0 and n.created_at >= ?`,
-    [user.id, cutoffIso()]
+      where n.user_id = ? and n.read_at is null and u.is_banned = 0 and n.created_at >= ?
+        and n.actor_id not in (select muted_id from social_mutes where user_id = ?)`,
+    [user.id, cutoffIso(), user.id]
   )
   return Number(row?.n ?? 0)
 }
@@ -106,9 +107,10 @@ export async function listNotifications(
        from social_notifications n
        join social_users u on u.id = n.actor_id
       where n.user_id = ? and u.is_banned = 0 and n.created_at >= ?
+        and n.actor_id not in (select muted_id from social_mutes where user_id = ?)
       order by n.created_at desc
       limit ? offset ?`,
-    [user.id, cutoffIso(), PAGE_SIZE + 1, offset]
+    [user.id, cutoffIso(), user.id, PAGE_SIZE + 1, offset]
   )
   const hasMore = rows.length > PAGE_SIZE
   return {
@@ -144,6 +146,7 @@ export function notificationLabel(kind: string): string {
   if (kind === 'follow') return 'followed you'
   if (kind === 'reply') return 'replied to your post'
   if (kind === 'mention') return 'mentioned you'
+  if (kind === 'quote') return 'quoted your post'
   if (kind === 'subscribe') return 'subscribed to you'
   if (kind === 'tip') return 'tipped you'
   return 'sent you an update'

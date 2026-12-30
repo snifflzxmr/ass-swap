@@ -30,13 +30,32 @@ export async function muteStateFor(viewer: SocialUser | null): Promise<MuteState
   }
 }
 
-export function postHiddenByMute(post: SocialPost, viewer: SocialUser | null, state: MuteState): boolean {
+export function postHiddenByMute(
+  post: SocialPost,
+  viewer: SocialUser | null,
+  state: MuteState,
+  extraText: string[] = []
+): boolean {
   if (!viewer || post.user_id === viewer.id) return false
   if (state.mutedIds.has(post.user_id)) return true
-  const body = post.body.toLowerCase()
-  if (state.words.some(word => body.includes(word))) return true
+  const haystack = [post.body, ...extraText].join('\n').toLowerCase()
+  if (state.words.some(word => haystack.includes(word))) return true
   if (state.hide18 && (asFlag(post.adult) || asFlag(post.author_adult))) return true
   return false
+}
+
+export function quoteHiddenReason(
+  post: SocialPost,
+  viewer: SocialUser | null,
+  state: MuteState,
+  extraText: string[] = []
+): 'muted' | 'adult' | null {
+  if (!viewer || post.user_id === viewer.id) return null
+  if (state.mutedIds.has(post.user_id)) return 'muted'
+  const haystack = [post.body, ...extraText].join('\n').toLowerCase()
+  if (state.words.some(word => haystack.includes(word))) return 'muted'
+  if (state.hide18 && (asFlag(post.adult) || asFlag(post.author_adult))) return 'adult'
+  return null
 }
 
 export async function muteUser(user: SocialUser, username: string): Promise<void> {

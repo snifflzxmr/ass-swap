@@ -90,6 +90,22 @@ export async function votePoll(user: SocialUser, postId: string, optionId: strin
   return view
 }
 
+export async function pollLabelsForPosts(postIds: string[]): Promise<Map<string, string[]>> {
+  const labels = new Map<string, string[]>()
+  if (postIds.length === 0) return labels
+  const placeholders = postIds.map(() => '?').join(',')
+  const rows = await sqlAll<{ post_id: string; label: string }>(
+    `select post_id, label from social_poll_options where post_id in (${placeholders}) order by sort_index asc`,
+    postIds
+  )
+  for (const row of rows) {
+    const list = labels.get(row.post_id) ?? []
+    list.push(row.label)
+    labels.set(row.post_id, list)
+  }
+  return labels
+}
+
 export async function pollsForPosts(postIds: string[], viewer: SocialUser | null): Promise<Map<string, PollView>> {
   const views = new Map<string, PollView>()
   if (postIds.length === 0) return views

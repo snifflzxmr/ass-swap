@@ -5,9 +5,11 @@ import { SocialPostMedia } from './post-media'
 
 export async function SocialQuoteCard({ quote }: { quote: QuotePreview }) {
   if (quote.unavailable) {
+    const hidden =
+      quote.hidden === 'muted' ? 'Post hidden (muted)' : quote.hidden === 'adult' ? 'Post hidden (18+)' : 'This post is unavailable.'
     return (
       <aside className="social-quote-card">
-        <p className="social-muted">This post is unavailable.</p>
+        <p className="social-muted">{hidden}</p>
       </aside>
     )
   }

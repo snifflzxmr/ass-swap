@@ -1,8 +1,9 @@
+import type { SocialUser } from '@/lib/social/auth'
 import { socialHref } from '@/lib/social/href'
 import { trendingTags } from '@/lib/social/search'
 
-export async function SocialTrending({ mobile = false }: { mobile?: boolean }) {
-  const tags = await trendingTags()
+export async function SocialTrending({ mobile = false, viewer }: { mobile?: boolean; viewer: SocialUser }) {
+  const tags = await trendingTags(viewer)
   if (tags.length === 0) return null
   const hrefs = await Promise.all(tags.map(row => socialHref(`/social/tag/${row.tag}`)))
   return (

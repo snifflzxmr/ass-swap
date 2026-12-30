@@ -130,8 +130,8 @@ export async function GET(request: Request, ctx: Ctx) {
       return json(await searchSocial(actor, url.searchParams.get('q') ?? ''))
     }
     if (path === 'trending') {
-      requireUser(user)
-      return json({ tags: await trendingTags() })
+      const actor = requireUser(user)
+      return json({ tags: await trendingTags(actor) })
     }
     if (path.startsWith('tag/')) {
       const actor = requireUser(user)

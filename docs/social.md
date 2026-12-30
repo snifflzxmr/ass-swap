@@ -44,7 +44,7 @@ A member can quote another post. The quote is a new post that shows the original
 
 A post can include a poll with 2 to 4 options and a duration. Each account gets one vote. Results stay hidden until that account votes or the poll ends. Ban-and-purge removes a banned account's votes and recomputes the remaining totals from the vote rows.
 
-Members can mute accounts and words, and can hide 18+ posts and profiles. Those settings live on the signed-in account. Posts and profiles can carry a nullable `is_18plus` mark.
+Members can mute accounts and words, and can hide 18+ posts and profiles. Those settings live on the signed-in account. A muted account’s notifications stay out of the list and the unread count. Quote embeds of muted posts, muted-word posts, and 18+ posts or profiles show a hidden placeholder. Muted words also match poll option text. People search and trending tags follow the same 18+ hide setting.
 
 ## Verified badge
 

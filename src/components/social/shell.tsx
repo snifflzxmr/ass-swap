@@ -150,14 +150,14 @@ export async function SocialShell({ children }: { children: React.ReactNode }) {
         <div className="social-support-inline">
           <TelegramSupportButton tone="inline" />
         </div>
-        {user ? <SocialTrending mobile /> : null}
+        {user ? <SocialTrending mobile viewer={user} /> : null}
         <SocialSwapCard mobile />
         <div className="social-body">{children}</div>
       </div>
 
       <aside className="social-rail social-rail-right">
         <SocialSwapCard />
-        {user ? <SocialTrending /> : null}
+        {user ? <SocialTrending viewer={user} /> : null}
         {user ? (
           <section className="social-side-card">
             <h2>Rules</h2>

@@ -1,9 +1,18 @@
+import { asFlag } from '@/lib/bazaar/flags'
 import type { SocialUser } from './auth'
 import { secretCreatorIdsFor, secretFeedClause } from './access'
 import { sqlAll, sqlGet, sqlRun } from './db'
 import { PAGE_SIZE, SEARCH_MAX, TRENDING_LIMIT, TRENDING_WINDOW_MS } from './flags'
 import { extractHashtags, normalizeTag } from './hashtags'
 import { decoratePosts, POST_SELECT, type SocialPost, type TimelineItem } from './service'
+
+function hidesAdult(viewer: SocialUser | null): boolean {
+  return Boolean(viewer && asFlag(viewer.hide_18plus))
+}
+
+function adultPostClause(viewer: SocialUser | null): string {
+  return hidesAdult(viewer) ? ' and coalesce(p.adult, 0) = 0 and coalesce(u.profile_adult, 0) = 0' : ''
+}
 
 export type SearchResults = {
   query: string
@@ -60,10 +69,11 @@ export async function searchSocial(viewer: SocialUser, rawQuery: string): Promis
   const needle = likeNeedle(query.toLowerCase())
   const tagQuery = normalizeTag(query.replace(/^#/, ''))
 
+  const peopleAdult = hidesAdult(viewer) ? ' and coalesce(profile_adult, 0) = 0' : ''
   const people = await sqlAll<SearchResults['people'][number]>(
     `select username, pgp_fingerprint, paid_verified, avatar_updated_at
        from social_users
-      where is_banned = 0 and lower(username) like ? escape '\\'
+      where is_banned = 0 and lower(username) like ? escape '\\'${peopleAdult}
       order by username
       limit 12`,
     [needle]
@@ -76,7 +86,7 @@ export async function searchSocial(viewer: SocialUser, rawQuery: string): Promis
            join social_posts p on p.id = t.post_id
            join social_users u on u.id = p.user_id
           where p.deleted_at is null and u.is_banned = 0 and t.tag like ? escape '\\'
-            and coalesce(p.visibility, 'free') <> 'secret' and coalesce(p.hidden_review, 0) = 0
+            and coalesce(p.visibility, 'free') <> 'secret' and coalesce(p.hidden_review, 0) = 0${adultPostClause(viewer)}
           group by t.tag
           order by posts desc, t.tag
           limit 12`,
@@ -127,7 +137,10 @@ export async function postsForTag(
   return { tag, posts: await decoratePosts(rows.slice(0, PAGE_SIZE), viewer), page: safePage, hasMore }
 }
 
-export async function trendingTags(limit = TRENDING_LIMIT): Promise<Array<{ tag: string; posts: number }>> {
+export async function trendingTags(
+  viewer: SocialUser | null = null,
+  limit = TRENDING_LIMIT
+): Promise<Array<{ tag: string; posts: number }>> {
   await backfillRecentTags()
   const since = new Date(Date.now() - TRENDING_WINDOW_MS).toISOString()
   const rows = await sqlAll<{ tag: string; posts: number }>(
@@ -136,7 +149,7 @@ export async function trendingTags(limit = TRENDING_LIMIT): Promise<Array<{ tag:
        join social_posts p on p.id = t.post_id
        join social_users u on u.id = p.user_id
       where t.created_at >= ? and p.deleted_at is null and u.is_banned = 0
-        and coalesce(p.visibility, 'free') <> 'secret' and coalesce(p.hidden_review, 0) = 0
+        and coalesce(p.visibility, 'free') <> 'secret' and coalesce(p.hidden_review, 0) = 0${adultPostClause(viewer)}
       group by t.tag
       order by posts desc, t.tag
       limit ?`,

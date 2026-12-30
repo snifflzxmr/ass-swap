@@ -47,6 +47,7 @@ export type QuotePreview = {
   body: string
   created_at: string
   unavailable: boolean
+  hidden?: 'muted' | 'adult' | null
   media: Array<{ id: string; kind: 'image' | 'gif' | 'video'; contentType: string; href: string }>
 }
 
@@ -208,12 +209,16 @@ export async function createPost(
     await indexPostTags(id, stored.body, stored.created_at)
   }
   const parent = parentId ? await getPost(parentId) : null
-  const { notifyPostAudience } = await import('./notifications')
+  const { notifyPostAudience, notifySocial } = await import('./notifications')
   await notifyPostAudience(user, {
     body: stored?.body ?? '',
     postId: id,
     parentAuthorId: parent?.user_id ?? null
   })
+  if (quoteId) {
+    const quoted = await getPost(quoteId)
+    if (quoted) await notifySocial({ recipientId: quoted.user_id, actor: user, kind: 'quote', postId: id })
+  }
   return id
 }
 
@@ -299,12 +304,14 @@ async function decorate(rows: SocialPost[], viewer: SocialUser | null): Promise<
     )
     for (const row of bookmarkRows) bookmarked.add(row.post_id)
   }
-  const { muteStateFor, postHiddenByMute } = await import('./mutes')
+  const { muteStateFor, postHiddenByMute, quoteHiddenReason } = await import('./mutes')
   const muteState = await muteStateFor(viewer)
+  const { pollLabelsForPosts, pollsForPosts } = await import('./polls')
+  const pollLabels = await pollLabelsForPosts(ids)
   const visible: SocialPost[] = []
   for (const row of rows) {
     if (row.deleted_at || asFlag(row.author_banned)) continue
-    if (postHiddenByMute(row, viewer, muteState)) continue
+    if (postHiddenByMute(row, viewer, muteState, pollLabels.get(row.id) ?? [])) continue
     if (!(await viewerCanSeePost(viewer, row))) continue
     visible.push(row)
   }
@@ -320,7 +327,6 @@ async function decorate(rows: SocialPost[], viewer: SocialUser | null): Promise<
     visible.map(row => row.id),
     access
   )
-  const { pollsForPosts } = await import('./polls')
   const polls = await pollsForPosts(
     visible.filter(row => readable.get(row.id) === true).map(row => row.id),
     viewer
@@ -342,27 +348,36 @@ async function decorate(rows: SocialPost[], viewer: SocialUser | null): Promise<
         where p.id in (${quotePlaceholders})`,
       quoteIds
     )
+    const quotedLabels = await pollLabelsForPosts(quoteIds)
     const readableQuoted: SocialPost[] = []
     for (const quoted of quotedRows) {
       if (quoted.deleted_at || asFlag(quoted.author_banned)) continue
+      if (quoteHiddenReason(quoted, viewer, muteState, quotedLabels.get(quoted.id) ?? [])) continue
       if (!(await viewerCanSeePost(viewer, quoted)) || !(await viewerCanReadPostBody(viewer, quoted))) continue
       readableQuoted.push(quoted)
     }
     const quotedMedia = await mediaForPosts(readableQuoted.map(row => row.id))
     for (const id of quoteIds) {
-      const quoted = readableQuoted.find(row => row.id === id)
-      if (!quoted) {
-        quotes.set(id, { id, username: '', body: '', created_at: '', unavailable: true, media: [] })
-      } else {
-        quotes.set(id, {
-          id: quoted.id,
-          username: quoted.username,
-          body: quoted.body,
-          created_at: quoted.created_at,
-          unavailable: false,
-          media: quotedMedia.get(quoted.id) ?? []
-        })
+      const quoted = quotedRows.find(row => row.id === id)
+      const hidden = quoted ? quoteHiddenReason(quoted, viewer, muteState, quotedLabels.get(quoted.id) ?? []) : null
+      if (hidden) {
+        quotes.set(id, { id, username: '', body: '', created_at: '', unavailable: true, hidden, media: [] })
+        continue
       }
+      const readableQuote = readableQuoted.find(row => row.id === id)
+      if (!readableQuote) {
+        quotes.set(id, { id, username: '', body: '', created_at: '', unavailable: true, media: [] })
+        continue
+      }
+      quotes.set(id, {
+        id: readableQuote.id,
+        username: readableQuote.username,
+        body: readableQuote.body,
+        created_at: readableQuote.created_at,
+        unavailable: false,
+        hidden: null,
+        media: quotedMedia.get(readableQuote.id) ?? []
+      })
     }
   }
   return visible.map(row => {
