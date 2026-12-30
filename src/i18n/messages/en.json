@@ -11,6 +11,7 @@
     "rescue": "Stuck swap rescue",
     "pay": "Monero pay link",
     "paperWallet": "Paper wallet",
+    "privacyToolkit": "Privacy Toolkit",
     "signals": "Signals",
     "pools": "Pools",
     "signalsBtc": "BTC signals",
@@ -84,6 +85,7 @@
     "moneroNode": "Leprechaun Monero Node",
     "pay": "Monero pay link",
     "paperWallet": "Paper wallet",
+    "privacyToolkit": "Privacy Toolkit",
     "explorer": "Explorer"
   },
   "swap": {

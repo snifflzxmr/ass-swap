@@ -48,20 +48,25 @@ function unique(values: string[]): string[] {
   return [...new Set(values.filter(Boolean))]
 }
 
-export function contentSecurityPolicy(allowFraming: boolean, nonce?: string): string {
+export function isToolkitPath(pathname: string): boolean {
+  return pathname === '/tools' || pathname.startsWith('/tools/')
+}
+
+export function contentSecurityPolicy(allowFraming: boolean, nonce?: string, toolkit = false): string {
   const dev = process.env.NODE_ENV !== 'production'
   const chat = extraOrigins()
   const hosts = unique([...SCRIPT_HOSTS, ...CHAT_HOSTS, ...chat])
   // A nonce makes modern browsers ignore 'unsafe-inline'. strict-dynamic makes
   // them ignore the host list and https: too. Both stay so an older browser,
   // which does not understand those tokens, can still run the page.
+  // Toolkit routes drop those fallbacks. Their scripts are nonce-tagged.
   const script = unique([
     "'self'",
     ...(nonce ? [`'nonce-${nonce}'`, "'strict-dynamic'"] : []),
-    ...hosts,
-    "'unsafe-inline'",
-    ...(nonce ? ['https:'] : []),
-    ...(dev ? ["'unsafe-eval'"] : [])
+    ...(toolkit ? [] : hosts),
+    ...(toolkit ? [] : ["'unsafe-inline'"]),
+    ...(nonce && !toolkit ? ['https:'] : []),
+    ...(dev && !toolkit ? ["'unsafe-eval'"] : [])
   ])
   const frame = unique(["'self'", ...FRAME_HOSTS, ...CHAT_HOSTS, ...chat])
 
@@ -77,7 +82,7 @@ export function contentSecurityPolicy(allowFraming: boolean, nonce?: string): st
     "worker-src 'self' blob:",
     "media-src 'self' data: blob:",
     "object-src 'none'",
-    "base-uri 'self'",
+    toolkit ? "base-uri 'none'" : "base-uri 'self'",
     "form-action 'self'",
     ...(allowFraming ? [] : ["frame-ancestors 'none'"]),
     'upgrade-insecure-requests'
@@ -139,8 +144,17 @@ export function corpForPath(pathname: string, allowFraming: boolean): 'cross-ori
   return 'same-origin'
 }
 
-export function documentSecurityHeaders(allowFraming: boolean, nonce?: string): SecurityHeader[] {
-  const headers: SecurityHeader[] = [...baselineSecurityHeaders(), { key: 'Content-Security-Policy', value: contentSecurityPolicy(allowFraming, nonce) }]
+export function documentSecurityHeaders(allowFraming: boolean, nonce?: string, pathname = ''): SecurityHeader[] {
+  const toolkit = isToolkitPath(pathname)
+  const base = baselineSecurityHeaders().map(header => {
+    if (!toolkit) return header
+    if (header.key === 'Referrer-Policy') return { key: header.key, value: 'no-referrer' }
+    if (header.key === 'Permissions-Policy') {
+      return { key: header.key, value: header.value.replace('camera=(self)', 'camera=()').replace('usb=(self)', 'usb=()').replace('hid=(self)', 'hid=()') }
+    }
+    return header
+  })
+  const headers: SecurityHeader[] = [...base, { key: 'Content-Security-Policy', value: contentSecurityPolicy(allowFraming, nonce, toolkit) }]
   if (!allowFraming) {
     headers.push({ key: 'X-Frame-Options', value: 'DENY' })
     // Blocks other sites from embedding this response as a no-cors resource.

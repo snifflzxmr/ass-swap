@@ -53,6 +53,7 @@ test('security.txt names the encryption key', () => {
   const security = readFileSync(securityUrl, 'utf8')
   assert.match(security, /^Encryption: https:\/\/www\.leprechaunswap\.io\/\.well-known\/pgp-key\.txt$/m)
   assert.match(security, /^Contact: mailto:snifflz@leprechaunswap\.io$/m)
+  assert.match(security, /^Contact: https:\/\/t\.me\/leprechaunswap$/m)
 })
 
 test('the canary signature matches the published key', () => {

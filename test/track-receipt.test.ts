@@ -84,5 +84,5 @@ test('a receipt is a small PDF and health marks a halted chain', () => {
 test('the camera policy is this origin only', () => {
   const headers = readFileSync(new URL('../src/lib/security-headers.ts', import.meta.url), 'utf8')
   assert.match(headers, /camera=\(self\)/)
-  assert.equal(headers.includes("camera=()"), false)
+  assert.match(headers, /camera=\(self\)[\s\S]*replace\('camera=\(self\)'/)
 })

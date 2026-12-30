@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="toolkit-leaf" x1="48" y1="28" x2="208" y2="228">
+      <stop offset="0" stop-color="#8ef6c9"/>
+      <stop offset="0.55" stop-color="#12a468"/>
+      <stop offset="1" stop-color="#075c36"/>
+    </linearGradient>
+  </defs>
+  <rect x="36" y="36" width="184" height="184" rx="36" fill="#0b1c14"/>
+  <path d="M128 52c28 22 46 48 46 78 0 34-20 58-46 70-26-12-46-36-46-70 0-30 18-56 46-78z" fill="url(#toolkit-leaf)"/>
+  <path d="M128 78v108" stroke="#fff6d4" stroke-width="8" stroke-linecap="round"/>
+  <path d="M128 118c-18 8-30 8-42 2M128 142c18 8 30 8 42 2" fill="none" stroke="#fff6d4" stroke-width="7" stroke-linecap="round"/>
+</svg>
