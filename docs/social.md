@@ -40,6 +40,8 @@ A Swap XMR card in the Social sidebar, and a section on smaller screens, opens t
 
 Bookmarks are private to the account that saved the post. Members can also make private lists of accounts and open a feed of those accounts’ posts. The owner can rename a list. A missing list, or a list that belongs to someone else, returns not found.
 
+A member can quote another post. The quote is a new post that shows the original underneath. Authors can edit a post for 15 minutes. Edited posts show an Edited marker, and anyone signed in can open the earlier versions.
+
 A post can include a poll with 2 to 4 options and a duration. Each account gets one vote. Results stay hidden until that account votes or the poll ends.
 
 ## Verified badge

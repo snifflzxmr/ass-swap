@@ -2,7 +2,7 @@ import type { SocialUser } from './auth'
 import { sqlAll, sqlGet, sqlRun } from './db'
 import { PAGE_SIZE, SEARCH_MAX, TRENDING_LIMIT, TRENDING_WINDOW_MS } from './flags'
 import { extractHashtags, normalizeTag } from './hashtags'
-import { decoratePosts, type SocialPost, type TimelineItem } from './service'
+import { decoratePosts, POST_SELECT, type SocialPost, type TimelineItem } from './service'
 
 export type SearchResults = {
   query: string
@@ -83,9 +83,7 @@ export async function searchSocial(viewer: SocialUser, rawQuery: string): Promis
     : []
 
   const postRows = await sqlAll<SocialPost>(
-    `select p.id, p.user_id, p.parent_id, p.body, p.signed_body, p.signature_verified, p.like_count, p.reply_count, p.repost_count,
-            p.deleted_at, p.created_at, u.username, u.pgp_fingerprint, u.is_banned as author_banned, u.paid_verified as author_verified,
-            u.avatar_updated_at as author_avatar_updated_at
+    `select ${POST_SELECT}
        from social_posts p join social_users u on u.id = p.user_id
       where p.deleted_at is null and u.is_banned = 0 and lower(p.body) like ? escape '\\'
       order by p.created_at desc
@@ -112,9 +110,7 @@ export async function postsForTag(
   const safePage = Math.max(1, Math.floor(page) || 1)
   const offset = (safePage - 1) * PAGE_SIZE
   const rows = await sqlAll<SocialPost>(
-    `select p.id, p.user_id, p.parent_id, p.body, p.signed_body, p.signature_verified, p.like_count, p.reply_count, p.repost_count,
-            p.deleted_at, p.created_at, u.username, u.pgp_fingerprint, u.is_banned as author_banned, u.paid_verified as author_verified,
-            u.avatar_updated_at as author_avatar_updated_at
+    `select ${POST_SELECT}
        from social_post_tags t
        join social_posts p on p.id = t.post_id
        join social_users u on u.id = p.user_id

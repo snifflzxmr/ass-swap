@@ -14,6 +14,8 @@ import { SocialListingCard } from './listing-card'
 import { listingPreviewForBody } from '@/lib/social/bazaar-listing'
 import { SocialLikeForm, SocialReplyCount, SocialRepostForm } from './action-forms'
 import { SocialPollCard } from './poll-card'
+import { SocialQuoteCard } from './quote-card'
+import { withinEditWindow } from '@/lib/social/edits'
 
 function when(iso: string): string {
   return iso.replace('T', ' ').replace(/\.\d+Z$/, ' UTC')
@@ -34,8 +36,12 @@ export async function SocialPostCard({
   const previewName = headerList.get('x-preview-subdomain')
   const profile = await socialHref(`/social/u/${post.username}`)
   const thread = await socialHref(`/social/p/${post.id}`)
+  const quoteHref = await socialHref(`/social/quote/${post.id}`)
+  const editHref = await socialHref(`/social/p/${post.id}/edit`)
+  const historyHref = await socialHref(`/social/p/${post.id}/history`)
   const admin = viewer ? isSocialAdmin(viewer) : false
   const listing = await listingPreviewForBody(post.body)
+  const canEdit = Boolean(viewer && viewer.id === post.user_id && withinEditWindow(post.created_at))
 
   return (
     <article className="social-card" data-social-post={post.id}>
@@ -59,9 +65,15 @@ export async function SocialPostCard({
           <a href={thread} className="social-card-time">
             {when(post.created_at)}
           </a>
+          {post.edited ? (
+            <a href={historyHref} className="social-edited">
+              Edited
+            </a>
+          ) : null}
         </div>
         <div className="social-card-body" dangerouslySetInnerHTML={{ __html: await renderSocialHtml(post.body) }} />
         <SocialPostMedia media={post.media ?? []} />
+        {post.quote ? <SocialQuoteCard quote={post.quote} /> : null}
         {post.poll ? (
           <SocialPollCard postId={post.id} poll={post.poll} viewer={viewer} next={next} previewName={previewName} />
         ) : null}
@@ -94,6 +106,9 @@ export async function SocialPostCard({
               {showReply ? (
                 <a href={`${thread}#reply`}>Reply</a>
               ) : null}
+              <a href={quoteHref}>Quote</a>
+              {canEdit ? <a href={editHref}>Edit</a> : null}
+              {post.edited ? <a href={historyHref}>History</a> : null}
               {viewer.id === post.user_id || admin ? (
                 <form action={`/api/social/posts/${post.id}/delete`} method="post">
                   <HiddenPreview previewName={previewName} />
