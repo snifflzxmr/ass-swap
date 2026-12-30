@@ -68,24 +68,26 @@ async function register(route: typeof import('../src/app/api/social/[...path]/ro
 test('quote and edit pages stay gated, with no-JS forms and a 15-minute window', () => {
   const quote = readFileSync(new URL('../src/app/social/quote/[id]/page.tsx', import.meta.url), 'utf8')
   const edit = readFileSync(new URL('../src/app/social/p/[id]/edit/page.tsx', import.meta.url), 'utf8')
-  const history = readFileSync(new URL('../src/app/social/p/[id]/history/page.tsx', import.meta.url), 'utf8')
   const card = readFileSync(new URL('../src/components/social/post-card.tsx', import.meta.url), 'utf8')
   const composer = readFileSync(new URL('../src/components/social/composer.tsx', import.meta.url), 'utf8')
+  const edits = readFileSync(new URL('../src/lib/social/edits.ts', import.meta.url), 'utf8')
   assert.match(quote, /requireSocialUser/)
   assert.match(edit, /requireSocialUser/)
-  assert.match(history, /requireSocialUser/)
   assert.match(composer, /method="post"/)
   assert.match(composer, /quoteId/)
   assert.match(card, /Quote/)
   assert.match(card, /Edited/)
-  assert.match(card, /History/)
+  assert.equal(card.includes('/history'), false)
+  assert.equal(card.includes('History'), false)
+  assert.equal(edits.includes('social_post_edits'), false)
+  assert.throws(() => readFileSync(new URL('../src/app/social/p/[id]/history/page.tsx', import.meta.url)))
   const now = Date.parse('2026-12-30T02:00:00.000Z')
   assert.equal(withinEditWindow('2026-12-30T01:46:00.000Z', now), true)
   assert.equal(withinEditWindow('2026-12-30T01:44:00.000Z', now), false)
   assert.equal(EDIT_WINDOW_MS, 15 * 60 * 1000)
 })
 
-test('quotes embed the original post, edits keep history, and ban purges edit and quote rows', { concurrency: false }, async () => {
+test('quotes embed the original post, edits keep the marker, and history is gone', { concurrency: false }, async () => {
   const previousDatabase = process.env.DATABASE_URL
   const previousPostgres = process.env.POSTGRES_URL
   const previousPath = process.env.BAZAAR_DB_PATH
@@ -107,7 +109,7 @@ test('quotes embed the original post, edits keep history, and ban purges edit an
     const signedOutHistory = await route.GET(browserRequest('posts/pst_missing/history'), {
       params: Promise.resolve({ path: ['posts', 'pst_missing', 'history'] })
     })
-    assert.equal(signedOutHistory.status, 401)
+    assert.equal(signedOutHistory.status, 404)
 
     const posted = await route.POST(
       browserRequest('posts', { method: 'POST', token: alice, body: JSON.stringify({ body: 'original grove note' }) }),
@@ -152,14 +154,37 @@ test('quotes embed the original post, edits keep history, and ban purges edit an
     assert.equal(after?.body, 'edited grove note')
     assert.ok(after?.edited_at)
 
-    const history = await jsonOf(
-      await route.GET(browserRequest(`posts/${postId}/history`, { token: bob }), {
-        params: Promise.resolve({ path: ['posts', postId, 'history'] })
-      })
+    const history = await route.GET(browserRequest(`posts/${postId}/history`, { token: bob }), {
+      params: Promise.resolve({ path: ['posts', postId, 'history'] })
+    })
+    assert.equal(history.status, 404)
+    const editTable = await db.sqlGet<{ name: string }>(
+      `select name from sqlite_master where type = 'table' and name = 'social_post_edits'`
     )
-    const versions = history.versions as Array<{ body: string }>
-    assert.equal(versions.some(row => row.body === 'original grove note'), true)
-    assert.equal((history.post as { body: string }).body, 'edited grove note')
+    assert.equal(editTable, undefined)
+
+    await db.sqlRun(
+      `create table social_post_edits (
+          id text primary key,
+          post_id text not null,
+          user_id text not null,
+          body text not null,
+          signed_body text,
+          signature_verified integer not null default 0,
+          created_at text not null
+        )`
+    )
+    await db.sqlRun(
+      `insert into social_post_edits (id, post_id, user_id, body, signed_body, signature_verified, created_at)
+       values ('edt_old', ?, 'usr_old', 'original grove note', null, 0, ?)`,
+      [postId, '2026-12-30T02:00:00.000Z']
+    )
+    ;(globalThis as { socialSchema?: Promise<void> }).socialSchema = undefined
+    await db.socialStore()
+    const dropped = await db.sqlGet<{ name: string }>(
+      `select name from sqlite_master where type = 'table' and name = 'social_post_edits'`
+    )
+    assert.equal(dropped, undefined)
 
     await db.sqlRun(`update social_posts set created_at = ? where id = ?`, ['2020-01-01T00:00:00.000Z', postId])
     const late = await route.POST(
@@ -216,10 +241,6 @@ test('quotes embed the original post, edits keep history, and ban purges edit an
       { params: Promise.resolve({ path: ['admin', 'ban'] }) }
     )
     assert.equal(ban.status, 200)
-    const leftover = await db.sqlGet<{ n: number }>(
-      `select count(*) as n from social_post_edits where user_id = (select id from social_users where username = 'quotebob')`
-    )
-    assert.equal(Number(leftover?.n ?? 0), 0)
     const leftoverQuotes = await db.sqlGet<{ n: number }>(
       `select count(*) as n from social_posts where user_id = ? and quote_id is not null`,
       [bobUser.id]

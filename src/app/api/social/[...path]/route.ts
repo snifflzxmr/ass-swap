@@ -22,7 +22,7 @@ import {
   resolveReport
 } from '@/lib/social/moderation'
 import { createPost, deletePost, followUser, toggleLike, toggleRepost, unfollowUser } from '@/lib/social/service'
-import { editPost, postHistory } from '@/lib/social/edits'
+import { editPost } from '@/lib/social/edits'
 import { socialStore } from '@/lib/social/db'
 import { adminPurgeUserMedia, loadMediaForServe } from '@/lib/social/media'
 import { NOJS_UPLOAD_MAX_BYTES, UPLOADS_PER_HOUR } from '@/lib/social/flags'
@@ -97,17 +97,6 @@ export async function GET(request: Request, ctx: Ctx) {
     if (path === 'trending') {
       requireUser(user)
       return json({ tags: await trendingTags() })
-    }
-    if (path.startsWith('posts/') && path.endsWith('/history')) {
-      requireUser(user)
-      const id = path.slice('posts/'.length, -'/history'.length)
-      const history = await postHistory(id)
-      return history
-        ? json({
-            post: { id: history.current.id, body: history.current.body, created_at: history.current.created_at, edited_at: history.current.edited_at },
-            versions: history.versions.map(row => ({ id: row.id, body: row.body, created_at: row.created_at }))
-          })
-        : json({ error: 'not found' }, 404)
     }
     if (path.startsWith('tag/')) {
       const actor = requireUser(user)
