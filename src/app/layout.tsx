@@ -182,11 +182,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     routingHost: headerList.get('x-routing-host') || routing.routingHost,
     previewName: headerList.get('x-preview-subdomain') || routing.previewName
   }
-  const socialPage =
-    pathname === '/social' ||
-    pathname.startsWith('/social/') ||
-    siteHost.routingHost === 'social.leprechaunswap.io' ||
-    siteHost.previewName === 'social'
   const widgetPage = pathname === '/widget' || pathname.startsWith('/widget/')
 
   return (
@@ -222,7 +217,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               <PwaRegister />
               <InstallPrompt />
               <ChatwootWidget />
-              {socialPage ? null : <TelegramSupportDock />}
+              <TelegramSupportDock />
               <SwapWatchGate />
             </ThemeProvider>
           </NextIntlClientProvider>

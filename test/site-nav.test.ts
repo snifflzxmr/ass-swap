@@ -6,8 +6,6 @@ import { siteHref } from '../src/lib/site-hosts.ts'
 
 const REQUIRED = [
   'swap',
-  'market',
-  'social',
   'pay',
   'track',
   'node',
@@ -26,9 +24,9 @@ test('the mobile menu config lists every site section', () => {
   assert.deepEqual([...REQUIRED_MOBILE_MENU_IDS], REQUIRED)
   assert.deepEqual(
     SITE_NAV_SECTIONS.map(section => section.path),
-    ['/', '/bazaar', '/social', '/pay', '/track', '/node', '/status', '/guides', '/pools', '/paper-wallet', '/signals', '/time-machine', '/rescue', '/verify', '/developers']
+    ['/', '/pay', '/track', '/node', '/status', '/guides', '/pools', '/paper-wallet', '/signals', '/time-machine', '/rescue', '/verify', '/developers']
   )
-  assert.deepEqual([...PRIMARY_NAV_IDS], ['swap', 'market', 'social', 'track'])
+  assert.deepEqual([...PRIMARY_NAV_IDS], ['swap', 'track'])
 })
 
 test('section hrefs stay absolute on clearnet and path-based on onion and localhost', () => {
@@ -41,18 +39,12 @@ test('section hrefs stay absolute on clearnet and path-based on onion and localh
     assert.equal(siteHref(section.path, { requestHost: onion, routingHost: onion, previewName: null }), section.path)
     assert.equal(siteHref(section.path, { requestHost: 'localhost', routingHost: 'localhost', previewName: null }), section.path)
   }
-
-  assert.equal(
-    siteHref('/social', { requestHost: 'market.leprechaunswap.io', routingHost: 'market.leprechaunswap.io', previewName: null }),
-    'https://social.leprechaunswap.io/'
-  )
 })
 
 test('the current section follows the host, preview, and path', () => {
   assert.equal(currentSiteSection({ pathname: '/', routingHost: 'www.leprechaunswap.io', previewName: null }), 'swap')
-  assert.equal(currentSiteSection({ pathname: '/bazaar', routingHost: 'www.leprechaunswap.io', previewName: null }), 'market')
-  assert.equal(currentSiteSection({ pathname: '/', routingHost: 'market.leprechaunswap.io', previewName: null }), 'market')
-  assert.equal(currentSiteSection({ pathname: '/login', routingHost: 'social.leprechaunswap.io', previewName: null }), 'social')
+  assert.equal(currentSiteSection({ pathname: '/pay', routingHost: 'www.leprechaunswap.io', previewName: null }), 'pay')
+  assert.equal(currentSiteSection({ pathname: '/', routingHost: 'pay.leprechaunswap.io', previewName: null }), 'pay')
   assert.equal(currentSiteSection({ pathname: '/', routingHost: 'localhost', previewName: 'guides' }), 'guides')
   assert.equal(currentSiteSection({ pathname: '/status', routingHost: 'status.leprechaunswap.io', previewName: null }), 'status')
 })
@@ -70,8 +62,9 @@ test('the header and drawer render every required section from the shared config
   const css = readFileSync(new URL('../src/app/swap-instrument.css', import.meta.url), 'utf8')
   assert.match(css, /\.site-nav-theme/)
   assert.match(css, /\.site-nav-onion,\n\.site-nav-theme \{\n  display: inline-flex;/)
-  assert.match(header, /href=\{socialHref\}/)
-  for (const path of ['/', '/bazaar', '/social', '/pay', '/track', '/node', '/status', '/guides', '/pools', '/paper-wallet', '/signals', '/time-machine', '/rescue', '/verify', '/developers']) {
+  assert.equal(header.includes('/social'), false)
+  assert.equal(header.includes('/bazaar'), false)
+  for (const path of ['/', '/pay', '/track', '/node', '/status', '/guides', '/pools', '/paper-wallet', '/signals', '/time-machine', '/rescue', '/verify', '/developers']) {
     assert.match(menu, new RegExp(`hrefFor\\('${path}'\\)`), path)
   }
   assert.match(menu, /header\('history'\)/)

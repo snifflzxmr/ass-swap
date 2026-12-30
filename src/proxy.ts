@@ -9,8 +9,7 @@ import { markdownForPage, markdownForSuffixPath } from '@/lib/agent/markdown-pag
 import { MCP_ENDPOINT_ALIASES } from '@/lib/agent/mcp-tools'
 import { coreMcpServerCardResponse, redirectToCoreMcp } from '@/lib/agent/core-mcp'
 import { apexCanonicalUrl, isApexHost, isNip05Path, NIP05_HEADERS, nip05Document } from '@/lib/nostr-nip05'
-import { PREVIEW_SUBDOMAIN_PARAM, developerAliasTarget, effectiveRoutingHost, onionPathFor, redirectTargetFor, retiredBazaarChatTarget, rewritePathFor } from '@/lib/site-hosts'
-import { socialRobotsTag } from '@/lib/social/robots'
+import { PREVIEW_SUBDOMAIN_PARAM, developerAliasTarget, effectiveRoutingHost, onionPathFor, redirectTargetFor, retiredBazaarTarget, retiredSocialTarget, rewritePathFor } from '@/lib/site-hosts'
 
 function prefersMarkdown(req: NextRequest) {
   const accept = req.headers.get('accept')?.toLowerCase()
@@ -39,10 +38,9 @@ function requestNonce() {
 }
 
 // next.config headers are not applied to a response this proxy returns itself.
-function withSecurityHeaders(response: NextResponse, pathname: string, nonce: string, onionPath = pathname, robots?: string | null) {
+function withSecurityHeaders(response: NextResponse, pathname: string, nonce: string, onionPath = pathname) {
   for (const header of documentSecurityHeaders(allowsFraming(pathname), nonce)) response.headers.set(header.key, header.value)
   response.headers.set('Onion-Location', onionUrl(onionPath))
-  if (robots) response.headers.set('X-Robots-Tag', robots)
   return response
 }
 
@@ -61,7 +59,7 @@ function applyCorp(response: NextResponse, pathname: string) {
 // Next reads the CSP on the request and stamps that nonce onto its own scripts.
 // Prefetches are left alone: a nonce baked into a prefetch would not match the
 // document that is actually shown.
-function nextWithNonce(req: NextRequest, rewritePath?: string | null, onionPath?: string, routingHost?: string, previewName?: string | null, robots?: string | null) {
+function nextWithNonce(req: NextRequest, rewritePath?: string | null, onionPath?: string, routingHost?: string, previewName?: string | null) {
   if (isPrefetch(req) && !rewritePath) return NextResponse.next()
   const nonce = requestNonce()
   const pathname = rewritePath || req.nextUrl.pathname
@@ -84,7 +82,6 @@ function nextWithNonce(req: NextRequest, rewritePath?: string | null, onionPath?
   }
   response.headers.set('Content-Security-Policy', csp)
   response.headers.set('Onion-Location', onionUrl(onionPath ?? pathname))
-  if (robots) response.headers.set('X-Robots-Tag', robots)
   return applyCorp(response, pathname)
 }
 
@@ -106,10 +103,10 @@ function nip05Response(req: NextRequest, nonce: string) {
   return response
 }
 
-function redirectPreserving(req: NextRequest, location: string, nonce: string, onionPath: string, robots?: string | null) {
+function redirectPreserving(req: NextRequest, location: string, nonce: string, onionPath: string) {
   const url = location.startsWith('http') ? location : new URL(location, req.nextUrl.origin).toString()
   const response = NextResponse.redirect(url, 308)
-  return withSecurityHeaders(response, req.nextUrl.pathname, nonce, onionPath, robots)
+  return withSecurityHeaders(response, req.nextUrl.pathname, nonce, onionPath)
 }
 
 export async function proxy(req: NextRequest) {
@@ -132,7 +129,6 @@ export async function proxy(req: NextRequest) {
     cookieHeader: req.headers.get('cookie')
   })
   const onionPath = onionPathFor(pathname, routing.routingHost)
-  const robots = socialRobotsTag(pathname, routing.routingHost)
 
   const alias = developerAliasTarget({
     requestHost: routing.requestHost,
@@ -142,17 +138,27 @@ export async function proxy(req: NextRequest) {
     search: req.nextUrl.search
   })
   if (alias) {
-    return redirectPreserving(req, alias, nonce, onionPath, robots)
+    return redirectPreserving(req, alias, nonce, onionPath)
   }
 
-  const retiredChat = retiredBazaarChatTarget({
+  const retiredSocial = retiredSocialTarget({
     requestHost: routing.requestHost,
     routingHost: routing.routingHost,
     previewName: routing.previewName,
     pathname
   })
-  if (retiredChat) {
-    return redirectPreserving(req, retiredChat, nonce, onionPath, robots)
+  if (retiredSocial) {
+    return redirectPreserving(req, retiredSocial, nonce, onionPath)
+  }
+
+  const retiredBazaar = retiredBazaarTarget({
+    requestHost: routing.requestHost,
+    routingHost: routing.routingHost,
+    previewName: routing.previewName,
+    pathname
+  })
+  if (retiredBazaar) {
+    return redirectPreserving(req, retiredBazaar, nonce, onionPath)
   }
 
   const redirected = redirectTargetFor({
@@ -163,7 +169,7 @@ export async function proxy(req: NextRequest) {
     search: req.nextUrl.search
   })
   if (redirected) {
-    return redirectPreserving(req, redirected, nonce, onionPath, robots)
+    return redirectPreserving(req, redirected, nonce, onionPath)
   }
 
   // Once Vercel serves the apex host directly, keep canonical URLs on www.
@@ -192,7 +198,7 @@ export async function proxy(req: NextRequest) {
       if (pathname === '/.well-known/api-catalog' || internalPath === '/.well-known/api-catalog') {
         headers.Link = `<${AppConfig.baseUrl}/.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"`
       }
-      return withSecurityHeaders(new NextResponse(req.method === 'HEAD' ? null : file.body, { headers }), pathname, nonce, onionPath, robots)
+      return withSecurityHeaders(new NextResponse(req.method === 'HEAD' ? null : file.body, { headers }), pathname, nonce, onionPath)
     }
 
     // Markdown twin for any content page: appending .md to a page URL returns
@@ -206,8 +212,7 @@ export async function proxy(req: NextRequest) {
         }),
         pathname,
         nonce,
-        onionPath,
-        robots
+        onionPath
       )
     }
   }
@@ -230,11 +235,10 @@ export async function proxy(req: NextRequest) {
         }),
         pathname,
         nonce,
-        onionPath,
-        robots
+        onionPath
       )
     }
-    return nextWithNonce(req, rewritePath, onionPath, routing.routingHost, routing.previewName, robots)
+    return nextWithNonce(req, rewritePath, onionPath, routing.routingHost, routing.previewName)
   }
 
   const { search } = req.nextUrl
@@ -253,8 +257,7 @@ export async function proxy(req: NextRequest) {
       }),
       pathname,
       nonce,
-      onionPath,
-      robots
+      onionPath
     )
   }
 
@@ -274,13 +277,12 @@ export async function proxy(req: NextRequest) {
       }),
       pathname,
       nonce,
-      onionPath,
-      robots
+      onionPath
     )
   }
 
   void search
-  return nextWithNonce(req, rewritePath, onionPath, routing.routingHost, routing.previewName, robots)
+  return nextWithNonce(req, rewritePath, onionPath, routing.routingHost, routing.previewName)
 }
 
 export const config = {

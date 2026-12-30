@@ -43,7 +43,7 @@ test('the hamburger opens the menu on every header route', { skip: !process.env.
         await menu.click()
         const dialog = page.getByRole('dialog')
         await dialog.waitFor({ timeout: 5_000 })
-        for (const name of ['Swap', 'Market', 'Social', 'Monero pay link', 'Track a swap', 'Leprechaun Node', 'Status', 'Guides', 'Pools', 'Paper wallet', 'Signals', 'Time machine', 'Stuck swap rescue', 'Verify', 'Developers']) {
+        for (const name of ['Swap', 'Monero pay link', 'Track a swap', 'Leprechaun Node', 'Status', 'Guides', 'Pools', 'Paper wallet', 'Signals', 'Time machine', 'Stuck swap rescue', 'Verify', 'Developers']) {
           await dialog.getByRole('link', { name }).waitFor()
         }
         await dialog.getByRole('button', { name: 'History' }).waitFor()

@@ -1,4 +1,4 @@
-import { verificationNodes } from '@/lib/bazaar/node-bridge'
+import { verificationNodes } from '@/lib/pay/node-bridge'
 import { isTxid, type PayPublicTx, type PayTxEcdh, type PayTxOutput } from '@/lib/pay/check-tx-key'
 import { upstreamFetch } from '@/lib/upstream'
 

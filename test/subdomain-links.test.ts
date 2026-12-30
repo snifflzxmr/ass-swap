@@ -89,7 +89,7 @@ test('section markdown and feed paths rewrite onto the internal routes', () => {
 test('section page sources do not hardcode old moved-section hrefs', () => {
   const files = walk(SOURCE_ROOT.pathname).filter(path => !path.includes('/lib/nojs/') && !path.includes('/lib/agent/'))
   const leftover: string[] = []
-  const pattern = /(?:href|action)=["'`](\/(?:bazaar|pay|paper-wallet|signals|node|status|developers|guides|pools|time-machine|track|rescue|verify)(?:\/[^"'`]*)?)["'`]/g
+  const pattern = /(?:href|action)=["'`](\/(?:pay|paper-wallet|signals|node|status|developers|guides|pools|time-machine|track|rescue|verify)(?:\/[^"'`]*)?)["'`]/g
   for (const file of files) {
     const source = readFileSync(file, 'utf8')
     for (const match of source.matchAll(pattern)) {
@@ -126,7 +126,7 @@ test('rendered subdomain pages keep public links and resolve markdown and feeds'
     { name: 'track', path: '/?__subdomain=track' },
     { name: 'pay', path: '/?__subdomain=pay' }
   ]
-  const oldPath = /(?:href|action)=["'](\/(?:bazaar|pay|paper-wallet|signals|node|status|developers|guides|pools|time-machine|track|rescue|verify)(?:\/[^"']*)?)["']/
+  const oldPath = /(?:href|action)=["'](\/(?:pay|paper-wallet|signals|node|status|developers|guides|pools|time-machine|track|rescue|verify)(?:\/[^"']*)?)["']/
 
   for (const page of pages) {
     const response = await fetch(`${origin}${page.path}`, { redirect: 'manual' })

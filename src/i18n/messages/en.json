@@ -15,8 +15,6 @@
     "pools": "Pools",
     "signalsBtc": "BTC signals",
     "monero": "Monero",
-    "bazaar": "Leprechaun Bazaar",
-    "social": "Leprechaun Social",
     "moneroNode": "Leprechaun Monero Node",
     "node": "Leprechaun Node",
     "timeMachine": "Time machine",
@@ -32,8 +30,6 @@
   "header": {
     "wallet": "Wallet",
     "swap": "Swap",
-    "market": "Market",
-    "social": "Social",
     "history": "History",
     "menu": "Menu",
     "sections": "Sections",
