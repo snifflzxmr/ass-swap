@@ -3,7 +3,7 @@ import type { SocialUser } from '@/lib/social/auth'
 import { isSocialAdmin } from '@/lib/social/auth'
 import { socialHref } from '@/lib/social/href'
 import type { TimelineItem } from '@/lib/social/service'
-import { renderPostHtml } from '@/lib/social/text'
+import { renderSocialHtml } from '@/lib/social/render'
 import { SocialAvatar } from './avatar'
 import { SocialAdminBadge } from './admin-badge'
 import { SocialPaidBadge } from './paid-badge'
@@ -59,7 +59,7 @@ export async function SocialPostCard({
             {when(post.created_at)}
           </a>
         </div>
-        <div className="social-card-body" dangerouslySetInnerHTML={{ __html: renderPostHtml(post.body) }} />
+        <div className="social-card-body" dangerouslySetInnerHTML={{ __html: await renderSocialHtml(post.body) }} />
         <SocialPostMedia media={post.media ?? []} />
         {listing ? <SocialListingCard listing={listing} /> : null}
         <div className="social-card-actions">

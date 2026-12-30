@@ -131,6 +131,15 @@ export const SOCIAL_SCHEMA = [
       key_600 text not null,
       key_1200 text not null,
       key_1500 text not null
+    )`,
+  `create table if not exists social_notifications (
+      id text primary key,
+      user_id text not null references social_users(id),
+      actor_id text not null references social_users(id),
+      kind text not null,
+      post_id text,
+      created_at text not null,
+      read_at text
     )`
 ]
 
@@ -143,7 +152,11 @@ const INDEXES = [
   'create index if not exists social_follows_followee_idx on social_follows(followee_id)',
   'create index if not exists social_reports_status_idx on social_reports(status, created_at)',
   'create index if not exists social_media_post_idx on social_media(post_id, sort_index)',
-  'create index if not exists social_media_user_idx on social_media(user_id)'
+  'create index if not exists social_media_user_idx on social_media(user_id)',
+  'create index if not exists social_notifications_user_idx on social_notifications(user_id, created_at)',
+  'create index if not exists social_notifications_unread_idx on social_notifications(user_id, read_at)',
+  'create index if not exists social_notifications_created_idx on social_notifications(created_at)',
+  'create index if not exists social_notifications_actor_idx on social_notifications(actor_id)'
 ]
 
 const cache = globalThis as unknown as { socialSchema?: Promise<void> }

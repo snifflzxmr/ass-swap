@@ -101,6 +101,14 @@ export async function createPost(
       throw error
     }
   }
+  const stored = await getPost(id)
+  const parent = parentId ? await getPost(parentId) : null
+  const { notifyPostAudience } = await import('./notifications')
+  await notifyPostAudience(user, {
+    body: stored?.body ?? '',
+    postId: id,
+    parentAuthorId: parent?.user_id ?? null
+  })
   return id
 }
 
@@ -296,6 +304,8 @@ export async function toggleLike(user: SocialUser, postId: string): Promise<{ li
   } else {
     await sqlRun('insert into social_likes (user_id, post_id, created_at) values (?, ?, ?)', [user.id, postId, nowIso()])
     await sqlRun('update social_posts set like_count = like_count + 1 where id = ?', [postId])
+    const { notifySocial } = await import('./notifications')
+    await notifySocial({ recipientId: post.user_id, actor: user, kind: 'like', postId })
   }
   const next = await sqlGet<{ like_count: number }>('select like_count from social_posts where id = ?', [postId])
   return { liked: !existing, like_count: Number(next?.like_count ?? 0) }
@@ -312,6 +322,8 @@ export async function toggleRepost(user: SocialUser, postId: string): Promise<{ 
   } else {
     await sqlRun('insert into social_reposts (user_id, post_id, created_at) values (?, ?, ?)', [user.id, postId, nowIso()])
     await sqlRun('update social_posts set repost_count = repost_count + 1 where id = ?', [postId])
+    const { notifySocial } = await import('./notifications')
+    await notifySocial({ recipientId: post.user_id, actor: user, kind: 'repost', postId })
   }
   const next = await sqlGet<{ repost_count: number }>('select repost_count from social_posts where id = ?', [postId])
   return { reposted: !existing, repost_count: Number(next?.repost_count ?? 0) }
@@ -334,6 +346,8 @@ export async function followUser(
   const existing = await sqlGet('select follower_id from social_follows where follower_id = ? and followee_id = ?', [user.id, target.id])
   if (!existing) {
     await sqlRun('insert into social_follows (follower_id, followee_id, created_at) values (?, ?, ?)', [user.id, target.id, nowIso()])
+    const { notifySocial } = await import('./notifications')
+    await notifySocial({ recipientId: target.id, actor: user, kind: 'follow' })
   }
   return { isFollowing: true, ...(await followCounts(target.id)) }
 }

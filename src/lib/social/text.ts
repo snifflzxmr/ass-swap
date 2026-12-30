@@ -1,4 +1,5 @@
 import { renderCoinShortcodes } from './emoji'
+import { mentionPattern } from './mentions'
 
 const URL_RE = /https?:\/\/[^\s<>"'`]+/gi
 
@@ -22,17 +23,32 @@ function safeHref(raw: string): string | null {
   }
 }
 
-/** Escape post text, turn whitelisted coin shortcodes into same-origin images, and link http(s) URLs. */
-export function renderPostHtml(body: string): string {
+function linkMentions(html: string, mentionHrefs?: Record<string, string>): string {
+  return html
+    .split(/(<[^>]+>)/)
+    .map(part => {
+      if (part.startsWith('<')) return part
+      return part.replace(mentionPattern(), (match, prefix: string, handle: string) => {
+        const username = handle.toLowerCase()
+        const href = mentionHrefs?.[username] || `/social/u/${username}`
+        return `${prefix}<a href="${escapeHtml(href)}">@${escapeHtml(handle)}</a>`
+      })
+    })
+    .join('')
+}
+
+/** Escape post text, turn whitelisted coin shortcodes into same-origin images, and link http(s) URLs and @mentions. */
+export function renderPostHtml(body: string, options?: { mentionHrefs?: Record<string, string> }): string {
   const escaped = escapeHtml(body)
   const withCoins = renderCoinShortcodes(escaped)
-  return withCoins.replace(URL_RE, match => {
+  const withUrls = withCoins.replace(URL_RE, match => {
     const trimmed = match.replace(/[),.;!?]+$/, '')
     const trailing = match.slice(trimmed.length)
     const href = safeHref(trimmed.replaceAll('&amp;', '&'))
     if (!href) return match
     return `<a href="${escapeHtml(href)}" rel="noopener noreferrer nofollow" target="_blank">${escapeHtml(trimmed)}</a>${trailing}`
   })
+  return linkMentions(withUrls, options?.mentionHrefs)
 }
 
 export function clip(value: string, max: number): string {
