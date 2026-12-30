@@ -2,6 +2,7 @@ import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { SocialReportForm } from '@/components/social/report-form'
 import { SocialAvatar } from '@/components/social/avatar'
+import { SocialBanner } from '@/components/social/banner'
 import { SocialFollowForm, SocialProfileCounts } from '@/components/social/action-forms'
 import { SocialLiveRoot } from '@/components/social/live'
 import { SocialAdminBadge } from '@/components/social/admin-badge'
@@ -45,7 +46,9 @@ export default async function ProfilePage({
     <>
       <SocialLiveRoot profileUser={profile.user.username}>
       <SocialErrorBanner error={query.error} />
-      <section className="social-profile">
+      <section className="social-profile social-profile-bannered">
+        <SocialBanner username={profile.user.username} bannerUpdatedAt={profile.user.banner_updated_at} />
+        <div className="social-profile-main">
         <SocialAvatar
           fingerprint={profile.user.pgp_fingerprint}
           username={profile.user.username}
@@ -93,6 +96,7 @@ export default async function ProfilePage({
           {viewer ? (
             <SocialReportForm previewName={previewName} targetType="profile" targetId={profile.user.username} next={path} />
           ) : null}
+        </div>
         </div>
       </section>
       <label className="social-block">

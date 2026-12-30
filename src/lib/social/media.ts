@@ -144,6 +144,8 @@ export async function purgeMediaForUser(userId: string): Promise<void> {
   }
   const { purgeAvatarForUser } = await import('./profile-avatar')
   await purgeAvatarForUser(userId)
+  const { purgeBannerForUser } = await import('./profile-banner')
+  await purgeBannerForUser(userId)
 }
 
 export async function adminPurgeUserMedia(admin: SocialUser, username: string): Promise<void> {

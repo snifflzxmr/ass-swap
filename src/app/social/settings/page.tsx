@@ -5,6 +5,7 @@ import { requireSocialUser } from '@/lib/social/gate'
 import { socialGenericMetadata } from '@/lib/social/metadata'
 import { COIN_EMOJIS, STONER_EMOJIS } from '@/lib/social/emoji'
 import { SocialAvatarSettings } from '@/components/social/avatar-settings'
+import { SocialBannerSettings } from '@/components/social/banner-settings'
 
 export const dynamic = 'force-dynamic'
 export function generateMetadata() {
@@ -25,6 +26,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         avatarUpdatedAt={user.avatar_updated_at}
         previewName={previewName}
       />
+      <SocialBannerSettings username={user.username} bannerUpdatedAt={user.banner_updated_at} previewName={previewName} />
       <form action="/api/social/bio" method="post" className="social-form">
         <HiddenPreview previewName={previewName} />
         <label>

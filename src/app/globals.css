@@ -7141,7 +7141,85 @@ html.psilocybin .swap-card.bg-modal.rounded-20 {
   background: color-mix(in oklab, var(--lp-emerald) 22%, transparent);
   color: inherit;
 }
-.social-avatar-settings, .social-crop { display: grid; gap: 0.6rem; margin-bottom: 1rem; }
+.social-avatar-settings, .social-banner-settings, .social-crop { display: grid; gap: 0.6rem; margin-bottom: 1rem; }
+.social-media-save { display: grid; gap: 0.5rem; }
+.social-save-primary, .social-save-cancel {
+  min-height: 44px;
+  border-radius: 999px;
+  padding: 0.55rem 1rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.social-save-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: 100%;
+  border: 1px solid var(--lp-gold);
+  background: linear-gradient(180deg, var(--lp-gold-bright), var(--lp-emerald));
+  color: #06110d;
+}
+.social-save-primary:disabled, .social-save-cancel:disabled { opacity: 0.55; }
+.social-save-cancel {
+  width: 100%;
+  border: 1px solid var(--hairline);
+  background: transparent;
+  color: inherit;
+}
+.social-save-spinner {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid color-mix(in oklab, #06110d 35%, transparent);
+  border-top-color: #06110d;
+  border-radius: 50%;
+  animation: social-spin 0.7s linear infinite;
+}
+@keyframes social-spin { to { transform: rotate(360deg); } }
+.social-save-ok { color: var(--lp-emerald-bright, #3ee6a2); font-weight: 700; margin: 0; }
+.social-remove-danger {
+  border-color: color-mix(in oklab, #c45c5c 70%, var(--hairline)) !important;
+  color: #f0a0a0 !important;
+  background: transparent !important;
+  min-height: 36px;
+}
+.social-profile-bannered { display: grid; gap: 0; padding: 0; overflow: hidden; }
+.social-profile-banner {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 1;
+  object-fit: cover;
+  background: #06110d;
+}
+.social-profile-banner-default {
+  background:
+    radial-gradient(80% 120% at 10% 0%, color-mix(in oklab, var(--lp-emerald) 45%, transparent), transparent 55%),
+    linear-gradient(135deg, #0c6e42, #1a1205 70%, #b48b2c);
+}
+.social-profile-main {
+  display: flex;
+  gap: 0.85rem;
+  padding: 0 1rem 1rem;
+  margin-top: -2.2rem;
+}
+.social-profile-main .social-avatar { border: 3px solid color-mix(in oklab, var(--body) 80%, white); }
+.social-banner-canvas {
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+  aspect-ratio: 3 / 1;
+  border-radius: 1rem;
+  border: 1px solid var(--hairline);
+  touch-action: none;
+  cursor: grab;
+  background: #06110d;
+}
+@media (min-width: 720px) {
+  .social-media-save { grid-template-columns: minmax(12rem, 1fr) auto; align-items: center; }
+  .social-save-primary, .social-save-cancel { width: auto; }
+  .social-save-ok { grid-column: 1 / -1; }
+}
 .social-crop-canvas {
   width: 256px;
   height: 256px;
@@ -7352,6 +7430,7 @@ html.psilocybin .swap-card.bg-modal.rounded-20 {
 }
 @media (max-width: 640px) {
   .social-hero, .social-card, .social-profile { flex-direction: column; }
+  .social-profile-main { flex-direction: column; margin-top: -1.6rem; }
   .social-nav-user { margin-left: 0; }
   .social-title { white-space: normal; }
 }

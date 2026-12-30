@@ -110,6 +110,16 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <button type="submit">Remove avatar</button>
       </form>
 
+      <h3>Remove a profile banner</h3>
+      <form action="/api/social/admin/remove-banner" method="post" className="social-form">
+        <HiddenPreview previewName={previewName} />
+        <label>
+          Username
+          <input name="username" required />
+        </label>
+        <button type="submit">Remove banner</button>
+      </form>
+
       <h3>Verified badge</h3>
       <form action="/api/social/admin/verified" method="post" className="social-form">
         <HiddenPreview previewName={previewName} />

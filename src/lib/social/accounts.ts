@@ -138,6 +138,8 @@ export async function banUser(admin: SocialUser, username: string, reason: strin
   await purgeMediaForUser(target.id)
   const { purgeAvatarForUser } = await import('./profile-avatar')
   await purgeAvatarForUser(target.id)
+  const { purgeBannerForUser } = await import('./profile-banner')
+  await purgeBannerForUser(target.id)
 }
 
 export async function unbanUser(username: string): Promise<void> {
