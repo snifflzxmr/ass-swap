@@ -10,6 +10,7 @@ import {
   type PollDuration
 } from './flags'
 import { SocialError, boundedText } from './http'
+import { viewerCanReadPostBody, viewerCanSeePost } from './access'
 import { getPost } from './service'
 
 export type PollOptionView = {
@@ -67,6 +68,9 @@ export async function votePoll(user: SocialUser, postId: string, optionId: strin
   if (!POST_ID_RE.test(postId) || !POLL_OPTION_ID_RE.test(optionId)) throw new SocialError('Poll not found.', 404)
   const post = await getPost(postId)
   if (!post || post.deleted_at) throw new SocialError('Post not found.', 404)
+  if (!(await viewerCanSeePost(user, post)) || !(await viewerCanReadPostBody(user, post))) {
+    throw new SocialError('Post not found.', 404)
+  }
   const poll = await sqlGet<{ ends_at: string }>('select ends_at from social_polls where post_id = ?', [postId])
   if (!poll) throw new SocialError('Poll not found.', 404)
   if (poll.ends_at <= nowIso()) throw new SocialError('That poll has ended.', 400)

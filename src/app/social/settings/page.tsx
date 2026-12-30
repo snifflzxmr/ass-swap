@@ -6,6 +6,8 @@ import { socialGenericMetadata } from '@/lib/social/metadata'
 import { COIN_EMOJIS, STONER_EMOJIS } from '@/lib/social/emoji'
 import { SocialAvatarSettings } from '@/components/social/avatar-settings'
 import { SocialBannerSettings } from '@/components/social/banner-settings'
+import { SocialCreatorSettings } from '@/components/social/creator-settings'
+import { socialHref } from '@/lib/social/href'
 
 export const dynamic = 'force-dynamic'
 export function generateMetadata() {
@@ -27,6 +29,10 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         previewName={previewName}
       />
       <SocialBannerSettings username={user.username} bannerUpdatedAt={user.banner_updated_at} previewName={previewName} />
+      <SocialCreatorSettings user={user} previewName={previewName} />
+      <p>
+        <a href={await socialHref('/social/creator')}>Creator dashboard</a>
+      </p>
       <form action="/api/social/bio" method="post" className="social-form">
         <HiddenPreview previewName={previewName} />
         <label>

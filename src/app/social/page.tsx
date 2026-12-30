@@ -72,6 +72,7 @@ export default async function SocialHomePage({
             <li>No doxxing or posting people’s private info.</li>
             <li>No spam or scams.</li>
             <li>No impersonation.</li>
+            <li>Paid and 18+ posts need consent from everyone depicted, and those people must be adults.</li>
           </ol>
           <a href={rules}>Read the rules</a>
         </section>

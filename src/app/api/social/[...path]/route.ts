@@ -46,6 +46,33 @@ import {
 import { adminRemoveAvatar, loadAvatarForServe, removeOwnAvatar, saveAvatar } from '@/lib/social/profile-avatar'
 import { IMAGE_MAX_BYTES } from '@/lib/social/flags'
 import { adminRemoveBanner, loadBannerForServe, removeOwnBanner, saveBanner } from '@/lib/social/profile-banner'
+import { loadPreviewForServe } from '@/lib/social/media'
+import {
+  acceptRequest,
+  blockUser,
+  conversationMessages,
+  listConversations,
+  loadDmBlob,
+  openConversation,
+  peerPublicKey,
+  reportConversation,
+  sendMessage,
+  unreadCount
+} from '@/lib/social/dm'
+import { DM_SENDS_PER_HOUR } from '@/lib/social/flags'
+import {
+  orderForBuyer,
+  orderPayment,
+  saveCreatorSettings,
+  startDmUnlock,
+  startInboxPass,
+  startPpv,
+  setCreatorMonetization,
+  startSecret,
+  startSubscribe,
+  startTip,
+  submitCreatorProof
+} from '@/lib/social/creator'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -190,10 +217,29 @@ export async function GET(request: Request, ctx: Ctx) {
       const admin = requireUser(user)
       return json({ reports: await listOpenReports(admin), banned: await listBannedUsers(admin) })
     }
+    if (path.startsWith('preview/')) {
+      if (!user) return json({ error: 'Sign in required.' }, 401)
+      const preview = await loadPreviewForServe(path.slice('preview/'.length), user)
+      if (!preview) return json({ error: 'not found' }, 404)
+      if ('denied' in preview) return json({ error: 'not found' }, preview.denied)
+      return new Response(new Uint8Array(preview.bytes), {
+        status: 200,
+        headers: {
+          'content-type': preview.contentType,
+          'content-disposition': 'inline',
+          'x-content-type-options': 'nosniff',
+          'cache-control': 'private, no-store',
+          'content-length': String(preview.bytes.length)
+        }
+      })
+    }
     if (path.startsWith('media/')) {
       if (!user) return json({ error: 'Sign in required.' }, 401)
-      const media = await loadMediaForServe(path.slice('media/'.length))
+      const media = await loadMediaForServe(path.slice('media/'.length), user)
       if (!media) return json({ error: 'not found' }, 404)
+      if ('denied' in media) {
+        return json({ error: media.denied === 404 ? 'not found' : 'This post is locked.' }, media.denied)
+      }
       return new Response(new Uint8Array(media.bytes), {
         status: 200,
         headers: {
@@ -203,6 +249,50 @@ export async function GET(request: Request, ctx: Ctx) {
           'cache-control': 'private, no-store',
           'content-length': String(media.bytes.length)
         }
+      })
+    }
+    if (path === 'messages/live') {
+      const actor = requireUser(user)
+      return json({ unread: await unreadCount(actor) })
+    }
+    if (path === 'messages') {
+      const actor = requireUser(user)
+      const tab = new URL(request.url).searchParams.get('tab') === 'requests' ? 'requests' : 'inbox'
+      return json({ conversations: await listConversations(actor, tab), unread: await unreadCount(actor) })
+    }
+    if (path.startsWith('messages/peer/')) {
+      requireUser(user)
+      return json(await peerPublicKey(path.slice('messages/peer/'.length)))
+    }
+    if (path.startsWith('messages/c/')) {
+      const actor = requireUser(user)
+      return json(await conversationMessages(actor, path.slice('messages/c/'.length)))
+    }
+    if (path.startsWith('messages/blob/')) {
+      const actor = requireUser(user)
+      const bytes = await loadDmBlob(actor, path.slice('messages/blob/'.length))
+      return new Response(new Uint8Array(bytes), {
+        status: 200,
+        headers: {
+          'content-type': 'application/pgp-encrypted',
+          'cache-control': 'private, no-store',
+          'x-content-type-options': 'nosniff'
+        }
+      })
+    }
+    if (path.startsWith('pay/')) {
+      const actor = requireUser(user)
+      const order = await orderForBuyer(actor, path.slice('pay/'.length))
+      const payment = order.status === 'verified' ? null : orderPayment(order)
+      return json({
+        id: order.id,
+        kind: order.kind,
+        usd: order.usd,
+        amount: order.amount_xmr,
+        status: order.status,
+        expiresAt: order.expires_at,
+        uri: payment?.uri ?? null,
+        qr: payment?.qr ?? null
       })
     }
     return json({ error: 'not found' }, 404)
@@ -336,7 +426,11 @@ export async function POST(request: Request, ctx: Ctx) {
         files,
         uploadIds,
         pollOptions: [payload.pollOption1, payload.pollOption2, payload.pollOption3, payload.pollOption4],
-        pollDuration: payload.pollDuration
+        pollDuration: payload.pollDuration,
+        visibility: payload.visibility,
+        ppvUsd: payload.ppvUsd,
+        ppvWithSub: payload.ppvWithSub,
+        adult: payload.adult
       })
       return ok(request, payload, { id }, payload.parentId ? `/social/p/${payload.parentId}` : '/social')
     }
@@ -547,6 +641,112 @@ export async function POST(request: Request, ctx: Ctx) {
       return ok(request, payload, { ok: true }, '/social/admin')
     }
 
+    if (path === 'creator') {
+      const actor = requireUser(user)
+      await saveCreatorSettings(actor, {
+        address: payload.address,
+        subscriptionUsd: payload.subscriptionUsd,
+        secretUsd: payload.secretUsd,
+        secretTerm: payload.secretTerm,
+        secretWithSub: payload.secretWithSub,
+        secretBlurb: payload.secretBlurb,
+        affirm: payload.affirm,
+        enable: payload.enable,
+        profileAdult: payload.profileAdult,
+        dmInboxUsd: payload.dmInboxUsd
+      })
+      return ok(request, payload, { ok: true }, next || '/social/settings')
+    }
+
+    if (path === 'subscribe') {
+      const actor = requireUser(user)
+      if (rateLimited(`pay:${actor.id}`, 12, 15 * 60 * 1000)) throw new SocialError('Too many quotes. Wait a few minutes.', 429)
+      const order = await startSubscribe(actor, payload.username ?? '')
+      return ok(request, payload, { id: order.id }, `/social/pay/${order.id}`)
+    }
+
+    if (path === 'unlock') {
+      const actor = requireUser(user)
+      if (rateLimited(`pay:${actor.id}`, 12, 15 * 60 * 1000)) throw new SocialError('Too many quotes. Wait a few minutes.', 429)
+      const order = await startPpv(actor, payload.postId ?? '')
+      return ok(request, payload, { id: order.id }, `/social/pay/${order.id}`)
+    }
+
+    if (path === 'secret') {
+      const actor = requireUser(user)
+      if (rateLimited(`pay:${actor.id}`, 12, 15 * 60 * 1000)) throw new SocialError('Too many quotes. Wait a few minutes.', 429)
+      const order = await startSecret(actor, payload.username ?? '')
+      return ok(request, payload, { id: order.id }, `/social/pay/${order.id}`)
+    }
+
+    if (path === 'messages/open') {
+      const actor = requireUser(user)
+      const convo = await openConversation(actor, payload.username ?? '')
+      return ok(request, payload, { id: convo.id }, `/social/messages/${convo.id}`)
+    }
+
+    if (path === 'messages/send') {
+      const actor = requireUser(user)
+      if (rateLimited(`dm:${actor.id}`, DM_SENDS_PER_HOUR, 60 * 60 * 1000)) throw new SocialError('Too many messages this hour. Wait a bit.', 429)
+      const sent = await sendMessage(actor, {
+        username: payload.username ?? '',
+        ciphertext: payload.ciphertext ?? payload.body ?? '',
+        creatorWrap: payload.creatorWrap,
+        buyerWrap: payload.buyerWrap,
+        priceUsd: payload.priceUsd,
+        attachment: payload.attachment
+      })
+      return ok(request, payload, sent, `/social/messages/${sent.conversationId}`)
+    }
+
+    if (path === 'messages/accept') {
+      const actor = requireUser(user)
+      await acceptRequest(actor, payload.conversationId ?? '')
+      return ok(request, payload, { ok: true }, `/social/messages/${payload.conversationId}`)
+    }
+
+    if (path === 'messages/block') {
+      const actor = requireUser(user)
+      await blockUser(actor, payload.username ?? '')
+      return ok(request, payload, { ok: true }, next || '/social/messages')
+    }
+
+    if (path === 'messages/report') {
+      const actor = requireUser(user)
+      await reportConversation(actor, payload.conversationId ?? '', payload.excerpt ?? '')
+      return ok(request, payload, { ok: true }, next || '/social/messages')
+    }
+
+    if (path === 'messages/unlock') {
+      const actor = requireUser(user)
+      if (rateLimited(`pay:${actor.id}`, 12, 15 * 60 * 1000)) throw new SocialError('Too many quotes. Wait a few minutes.', 429)
+      const order = await startDmUnlock(actor, payload.messageId ?? '')
+      return ok(request, payload, { id: order.id }, `/social/pay/${order.id}`)
+    }
+
+    if (path === 'messages/inbox') {
+      const actor = requireUser(user)
+      if (rateLimited(`pay:${actor.id}`, 12, 15 * 60 * 1000)) throw new SocialError('Too many quotes. Wait a few minutes.', 429)
+      const order = await startInboxPass(actor, payload.username ?? '')
+      return ok(request, payload, { id: order.id }, `/social/pay/${order.id}`)
+    }
+
+    if (path === 'tip') {
+      const actor = requireUser(user)
+      if (rateLimited(`pay:${actor.id}`, 12, 15 * 60 * 1000)) throw new SocialError('Too many quotes. Wait a few minutes.', 429)
+      const usd = [payload.usd, payload.customUsd].map(value => String(value ?? '').trim()).find(Boolean) ?? ''
+      const order = await startTip(actor, { username: payload.username ?? '', postId: payload.postId, usd })
+      return ok(request, payload, { id: order.id }, `/social/pay/${order.id}`)
+    }
+
+    if (path === 'pay/proof') {
+      const actor = requireUser(user)
+      if (rateLimited(`paychk:${actor.id}`, 8, 15 * 60 * 1000)) throw new SocialError('Too many payment checks. Wait a few minutes.', 429)
+      const order = await submitCreatorProof(actor, payload.orderId ?? '', payload.txid ?? '', payload.txKey ?? '')
+      const dest = order.status === 'verified' ? next || '/social' : `/social/pay/${order.id}`
+      return ok(request, payload, { status: order.status }, dest)
+    }
+
     if (path === 'verified/start') {
       const actor = requireUser(user)
       await startVerifiedOrder(actor)
@@ -558,6 +758,12 @@ export async function POST(request: Request, ctx: Ctx) {
       if (rateLimited(`vrf:${actor.id}`, 8, 15 * 60 * 1000)) throw new SocialError('Too many payment checks. Wait a few minutes.', 429)
       await submitVerifiedProof(actor, payload.txid ?? '', payload.txKey ?? '')
       return ok(request, payload, { ok: true }, '/social/verified')
+    }
+
+    if (path === 'admin/creator') {
+      const actor = requireUser(user)
+      await setCreatorMonetization(actor, payload.username ?? '', payload.enabled !== '0')
+      return ok(request, payload, { ok: true }, '/social/admin')
     }
 
     if (path === 'admin/verified') {
@@ -580,6 +786,7 @@ export async function POST(request: Request, ctx: Ctx) {
 
     throw new SocialError('not found', 404)
   } catch (error) {
-    return fail(error, request, payload, '/social')
+    const checkout = path === 'pay/proof' && payload.orderId ? `/social/pay/${payload.orderId}` : '/social'
+    return fail(error, request, payload, checkout)
   }
 }

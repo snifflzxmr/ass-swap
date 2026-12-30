@@ -67,13 +67,15 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                     <input type="hidden" name="postId" value={report.target_id} />
                     <button type="submit">Delete post</button>
                   </form>
-                ) : (
+                ) : report.target_type === 'profile' ? (
                   <form action="/api/social/admin/ban" method="post">
                     <HiddenPreview previewName={previewName} />
                     <input type="hidden" name="username" value={report.target_id} />
                     <input type="hidden" name="reason" value={report.reason} />
                     <button type="submit">Ban account and purge media</button>
                   </form>
+                ) : (
+                  <p className="social-muted">The reporter attached this excerpt. Moderators cannot decrypt the rest of the conversation.</p>
                 )}
                 <form action="/api/social/admin/resolve" method="post">
                   <HiddenPreview previewName={previewName} />
@@ -118,6 +120,24 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <input name="username" required />
         </label>
         <button type="submit">Remove banner</button>
+      </form>
+
+      <h3>Creator sales</h3>
+      <form action="/api/social/admin/creator" method="post" className="social-form">
+        <HiddenPreview previewName={previewName} />
+        <label>
+          Username
+          <input name="username" required />
+        </label>
+        <label>
+          Action
+          <select name="enabled" defaultValue="0">
+            <option value="0">Disable monetization</option>
+            <option value="1">Re-enable monetization</option>
+          </select>
+        </label>
+        <p className="social-muted">This does not ban the account. People who already paid keep access. New sales stop while it is disabled.</p>
+        <button type="submit">Update creator sales</button>
       </form>
 
       <h3>Verified badge</h3>

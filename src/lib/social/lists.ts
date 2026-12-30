@@ -1,4 +1,5 @@
 import { isBanned, type SocialUser } from './auth'
+import { secretCreatorIdsFor, secretFeedClause } from './access'
 import { userByUsername } from './accounts'
 import { newId, nowIso, sqlAll, sqlGet, sqlRun } from './db'
 import { LIST_ID_RE, LIST_MEMBERS_MAX, LIST_NAME_MAX, LISTS_PER_USER, PAGE_SIZE, USERNAME_RE } from './flags'
@@ -111,14 +112,16 @@ export async function listTimeline(
   const list = await ownedList(user, listId)
   const safePage = Math.max(1, Math.floor(page) || 1)
   const offset = (safePage - 1) * PAGE_SIZE
+  const filter = secretFeedClause(user, await secretCreatorIdsFor(user))
   const rows = await sqlAll<SocialPost>(
     `select ${POST_SELECT}
        from social_posts p join social_users u on u.id = p.user_id
       where p.parent_id is null and p.deleted_at is null and u.is_banned = 0
         and p.user_id in (select user_id from social_list_members where list_id = ?)
+        and ${filter.sql}
       order by p.created_at desc
       limit ? offset ?`,
-    [listId, PAGE_SIZE + 1, offset]
+    [listId, ...filter.params, PAGE_SIZE + 1, offset]
   )
   const hasMore = rows.length > PAGE_SIZE
   return { list, posts: await decoratePosts(rows.slice(0, PAGE_SIZE), user), page: safePage, hasMore }

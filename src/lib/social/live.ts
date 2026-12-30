@@ -1,5 +1,6 @@
 import { POST_ID_RE, USERNAME_RE } from './flags'
 import type { SocialUser } from './auth'
+import { secretCreatorIdsFor, secretFeedClause, viewerCanSeePost } from './access'
 import { sqlAll, sqlGet } from './db'
 import { userByUsername } from './accounts'
 
@@ -34,8 +35,16 @@ export async function liveSnapshot(
   const posts: Record<string, LivePostState> = {}
   if (ids.length > 0) {
     const placeholders = ids.map(() => '?').join(',')
-    const rows = await sqlAll<{ id: string; like_count: number; repost_count: number; reply_count: number }>(
-      `select p.id, p.like_count, p.repost_count, p.reply_count
+    const rows = await sqlAll<{
+      id: string
+      user_id: string
+      like_count: number
+      repost_count: number
+      reply_count: number
+      visibility: string | null
+      hidden_review: number | null
+    }>(
+      `select p.id, p.user_id, p.like_count, p.repost_count, p.reply_count, p.visibility, p.hidden_review
          from social_posts p join social_users u on u.id = p.user_id
         where p.id in (${placeholders}) and p.deleted_at is null and u.is_banned = 0`,
       ids
@@ -53,6 +62,7 @@ export async function liveSnapshot(
     )
     for (const row of repostRows) reposted.add(row.post_id)
     for (const row of rows) {
+      if (!(await viewerCanSeePost(viewer, row))) continue
       posts[row.id] = {
         like_count: Number(row.like_count) || 0,
         repost_count: Number(row.repost_count) || 0,
@@ -88,14 +98,16 @@ export async function liveSnapshot(
   const since = String(input.since ?? '').trim()
   const feed = input.feed === 'following' ? 'following' : input.feed === 'global' ? 'global' : ''
   if (feed && since) {
+    const filter = secretFeedClause(viewer, await secretCreatorIdsFor(viewer))
     if (feed === 'following') {
       const row = await sqlGet<{ n: number }>(
         `select count(*) as n
            from social_posts p join social_users u on u.id = p.user_id
           where p.parent_id is null and p.deleted_at is null and u.is_banned = 0
+            and ${filter.sql}
             and p.created_at > ?
             and (p.user_id = ? or p.user_id in (select followee_id from social_follows where follower_id = ?))`,
-        [since, viewer.id, viewer.id]
+        [...filter.params, since, viewer.id, viewer.id]
       )
       newPosts = Number(row?.n ?? 0)
     } else {
@@ -103,8 +115,9 @@ export async function liveSnapshot(
         `select count(*) as n
            from social_posts p join social_users u on u.id = p.user_id
           where p.parent_id is null and p.deleted_at is null and u.is_banned = 0
+            and ${filter.sql}
             and p.created_at > ?`,
-        [since]
+        [...filter.params, since]
       )
       newPosts = Number(row?.n ?? 0)
     }

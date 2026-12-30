@@ -25,7 +25,7 @@ export default async function QuotePage({
   const post = await getPost(id)
   if (!post || post.deleted_at) notFound()
   const [item] = await decoratePosts([post], viewer)
-  if (!item) notFound()
+  if (!item || item.locked) notFound()
   const home = await socialHref('/social')
   return (
     <div className="social-panel">

@@ -1,6 +1,6 @@
 import { isBanned, isSocialAdmin, type SocialUser } from './auth'
 import { newId, nowIso, sqlAll, sqlGet, sqlRun } from './db'
-import { POST_ID_RE, REPORT_ID_RE, REPORT_REASONS, USERNAME_RE } from './flags'
+import { HIDE_PENDING_REVIEW_REASON, POST_ID_RE, REPORT_ID_RE, REPORT_REASONS, USERNAME_RE } from './flags'
 import { SocialError, boundedText } from './http'
 import { getPost } from './service'
 import { banUser, unbanUser, userByUsername } from './accounts'
@@ -43,6 +43,9 @@ export async function createReport(user: SocialUser, input: { targetType: string
      values (?, ?, ?, ?, ?, 'open', ?)`,
     [newId('rpt'), user.id, targetType, targetId, reason, nowIso()]
   )
+  if (targetType === 'post' && reason === HIDE_PENDING_REVIEW_REASON) {
+    await sqlRun('update social_posts set hidden_review = 1 where id = ?', [targetId])
+  }
 }
 
 async function resolveReportsForMissingPosts() {

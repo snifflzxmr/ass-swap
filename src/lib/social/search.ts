@@ -1,4 +1,5 @@
 import type { SocialUser } from './auth'
+import { secretCreatorIdsFor, secretFeedClause } from './access'
 import { sqlAll, sqlGet, sqlRun } from './db'
 import { PAGE_SIZE, SEARCH_MAX, TRENDING_LIMIT, TRENDING_WINDOW_MS } from './flags'
 import { extractHashtags, normalizeTag } from './hashtags'
@@ -75,6 +76,7 @@ export async function searchSocial(viewer: SocialUser, rawQuery: string): Promis
            join social_posts p on p.id = t.post_id
            join social_users u on u.id = p.user_id
           where p.deleted_at is null and u.is_banned = 0 and t.tag like ? escape '\\'
+            and coalesce(p.visibility, 'free') <> 'secret' and coalesce(p.hidden_review, 0) = 0
           group by t.tag
           order by posts desc, t.tag
           limit 12`,
@@ -82,13 +84,14 @@ export async function searchSocial(viewer: SocialUser, rawQuery: string): Promis
       )
     : []
 
+  const filter = secretFeedClause(viewer, await secretCreatorIdsFor(viewer))
   const postRows = await sqlAll<SocialPost>(
     `select ${POST_SELECT}
        from social_posts p join social_users u on u.id = p.user_id
-      where p.deleted_at is null and u.is_banned = 0 and lower(p.body) like ? escape '\\'
+      where p.deleted_at is null and u.is_banned = 0 and ${filter.sql} and lower(p.body) like ? escape '\\'
       order by p.created_at desc
       limit ?`,
-    [needle, PAGE_SIZE]
+    [...filter.params, needle, PAGE_SIZE]
   )
 
   return {
@@ -109,15 +112,16 @@ export async function postsForTag(
   await backfillRecentTags()
   const safePage = Math.max(1, Math.floor(page) || 1)
   const offset = (safePage - 1) * PAGE_SIZE
+  const filter = secretFeedClause(viewer, await secretCreatorIdsFor(viewer))
   const rows = await sqlAll<SocialPost>(
     `select ${POST_SELECT}
        from social_post_tags t
        join social_posts p on p.id = t.post_id
        join social_users u on u.id = p.user_id
-      where t.tag = ? and p.deleted_at is null and u.is_banned = 0
+      where t.tag = ? and p.deleted_at is null and u.is_banned = 0 and ${filter.sql}
       order by p.created_at desc
       limit ? offset ?`,
-    [tag, PAGE_SIZE + 1, offset]
+    [tag, ...filter.params, PAGE_SIZE + 1, offset]
   )
   const hasMore = rows.length > PAGE_SIZE
   return { tag, posts: await decoratePosts(rows.slice(0, PAGE_SIZE), viewer), page: safePage, hasMore }
@@ -132,6 +136,7 @@ export async function trendingTags(limit = TRENDING_LIMIT): Promise<Array<{ tag:
        join social_posts p on p.id = t.post_id
        join social_users u on u.id = p.user_id
       where t.created_at >= ? and p.deleted_at is null and u.is_banned = 0
+        and coalesce(p.visibility, 'free') <> 'secret' and coalesce(p.hidden_review, 0) = 0
       group by t.tag
       order by posts desc, t.tag
       limit ?`,

@@ -97,6 +97,9 @@ export async function readPayload(request: Request, maxBytes = 48_000): Promise<
   }
   const params = new URLSearchParams(raw)
   const out: Record<string, string> = {}
-  for (const [key, value] of params.entries()) out[key] = value
+  for (const [key, value] of params.entries()) {
+    if (out[key] && !value) continue
+    if (!out[key] || value) out[key] = value
+  }
   return out
 }

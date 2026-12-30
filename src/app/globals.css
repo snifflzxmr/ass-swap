@@ -7338,6 +7338,73 @@ html.psilocybin .swap-card.bg-modal.rounded-20 {
 .social-listing-card img { width: 72px; height: 72px; object-fit: cover; border-radius: 0.6rem; }
 .social-listing-card p { margin: 0.2rem 0; }
 .social-verified-preview { display: flex; justify-content: center; padding: 1.2rem 0; }
+.social-form label.social-check, .social-composer label.social-check, .social-compose-pay label.social-check, .social-check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+.social-form .social-check input, .social-compose-pay .social-check input, .social-composer .social-check input {
+  width: 1.05rem;
+  height: 1.05rem;
+  min-height: 1.05rem;
+  margin-top: 0.15rem;
+  padding: 0;
+  flex: none;
+}
+.social-locked button, .social-subscribe button, .social-vault-card button, .social-tip-form button, .social-tip-presets button, .social-adult-gate button {
+  border: 1px solid var(--lp-emerald);
+  border-radius: 999px;
+  padding: 0.4rem 0.9rem;
+  background: var(--lp-emerald);
+  color: white;
+  font-size: 0.88rem;
+  width: fit-content;
+}
+.social-subscribe button, .social-vault-card button {
+  background: linear-gradient(180deg, var(--lp-gold-bright, #e0c36a), var(--lp-emerald));
+  border-color: var(--lp-gold);
+  color: #06110d;
+  font-weight: 700;
+  min-height: 44px;
+}
+.social-compose-pay { display: grid; gap: 0.4rem; border: 1px solid var(--hairline); border-radius: 0.9rem; padding: 0.7rem; }
+.social-locked { display: grid; gap: 0.55rem; margin-top: 0.45rem; }
+.social-locked-label { font-weight: 700; color: var(--lp-gold); }
+.social-media-locked img { filter: none; }
+.social-adult-gate, .social-adult-hold {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid var(--hairline);
+  border-radius: 1rem;
+  background: color-mix(in oklab, #06110d 70%, transparent);
+}
+.social-adult-hold { min-height: 6rem; }
+.social-vault-card, .social-subscribe, .social-tip-form { display: grid; gap: 0.45rem; margin: 0.8rem 0; }
+.social-vault-card { padding: 0.9rem; border: 1px solid color-mix(in oklab, var(--lp-gold) 50%, var(--hairline)); border-radius: 1rem; }
+.social-profile-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.8rem 0; }
+.social-profile-tabs a { border: 1px solid var(--hairline); border-radius: 999px; padding: 0.35rem 0.8rem; }
+.social-profile-tabs a[aria-current='page'] { border-color: var(--lp-gold); color: var(--lp-gold); }
+.social-tip-presets { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.social-tip summary {
+  display: inline-flex;
+  width: fit-content;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  cursor: pointer;
+}
+.social-tip-form label { display: grid; gap: 0.3rem; }
+.social-dash-stats { display: grid; gap: 0.35rem; padding-left: 1.1rem; }
+.social-dm { display: grid; gap: 0.7rem; }
+.social-dm-thread { display: grid; gap: 0.6rem; }
+.social-profile form button, .social-dm button {
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  background: transparent;
+  color: inherit;
+}
 .social-verified-qr { width: min(220px, 100%); margin: 0.8rem 0; padding: 0.6rem; background: #f4f1e6; border-radius: 0.8rem; }
 .social-verified-qr svg { width: 100%; height: auto; display: block; }
 .social-verified {
