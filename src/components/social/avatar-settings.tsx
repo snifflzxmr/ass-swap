@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { HiddenPreview } from './hidden-preview'
 import { SocialAvatar } from './avatar'
+import { SocialMediaSaveBar } from './media-save-bar'
+import { fileLooksLikeImage } from '@/lib/social/image-file'
 
 const MAX_BYTES = 1_000_000
 const ACCEPT = 'image/jpeg,image/png,image/webp,image/gif'
@@ -11,23 +13,6 @@ function allowed(file: File): boolean {
   if (file.size > MAX_BYTES) return false
   if (file.type === 'image/jpeg' || file.type === 'image/png' || file.type === 'image/webp' || file.type === 'image/gif') return true
   return /\.(jpe?g|png|webp|gif)$/i.test(file.name)
-}
-
-async function fileLooksLikeImage(file: File): Promise<boolean> {
-  const head = new Uint8Array(await file.slice(0, 16).arrayBuffer())
-  const jpeg = head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff
-  const png = head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4e && head[3] === 0x47
-  const gif = head[0] === 0x47 && head[1] === 0x49 && head[2] === 0x46
-  const webp = head[0] === 0x52 && head[1] === 0x49 && head[2] === 0x46 && head[3] === 0x46 && head[8] === 0x57 && head[9] === 0x45 && head[10] === 0x42 && head[11] === 0x50
-  if (!jpeg && !png && !gif && !webp) return false
-  try {
-    const bitmap = await createImageBitmap(file)
-    const ok = bitmap.width > 0 && bitmap.height > 0
-    bitmap.close()
-    return ok
-  } catch {
-    return false
-  }
 }
 
 export function SocialAvatarSettings({
@@ -43,12 +28,15 @@ export function SocialAvatarSettings({
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const imageRef = useRef<HTMLImageElement | null>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<File | null>(null)
   const [gif, setGif] = useState(false)
   const [zoom, setZoom] = useState(1)
   const [offset, setOffset] = useState({ x: 0, y: 0 })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [saved, setSaved] = useState(false)
+  const [stamp, setStamp] = useState(avatarUpdatedAt ?? null)
   const drag = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null)
 
   useEffect(() => {
@@ -93,8 +81,21 @@ export function SocialAvatarSettings({
     draw()
   })
 
+  function discard() {
+    setFile(null)
+    setGif(false)
+    setZoom(1)
+    setOffset({ x: 0, y: 0 })
+    setError('')
+    setSaved(false)
+    if (inputRef.current) inputRef.current.value = ''
+    if (imageRef.current?.src.startsWith('blob:')) URL.revokeObjectURL(imageRef.current.src)
+    imageRef.current = null
+  }
+
   async function onPick(next: File | null) {
     setError('')
+    setSaved(false)
     setFile(null)
     setGif(false)
     if (!next) return
@@ -134,6 +135,7 @@ export function SocialAvatarSettings({
     if (!file) return
     setBusy(true)
     setError('')
+    setSaved(false)
     try {
       const blob = await croppedBlob()
       if (blob.size > MAX_BYTES) throw new Error('Profile pictures must be 1 MB or smaller.')
@@ -147,9 +149,13 @@ export function SocialAvatarSettings({
       })
       const payload = (await response.json().catch(() => ({}))) as { error?: string }
       if (!response.ok) throw new Error(payload.error || 'That picture could not be saved.')
-      window.location.reload()
+      setStamp(new Date().toISOString())
+      setSaved(true)
+      discard()
+      setSaved(true)
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'That picture could not be saved.')
+    } finally {
       setBusy(false)
     }
   }
@@ -157,7 +163,7 @@ export function SocialAvatarSettings({
   return (
     <div className="social-avatar-settings">
       <div className="social-card-meta">
-        <SocialAvatar fingerprint={fingerprint} username={username} avatarUpdatedAt={avatarUpdatedAt} size={96} />
+        <SocialAvatar fingerprint={fingerprint} username={username} avatarUpdatedAt={stamp} size={96} />
         <p className="social-muted">JPEG, PNG, WebP, or GIF. 1 MB max. Animated GIFs stay animated.</p>
       </div>
       <form action="/api/social/avatar" method="post" encType="multipart/form-data" className="social-form">
@@ -165,6 +171,7 @@ export function SocialAvatarSettings({
         <label>
           Profile picture
           <input
+            ref={inputRef}
             name="avatar"
             type="file"
             accept={ACCEPT}
@@ -217,18 +224,27 @@ export function SocialAvatarSettings({
         </div>
       ) : null}
       {file && gif ? <p className="social-muted">This GIF will be stored as uploaded so the animation stays.</p> : null}
-      {file ? (
-        <button type="button" onClick={() => void save()} disabled={busy}>
-          {busy ? 'Saving…' : 'Save picture'}
-        </button>
-      ) : null}
-      {avatarUpdatedAt ? (
+      <SocialMediaSaveBar
+        canSave={Boolean(file)}
+        busy={busy}
+        saved={saved}
+        saveLabel="Save picture"
+        onSave={() => void save()}
+        onCancel={discard}
+      />
+      {stamp ? (
         <form action="/api/social/avatar/remove" method="post" className="social-inline-form">
           <HiddenPreview previewName={previewName} />
-          <button type="submit">Remove picture</button>
+          <button type="submit" className="social-remove-danger">
+            Remove picture
+          </button>
         </form>
       ) : null}
-      {error ? <p className="social-inline-error">{error}</p> : null}
+      {error ? (
+        <p className="social-inline-error" role="alert">
+          {error}
+        </p>
+      ) : null}
     </div>
   )
 }

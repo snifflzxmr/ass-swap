@@ -30,6 +30,7 @@ import { grantVerified, startVerifiedOrder, submitVerifiedProof } from '@/lib/so
 import { liveSnapshot } from '@/lib/social/live'
 import { adminRemoveAvatar, loadAvatarForServe, removeOwnAvatar, saveAvatar } from '@/lib/social/profile-avatar'
 import { IMAGE_MAX_BYTES } from '@/lib/social/flags'
+import { adminRemoveBanner, loadBannerForServe, removeOwnBanner, saveBanner } from '@/lib/social/profile-banner'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -84,6 +85,22 @@ export async function GET(request: Request, ctx: Ctx) {
           since: url.searchParams.get('since')
         })
       )
+    }
+    if (path.startsWith('banner/')) {
+      if (!user) return json({ error: 'Sign in required.' }, 401)
+      const url = new URL(request.url)
+      const banner = await loadBannerForServe(path.slice('banner/'.length), Number(url.searchParams.get('w') ?? '1200'))
+      if (!banner) return json({ error: 'not found' }, 404)
+      return new Response(new Uint8Array(banner.bytes), {
+        status: 200,
+        headers: {
+          'content-type': banner.contentType,
+          'content-disposition': 'inline',
+          'x-content-type-options': 'nosniff',
+          'cache-control': 'private, no-store',
+          'content-length': String(banner.bytes.length)
+        }
+      })
     }
     if (path.startsWith('avatar/')) {
       if (!user) return json({ error: 'Sign in required.' }, 401)
@@ -171,7 +188,7 @@ export async function POST(request: Request, ctx: Ctx) {
       const form = await request.formData()
       for (const [key, value] of form.entries()) {
         if (typeof value === 'string') payload[key] = value
-        else if ((key === 'media' || key === 'avatar') && value.size > 0) files.push(value)
+        else if ((key === 'media' || key === 'avatar' || key === 'banner') && value.size > 0) files.push(value)
       }
       const total = files.reduce((sum, file) => sum + file.size, 0)
       if (total > NOJS_UPLOAD_MAX_BYTES) {
@@ -325,6 +342,32 @@ export async function POST(request: Request, ctx: Ctx) {
     if (path === 'admin/remove-avatar') {
       const actor = requireUser(user)
       await adminRemoveAvatar(actor, payload.username ?? '')
+      return ok(request, payload, { ok: true }, '/social/admin')
+    }
+
+    if (path === 'banner') {
+      const actor = requireUser(user)
+      if (rateLimited(`banner:${actor.id}`, 12, 60 * 60 * 1000)) throw new SocialError('Too many banner changes. Wait a bit.', 429)
+      const declared = Number(request.headers.get('content-length') ?? '0')
+      if (Number.isFinite(declared) && declared > IMAGE_MAX_BYTES + 64_000) {
+        throw new SocialError('Banners must be 1 MB or smaller.', 413)
+      }
+      const file = files[0]
+      if (!file) throw new SocialError('Choose a banner.', 400)
+      if (file.size > IMAGE_MAX_BYTES) throw new SocialError('Banners must be 1 MB or smaller.', 413)
+      await saveBanner(actor, Buffer.from(await file.arrayBuffer()))
+      return ok(request, payload, { ok: true }, '/social/settings')
+    }
+
+    if (path === 'banner/remove') {
+      const actor = requireUser(user)
+      await removeOwnBanner(actor)
+      return ok(request, payload, { ok: true }, '/social/settings')
+    }
+
+    if (path === 'admin/remove-banner') {
+      const actor = requireUser(user)
+      await adminRemoveBanner(actor, payload.username ?? '')
       return ok(request, payload, { ok: true }, '/social/admin')
     }
 
