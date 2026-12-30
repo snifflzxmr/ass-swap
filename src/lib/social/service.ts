@@ -33,6 +33,7 @@ export type TimelineItem = SocialPost & {
   isAdmin: boolean
   verified: boolean
   paidBadge: boolean
+  poll: import('./polls').PollView | null
   media: Array<{ id: string; kind: 'image' | 'gif' | 'video'; contentType: string; href: string }>
 }
 
@@ -69,7 +70,15 @@ async function insertPost(user: SocialUser, body: string, parentId: string | nul
 
 export async function createPost(
   user: SocialUser,
-  input: { body?: string; signedBody?: string; parentId?: string | null; files?: File[]; uploadIds?: string[] }
+  input: {
+    body?: string
+    signedBody?: string
+    parentId?: string | null
+    files?: File[]
+    uploadIds?: string[]
+    pollOptions?: string[]
+    pollDuration?: string
+  }
 ) {
   assertCanWrite(user)
   let parentId: string | null = null
@@ -79,6 +88,10 @@ export async function createPost(
     if (!parent || parent.deleted_at) throw new SocialError('Post not found.', 404)
     parentId = parent.parent_id ? parent.parent_id : parent.id
   }
+  const { cleanPollOptions } = await import('./polls')
+  const pollOptions = cleanPollOptions(input.pollOptions ?? [])
+  if (pollOptions.length && parentId) throw new SocialError('A reply cannot include a poll.', 400)
+  if (pollOptions.length && !String(input.pollDuration ?? '').trim()) throw new SocialError('Choose a poll duration.', 400)
   const files = (input.files ?? []).filter(file => file.size > 0)
   const uploadIds = (input.uploadIds ?? []).map(value => value.trim()).filter(Boolean)
   const hasMedia = files.length > 0 || uploadIds.length > 0
@@ -98,6 +111,16 @@ export async function createPost(
       if (files.length) await attachMedia(id, user.id, files)
     } catch (error) {
       await deleteMediaForPost(id)
+      await sqlRun('update social_posts set deleted_at = ? where id = ?', [nowIso(), id])
+      throw error
+    }
+  }
+  if (pollOptions.length) {
+    const { createPollForPost, deletePollsForPost } = await import('./polls')
+    try {
+      await createPollForPost(id, pollOptions, String(input.pollDuration ?? ''))
+    } catch (error) {
+      await deletePollsForPost(id)
       await sqlRun('update social_posts set deleted_at = ? where id = ?', [nowIso(), id])
       throw error
     }
@@ -138,6 +161,8 @@ export async function deletePost(actor: SocialUser, postId: string) {
   await deleteMediaForPost(postId)
   const { deleteTagsForPost } = await import('./search')
   await deleteTagsForPost(postId)
+  const { deletePollsForPost } = await import('./polls')
+  await deletePollsForPost(postId)
   if (isSocialAdmin(actor)) {
     await sqlRun(`update social_reports set status = 'resolved' where target_type = 'post' and target_id = ? and status = 'open'`, [postId])
   }
@@ -177,6 +202,8 @@ async function decorate(rows: SocialPost[], viewer: SocialUser | null): Promise<
   const visible = rows.filter(row => !row.deleted_at && !asFlag(row.author_banned))
   const { mediaForPosts } = await import('./media')
   const media = await mediaForPosts(visible.map(row => row.id))
+  const { pollsForPosts } = await import('./polls')
+  const polls = await pollsForPosts(visible.map(row => row.id), viewer)
   return visible.map(row => ({
     ...row,
     liked: liked.has(row.id),
@@ -186,6 +213,7 @@ async function decorate(rows: SocialPost[], viewer: SocialUser | null): Promise<
     isAdmin: isSocialAdmin({ username: row.username, pgp_fingerprint: row.pgp_fingerprint }),
     verified: asFlag(row.signature_verified),
     paidBadge: row.username === 'snifflz' || asFlag(row.author_verified),
+    poll: polls.get(row.id) ?? null,
     media: media.get(row.id) ?? []
   }))
 }

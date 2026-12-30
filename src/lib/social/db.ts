@@ -164,6 +164,25 @@ export const SOCIAL_SCHEMA = [
       user_id text not null references social_users(id),
       created_at text not null,
       primary key (list_id, user_id)
+    )`,
+  `create table if not exists social_polls (
+      post_id text primary key references social_posts(id),
+      ends_at text not null,
+      created_at text not null
+    )`,
+  `create table if not exists social_poll_options (
+      id text primary key,
+      post_id text not null references social_posts(id),
+      label text not null,
+      sort_index integer not null,
+      vote_count integer not null default 0
+    )`,
+  `create table if not exists social_poll_votes (
+      user_id text not null references social_users(id),
+      post_id text not null references social_posts(id),
+      option_id text not null references social_poll_options(id),
+      created_at text not null,
+      primary key (user_id, post_id)
     )`
 ]
 
@@ -185,7 +204,10 @@ const INDEXES = [
   'create index if not exists social_post_tags_created_idx on social_post_tags(created_at)',
   'create index if not exists social_bookmarks_user_idx on social_bookmarks(user_id, created_at)',
   'create index if not exists social_lists_user_idx on social_lists(user_id, created_at)',
-  'create index if not exists social_list_members_user_idx on social_list_members(user_id)'
+  'create index if not exists social_list_members_user_idx on social_list_members(user_id)',
+  'create index if not exists social_poll_options_post_idx on social_poll_options(post_id, sort_index)',
+  'create index if not exists social_poll_votes_post_idx on social_poll_votes(post_id)',
+  'create index if not exists social_poll_votes_user_idx on social_poll_votes(user_id)'
 ]
 
 const cache = globalThis as unknown as { socialSchema?: Promise<void> }

@@ -148,6 +148,8 @@ export async function banUser(admin: SocialUser, username: string, reason: strin
   await purgeBookmarksForUser(target.id)
   const { purgeListsForUser } = await import('./lists')
   await purgeListsForUser(target.id)
+  const { purgePollsForUser } = await import('./polls')
+  await purgePollsForUser(target.id)
 }
 
 export async function unbanUser(username: string): Promise<void> {
