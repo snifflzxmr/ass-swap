@@ -12,6 +12,7 @@ import { TelegramSupportButton } from '@/components/telegram-support-button'
 import { SocialNotifyBadge } from './notify-badge'
 import { unreadNotificationCount } from '@/lib/social/notifications'
 import { SocialTrending } from './trending'
+import { SocialSwapCard } from './swap-card'
 
 export async function SocialShell({ children }: { children: React.ReactNode }) {
   const user = await currentUser()
@@ -136,10 +137,12 @@ export async function SocialShell({ children }: { children: React.ReactNode }) {
           <TelegramSupportButton tone="inline" />
         </div>
         {user ? <SocialTrending mobile /> : null}
+        <SocialSwapCard mobile />
         <div className="social-body">{children}</div>
       </div>
 
       <aside className="social-rail social-rail-right">
+        <SocialSwapCard />
         {user ? <SocialTrending /> : null}
         {user ? (
           <section className="social-side-card">
