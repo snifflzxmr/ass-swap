@@ -3,7 +3,7 @@ import { asFlag } from '@/lib/bazaar/flags'
 import { paymentBundle, twelveDecimal, validTxid, verifyOnChain } from '@/lib/bazaar/xmrpay'
 import { moneroAddressKind } from '@/lib/monero-address'
 import { getXmrQuote } from '@/lib/xmr-price'
-import { isBanned, type SocialUser } from './auth'
+import { isBanned, isSocialAdmin, type SocialUser } from './auth'
 import { userByUsername } from './accounts'
 import { hasPpvUnlock, hasSecretAccess, postVisibility } from './access'
 import { newId, nowIso, sqlAll, sqlGet, sqlRun } from './db'
@@ -90,8 +90,10 @@ function creatorAddress(user: SocialUser): string {
   return address
 }
 
-export function monetizationOpen(user: Pick<SocialUser, 'creator_enabled' | 'creator_affirmed' | 'creator_xmr_address' | 'is_banned'>): boolean {
-  if (isBanned(user)) return false
+export function monetizationOpen(
+  user: Pick<SocialUser, 'creator_enabled' | 'creator_affirmed' | 'creator_xmr_address' | 'is_banned' | 'creator_admin_disabled'>
+): boolean {
+  if (isBanned(user) || asFlag(user.creator_admin_disabled)) return false
   if (!asFlag(user.creator_enabled) || !asFlag(user.creator_affirmed)) return false
   const kind = moneroAddressKind(String(user.creator_xmr_address ?? ''))
   return kind === 'standard' || kind === 'subaddress'
@@ -241,7 +243,7 @@ export async function startPpv(buyer: SocialUser, postId: string): Promise<Creat
   if (postVisibility(post.visibility) !== 'ppv') throw new SocialError('That post is not pay-per-view.', 400)
   if (await hasPpvUnlock(buyer.id, post.id)) throw new SocialError('You already unlocked this post.', 400)
   const creator = await sqlGet<SocialUser>(
-    `select id, username, pgp_public_key, pgp_fingerprint, bio, is_banned, ban_reason, created_at, creator_xmr_address, creator_enabled, creator_affirmed
+    `select id, username, pgp_public_key, pgp_fingerprint, bio, is_banned, ban_reason, created_at, creator_xmr_address, creator_enabled, creator_affirmed, creator_admin_disabled
        from social_users where id = ?`,
     [post.user_id]
   )
@@ -495,4 +497,11 @@ export async function lockedCounts(userId: string) {
     [userId]
   )
   return { locked: Number(locked?.n ?? 0), media: Number(media?.n ?? 0) }
+}
+
+export async function setCreatorMonetization(admin: SocialUser, username: string, enabled: boolean) {
+  if (!isSocialAdmin(admin)) throw new SocialError('Admin access required.', 403)
+  const user = await userByUsername(username)
+  if (!user) throw new SocialError('User not found.', 404)
+  await sqlRun('update social_users set creator_admin_disabled = ? where id = ?', [enabled ? 0 : 1, user.id])
 }

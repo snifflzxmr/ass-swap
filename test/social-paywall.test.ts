@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { unlinkSync } from 'node:fs'
+import { readFileSync, unlinkSync } from 'node:fs'
 import * as openpgp from 'openpgp'
 import { keccak256 } from 'ethers'
 import sharp from 'sharp'
@@ -93,6 +93,11 @@ async function userByName(username: string) {
 test('creator pages stay behind sign-in', () => {
   assert.equal(isPublicSocialPath('/social/creator'), false)
   assert.equal(isPublicSocialPath('/social/pay/pay_abc'), false)
+  const tip = readFileSync(new URL('../src/components/social/tip-form.tsx', import.meta.url), 'utf8')
+  const pay = readFileSync(new URL('../src/app/social/pay/[id]/page.tsx', import.meta.url), 'utf8')
+  assert.match(tip, /name="customUsd"/)
+  assert.match(tip, /name="usd"/)
+  assert.match(pay, /name="next"/)
 })
 
 test('paywall access, secret hiding, and payment verification', { concurrency: false }, async () => {
@@ -425,6 +430,73 @@ test('paywall access, secret hiding, and payment verification', { concurrency: f
       { params: Promise.resolve({ path: ['pay', 'proof'] }) }
     )
     assert.equal(double.status, 409)
+
+    const tipForm = await route.POST(
+      browserRequest('tip', {
+        method: 'POST',
+        token: fanTok,
+        headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' },
+        body: 'username=paycreator&usd=5&customUsd='
+      }),
+      { params: Promise.resolve({ path: ['tip'] }) }
+    )
+    assert.equal(tipForm.status, 200)
+    const tipOrderId = String((await jsonOf(tipForm)).id)
+
+    const failed = await route.POST(
+      new Request('http://127.0.0.1/api/social/pay/proof', {
+        method: 'POST',
+        headers: {
+          origin: 'http://127.0.0.1',
+          host: '127.0.0.1',
+          'sec-fetch-site': 'same-origin',
+          cookie: `lb_social=${fanTok}`,
+          'content-type': 'application/x-www-form-urlencoded',
+          accept: 'text/html'
+        },
+        body: `orderId=${tipOrderId}&txid=${'00'.repeat(32)}&txKey=${'11'.repeat(32)}`
+      }),
+      { params: Promise.resolve({ path: ['pay', 'proof'] }) }
+    )
+    assert.equal(failed.status, 303)
+    assert.match(failed.headers.get('location') ?? '', new RegExp(`/social/pay/${tipOrderId}`))
+
+    const liked = await route.POST(
+      browserRequest(`posts/${subPost.id}/like`, { method: 'POST', token: fanTok, body: '{}' }),
+      { params: Promise.resolve({ path: ['posts', String(subPost.id), 'like'] }) }
+    )
+    assert.equal(liked.status, 200)
+    await db.sqlRun('update social_posts set hidden_review = 1 where id = ?', [subPost.id])
+    const unliked = await route.POST(
+      browserRequest(`posts/${subPost.id}/like`, { method: 'POST', token: fanTok, body: '{}' }),
+      { params: Promise.resolve({ path: ['posts', String(subPost.id), 'like'] }) }
+    )
+    assert.equal(unliked.status, 200)
+    assert.equal((await jsonOf(unliked)).liked, false)
+    await db.sqlRun('update social_posts set hidden_review = 0 where id = ?', [subPost.id])
+
+    const disabled = await route.POST(
+      browserRequest('admin/creator', {
+        method: 'POST',
+        token: adminTok,
+        body: JSON.stringify({ username: 'paycreator', enabled: '0' })
+      }),
+      { params: Promise.resolve({ path: ['admin', 'creator'] }) }
+    )
+    assert.equal(disabled.status, 200)
+    const blockedSale = await route.POST(
+      browserRequest('subscribe', { method: 'POST', token: fanTok, body: JSON.stringify({ username: 'paycreator' }) }),
+      { params: Promise.resolve({ path: ['subscribe'] }) }
+    )
+    assert.equal(blockedSale.status, 400)
+    const holderMedia = await route.GET(browserRequest(`media/${secretMedia}`, { token: buyerTok }), {
+      params: Promise.resolve({ path: ['media', secretMedia] })
+    })
+    assert.equal(holderMedia.status, 200)
+    const strangerMedia = await route.GET(browserRequest(`media/${subMedia}`, { token: fanTok }), {
+      params: Promise.resolve({ path: ['media', subMedia] })
+    })
+    assert.equal(strangerMedia.status, 403)
 
     const ban = await route.POST(
       browserRequest('admin/ban', {

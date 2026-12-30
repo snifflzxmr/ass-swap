@@ -52,6 +52,7 @@ import {
   orderPayment,
   saveCreatorSettings,
   startPpv,
+  setCreatorMonetization,
   startSecret,
   startSubscribe,
   startTip,
@@ -636,7 +637,8 @@ export async function POST(request: Request, ctx: Ctx) {
     if (path === 'tip') {
       const actor = requireUser(user)
       if (rateLimited(`pay:${actor.id}`, 12, 15 * 60 * 1000)) throw new SocialError('Too many quotes. Wait a few minutes.', 429)
-      const order = await startTip(actor, { username: payload.username ?? '', postId: payload.postId, usd: payload.usd ?? '' })
+      const usd = [payload.usd, payload.customUsd].map(value => String(value ?? '').trim()).find(Boolean) ?? ''
+      const order = await startTip(actor, { username: payload.username ?? '', postId: payload.postId, usd })
       return ok(request, payload, { id: order.id }, `/social/pay/${order.id}`)
     }
 
@@ -661,6 +663,12 @@ export async function POST(request: Request, ctx: Ctx) {
       return ok(request, payload, { ok: true }, '/social/verified')
     }
 
+    if (path === 'admin/creator') {
+      const actor = requireUser(user)
+      await setCreatorMonetization(actor, payload.username ?? '', payload.enabled !== '0')
+      return ok(request, payload, { ok: true }, '/social/admin')
+    }
+
     if (path === 'admin/verified') {
       const actor = requireUser(user)
       await grantVerified(actor, payload.username ?? '', payload.grant !== '0')
@@ -681,6 +689,7 @@ export async function POST(request: Request, ctx: Ctx) {
 
     throw new SocialError('not found', 404)
   } catch (error) {
-    return fail(error, request, payload, '/social')
+    const checkout = path === 'pay/proof' && payload.orderId ? `/social/pay/${payload.orderId}` : '/social'
+    return fail(error, request, payload, checkout)
   }
 }

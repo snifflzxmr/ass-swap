@@ -80,6 +80,7 @@ export default async function PayPage({
               <form action="/api/social/pay/proof" method="post" className="social-form">
                 <HiddenPreview previewName={previewName} />
                 <input type="hidden" name="orderId" value={order.id} />
+                <input type="hidden" name="next" value={`/social/pay/${order.id}`} />
                 <label>
                   Transaction id
                   <input name="txid" required minLength={64} maxLength={64} />

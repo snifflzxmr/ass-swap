@@ -29,7 +29,7 @@ export function SocialTipForm({
         </div>
         <label>
           Custom USD
-          <input name="usd" inputMode="decimal" placeholder="7.00" />
+          <input name="customUsd" inputMode="decimal" placeholder="7.00" />
         </label>
         <button type="submit">Send tip</button>
       </form>

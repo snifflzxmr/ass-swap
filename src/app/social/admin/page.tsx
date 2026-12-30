@@ -120,6 +120,24 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <button type="submit">Remove banner</button>
       </form>
 
+      <h3>Creator sales</h3>
+      <form action="/api/social/admin/creator" method="post" className="social-form">
+        <HiddenPreview previewName={previewName} />
+        <label>
+          Username
+          <input name="username" required />
+        </label>
+        <label>
+          Action
+          <select name="enabled" defaultValue="0">
+            <option value="0">Disable monetization</option>
+            <option value="1">Re-enable monetization</option>
+          </select>
+        </label>
+        <p className="social-muted">This does not ban the account. People who already paid keep access. New sales stop while it is disabled.</p>
+        <button type="submit">Update creator sales</button>
+      </form>
+
       <h3>Verified badge</h3>
       <form action="/api/social/admin/verified" method="post" className="social-form">
         <HiddenPreview previewName={previewName} />

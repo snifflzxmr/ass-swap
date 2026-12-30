@@ -300,6 +300,7 @@ async function ensureSchema(store: BazaarStore) {
   await addColumn(store, 'social_users', 'secret_with_sub', 'integer not null default 0')
   await addColumn(store, 'social_users', 'secret_blurb', "text not null default ''")
   await addColumn(store, 'social_users', 'profile_adult', 'integer not null default 0')
+  await addColumn(store, 'social_users', 'creator_admin_disabled', 'integer not null default 0')
   await addColumn(store, 'social_posts', 'visibility', "text not null default 'free'")
   await addColumn(store, 'social_posts', 'ppv_usd', 'text')
   await addColumn(store, 'social_posts', 'ppv_with_sub', 'integer not null default 0')

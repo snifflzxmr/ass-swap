@@ -535,12 +535,12 @@ export async function toggleLike(user: SocialUser, postId: string): Promise<{ li
   assertCanWrite(user)
   const post = await getPost(postId)
   if (!post || post.deleted_at) throw new SocialError('Post not found.', 404)
-  if (!(await viewerCanSeePost(user, post))) throw new SocialError('Post not found.', 404)
   const existing = await sqlGet('select post_id from social_likes where user_id = ? and post_id = ?', [user.id, postId])
   if (existing) {
     await sqlRun('delete from social_likes where user_id = ? and post_id = ?', [user.id, postId])
     await sqlRun('update social_posts set like_count = case when like_count > 0 then like_count - 1 else 0 end where id = ?', [postId])
   } else {
+    if (!(await viewerCanSeePost(user, post))) throw new SocialError('Post not found.', 404)
     await sqlRun('insert into social_likes (user_id, post_id, created_at) values (?, ?, ?)', [user.id, postId, nowIso()])
     await sqlRun('update social_posts set like_count = like_count + 1 where id = ?', [postId])
     const { notifySocial } = await import('./notifications')
