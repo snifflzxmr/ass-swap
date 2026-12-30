@@ -1,11 +1,11 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ToolkitNotice } from '@/components/tools/toolkit-notice'
 import { decodeDropFragment, encodeDropFragment, newDropSecret, unwrapDropSecret, wrapDropSecret } from '@/lib/tools/drop-crypto'
 import { archiveFromFile, newSessionId, packDropArchive, startDropSession, unpackDropArchive, type DropHealth } from '@/lib/tools/drop-session'
 import { DEFAULT_NOSTR_RELAYS, DEFAULT_STUN } from '@/lib/tools/nostr-signal'
-import { encodeSeedCapability, newSeedSecret } from '@/lib/tools/seed-capability'
+import { decodeInboxCapability, decodeSeedCapability, encodeSeedCapability, newSeedSecret } from '@/lib/tools/seed-capability'
 
 function parseList(value: string): string[] {
   return value
@@ -33,6 +33,7 @@ const idle: DropHealth = {
   chunksVerified: 0,
   seeders: 0,
   peers: 0,
+  communitySeeder: false,
   seeding: 'Idle'
 }
 
@@ -49,6 +50,7 @@ export function FileDrop() {
   const [allowSeeder, setAllowSeeder] = useState(false)
   const [seedCap, setSeedCap] = useState('')
   const [seederInvite, setSeederInvite] = useState('')
+  const session = useRef<ReturnType<typeof startDropSession> | null>(null)
 
   useEffect(() => {
     const parsed = decodeDropFragment(window.location.hash)
@@ -56,11 +58,14 @@ export function FileDrop() {
     setLink(window.location.href)
     window.history.replaceState(null, '', window.location.pathname + window.location.search)
     setDetail('Share link loaded. The key was removed from the address bar.')
+    return () => session.current?.close()
   }, [])
 
-  const begin = async (mode: 'send' | 'receive' | 'reseed') => {
+  const begin = async (mode: 'send' | 'receive' | 'reseed' | 'seed-others') => {
     try {
+      session.current?.close()
       let secret = newDropSecret()
+      let seedSecret: Uint8Array | undefined
       let sessionId = newSessionId()
       let archive = undefined as Awaited<ReturnType<typeof archiveFromFile>> | undefined
       if (mode === 'send') {
@@ -69,16 +74,26 @@ export function FileDrop() {
           return
         }
         const wrapped = await wrapDropSecret(secret, passphrase)
-        const share = `${window.location.origin}${window.location.pathname}#${encodeDropFragment(sessionId, wrapped)}`
+        if (allowSeeder) seedSecret = newSeedSecret()
+        const share = `${window.location.origin}${window.location.pathname}#${encodeDropFragment(sessionId, wrapped, seedSecret)}`
         setLink(share)
         archive = await archiveFromFile(file, secret)
         download(`${file.name}.lepdrop`, packDropArchive(archive), 'application/octet-stream')
-        if (allowSeeder) {
-          const seedSecret = newSeedSecret()
+        if (allowSeeder && seedSecret) {
           const capability = encodeSeedCapability(sessionId, seedSecret)
           setSeedCap(capability)
-          setDetail('Encrypted copy is ready for a seeder. The seeder gets the seed capability, not the decryption key. A Leprechaun seeder holds ciphertext until expiry.')
+          setDetail('Encrypted copy is ready. The seeder gets the seed capability, not the decryption key. A Leprechaun seeder holds ciphertext until expiry.')
         }
+      } else if (mode === 'seed-others') {
+        const capability = decodeSeedCapability(seederInvite)
+        if (!capability || !archiveFile) {
+          setDetail('Paste a seed capability and choose the .lepdrop archive.')
+          return
+        }
+        sessionId = capability.sessionId
+        seedSecret = capability.seedSecret
+        archive = unpackDropArchive(new Uint8Array(await archiveFile.arrayBuffer()))
+        secret = new Uint8Array()
       } else {
         const parsed = decodeDropFragment(link.includes('#') ? link.slice(link.indexOf('#')) : `#${link}`)
         if (!parsed) {
@@ -87,6 +102,7 @@ export function FileDrop() {
         }
         sessionId = parsed.sessionId
         secret = await unwrapDropSecret(parsed.secret, passphrase)
+        seedSecret = parsed.seedSecret
         if (mode === 'reseed') {
           if (!archiveFile) {
             setDetail('Choose the .lepdrop archive to reseed.')
@@ -95,13 +111,16 @@ export function FileDrop() {
           archive = unpackDropArchive(new Uint8Array(await archiveFile.arrayBuffer()))
         }
       }
-      setDetail(mode === 'receive' ? 'Looking for a seeder. The download starts only while a holder has the page open.' : 'Seeding. Keep this page open.')
-      startDropSession({
+      setDetail(mode === 'receive' ? 'Looking for a seeder. The download starts only while a holder is online.' : 'Seeding. Keep this page open.')
+      session.current = startDropSession({
         sessionId,
-        secret,
+        secret: secret.length ? secret : undefined,
+        seedSecret,
         relays: parseList(relays),
         stun: parseList(stun),
         swarm,
+        community: allowSeeder,
+        role: mode === 'receive' ? 'receive' : 'seed',
         archive,
         onHealth: setHealth,
         onComplete: received => {
@@ -109,6 +128,22 @@ export function FileDrop() {
           setDetail(swarm ? 'Complete. This browser can keep seeding because swarm mode is on.' : 'Complete. Default sessions burn after one receiver.')
         }
       })
+      const inbox = decodeInboxCapability(seederInvite)
+      if (mode === 'send' && allowSeeder && inbox && archive && seedSecret) {
+        startDropSession({
+          sessionId: inbox.sessionId,
+          seedSecret: inbox.inboxSecret,
+          relays: parseList(relays),
+          stun: parseList(stun),
+          swarm: false,
+          role: 'upload',
+          archive,
+          capability: encodeSeedCapability(sessionId, seedSecret),
+          expiresAt: Date.now() + 24 * 60 * 60 * 1000,
+          onHealth: () => undefined
+        })
+        setDetail('Uploading the encrypted copy to the Leprechaun seeder. Keep this page open until the seeder is holding it.')
+      }
     } catch (caught) {
       setDetail(caught instanceof Error ? caught.message : 'The drop failed.')
     }
@@ -130,6 +165,7 @@ export function FileDrop() {
         <Health label="Chunks verified" value={String(health.chunksVerified)} />
         <Health label="Seeders" value={String(health.seeders)} />
         <Health label="Peers" value={String(health.peers)} />
+        <Health label="Leprechaun seeder" value={health.communitySeeder ? 'Holding' : 'Not holding'} />
       </div>
       <div className="bg-modal space-y-3 rounded-2xl border p-4">
         <input type="file" onChange={event => setFile(event.target.files?.[0] ?? null)} />
@@ -144,7 +180,7 @@ export function FileDrop() {
           Allow Leprechaun seeder to keep this available (off by default)
         </label>
         {seedCap ? <p className="break-all font-mono text-xs">Seed capability: {seedCap}</p> : null}
-        <input value={seederInvite} onChange={event => setSeederInvite(event.target.value)} placeholder="Seed capability to seed for others" spellCheck={false} className="bg-body w-full rounded-xl border p-3 font-mono text-xs outline-none" />
+        <input value={seederInvite} onChange={event => setSeederInvite(event.target.value)} placeholder="Seeder inbox invite, or a seed capability to seed for others" spellCheck={false} className="bg-body w-full rounded-xl border p-3 font-mono text-xs outline-none" />
         <div className="flex flex-wrap gap-2">
           <button type="button" className="bg-green-default rounded-full px-4 py-2 text-sm font-semibold text-black" onClick={() => void begin('send')}>
             Create drop
@@ -154,6 +190,9 @@ export function FileDrop() {
           </button>
           <button type="button" className="rounded-full border px-4 py-2 text-sm" onClick={() => void begin('reseed')}>
             Reseed
+          </button>
+          <button type="button" className="rounded-full border px-4 py-2 text-sm" onClick={() => void begin('seed-others')}>
+            Seed for others
           </button>
         </div>
         <input type="file" accept=".lepdrop" onChange={event => setArchiveFile(event.target.files?.[0] ?? null)} />

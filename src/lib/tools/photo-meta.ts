@@ -36,6 +36,14 @@ function ascii(bytes: Uint8Array, offset: number, length: number): string {
   return te.decode(bytes.subarray(offset, offset + length)).replace(/\0+$/g, '').trim()
 }
 
+function startsWithAscii(bytes: Uint8Array, prefix: string): boolean {
+  if (bytes.length < prefix.length) return false
+  for (let i = 0; i < prefix.length; i++) {
+    if (bytes[i] !== prefix.charCodeAt(i)) return false
+  }
+  return true
+}
+
 export function detectPhotoKind(bytes: Uint8Array): PhotoKind {
   if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'jpeg'
   if (bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return 'png'
@@ -277,7 +285,7 @@ function jpegHasXmp(bytes: Uint8Array): boolean {
     const len = (bytes[i + 2]! << 8) | bytes[i + 3]!
     if (marker === 0xe1) {
       const payload = bytes.subarray(i + 4, i + 2 + len)
-      if (ascii(payload, 0, 28).includes('http://ns.adobe.com/xap')) return true
+      if (startsWithAscii(payload, 'http://ns.adobe.com/xap/1.0/')) return true
     }
     if (len < 2) break
     i += 2 + len

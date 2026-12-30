@@ -3,6 +3,11 @@ const base = process.env.SEEDER_STATUS_URL || 'http://127.0.0.1:8741'
 
 async function main() {
   const [cmd, id] = process.argv.slice(2)
+  if (cmd === 'status') {
+    const res = await fetch(`${base}/status`)
+    console.log(await res.text())
+    return
+  }
   if (cmd === 'list' || !cmd) {
     const res = await fetch(`${base}/shares`)
     console.log(await res.text())
@@ -13,7 +18,7 @@ async function main() {
     console.log(await res.text())
     return
   }
-  console.log('usage: leprechaun-seeder list | remove <id>')
+  console.log('usage: leprechaun-seeder status | list | remove <id>')
 }
 
 main().catch(() => {

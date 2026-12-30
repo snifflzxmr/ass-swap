@@ -10,6 +10,7 @@ import { inspectPhoto, scrubPhotoLossless } from '../src/lib/tools/photo-meta.ts
 import { decryptPgpMessage, encryptPgpMessage, generatePgpKey, inspectPgpKey, signPgpMessage, verifyPgpMessage } from '../src/lib/tools/pgp.ts'
 import { checkLockerHealth, encryptLocker, inspectLocker } from '../src/lib/tools/locker.ts'
 import { decodeDropFragment, encodeDropFragment, decryptDropChunk, encryptDropChunk, newDropSecret } from '../src/lib/tools/drop-crypto.ts'
+import { decodeInboxCapability, decodeSeedCapability, encodeInboxCapability, encodeSeedCapability } from '../src/lib/tools/seed-capability.ts'
 import { contentSecurityPolicy, documentSecurityHeaders } from '../src/lib/security-headers.ts'
 import { markdownForPage } from '../src/lib/agent/markdown-pages.ts'
 
@@ -238,6 +239,11 @@ test('drop chunks authenticate and the fragment carries the key', () => {
   assert.throws(() => decryptDropChunk(secret, 1, false, packet))
   const fragment = encodeDropFragment('0123456789abcdef', secret)
   assert.equal(decodeDropFragment('#' + fragment)?.sessionId, '0123456789abcdef')
+  const seed = newDropSecret()
+  const seeded = encodeDropFragment('0123456789abcdef', secret, seed)
+  assert.equal(decodeDropFragment('#' + seeded)?.seedSecret?.length, 32)
+  assert.equal(decodeSeedCapability(encodeSeedCapability('0123456789abcdef', seed))?.sessionId, '0123456789abcdef')
+  assert.equal(decodeInboxCapability(encodeInboxCapability('fedcba9876543210', seed))?.sessionId, 'fedcba9876543210')
 })
 
 test('toolkit routes use a stricter CSP and no-referrer', () => {

@@ -36,9 +36,10 @@ export function signNostrEvent(secret: Uint8Array, pubkey: string, kind: number,
 export type RelayHandle = {
   close: () => void
   publish: (event: NostrEvent) => void
+  openCount: () => number
 }
 
-export function openRelays(urls: string[], sessionId: string, onEvent: (event: NostrEvent) => void): RelayHandle {
+export function openRelays(urls: string[], sessionId: string, onEvent: (event: NostrEvent) => void, onOpen?: () => void): RelayHandle {
   const sockets: WebSocket[] = []
   const sub = `drop-${sessionId}`
   for (const url of urls) {
@@ -47,6 +48,7 @@ export function openRelays(urls: string[], sessionId: string, onEvent: (event: N
       sockets.push(socket)
       socket.addEventListener('open', () => {
         socket.send(JSON.stringify(['REQ', sub, { kinds: [DROP_KIND], '#d': [sessionId] }]))
+        onOpen?.()
       })
       socket.addEventListener('message', message => {
         try {
@@ -68,6 +70,9 @@ export function openRelays(urls: string[], sessionId: string, onEvent: (event: N
       for (const socket of sockets) {
         if (socket.readyState === WebSocket.OPEN) socket.send(frame)
       }
+    },
+    openCount() {
+      return sockets.filter(socket => socket.readyState === WebSocket.OPEN).length
     },
     close() {
       for (const socket of sockets) socket.close()

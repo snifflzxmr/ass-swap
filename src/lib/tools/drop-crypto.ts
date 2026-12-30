@@ -8,18 +8,22 @@ export function newDropSecret(): Uint8Array {
   return randomBytes(32)
 }
 
-export function encodeDropFragment(sessionId: string, secret: Uint8Array): string {
-  return `v1.${sessionId}.${bytesToHex(secret)}`
+export function encodeDropFragment(sessionId: string, secret: Uint8Array, seedSecret?: Uint8Array): string {
+  const base = `v1.${sessionId}.${bytesToHex(secret)}`
+  return seedSecret ? `${base}.${bytesToHex(seedSecret)}` : base
 }
 
-export function decodeDropFragment(hash: string): { sessionId: string; secret: Uint8Array } | null {
+export function decodeDropFragment(hash: string): { sessionId: string; secret: Uint8Array; seedSecret?: Uint8Array } | null {
   const value = hash.startsWith('#') ? hash.slice(1) : hash
   const parts = value.split('.')
-  if (parts.length !== 3 || parts[0] !== 'v1') return null
+  if ((parts.length !== 3 && parts.length !== 4) || parts[0] !== 'v1') return null
   const sessionId = parts[1] ?? ''
   const secret = hexToBytes(parts[2] ?? '')
   if (!/^[0-9a-f]{16}$/.test(sessionId) || !secret || (secret.length !== 32 && secret[0] !== 1)) return null
-  return { sessionId, secret }
+  if (parts.length === 3) return { sessionId, secret }
+  const seedSecret = hexToBytes(parts[3] ?? '')
+  if (!seedSecret || seedSecret.length !== 32) return null
+  return { sessionId, secret, seedSecret }
 }
 
 export async function wrapDropSecret(secret: Uint8Array, passphrase: string): Promise<Uint8Array> {

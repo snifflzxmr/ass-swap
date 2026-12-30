@@ -25,7 +25,7 @@ const TOOLS = [
   { href: '/tools/photos', title: 'Photo metadata scrubber', blurb: 'See GPS, camera, and serial tags, then download a clean copy. Files are not uploaded.' },
   { href: '/tools/locker', title: 'File locker', blurb: 'Encrypt files with a passphrase or a PGP key. Nothing is uploaded.' },
   { href: '/tools/drop', title: 'Encrypted file drop', blurb: 'Send a file browser-to-browser. A holder must stay online to seed it.' },
-  { href: '/tools/vault', title: 'Vault dashboard', blurb: 'Session-only health check for locker files. Reload clears it.' },
+  { href: '/tools/vault', title: 'Vault dashboard', blurb: 'Session-only health check for locker files and drop-link seeding. Reload clears it.' },
   { href: '/tools/guides', title: 'Privacy guides', blurb: 'Own node, Tor, subaddresses, no-KYC swaps, seed storage, and what not to send support.' },
   { href: '/tools/threat-model', title: 'Threat model', blurb: 'What these tools protect against, and what they do not.' }
 ] as const

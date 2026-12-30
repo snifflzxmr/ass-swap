@@ -15,7 +15,7 @@ export function openStore(dir, { quotaBytes, maxFileBytes, maxExpiryMs }) {
     const now = Date.now()
     const rows = []
     for (const name of readdirSync(dir)) {
-      if (!name.endsWith('.json')) continue
+      if (!/^[0-9a-f]{16}\.json$/.test(name)) continue
       const meta = JSON.parse(readFileSync(join(dir, name), 'utf8'))
       if (meta.expiresAt <= now) {
         remove(meta.id)
@@ -30,13 +30,13 @@ export function openStore(dir, { quotaBytes, maxFileBytes, maxExpiryMs }) {
     return list().reduce((sum, row) => sum + row.size, 0)
   }
 
-  function put(id, bytes, expiresAt) {
+  function put(id, bytes, expiresAt, seedSecret) {
     if (!/^[0-9a-f]{16}$/.test(id)) throw new Error('bad id')
     if (bytes.length > maxFileBytes) throw new Error('file too large')
     if (expiresAt > Date.now() + maxExpiryMs) throw new Error('expiry too long')
     if (usage() + bytes.length > quotaBytes) throw new Error('quota exceeded')
     writeFileSync(blobPath(id), bytes, { mode: 0o600 })
-    const meta = { id, size: bytes.length, expiresAt, peers: 0 }
+    const meta = { id, size: bytes.length, expiresAt, peers: 0, seedSecret: seedSecret || undefined }
     writeFileSync(metaPath(id), JSON.stringify(meta), { mode: 0o600 })
     return meta
   }

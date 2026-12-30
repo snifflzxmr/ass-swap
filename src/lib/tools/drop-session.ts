@@ -22,6 +22,7 @@ export type DropHealth = {
   chunksVerified: number
   seeders: number
   peers: number
+  communitySeeder: boolean
   seeding: 'Seeding' | 'Needs seeding' | 'Downloading' | 'Complete' | 'Idle'
 }
 
@@ -29,6 +30,20 @@ export type DropArchive = {
   meta: { name: string; type: string; size: number }
   chunks: Uint8Array[]
   hash: string
+}
+
+type SignalPayload = {
+  type: string
+  from?: string
+  to?: string
+  sdp?: RTCSessionDescriptionInit
+  candidate?: RTCIceCandidateInit
+  role?: string
+  community?: boolean
+  swarm?: boolean
+  index?: number
+  capability?: string
+  expiresAt?: number
 }
 
 function presenceKey(secret: Uint8Array): { secret: Uint8Array; pubkey: string } {
@@ -81,15 +96,44 @@ export async function archiveFromFile(file: File, secret: Uint8Array): Promise<D
   return { meta, chunks, hash }
 }
 
+export function archiveFromCipherChunks(chunks: Uint8Array[], secret: Uint8Array): { archive: DropArchive; file: { name: string; type: string; bytes: Uint8Array } } {
+  if (chunks.length < 2) throw new Error('The drop is incomplete.')
+  const meta = JSON.parse(fromUtf8(decryptDropChunk(secret, 0, false, chunks[0]!))) as DropArchive['meta']
+  const plainParts: Uint8Array[] = [utf8(JSON.stringify(meta))]
+  const body: Uint8Array[] = []
+  for (let i = 1; i < chunks.length - 1; i++) {
+    const plain = decryptDropChunk(secret, i, false, chunks[i]!)
+    body.push(plain)
+    plainParts.push(plain)
+  }
+  const hash = fromUtf8(decryptDropChunk(secret, chunks.length - 1, true, chunks[chunks.length - 1]!))
+  const digest = hashBytes(concatBytes(...plainParts))
+  if (digest !== hash) throw new Error('The drop failed its integrity check.')
+  return { archive: { meta, chunks, hash }, file: { name: meta.name, type: meta.type, bytes: concatBytes(...body) } }
+}
+
 type SessionOpts = {
   sessionId: string
-  secret: Uint8Array
+  secret?: Uint8Array
+  seedSecret?: Uint8Array
   relays: string[]
   stun: string[]
   swarm: boolean
+  community?: boolean
+  role: 'seed' | 'receive' | 'watch' | 'upload' | 'hold'
   archive?: DropArchive
+  capability?: string
+  expiresAt?: number
   onHealth: (health: DropHealth) => void
   onComplete?: (file: { name: string; type: string; bytes: Uint8Array }) => void
+  onArchive?: (archive: DropArchive, capability?: string, expiresAt?: number) => void
+}
+
+type PeerLink = {
+  pc: RTCPeerConnection
+  channel: RTCDataChannel | null
+  remote: string
+  key: Uint8Array
 }
 
 export function startDropSession(opts: SessionOpts) {
@@ -101,98 +145,158 @@ export function startDropSession(opts: SessionOpts) {
     chunksVerified: 0,
     seeders: 0,
     peers: 0,
-    seeding: opts.archive ? 'Seeding' : 'Downloading'
+    communitySeeder: false,
+    seeding: opts.role === 'receive' ? 'Downloading' : opts.role === 'watch' ? 'Needs seeding' : opts.archive || opts.role === 'hold' ? 'Seeding' : 'Idle'
   }
   const emit = () => opts.onHealth({ ...health })
-  const presence = presenceKey(opts.secret)
-  const seen = new Map<string, number>()
+  const keys = [opts.secret, opts.seedSecret].filter((key): key is Uint8Array => Boolean(key))
+  const presence = presenceKey(keys[0] ?? randomBytes(32))
+  const seenSeed = new Map<string, { at: number; community: boolean; key: Uint8Array }>()
+  const seenPeer = new Map<string, number>()
+  const links = new Map<string, PeerLink>()
+  const incoming = new Map<string, Uint8Array[]>()
   let relay: RelayHandle | null = null
-  let pc: RTCPeerConnection | null = null
   let closed = false
+  let burned = false
   const started = Date.now()
   let transferred = 0
+  let archive = opts.archive
+  const selfId = presence.pubkey
 
-  const publish = (payload: unknown, key = opts.secret, nostr = presence) => {
+  const publish = (payload: SignalPayload, key: Uint8Array) => {
     if (!relay) return
-    relay.publish(signNostrEvent(nostr.secret, nostr.pubkey, DROP_KIND, [['d', opts.sessionId]], encryptSignal(key, payload)))
+    const nostr = presenceKey(key)
+    relay.publish(signNostrEvent(nostr.secret, nostr.pubkey, DROP_KIND, [['d', opts.sessionId]], encryptSignal(key, { ...payload, from: selfId })))
+  }
+
+  const publishAll = (payload: SignalPayload) => {
+    for (const key of keys) publish(payload, key)
   }
 
   const refreshPresence = () => {
     const now = Date.now()
-    for (const [id, at] of seen) if (now - at > 15000) seen.delete(id)
-    health.seeders = [...seen.keys()].length + (opts.archive ? 1 : 0)
-    health.peers = seen.size
+    for (const [id, row] of seenSeed) if (now - row.at > 15000) seenSeed.delete(id)
+    for (const [id, at] of seenPeer) if (now - at > 15000) seenPeer.delete(id)
+    health.seeders = seenSeed.size + (archive && opts.role !== 'watch' && opts.role !== 'receive' ? 1 : 0)
+    health.peers = seenPeer.size
+    health.communitySeeder = [...seenSeed.values()].some(row => row.community) || Boolean(opts.community && archive)
     if (health.seeding !== 'Complete' && health.seeding !== 'Downloading') {
       health.seeding = health.seeders > 0 ? 'Seeding' : 'Needs seeding'
     }
+    if (opts.role === 'watch') health.seeding = health.seeders > 0 ? 'Seeding' : 'Needs seeding'
+    health.relaysReachable = relay?.openCount() ?? 0
     emit()
   }
 
-  const onEvent = (event: NostrEvent) => {
-    try {
-      const payload = decryptSignal(opts.secret, event.content) as {
-        type: string
-        sdp?: RTCSessionDescriptionInit
-        candidate?: RTCIceCandidateInit
-        role?: string
-      }
-      if (payload.type === 'presence') {
-        seen.set(event.pubkey, Date.now())
-        refreshPresence()
-        return
-      }
-      if (!pc) return
-      if (payload.type === 'offer' && payload.sdp && !pc.currentRemoteDescription) {
-        void pc.setRemoteDescription(payload.sdp).then(async () => {
-          const answer = await pc!.createAnswer()
-          await pc!.setLocalDescription(answer)
-          publish({ type: 'answer', sdp: answer })
-        })
-      }
-      if (payload.type === 'answer' && payload.sdp) void pc.setRemoteDescription(payload.sdp)
-      if (payload.type === 'ice' && payload.candidate) void pc.addIceCandidate(payload.candidate)
-    } catch {
-      // Encrypted signaling from another share fails closed.
+  const iceServers = opts.stun.map(urls => ({ urls }))
+
+  const sendChunks = (channel: RTCDataChannel, from = 0) => {
+    if (!archive) return
+    channel.send(JSON.stringify({ type: 'meta', count: archive.chunks.length }))
+    for (let i = from; i < archive.chunks.length; i++) {
+      const packet = archive.chunks[i]!
+      const framed = new Uint8Array(4 + packet.length)
+      framed[0] = (i >>> 24) & 0xff
+      framed[1] = (i >>> 16) & 0xff
+      framed[2] = (i >>> 8) & 0xff
+      framed[3] = i & 0xff
+      framed.set(packet, 4)
+      channel.send(framed)
     }
   }
 
-  relay = openRelays(opts.relays, opts.sessionId, onEvent)
-  const probe = () => {
-    health.relaysReachable = opts.relays.length
-    emit()
+  const finishReceive = (chunks: Uint8Array[]) => {
+    if (!opts.secret) return
+    try {
+      const opened = archiveFromCipherChunks(chunks, opts.secret)
+      health.chunksVerified = chunks.length
+      health.seeding = opts.swarm ? 'Seeding' : 'Complete'
+      archive = opened.archive
+      opts.onComplete?.(opened.file)
+      if (opts.swarm) {
+        opts.role = 'seed'
+      } else if (!opts.swarm) {
+        burned = true
+      }
+      emit()
+    } catch {
+      health.nat = 'failed'
+      emit()
+    }
   }
-  probe()
 
-  const beat = window.setInterval(() => {
-    if (closed) return
-    publish({ type: 'presence', role: opts.archive ? 'seed' : 'peer', swarm: opts.swarm })
-    refreshPresence()
-  }, 4000)
-  publish({ type: 'presence', role: opts.archive ? 'seed' : 'peer', swarm: opts.swarm })
-
-  const attachChannel = (channel: RTCDataChannel) => {
+  const attachChannel = (link: PeerLink, channel: RTCDataChannel, asHolder: boolean) => {
+    link.channel = channel
     channel.binaryType = 'arraybuffer'
-    const incoming: Uint8Array[] = []
-    let meta: DropArchive['meta'] | null = opts.archive?.meta ?? null
+    const chunks: Uint8Array[] = []
     let expect = 0
+    let holdCapability = opts.capability
+    let holdExpiry = opts.expiresAt
     channel.onopen = () => {
       health.peerConnected = true
       health.nat = 'direct'
-      if (!opts.archive) health.seeding = 'Downloading'
       emit()
-      if (opts.archive) {
-        for (const chunk of opts.archive.chunks) channel.send(chunk)
+      if (opts.role === 'upload' && archive) {
+        channel.send(JSON.stringify({ type: 'hold', count: archive.chunks.length, capability: opts.capability, expiresAt: opts.expiresAt }))
+        sendChunks(channel)
+        return
       }
+      if (asHolder && archive) sendChunks(channel)
+      if (!asHolder) channel.send(JSON.stringify({ type: 'ready' }))
     }
     channel.onmessage = message => {
-      const packet = new Uint8Array(message.data as ArrayBuffer)
-      let plain: Uint8Array | null = null
+      if (typeof message.data === 'string') {
+        try {
+          const control = JSON.parse(message.data) as { type?: string; index?: number; count?: number; capability?: string; expiresAt?: number }
+          if (control.type === 'meta' && typeof control.count === 'number') expect = control.count
+          if (control.type === 'want' && typeof control.index === 'number' && archive?.chunks[control.index]) {
+            const packet = archive.chunks[control.index]!
+            const framed = new Uint8Array(4 + packet.length)
+            framed[0] = (control.index >>> 24) & 0xff
+            framed[1] = (control.index >>> 16) & 0xff
+            framed[2] = (control.index >>> 8) & 0xff
+            framed[3] = control.index & 0xff
+            framed.set(packet, 4)
+            channel.send(framed)
+          }
+          if (control.type === 'hold' && opts.role === 'hold') {
+            expect = control.count ?? 0
+            holdCapability = control.capability
+            holdExpiry = control.expiresAt
+            incoming.set(link.remote, [])
+          }
+          if (control.type === 'ready' && asHolder && archive) sendChunks(channel)
+        } catch {
+          // Ignore a malformed control frame.
+        }
+        return
+      }
+      const framed = new Uint8Array(message.data as ArrayBuffer)
+      if (framed.length < 5) return
+      const index = ((framed[0]! << 24) | (framed[1]! << 16) | (framed[2]! << 8) | framed[3]!) >>> 0
+      const packet = framed.subarray(4)
+      transferred += packet.length
+      health.throughputBps = Math.round((transferred * 1000) / Math.max(1, Date.now() - started))
+      if (opts.role === 'hold') {
+        const held = incoming.get(link.remote) ?? []
+        held[index] = packet
+        incoming.set(link.remote, held)
+        health.chunksVerified = held.filter(Boolean).length
+        if (expect > 1 && held.filter(Boolean).length === expect) {
+          archive = { meta: { name: 'held.lepdrop', type: 'application/octet-stream', size: held.reduce((sum, chunk) => sum + chunk.length, 0) }, chunks: held, hash: '' }
+          opts.onArchive?.(archive, holdCapability, holdExpiry)
+          health.seeding = 'Seeding'
+        }
+        emit()
+        return
+      }
+      if (!opts.secret) return
       let final = false
       try {
-        plain = decryptDropChunk(opts.secret, expect, false, packet)
+        decryptDropChunk(opts.secret, index, false, packet)
       } catch {
         try {
-          plain = decryptDropChunk(opts.secret, expect, true, packet)
+          decryptDropChunk(opts.secret, index, true, packet)
           final = true
         } catch {
           health.nat = 'failed'
@@ -200,75 +304,133 @@ export function startDropSession(opts: SessionOpts) {
           return
         }
       }
-      health.chunksVerified += 1
-      transferred += packet.length
-      health.throughputBps = Math.round((transferred * 1000) / Math.max(1, Date.now() - started))
-      if (expect === 0) meta = JSON.parse(fromUtf8(plain)) as DropArchive['meta']
-      else if (!final) incoming.push(plain)
-      if (final && meta) {
-        const bytes = concatBytes(...incoming)
-        const digest = hashBytes(concatBytes(utf8(JSON.stringify(meta)), bytes))
-        if (digest !== fromUtf8(plain)) {
-          health.nat = 'failed'
-          emit()
-          return
-        }
-        health.seeding = opts.swarm ? 'Seeding' : 'Complete'
-        opts.onComplete?.({ name: meta.name, type: meta.type, bytes })
-        if (!opts.swarm) {
-          channel.close()
-        } else {
-          opts.archive = { meta, chunks: opts.archive?.chunks ?? [], hash: fromUtf8(plain) }
-        }
+      chunks[index] = packet
+      if (final) expect = index + 1
+      health.chunksVerified = chunks.filter(Boolean).length
+      emit()
+      if (expect > 1 && chunks.filter(Boolean).length === expect) {
+        finishReceive(chunks)
+        if (!opts.swarm) channel.close()
       }
-      expect += 1
+    }
+  }
+
+  const ensurePeer = (remote: string, key: Uint8Array, offerer: boolean) => {
+    const existing = links.get(remote)
+    if (existing) return existing
+    const pc = new RTCPeerConnection({ iceServers })
+    const link: PeerLink = { pc, channel: null, remote, key }
+    links.set(remote, link)
+    pc.onicecandidate = event => {
+      if (event.candidate) publish({ type: 'ice', to: remote, candidate: event.candidate.toJSON() }, key)
+    }
+    pc.onconnectionstatechange = () => {
+      if (pc.connectionState === 'connected') {
+        health.peerConnected = true
+        health.nat = 'direct'
+      }
+      if (pc.connectionState === 'failed') {
+        health.nat = 'failed'
+        health.peerConnected = false
+      }
       emit()
     }
+    pc.ondatachannel = event => attachChannel(link, event.channel, opts.role === 'seed' || opts.role === 'hold' || Boolean(archive))
+    if (offerer) {
+      const channel = pc.createDataChannel('drop', { ordered: true })
+      attachChannel(link, channel, false)
+      void pc.createOffer().then(async offer => {
+        await pc.setLocalDescription(offer)
+        publish({ type: 'offer', to: remote, sdp: offer }, key)
+      })
+    }
+    return link
   }
 
-  pc = new RTCPeerConnection({ iceServers: opts.stun.map(urls => ({ urls })) })
-  pc.onicecandidate = event => {
-    if (event.candidate) publish({ type: 'ice', candidate: event.candidate })
-  }
-  pc.onconnectionstatechange = () => {
-    if (!pc) return
-    if (pc.connectionState === 'connected') {
-      health.peerConnected = true
-      health.nat = 'direct'
+  const tryDecrypt = (event: NostrEvent): { payload: SignalPayload; key: Uint8Array } | null => {
+    for (const key of keys) {
+      try {
+        return { payload: decryptSignal(key, event.content) as SignalPayload, key }
+      } catch {
+        // Try the other capability.
+      }
     }
-    if (pc.connectionState === 'failed') {
-      health.nat = 'failed'
-      health.peerConnected = false
-    }
-    emit()
+    return null
   }
-  pc.ondatachannel = event => attachChannel(event.channel)
 
-  if (opts.archive) {
-    const channel = pc.createDataChannel('drop', { ordered: true })
-    attachChannel(channel)
-    void pc.createOffer().then(async offer => {
-      await pc!.setLocalDescription(offer)
-      publish({ type: 'offer', sdp: offer })
-    })
-    const offerTimer = window.setInterval(() => {
-      if (pc?.localDescription) publish({ type: 'offer', sdp: pc.localDescription })
-    }, 2500)
-    window.setTimeout(() => window.clearInterval(offerTimer), 60000)
+  const onEvent = (event: NostrEvent) => {
+    const opened = tryDecrypt(event)
+    if (!opened) return
+    const { payload, key } = opened
+    if (payload.from === selfId) return
+    if (payload.to && payload.to !== selfId) return
+    try {
+      if (payload.type === 'presence') {
+        if (payload.role === 'seed') seenSeed.set(payload.from || event.pubkey, { at: Date.now(), community: Boolean(payload.community), key })
+        else seenPeer.set(payload.from || event.pubkey, Date.now())
+        refreshPresence()
+        if (opts.role === 'receive' && payload.role === 'seed' && payload.from) {
+          ensurePeer(payload.from, key, true)
+        }
+        if (opts.role === 'upload' && payload.role === 'seed' && payload.from) {
+          ensurePeer(payload.from, key, true)
+        }
+        return
+      }
+      if (!payload.from) return
+      if (payload.type === 'offer' && payload.sdp) {
+        const link = ensurePeer(payload.from, key, false)
+        if (!link.pc.currentRemoteDescription) {
+          void link.pc.setRemoteDescription(payload.sdp).then(async () => {
+            const answer = await link.pc.createAnswer()
+            await link.pc.setLocalDescription(answer)
+            publish({ type: 'answer', to: payload.from, sdp: answer }, key)
+          })
+        }
+      }
+      if (payload.type === 'answer' && payload.sdp) {
+        const link = links.get(payload.from)
+        if (link && !link.pc.currentRemoteDescription) void link.pc.setRemoteDescription(payload.sdp)
+      }
+      if (payload.type === 'ice' && payload.candidate) {
+        const link = links.get(payload.from)
+        if (link) void link.pc.addIceCandidate(payload.candidate)
+      }
+    } catch {
+      // Encrypted signaling from another share fails closed.
+    }
   }
+
+  relay = openRelays(opts.relays, opts.sessionId, onEvent, refreshPresence)
+
+  const beat = window.setInterval(() => {
+    if (closed) return
+    const role = opts.role === 'receive' || opts.role === 'watch' ? 'peer' : 'seed'
+    if (opts.role !== 'watch') publishAll({ type: 'presence', role, swarm: opts.swarm, community: opts.community })
+    refreshPresence()
+    if (opts.role === 'receive' || opts.role === 'upload') {
+      for (const [id, row] of seenSeed) {
+        if (!links.has(id)) ensurePeer(id, row.key, true)
+      }
+    }
+  }, 4000)
+  if (opts.role !== 'watch') publishAll({ type: 'presence', role: opts.role === 'receive' ? 'peer' : 'seed', swarm: opts.swarm, community: opts.community })
 
   emit()
 
   return {
     health: () => health,
+    archive: () => archive,
     close() {
       closed = true
       window.clearInterval(beat)
       relay?.close()
-      pc?.close()
-      zeroize(opts.secret)
+      for (const link of links.values()) link.pc.close()
+      if (opts.secret) zeroize(opts.secret)
+      if (opts.seedSecret) zeroize(opts.seedSecret)
       zeroize(presence.secret)
-    }
+    },
+    burned: () => burned
   }
 }
 

@@ -15,3 +15,15 @@ export function decodeSeedCapability(value: string): { sessionId: string; seedSe
   if (!/^[0-9a-f]{16}$/.test(parts[1] ?? '') || !seedSecret || seedSecret.length !== 32) return null
   return { sessionId: parts[1]!, seedSecret }
 }
+
+export function encodeInboxCapability(sessionId: string, inboxSecret: Uint8Array): string {
+  return `inbox1.${sessionId}.${bytesToHex(inboxSecret)}`
+}
+
+export function decodeInboxCapability(value: string): { sessionId: string; inboxSecret: Uint8Array } | null {
+  const parts = value.trim().split('.')
+  if (parts.length !== 3 || parts[0] !== 'inbox1') return null
+  const inboxSecret = hexToBytes(parts[2] ?? '')
+  if (!/^[0-9a-f]{16}$/.test(parts[1] ?? '') || !inboxSecret || inboxSecret.length !== 32) return null
+  return { sessionId: parts[1]!, inboxSecret }
+}
