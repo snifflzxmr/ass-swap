@@ -11,15 +11,17 @@ import { HiddenPreview } from './hidden-preview'
 import { TelegramSupportButton } from '@/components/telegram-support-button'
 import { SocialNotifyBadge } from './notify-badge'
 import { unreadNotificationCount } from '@/lib/social/notifications'
+import { SocialTrending } from './trending'
 
 export async function SocialShell({ children }: { children: React.ReactNode }) {
   const user = await currentUser()
   const headerList = await headers()
   const previewName = headerList.get('x-preview-subdomain')
-  const [home, following, login, register, rules, admin, profile, settings, verified, notifications, members, active, unread] =
+  const [home, following, search, login, register, rules, admin, profile, settings, verified, notifications, members, active, unread] =
     await Promise.all([
       socialHref('/social'),
       socialHref('/social/following'),
+      socialHref('/social/search'),
       socialHref('/social/login'),
       socialHref('/social/register'),
       socialHref('/social/rules'),
@@ -45,6 +47,7 @@ export async function SocialShell({ children }: { children: React.ReactNode }) {
             Notifications
             <SocialNotifyBadge initial={unread} />
           </a>
+          <a href={search}>Search</a>
         </>
       ) : null}
       <a href={rules}>Rules</a>
@@ -132,10 +135,12 @@ export async function SocialShell({ children }: { children: React.ReactNode }) {
         <div className="social-support-inline">
           <TelegramSupportButton tone="inline" />
         </div>
+        {user ? <SocialTrending mobile /> : null}
         <div className="social-body">{children}</div>
       </div>
 
       <aside className="social-rail social-rail-right">
+        {user ? <SocialTrending /> : null}
         {user ? (
           <section className="social-side-card">
             <h2>Rules</h2>

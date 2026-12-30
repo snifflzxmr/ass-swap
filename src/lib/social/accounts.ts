@@ -142,6 +142,8 @@ export async function banUser(admin: SocialUser, username: string, reason: strin
   await purgeBannerForUser(target.id)
   const { purgeNotificationsForUser } = await import('./notifications')
   await purgeNotificationsForUser(target.id)
+  const { purgeTagsForUser } = await import('./search')
+  await purgeTagsForUser(target.id)
 }
 
 export async function unbanUser(username: string): Promise<void> {

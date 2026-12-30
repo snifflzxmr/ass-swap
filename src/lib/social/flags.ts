@@ -23,6 +23,10 @@ export const NOJS_UPLOAD_MAX_BYTES = 4_200_000
 export const PENDING_UPLOAD_TTL_MS = 30 * 60 * 1000
 export const BIO_MAX = 280
 export const PAGE_SIZE = 20
+export const TAG_RE = /^[a-z0-9_]{1,40}$/
+export const SEARCH_MAX = 80
+export const TRENDING_WINDOW_MS = 48 * 60 * 60 * 1000
+export const TRENDING_LIMIT = 8
 export const REPORT_REASONS = [
   'Child sexual abuse material or sexual content involving minors',
   'Doxxing or posting private info',
@@ -50,5 +54,8 @@ export const RESERVED_USERNAMES = new Set([
   'www',
   'u',
   'p',
-  'notifications'
+  'notifications',
+  'search',
+  'tag',
+  'tags'
 ])

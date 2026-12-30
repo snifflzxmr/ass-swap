@@ -102,6 +102,10 @@ export async function createPost(
     }
   }
   const stored = await getPost(id)
+  if (stored) {
+    const { indexPostTags } = await import('./search')
+    await indexPostTags(id, stored.body, stored.created_at)
+  }
   const parent = parentId ? await getPost(parentId) : null
   const { notifyPostAudience } = await import('./notifications')
   await notifyPostAudience(user, {
@@ -131,9 +135,15 @@ export async function deletePost(actor: SocialUser, postId: string) {
   await sqlRun('update social_posts set deleted_at = ? where id = ?', [nowIso(), postId])
   const { deleteMediaForPost } = await import('./media')
   await deleteMediaForPost(postId)
+  const { deleteTagsForPost } = await import('./search')
+  await deleteTagsForPost(postId)
   if (isSocialAdmin(actor)) {
     await sqlRun(`update social_reports set status = 'resolved' where target_type = 'post' and target_id = ? and status = 'open'`, [postId])
   }
+}
+
+export async function decoratePosts(rows: SocialPost[], viewer: SocialUser | null): Promise<TimelineItem[]> {
+  return decorate(rows, viewer)
 }
 
 async function decorate(rows: SocialPost[], viewer: SocialUser | null): Promise<TimelineItem[]> {
