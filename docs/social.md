@@ -34,6 +34,8 @@ Optional clearsigned posts show a Verified signature badge. Encrypted DMs are a 
 
 `@username` mentions and http(s) links in posts and bios become same-origin profile links. Signed-in members get an in-app notification center for likes, reposts, follows, replies, and mentions. There is no email or push. The nav badge updates on the same live poll as like counts. Notices can be marked read, and anything older than 90 days is deleted on the next read.
 
+`#tags` in posts and bios become links to a tag page. Signed-in members can search posts, people, and tags. Search queries are not stored. A trending list on the desktop sidebar, and a section on smaller screens, ranks tags from the last two days.
+
 ## Verified badge
 
 `/social/verified` sells a lifetime badge for $10 in XMR. The server locks the XMR amount from the same `/api/xmr-price` quote for 30 minutes and shows the address and a QR code. Payment goes to `SOCIAL_VERIFIED_XMR_ADDRESS`. If `SOCIAL_VERIFIED_VIEW_KEY` is also set, each order gets a fresh subaddress. The buyer pastes a transaction id and transaction key. The server checks that proof with the Bazaar Monero verifier (`MONERO_NODE_URL` and the existing fallback nodes), accepts 1 confirmation, and allows up to 2% underpayment. The transaction id is stored only as a SHA-256 hash. The key is not stored. A banned account loses the badge. Admins can grant or revoke it. The handle `snifflz` is verified automatically.

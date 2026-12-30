@@ -29,6 +29,7 @@ import { appendUploadChunk, finishUpload, purgeExpiredUploads, startUpload } fro
 import { grantVerified, startVerifiedOrder, submitVerifiedProof } from '@/lib/social/verified'
 import { liveSnapshot } from '@/lib/social/live'
 import { listNotifications, markNotificationsRead, unreadNotificationCount } from '@/lib/social/notifications'
+import { postsForTag, searchSocial, trendingTags } from '@/lib/social/search'
 import { adminRemoveAvatar, loadAvatarForServe, removeOwnAvatar, saveAvatar } from '@/lib/social/profile-avatar'
 import { IMAGE_MAX_BYTES } from '@/lib/social/flags'
 import { adminRemoveBanner, loadBannerForServe, removeOwnBanner, saveBanner } from '@/lib/social/profile-banner'
@@ -75,6 +76,21 @@ export async function GET(request: Request, ctx: Ctx) {
   const user = await userFromRequest(request)
   try {
     if (path === 'me') return json({ user: user ? publicUser(user) : null })
+    if (path === 'search') {
+      const actor = requireUser(user)
+      const url = new URL(request.url)
+      return json(await searchSocial(actor, url.searchParams.get('q') ?? ''))
+    }
+    if (path === 'trending') {
+      requireUser(user)
+      return json({ tags: await trendingTags() })
+    }
+    if (path.startsWith('tag/')) {
+      const actor = requireUser(user)
+      const url = new URL(request.url)
+      const feed = await postsForTag(actor, decodeURIComponent(path.slice('tag/'.length)), Number(url.searchParams.get('page') ?? '1'))
+      return feed ? json(feed) : json({ error: 'not found' }, 404)
+    }
     if (path === 'live') {
       const actor = requireUser(user)
       const url = new URL(request.url)
@@ -333,6 +349,12 @@ export async function POST(request: Request, ctx: Ctx) {
       const actor = requireUser(user)
       await markNotificationsRead(actor, payload.id || null)
       return ok(request, payload, { ok: true }, next || '/social/notifications')
+    }
+
+    if (path === 'search') {
+      const actor = requireUser(user)
+      if (rateLimited(`search:${actor.id}`, 40, 10 * 60 * 1000)) throw new SocialError('Slow down.', 429)
+      return json(await searchSocial(actor, payload.q ?? ''))
     }
 
     if (path === 'avatar') {
