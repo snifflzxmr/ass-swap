@@ -31,6 +31,18 @@ export const LIST_ID_RE = /^lst_[a-z0-9]+$/
 export const LIST_NAME_MAX = 40
 export const LISTS_PER_USER = 20
 export const LIST_MEMBERS_MAX = 100
+export const POLL_OPTION_ID_RE = /^opt_[a-z0-9]+$/
+export const POLL_OPTION_MAX = 80
+export const POLL_OPTIONS_MIN = 2
+export const POLL_OPTIONS_MAX = 4
+export const POLL_DURATIONS = {
+  '1h': 60 * 60 * 1000,
+  '6h': 6 * 60 * 60 * 1000,
+  '1d': 24 * 60 * 60 * 1000,
+  '3d': 3 * 24 * 60 * 60 * 1000,
+  '7d': 7 * 24 * 60 * 60 * 1000
+} as const
+export type PollDuration = keyof typeof POLL_DURATIONS
 export const REPORT_REASONS = [
   'Child sexual abuse material or sexual content involving minors',
   'Doxxing or posting private info',

@@ -31,6 +31,7 @@ import { liveSnapshot } from '@/lib/social/live'
 import { listNotifications, markNotificationsRead, unreadNotificationCount } from '@/lib/social/notifications'
 import { postsForTag, searchSocial, trendingTags } from '@/lib/social/search'
 import { bookmarkTimeline, toggleBookmark } from '@/lib/social/bookmarks'
+import { votePoll } from '@/lib/social/polls'
 import {
   addListMember,
   createList,
@@ -331,7 +332,9 @@ export async function POST(request: Request, ctx: Ctx) {
         signedBody: payload.signedBody,
         parentId: payload.parentId || null,
         files,
-        uploadIds
+        uploadIds,
+        pollOptions: [payload.pollOption1, payload.pollOption2, payload.pollOption3, payload.pollOption4],
+        pollDuration: payload.pollDuration
       })
       return ok(request, payload, { id }, payload.parentId ? `/social/p/${payload.parentId}` : '/social')
     }
@@ -348,6 +351,14 @@ export async function POST(request: Request, ctx: Ctx) {
       if (rateLimited(`like:${actor.id}`, 60, 10 * 60 * 1000)) throw new SocialError('Slow down.', 429)
       const id = path.slice('posts/'.length, -'/like'.length)
       const result = await toggleLike(actor, id)
+      return ok(request, payload, result, next || `/social/p/${id}`)
+    }
+
+    if (path.startsWith('posts/') && path.endsWith('/vote')) {
+      const actor = requireUser(user)
+      if (rateLimited(`vote:${actor.id}`, 40, 10 * 60 * 1000)) throw new SocialError('Slow down.', 429)
+      const id = path.slice('posts/'.length, -'/vote'.length)
+      const result = await votePoll(actor, id, payload.optionId ?? '')
       return ok(request, payload, result, next || `/social/p/${id}`)
     }
 

@@ -13,6 +13,7 @@ import { SocialPostMedia } from './post-media'
 import { SocialListingCard } from './listing-card'
 import { listingPreviewForBody } from '@/lib/social/bazaar-listing'
 import { SocialLikeForm, SocialReplyCount, SocialRepostForm } from './action-forms'
+import { SocialPollCard } from './poll-card'
 
 function when(iso: string): string {
   return iso.replace('T', ' ').replace(/\.\d+Z$/, ' UTC')
@@ -61,6 +62,9 @@ export async function SocialPostCard({
         </div>
         <div className="social-card-body" dangerouslySetInnerHTML={{ __html: await renderSocialHtml(post.body) }} />
         <SocialPostMedia media={post.media ?? []} />
+        {post.poll ? (
+          <SocialPollCard postId={post.id} poll={post.poll} viewer={viewer} next={next} previewName={previewName} />
+        ) : null}
         {listing ? <SocialListingCard listing={listing} /> : null}
         <div className="social-card-actions">
           <SocialReplyCount postId={post.id} count={post.reply_count} href={thread} />

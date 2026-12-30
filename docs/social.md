@@ -40,6 +40,8 @@ A Swap XMR card in the Social sidebar, and a section on smaller screens, opens t
 
 Bookmarks are private to the account that saved the post. Members can also make private lists of accounts and open a feed of those accounts’ posts. The owner can rename a list. A missing list, or a list that belongs to someone else, returns not found.
 
+A post can include a poll with 2 to 4 options and a duration. Each account gets one vote. Results stay hidden until that account votes or the poll ends.
+
 ## Verified badge
 
 `/social/verified` sells a lifetime badge for $10 in XMR. The server locks the XMR amount from the same `/api/xmr-price` quote for 30 minutes and shows the address and a QR code. Payment goes to `SOCIAL_VERIFIED_XMR_ADDRESS`. If `SOCIAL_VERIFIED_VIEW_KEY` is also set, each order gets a fresh subaddress. The buyer pastes a transaction id and transaction key. The server checks that proof with the Bazaar Monero verifier (`MONERO_NODE_URL` and the existing fallback nodes), accepts 1 confirmation, and allows up to 2% underpayment. The transaction id is stored only as a SHA-256 hash. The key is not stored. A banned account loses the badge. Admins can grant or revoke it. The handle `snifflz` is verified automatically.
