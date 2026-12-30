@@ -38,7 +38,6 @@ export async function SocialPostCard({
   const thread = await socialHref(`/social/p/${post.id}`)
   const quoteHref = await socialHref(`/social/quote/${post.id}`)
   const editHref = await socialHref(`/social/p/${post.id}/edit`)
-  const historyHref = await socialHref(`/social/p/${post.id}/history`)
   const admin = viewer ? isSocialAdmin(viewer) : false
   const listing = await listingPreviewForBody(post.body)
   const canEdit = Boolean(viewer && viewer.id === post.user_id && withinEditWindow(post.created_at))
@@ -65,11 +64,7 @@ export async function SocialPostCard({
           <a href={thread} className="social-card-time">
             {when(post.created_at)}
           </a>
-          {post.edited ? (
-            <a href={historyHref} className="social-edited">
-              Edited
-            </a>
-          ) : null}
+          {post.edited ? <span className="social-edited">Edited</span> : null}
         </div>
         <div className="social-card-body" dangerouslySetInnerHTML={{ __html: await renderSocialHtml(post.body) }} />
         <SocialPostMedia media={post.media ?? []} />
@@ -108,7 +103,6 @@ export async function SocialPostCard({
               ) : null}
               <a href={quoteHref}>Quote</a>
               {canEdit ? <a href={editHref}>Edit</a> : null}
-              {post.edited ? <a href={historyHref}>History</a> : null}
               {viewer.id === post.user_id || admin ? (
                 <form action={`/api/social/posts/${post.id}/delete`} method="post">
                   <HiddenPreview previewName={previewName} />

@@ -34,7 +34,7 @@ export default async function EditPostPage({
     <div className="social-panel">
       <h2>Edit post</h2>
       <SocialErrorBanner error={query.error} />
-      <p className="social-muted">Edits are allowed for 15 minutes. Earlier versions stay on the history page.</p>
+      <p className="social-muted">Edits are allowed for 15 minutes. Edited posts show an Edited marker.</p>
       <SocialPostCard post={item} viewer={viewer} next={thread} showReply={false} />
       <SocialComposer editPostId={item.id} next={thread} defaultBody={item.body} />
     </div>

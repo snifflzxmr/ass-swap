@@ -194,8 +194,6 @@ export async function deletePost(actor: SocialUser, postId: string) {
   await deleteTagsForPost(postId)
   const { deletePollsForPost } = await import('./polls')
   await deletePollsForPost(postId)
-  const { deleteEditsForPost } = await import('./edits')
-  await deleteEditsForPost(postId)
   if (isSocialAdmin(actor)) {
     await sqlRun(`update social_reports set status = 'resolved' where target_type = 'post' and target_id = ? and status = 'open'`, [postId])
   }
@@ -214,7 +212,6 @@ export async function purgeQuotesForUser(userId: string): Promise<void> {
   await sqlRun(`delete from social_reposts where post_id in (${placeholders})`, ids)
   await sqlRun(`delete from social_bookmarks where post_id in (${placeholders})`, ids)
   await sqlRun(`delete from social_post_tags where post_id in (${placeholders})`, ids)
-  await sqlRun(`delete from social_post_edits where post_id in (${placeholders})`, ids)
   const { deletePollsForPost } = await import('./polls')
   for (const id of ids) await deletePollsForPost(id)
   await sqlRun(`delete from social_notifications where post_id in (${placeholders})`, ids)

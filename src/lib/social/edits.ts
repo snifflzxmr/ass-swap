@@ -1,18 +1,9 @@
 import { isBanned, type SocialUser } from './auth'
-import { newId, nowIso, sqlAll, sqlGet, sqlRun } from './db'
+import { nowIso, sqlGet, sqlRun } from './db'
 import { EDIT_WINDOW_MS, POST_ID_RE, POST_MAX } from './flags'
 import { SocialError, boundedText, looksLikeSeed } from './http'
 import { verifySignedPost } from './pgp'
 import { getPost } from './service'
-
-export type PostEdit = {
-  id: string
-  post_id: string
-  body: string
-  signed_body: string | null
-  signature_verified: number | boolean | string | null
-  created_at: string
-}
 
 export function withinEditWindow(createdAt: string, now = Date.now()): boolean {
   const created = Date.parse(createdAt)
@@ -59,11 +50,6 @@ export async function editPost(
   if (body === post.body && signedBody === post.signed_body) return
 
   await sqlRun(
-    `insert into social_post_edits (id, post_id, user_id, body, signed_body, signature_verified, created_at)
-     values (?, ?, ?, ?, ?, ?, ?)`,
-    [newId('edt'), post.id, user.id, post.body, post.signed_body, post.signature_verified ? 1 : 0, nowIso()]
-  )
-  await sqlRun(
     `update social_posts
         set body = ?, signed_body = ?, signature_verified = ?, edited_at = ?
       where id = ?`,
@@ -77,28 +63,4 @@ export async function editPost(
   if (nextMentions.length) {
     await notifyPostAudience(user, { body: nextMentions.map(name => `@${name}`).join(' '), postId: post.id })
   }
-}
-
-export async function postHistory(postId: string): Promise<{ current: NonNullable<Awaited<ReturnType<typeof getPost>>>; versions: PostEdit[] } | null> {
-  const post = await getPost(postId)
-  if (!post || post.deleted_at || isBanned({ is_banned: post.author_banned })) return null
-  const versions = await sqlAll<PostEdit>(
-    `select id, post_id, body, signed_body, signature_verified, created_at
-       from social_post_edits
-      where post_id = ?
-      order by created_at asc`,
-    [post.id]
-  )
-  return { current: post, versions }
-}
-
-export async function deleteEditsForPost(postId: string): Promise<void> {
-  await sqlRun('delete from social_post_edits where post_id = ?', [postId])
-}
-
-export async function purgeEditsForUser(userId: string): Promise<void> {
-  await sqlRun('delete from social_post_edits where user_id = ? or post_id in (select id from social_posts where user_id = ?)', [
-    userId,
-    userId
-  ])
 }
