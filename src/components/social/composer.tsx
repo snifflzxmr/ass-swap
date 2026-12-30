@@ -5,13 +5,29 @@ import { SocialComposerBody } from './composer-body'
 import { SocialComposerFields } from './composer-fields'
 import { SocialAvatar } from './avatar'
 
-export async function SocialComposer({ parentId, next, defaultBody }: { parentId?: string; next: string; defaultBody?: string }) {
+export async function SocialComposer({
+  parentId,
+  quoteId,
+  editPostId,
+  next,
+  defaultBody
+}: {
+  parentId?: string
+  quoteId?: string
+  editPostId?: string
+  next: string
+  defaultBody?: string
+}) {
   const previewName = (await headers()).get('x-preview-subdomain')
   const user = await currentUser()
+  const action = editPostId ? `/api/social/posts/${editPostId}/edit` : '/api/social/posts'
+  const formId = editPostId ? 'edit' : parentId ? 'reply' : quoteId ? 'quote' : 'compose'
+  const submit = editPostId ? 'Save edit' : parentId ? 'Reply' : quoteId ? 'Quote' : 'Post'
   return (
-    <form action="/api/social/posts" method="post" encType="multipart/form-data" className="social-composer" id={parentId ? 'reply' : 'compose'}>
+    <form action={action} method="post" encType="multipart/form-data" className="social-composer" id={formId}>
       <HiddenPreview previewName={previewName} />
       {parentId ? <input type="hidden" name="parentId" value={parentId} /> : null}
+      {quoteId ? <input type="hidden" name="quoteId" value={quoteId} /> : null}
       <input type="hidden" name="next" value={next} />
       {user ? (
         <div className="social-composer-avatar">
@@ -23,9 +39,9 @@ export async function SocialComposer({ parentId, next, defaultBody }: { parentId
           />
         </div>
       ) : null}
-      <SocialComposerBody reply={Boolean(parentId)} defaultBody={defaultBody} />
-      <SocialComposerFields />
-      {parentId ? null : (
+      <SocialComposerBody reply={Boolean(parentId)} quote={Boolean(quoteId)} edit={Boolean(editPostId)} defaultBody={defaultBody} />
+      {editPostId ? null : <SocialComposerFields />}
+      {parentId || editPostId ? null : (
         <details>
           <summary>Add a poll</summary>
           <label>
@@ -67,7 +83,7 @@ export async function SocialComposer({ parentId, next, defaultBody }: { parentId
         />
         <p className="social-muted">If this verifies against your key, the post gets a Verified signature badge.</p>
       </details>
-      <button type="submit">{parentId ? 'Reply' : 'Post'}</button>
+      <button type="submit">{submit}</button>
     </form>
   )
 }

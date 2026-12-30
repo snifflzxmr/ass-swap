@@ -10,6 +10,7 @@ export type SocialPost = {
   id: string
   user_id: string
   parent_id: string | null
+  quote_id: string | null
   body: string
   signed_body: string | null
   signature_verified: number | boolean | string | null
@@ -18,11 +19,21 @@ export type SocialPost = {
   repost_count: number
   deleted_at: string | null
   created_at: string
+  edited_at: string | null
   username: string
   pgp_fingerprint: string
   author_banned: number | boolean | string | null
   author_verified: number | boolean | string | null
   author_avatar_updated_at?: string | null
+}
+
+export type QuotePreview = {
+  id: string
+  username: string
+  body: string
+  created_at: string
+  unavailable: boolean
+  media: Array<{ id: string; kind: 'image' | 'gif' | 'video'; contentType: string; href: string }>
 }
 
 export type TimelineItem = SocialPost & {
@@ -34,11 +45,13 @@ export type TimelineItem = SocialPost & {
   verified: boolean
   paidBadge: boolean
   poll: import('./polls').PollView | null
+  edited: boolean
+  quote: QuotePreview | null
   media: Array<{ id: string; kind: 'image' | 'gif' | 'video'; contentType: string; href: string }>
 }
 
-const POST_SELECT = `p.id, p.user_id, p.parent_id, p.body, p.signed_body, p.signature_verified, p.like_count, p.reply_count, p.repost_count,
-            p.deleted_at, p.created_at, u.username, u.pgp_fingerprint, u.is_banned as author_banned, u.paid_verified as author_verified,
+export const POST_SELECT = `p.id, p.user_id, p.parent_id, p.quote_id, p.body, p.signed_body, p.signature_verified, p.like_count, p.reply_count, p.repost_count,
+            p.deleted_at, p.created_at, p.edited_at, u.username, u.pgp_fingerprint, u.is_banned as author_banned, u.paid_verified as author_verified,
             u.avatar_updated_at as author_avatar_updated_at`
 
 function assertCanWrite(user: SocialUser) {
@@ -55,12 +68,19 @@ function cleanBody(value: string, allowEmpty = false): string {
   return text
 }
 
-async function insertPost(user: SocialUser, body: string, parentId: string | null, signedBody: string | null, verified: boolean) {
+async function insertPost(
+  user: SocialUser,
+  body: string,
+  parentId: string | null,
+  quoteId: string | null,
+  signedBody: string | null,
+  verified: boolean
+) {
   const id = newId('pst')
   await sqlRun(
-    `insert into social_posts (id, user_id, parent_id, body, signed_body, signature_verified, created_at)
-     values (?, ?, ?, ?, ?, ?, ?)`,
-    [id, user.id, parentId, body, signedBody, verified ? 1 : 0, nowIso()]
+    `insert into social_posts (id, user_id, parent_id, quote_id, body, signed_body, signature_verified, created_at)
+     values (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [id, user.id, parentId, quoteId, body, signedBody, verified ? 1 : 0, nowIso()]
   )
   if (parentId) {
     await sqlRun('update social_posts set reply_count = reply_count + 1 where id = ?', [parentId])
@@ -74,6 +94,7 @@ export async function createPost(
     body?: string
     signedBody?: string
     parentId?: string | null
+    quoteId?: string | null
     files?: File[]
     uploadIds?: string[]
     pollOptions?: string[]
@@ -82,11 +103,21 @@ export async function createPost(
 ) {
   assertCanWrite(user)
   let parentId: string | null = null
+  let quoteId: string | null = null
   if (input.parentId) {
     if (!POST_ID_RE.test(input.parentId)) throw new SocialError('Post not found.', 404)
     const parent = await getPost(input.parentId)
     if (!parent || parent.deleted_at) throw new SocialError('Post not found.', 404)
     parentId = parent.parent_id ? parent.parent_id : parent.id
+  }
+  if (input.quoteId) {
+    if (parentId) throw new SocialError('A reply cannot quote another post.', 400)
+    if (!POST_ID_RE.test(input.quoteId)) throw new SocialError('Post not found.', 404)
+    const quoted = await getPost(input.quoteId)
+    if (!quoted || quoted.deleted_at || isBanned({ is_banned: quoted.author_banned })) {
+      throw new SocialError('Post not found.', 404)
+    }
+    quoteId = quoted.id
   }
   const { cleanPollOptions } = await import('./polls')
   const pollOptions = cleanPollOptions(input.pollOptions ?? [])
@@ -100,9 +131,9 @@ export async function createPost(
   if (signed) {
     const clear = await verifySignedPost(user.pgp_public_key, signed)
     const body = cleanBody(clear, hasMedia)
-    id = await insertPost(user, body, parentId, signed, true)
+    id = await insertPost(user, body, parentId, quoteId, signed, true)
   } else {
-    id = await insertPost(user, cleanBody(String(input.body ?? ''), hasMedia), parentId, null, false)
+    id = await insertPost(user, cleanBody(String(input.body ?? ''), hasMedia), parentId, quoteId, null, false)
   }
   if (hasMedia) {
     const { attachMedia, attachReadyUploads, deleteMediaForPost } = await import('./media')
@@ -163,9 +194,34 @@ export async function deletePost(actor: SocialUser, postId: string) {
   await deleteTagsForPost(postId)
   const { deletePollsForPost } = await import('./polls')
   await deletePollsForPost(postId)
+  const { deleteEditsForPost } = await import('./edits')
+  await deleteEditsForPost(postId)
   if (isSocialAdmin(actor)) {
     await sqlRun(`update social_reports set status = 'resolved' where target_type = 'post' and target_id = ? and status = 'open'`, [postId])
   }
+}
+
+/** Hard-delete a banned account's quote posts. Other people's quotes of those posts stay and render as unavailable. */
+export async function purgeQuotesForUser(userId: string): Promise<void> {
+  const quotes = await sqlAll<{ id: string }>(
+    'select id from social_posts where user_id = ? and quote_id is not null',
+    [userId]
+  )
+  if (quotes.length === 0) return
+  const ids = quotes.map(row => row.id)
+  const placeholders = ids.map(() => '?').join(',')
+  await sqlRun(`delete from social_likes where post_id in (${placeholders})`, ids)
+  await sqlRun(`delete from social_reposts where post_id in (${placeholders})`, ids)
+  await sqlRun(`delete from social_bookmarks where post_id in (${placeholders})`, ids)
+  await sqlRun(`delete from social_post_tags where post_id in (${placeholders})`, ids)
+  await sqlRun(`delete from social_post_edits where post_id in (${placeholders})`, ids)
+  const { deletePollsForPost } = await import('./polls')
+  for (const id of ids) await deletePollsForPost(id)
+  await sqlRun(`delete from social_notifications where post_id in (${placeholders})`, ids)
+  await sqlRun(`delete from social_reports where target_type = 'post' and target_id in (${placeholders})`, ids)
+  const { deleteMediaForPost } = await import('./media')
+  for (const id of ids) await deleteMediaForPost(id)
+  await sqlRun(`delete from social_posts where id in (${placeholders})`, ids)
 }
 
 export async function decoratePosts(rows: SocialPost[], viewer: SocialUser | null): Promise<TimelineItem[]> {
@@ -204,6 +260,34 @@ async function decorate(rows: SocialPost[], viewer: SocialUser | null): Promise<
   const media = await mediaForPosts(visible.map(row => row.id))
   const { pollsForPosts } = await import('./polls')
   const polls = await pollsForPosts(visible.map(row => row.id), viewer)
+  const quoteIds = [...new Set(visible.map(row => row.quote_id).filter((id): id is string => Boolean(id)))]
+  const quotes = new Map<string, QuotePreview>()
+  if (quoteIds.length) {
+    const quotePlaceholders = quoteIds.map(() => '?').join(',')
+    const quotedRows = await sqlAll<SocialPost>(
+      `select ${POST_SELECT}
+         from social_posts p join social_users u on u.id = p.user_id
+        where p.id in (${quotePlaceholders})`,
+      quoteIds
+    )
+    const liveQuoted = quotedRows.filter(row => !row.deleted_at && !asFlag(row.author_banned))
+    const quotedMedia = await mediaForPosts(liveQuoted.map(row => row.id))
+    for (const id of quoteIds) {
+      const quoted = quotedRows.find(row => row.id === id)
+      if (!quoted || quoted.deleted_at || asFlag(quoted.author_banned)) {
+        quotes.set(id, { id, username: '', body: '', created_at: '', unavailable: true, media: [] })
+      } else {
+        quotes.set(id, {
+          id: quoted.id,
+          username: quoted.username,
+          body: quoted.body,
+          created_at: quoted.created_at,
+          unavailable: false,
+          media: quotedMedia.get(quoted.id) ?? []
+        })
+      }
+    }
+  }
   return visible.map(row => ({
     ...row,
     liked: liked.has(row.id),
@@ -214,6 +298,8 @@ async function decorate(rows: SocialPost[], viewer: SocialUser | null): Promise<
     verified: asFlag(row.signature_verified),
     paidBadge: row.username === 'snifflz' || asFlag(row.author_verified),
     poll: polls.get(row.id) ?? null,
+    edited: Boolean(row.edited_at),
+    quote: row.quote_id ? quotes.get(row.quote_id) ?? { id: row.quote_id, username: '', body: '', created_at: '', unavailable: true, media: [] } : null,
     media: media.get(row.id) ?? []
   }))
 }

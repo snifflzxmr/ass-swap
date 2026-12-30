@@ -43,6 +43,8 @@ export const POLL_DURATIONS = {
   '7d': 7 * 24 * 60 * 60 * 1000
 } as const
 export type PollDuration = keyof typeof POLL_DURATIONS
+export const EDIT_WINDOW_MS = 15 * 60 * 1000
+export const EDIT_ID_RE = /^edt_[a-z0-9]+$/
 export const REPORT_REASONS = [
   'Child sexual abuse material or sexual content involving minors',
   'Doxxing or posting private info',

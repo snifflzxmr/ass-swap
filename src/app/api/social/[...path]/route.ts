@@ -22,6 +22,7 @@ import {
   resolveReport
 } from '@/lib/social/moderation'
 import { createPost, deletePost, followUser, toggleLike, toggleRepost, unfollowUser } from '@/lib/social/service'
+import { editPost, postHistory } from '@/lib/social/edits'
 import { socialStore } from '@/lib/social/db'
 import { adminPurgeUserMedia, loadMediaForServe } from '@/lib/social/media'
 import { NOJS_UPLOAD_MAX_BYTES, UPLOADS_PER_HOUR } from '@/lib/social/flags'
@@ -96,6 +97,17 @@ export async function GET(request: Request, ctx: Ctx) {
     if (path === 'trending') {
       requireUser(user)
       return json({ tags: await trendingTags() })
+    }
+    if (path.startsWith('posts/') && path.endsWith('/history')) {
+      requireUser(user)
+      const id = path.slice('posts/'.length, -'/history'.length)
+      const history = await postHistory(id)
+      return history
+        ? json({
+            post: { id: history.current.id, body: history.current.body, created_at: history.current.created_at, edited_at: history.current.edited_at },
+            versions: history.versions.map(row => ({ id: row.id, body: row.body, created_at: row.created_at }))
+          })
+        : json({ error: 'not found' }, 404)
     }
     if (path.startsWith('tag/')) {
       const actor = requireUser(user)
@@ -331,12 +343,21 @@ export async function POST(request: Request, ctx: Ctx) {
         body: payload.body,
         signedBody: payload.signedBody,
         parentId: payload.parentId || null,
+        quoteId: payload.quoteId || null,
         files,
         uploadIds,
         pollOptions: [payload.pollOption1, payload.pollOption2, payload.pollOption3, payload.pollOption4],
         pollDuration: payload.pollDuration
       })
       return ok(request, payload, { id }, payload.parentId ? `/social/p/${payload.parentId}` : '/social')
+    }
+
+    if (path.startsWith('posts/') && path.endsWith('/edit')) {
+      const actor = requireUser(user)
+      if (rateLimited(`edit:${actor.id}`, 20, 10 * 60 * 1000)) throw new SocialError('You are editing too quickly. Wait a few minutes.', 429)
+      const id = path.slice('posts/'.length, -'/edit'.length)
+      await editPost(actor, id, { body: payload.body, signedBody: payload.signedBody })
+      return ok(request, payload, { ok: true }, next || `/social/p/${id}`)
     }
 
     if (path.startsWith('posts/') && path.endsWith('/delete')) {

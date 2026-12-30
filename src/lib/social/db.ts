@@ -183,6 +183,15 @@ export const SOCIAL_SCHEMA = [
       option_id text not null references social_poll_options(id),
       created_at text not null,
       primary key (user_id, post_id)
+    )`,
+  `create table if not exists social_post_edits (
+      id text primary key,
+      post_id text not null references social_posts(id),
+      user_id text not null references social_users(id),
+      body text not null,
+      signed_body text,
+      signature_verified integer not null default 0,
+      created_at text not null
     )`
 ]
 
@@ -207,7 +216,9 @@ const INDEXES = [
   'create index if not exists social_list_members_user_idx on social_list_members(user_id)',
   'create index if not exists social_poll_options_post_idx on social_poll_options(post_id, sort_index)',
   'create index if not exists social_poll_votes_post_idx on social_poll_votes(post_id)',
-  'create index if not exists social_poll_votes_user_idx on social_poll_votes(user_id)'
+  'create index if not exists social_poll_votes_user_idx on social_poll_votes(user_id)',
+  'create index if not exists social_post_edits_post_idx on social_post_edits(post_id, created_at)',
+  'create index if not exists social_post_edits_user_idx on social_post_edits(user_id)'
 ]
 
 const cache = globalThis as unknown as { socialSchema?: Promise<void> }
@@ -220,6 +231,9 @@ async function ensureSchema(store: BazaarStore) {
     await store.run('alter table social_users add column if not exists bazaar_shop_url text')
     await store.run('alter table social_users add column if not exists avatar_updated_at text')
     await store.run('alter table social_users add column if not exists banner_updated_at text')
+    await store.run('alter table social_posts add column if not exists quote_id text')
+    await store.run('alter table social_posts add column if not exists edited_at text')
+    await store.run('create index if not exists social_posts_quote_idx on social_posts(quote_id)')
   } else {
     const columns = await store.all<{ name: string }>('pragma table_info(social_users)')
     if (!columns.some(column => column.name === 'paid_verified')) {
@@ -234,6 +248,14 @@ async function ensureSchema(store: BazaarStore) {
     if (!columns.some(column => column.name === 'banner_updated_at')) {
       await store.run('alter table social_users add column banner_updated_at text')
     }
+    const postColumns = await store.all<{ name: string }>('pragma table_info(social_posts)')
+    if (!postColumns.some(column => column.name === 'quote_id')) {
+      await store.run('alter table social_posts add column quote_id text')
+    }
+    if (!postColumns.some(column => column.name === 'edited_at')) {
+      await store.run('alter table social_posts add column edited_at text')
+    }
+    await store.run('create index if not exists social_posts_quote_idx on social_posts(quote_id)')
   }
 }
 

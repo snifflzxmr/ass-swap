@@ -5,7 +5,17 @@ import { COIN_EMOJIS, STONER_EMOJIS, STONER_UNICODE, UNICODE_EMOJIS, coinShortco
 
 const CHEATSHEET = [...COIN_EMOJIS, ...STONER_EMOJIS].map(coin => `:${coin.shortcode}:`).join(' ')
 
-export function SocialComposerBody({ reply, defaultBody = '' }: { reply: boolean; defaultBody?: string }) {
+export function SocialComposerBody({
+  reply,
+  quote = false,
+  edit = false,
+  defaultBody = ''
+}: {
+  reply: boolean
+  quote?: boolean
+  edit?: boolean
+  defaultBody?: string
+}) {
   const area = useRef<HTMLTextAreaElement>(null)
   const [open, setOpen] = useState(false)
   const [tab, setTab] = useState<'coins' | 'stoner' | 'emoji'>('coins')
@@ -56,7 +66,7 @@ export function SocialComposerBody({ reply, defaultBody = '' }: { reply: boolean
   return (
     <div className="social-compose-body">
       <label>
-        {reply ? 'Reply' : 'Post'}
+        {edit ? 'Edit' : reply ? 'Reply' : quote ? 'Quote' : 'Post'}
         <textarea
           ref={area}
           name="body"

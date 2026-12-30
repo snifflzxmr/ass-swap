@@ -3,7 +3,7 @@ import { userByUsername } from './accounts'
 import { newId, nowIso, sqlAll, sqlGet, sqlRun } from './db'
 import { LIST_ID_RE, LIST_MEMBERS_MAX, LIST_NAME_MAX, LISTS_PER_USER, PAGE_SIZE, USERNAME_RE } from './flags'
 import { SocialError, boundedText } from './http'
-import { decoratePosts, type SocialPost, type TimelineItem } from './service'
+import { decoratePosts, POST_SELECT, type SocialPost, type TimelineItem } from './service'
 
 export type SocialList = {
   id: string
@@ -112,9 +112,7 @@ export async function listTimeline(
   const safePage = Math.max(1, Math.floor(page) || 1)
   const offset = (safePage - 1) * PAGE_SIZE
   const rows = await sqlAll<SocialPost>(
-    `select p.id, p.user_id, p.parent_id, p.body, p.signed_body, p.signature_verified, p.like_count, p.reply_count, p.repost_count,
-            p.deleted_at, p.created_at, u.username, u.pgp_fingerprint, u.is_banned as author_banned, u.paid_verified as author_verified,
-            u.avatar_updated_at as author_avatar_updated_at
+    `select ${POST_SELECT}
        from social_posts p join social_users u on u.id = p.user_id
       where p.parent_id is null and p.deleted_at is null and u.is_banned = 0
         and p.user_id in (select user_id from social_list_members where list_id = ?)
