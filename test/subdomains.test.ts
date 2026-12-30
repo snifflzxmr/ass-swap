@@ -7,6 +7,7 @@ import {
   canonicalUrl,
   canonicalUrlForHost,
   developerAliasTarget,
+  isSocialCheckoutPath,
   previewOverrideAllowed,
   publicPathFor,
   redirectTargetFor,
@@ -261,6 +262,70 @@ test('an onion visitor stays on path routes even when the mirror forwards a clea
     siteHref('/bazaar', { requestHost: onion, routingHost: onion, previewName: null }),
     '/bazaar'
   )
+})
+
+test('social checkout stays on the social host and onion path', async () => {
+  assert.equal(isSocialCheckoutPath('/pay/pay_abc123'), true)
+  assert.equal(isSocialCheckoutPath('/pay/pay_abc123.md'), true)
+  assert.equal(isSocialCheckoutPath('/pay'), false)
+  assert.equal(isSocialCheckoutPath('/pay/invoice'), false)
+  assert.equal(rewritePathFor('social.leprechaunswap.io', '/pay/pay_abc123'), '/social/pay/pay_abc123')
+  assert.equal(
+    siteHref('/social/pay/pay_abc123', {
+      requestHost: 'social.leprechaunswap.io',
+      routingHost: 'social.leprechaunswap.io',
+      previewName: null
+    }),
+    '/pay/pay_abc123'
+  )
+  assert.equal(
+    siteHref('/pay/pay_abc123', {
+      requestHost: 'social.leprechaunswap.io',
+      routingHost: 'social.leprechaunswap.io',
+      previewName: null
+    }),
+    '/pay/pay_abc123'
+  )
+
+  const checkout = await proxy(request('https://social.leprechaunswap.io/pay/pay_abc123', { host: 'social.leprechaunswap.io' }))
+  assert.equal(checkout.status === 308, false)
+  assert.equal(checkout.headers.get('location'), null)
+  assert.match(checkout.headers.get('content-security-policy') ?? '', /nonce-/)
+  assert.equal(checkout.headers.get('x-robots-tag'), 'noindex, nofollow')
+
+  const legacy = await proxy(request('https://social.leprechaunswap.io/social/pay/pay_abc123', { host: 'social.leprechaunswap.io' }))
+  assert.equal(legacy.status, 308)
+  assert.equal(legacy.headers.get('location'), 'https://social.leprechaunswap.io/pay/pay_abc123')
+
+  const payHome = await proxy(request('https://social.leprechaunswap.io/pay', { host: 'social.leprechaunswap.io' }))
+  assert.equal(payHome.status, 308)
+  assert.equal(payHome.headers.get('location'), 'https://pay.leprechaunswap.io/')
+
+  const wwwPay = await proxy(request('https://www.leprechaunswap.io/pay'))
+  assert.equal(wwwPay.status, 308)
+  assert.equal(wwwPay.headers.get('location'), 'https://pay.leprechaunswap.io/')
+
+  const wwwCheckout = await proxy(request('https://www.leprechaunswap.io/social/pay/pay_abc123'))
+  assert.equal(wwwCheckout.status, 308)
+  assert.equal(wwwCheckout.headers.get('location'), 'https://social.leprechaunswap.io/pay/pay_abc123')
+
+  const payHost = await proxy(request('https://pay.leprechaunswap.io/', { host: 'pay.leprechaunswap.io' }))
+  assert.equal(payHost.headers.get('location'), null)
+
+  const onion = 'leprecha4x6re2nyn4vsdj6st6kontreavrrkrgxr3tgi2pzouteq6ad.onion'
+  const onionCheckout = await proxy(request(`http://${onion}/social/pay/pay_abc123`, { host: onion }))
+  assert.equal(onionCheckout.headers.get('location'), null)
+  assert.equal(
+    siteHref('/social/pay/pay_abc123', { requestHost: onion, routingHost: onion, previewName: null }),
+    '/social/pay/pay_abc123'
+  )
+
+  const preview = await proxy(
+    request('https://leprechaun-swap-git-main.vercel.app/pay/pay_abc123?__subdomain=social', {
+      host: 'leprechaun-swap-git-main.vercel.app'
+    })
+  )
+  assert.equal(preview.headers.get('location'), null)
 })
 
 test('apex section paths go to the subdomain and other apex paths still go to www', () => {

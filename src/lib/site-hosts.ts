@@ -1,6 +1,7 @@
 import { PRIMARY_HOST, SUBDOMAIN_ROUTES } from '@/config'
 import { APEX_HOST } from '@/lib/nostr-nip05'
 import { hostnameIsOnion, onionHost, onionUrl, visitorHostname } from '@/lib/onion'
+import { PAY_ID_RE } from '@/lib/social/flags'
 
 // Production section hosts. Path-based routes stay on preview, localhost, and
 // the onion mirror. Preview routing is opted in with ?__subdomain=<name>.
@@ -210,6 +211,10 @@ export function siteHref(internalPath: string, ctx: HrefContext): string {
 
   if (!isProductionSiteHost(ctx.requestHost)) return `${pathname}${search}${hash}`
 
+  if (current?.name === 'social' && isSocialCheckoutPath(pathname)) {
+    return `${pathname}${search}${hash}`
+  }
+
   if (target) {
     const pub = publicPathFor(`${pathname}${search}${hash}`, target)
     if (current?.host === target.host) return pub
@@ -237,6 +242,15 @@ export function onionPathFor(pathname: string, routingHost: string): string {
   const route = subdomainRouteByHost(routingHost)
   if (!route || isSharedSubdomainPath(pathname)) return pathname
   return splitPath(internalPathFor(pathname, route)).pathname
+}
+
+// Social checkout lives at /social/pay/<order>. On the social host that public
+// URL is /pay/<order>, which otherwise looks like the pay subdomain.
+export function isSocialCheckoutPath(pathname: string): boolean {
+  const path = barePath((pathname.split('?')[0] ?? pathname).split('#')[0] ?? pathname)
+  if (!path.startsWith('/pay/')) return false
+  const id = path.slice('/pay/'.length)
+  return !id.includes('/') && PAY_ID_RE.test(id)
 }
 
 function looksLikePrimaryPath(pathname: string): boolean {
@@ -313,6 +327,8 @@ export function redirectTargetFor(input: {
   }
 
   if (isSharedSubdomainPath(pathname) || pathname === '/' || pathname === '/index.md') return null
+
+  if (current.name === 'social' && isSocialCheckoutPath(pathname)) return null
 
   if (owner && owner.host !== current.host) {
     const mapped = publicPathFor(pathname, owner)
