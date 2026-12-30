@@ -105,6 +105,20 @@ export default async function ProfilePage({
             </p>
           ) : null}
           {viewer && viewer.id !== profile.user.id ? (
+            <form action="/api/social/messages/open" method="post">
+              <HiddenPreview previewName={previewName} />
+              <input type="hidden" name="username" value={profile.user.username} />
+              <button type="submit">Message</button>
+            </form>
+          ) : null}
+          {viewer && viewer.id !== profile.user.id && selling && profile.user.dm_inbox_usd ? (
+            <form action="/api/social/messages/inbox" method="post">
+              <HiddenPreview previewName={previewName} />
+              <input type="hidden" name="username" value={profile.user.username} />
+              <button type="submit">Pay ${profile.user.dm_inbox_usd} to message</button>
+            </form>
+          ) : null}
+          {viewer && viewer.id !== profile.user.id ? (
             <SocialFollowForm
               username={profile.user.username}
               following={profile.isFollowing}

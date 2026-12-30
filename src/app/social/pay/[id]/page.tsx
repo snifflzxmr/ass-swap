@@ -52,7 +52,11 @@ export default async function PayPage({
             ? 'Secret vault'
             : order.kind === 'tip'
               ? 'Tip'
-              : 'Unlock post'}
+              : order.kind === 'dm'
+                ? 'Unlock message'
+                : order.kind === 'inbox'
+                  ? 'Message this creator'
+                  : 'Unlock post'}
       </h2>
       {order.status === 'verified' ? (
         <p>

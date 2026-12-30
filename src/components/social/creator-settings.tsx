@@ -35,6 +35,10 @@ export function SocialCreatorSettings({ user, previewName }: { user: SocialUser;
         Include Secret vault with a regular subscription
       </label>
       <label>
+        Message price for non-subscribers USD
+        <input name="dmInboxUsd" inputMode="decimal" defaultValue={user.dm_inbox_usd ?? ''} placeholder="Optional" />
+      </label>
+      <label>
         Secret vault description
         <textarea name="secretBlurb" maxLength={280} rows={3} defaultValue={user.secret_blurb ?? ''} />
       </label>

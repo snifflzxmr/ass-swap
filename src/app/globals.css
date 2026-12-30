@@ -7396,6 +7396,15 @@ html.psilocybin .swap-card.bg-modal.rounded-20 {
 }
 .social-tip-form label { display: grid; gap: 0.3rem; }
 .social-dash-stats { display: grid; gap: 0.35rem; padding-left: 1.1rem; }
+.social-dm { display: grid; gap: 0.7rem; }
+.social-dm-thread { display: grid; gap: 0.6rem; }
+.social-profile form button, .social-dm button {
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  background: transparent;
+  color: inherit;
+}
 .social-verified-qr { width: min(220px, 100%); margin: 0.8rem 0; padding: 0.6rem; background: #f4f1e6; border-radius: 0.8rem; }
 .social-verified-qr svg { width: 100%; height: auto; display: block; }
 .social-verified {

@@ -5,7 +5,7 @@ import { moneroAddressKind } from '@/lib/monero-address'
 import { getXmrQuote } from '@/lib/xmr-price'
 import { isBanned, isSocialAdmin, type SocialUser } from './auth'
 import { userByUsername } from './accounts'
-import { hasPpvUnlock, hasSecretAccess, postVisibility } from './access'
+import { hasActiveSubscription, hasPpvUnlock, hasSecretAccess, postVisibility } from './access'
 import { newId, nowIso, sqlAll, sqlGet, sqlRun } from './db'
 import {
   CREATOR_USD_MAX,
@@ -33,7 +33,7 @@ async function postForPay(postId: string) {
 /** Basis points kept by the platform. Zero for now; quotes still record the rate so a later fee can split payouts. */
 export const CREATOR_PLATFORM_FEE_BPS = 0
 
-export type CreatorOrderKind = 'subscribe' | 'ppv' | 'tip' | 'secret'
+export type CreatorOrderKind = 'subscribe' | 'ppv' | 'tip' | 'secret' | 'dm' | 'inbox'
 
 export type CreatorOrder = {
   id: string
@@ -121,7 +121,8 @@ export async function saveCreatorSettings(
     secretBlurb?: string
     affirm?: string
     enable?: string
-    profileAdult?: string
+      profileAdult?: string
+      dmInboxUsd?: string
   }
 ) {
   if (isBanned(user)) throw new SocialError('This account is banned.', 403)
@@ -148,10 +149,11 @@ export async function saveCreatorSettings(
     throw new SocialError('Do not paste a seed phrase or private key.', 400)
   }
   const profileAdult = input.profileAdult === '1' || input.profileAdult === 'on' ? 1 : 0
+  const dmInboxUsd = String(input.dmInboxUsd ?? '').trim() ? parseUsd(input.dmInboxUsd, 'message price') : input.dmInboxUsd === '' ? null : user.dm_inbox_usd ?? null
   await sqlRun(
     `update social_users
         set creator_xmr_address = ?, creator_enabled = ?, creator_affirmed = ?, subscription_usd = ?, secret_usd = ?,
-            secret_term = ?, secret_with_sub = ?, secret_blurb = ?, profile_adult = ?
+            secret_term = ?, secret_with_sub = ?, secret_blurb = ?, profile_adult = ?, dm_inbox_usd = ?
       where id = ?`,
     [
       address || user.creator_xmr_address || null,
@@ -163,6 +165,7 @@ export async function saveCreatorSettings(
       secretWithSub,
       blurb,
       profileAdult,
+      dmInboxUsd,
       user.id
     ]
   )
@@ -261,6 +264,34 @@ export async function startSecret(buyer: SocialUser, username: string): Promise<
   return openOrder(buyer, creator, 'secret', usd, null)
 }
 
+export async function startDmUnlock(buyer: SocialUser, messageId: string): Promise<CreatorOrder> {
+  const row = await sqlGet<{ id: string; sender_id: string; recipient_id: string; price_usd: string | null; locked: number }>(
+    'select id, sender_id, recipient_id, price_usd, locked from social_dm_messages where id = ?',
+    [messageId]
+  )
+  if (!row || row.recipient_id !== buyer.id) throw new SocialError('Message not found.', 404)
+  if (!row.locked) throw new SocialError('That message is already unlocked.', 400)
+  const creator = await sqlGet<SocialUser>(
+    `select id, username, pgp_public_key, pgp_fingerprint, bio, is_banned, ban_reason, created_at, creator_xmr_address, creator_enabled, creator_affirmed, creator_admin_disabled
+       from social_users where id = ?`,
+    [row.sender_id]
+  )
+  if (!creator || !monetizationOpen(creator)) throw new SocialError('This creator is not selling access.', 400)
+  const usd = row.price_usd ? parseUsd(row.price_usd, 'message price') : ''
+  if (!usd) throw new SocialError('That message has no price.', 400)
+  const order = await openOrder(buyer, creator, 'dm', usd, null)
+  await sqlRun('update social_creator_orders set message_id = ? where id = ?', [row.id, order.id])
+  return order
+}
+
+export async function startInboxPass(buyer: SocialUser, username: string): Promise<CreatorOrder> {
+  const creator = await loadCreator(username)
+  if (await hasActiveSubscription(buyer.id, creator.id)) throw new SocialError('Subscribers can already message this creator.', 400)
+  const usd = creator.dm_inbox_usd ? parseUsd(creator.dm_inbox_usd, 'message price') : ''
+  if (!usd) throw new SocialError('This creator does not charge for messages.', 400)
+  return openOrder(buyer, creator, 'inbox', usd, null)
+}
+
 export async function startTip(buyer: SocialUser, input: { username: string; postId?: string; usd: string }): Promise<CreatorOrder> {
   const creator = await loadCreator(input.username)
   const usd = parseUsd(input.usd, 'tip')
@@ -349,6 +380,15 @@ async function grantAccess(order: CreatorOrder) {
         [order.buyer_id, order.creator_id, expires, order.id, now]
       )
     }
+  } else if (order.kind === 'dm') {
+    const messageId = (await sqlGet<{ message_id: string | null }>('select message_id from social_creator_orders where id = ?', [order.id]))?.message_id
+    if (messageId) {
+      const { unlockPaidMessage } = await import('./dm')
+      await unlockPaidMessage(order.buyer_id, messageId)
+    }
+  } else if (order.kind === 'inbox') {
+    const { grantInboxPass } = await import('./dm')
+    await grantInboxPass(order.buyer_id, order.creator_id, order.id)
   } else if (order.kind === 'tip') {
     await sqlRun(
       'insert into social_tips (id, from_id, to_id, post_id, usd, amount_xmr, order_id, created_at) values (?, ?, ?, ?, ?, ?, ?, ?)',
@@ -455,6 +495,11 @@ export async function creatorDashboard(user: SocialUser) {
        from social_creator_orders where creator_id = ? and kind = 'secret' and status = 'verified'`,
     [user.id]
   )
+  const paidDm = await sqlGet<{ n: number; xmr: string | null }>(
+    `select count(*) as n, coalesce(sum(cast(amount_xmr as real)), 0) as xmr
+       from social_creator_orders where creator_id = ? and kind in ('dm', 'inbox') and status = 'verified'`,
+    [user.id]
+  )
   const subsPaid = await sqlGet<{ n: number; xmr: string | null }>(
     `select count(*) as n, coalesce(sum(cast(amount_xmr as real)), 0) as xmr
        from social_creator_orders where creator_id = ? and kind = 'subscribe' and status = 'verified'`,
@@ -482,6 +527,8 @@ export async function creatorDashboard(user: SocialUser) {
     tipXmr: Number(tips?.xmr ?? 0).toFixed(12),
     secretCount: Number(secret?.n ?? 0),
     secretXmr: Number(secret?.xmr ?? 0).toFixed(12),
+    dmCount: Number(paidDm?.n ?? 0),
+    dmXmr: Number(paidDm?.xmr ?? 0).toFixed(12),
     subscribeCount: Number(subsPaid?.n ?? 0),
     subscribeXmr: Number(subsPaid?.xmr ?? 0).toFixed(12),
     lockedPosts: locked

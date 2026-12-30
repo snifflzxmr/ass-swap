@@ -226,6 +226,46 @@ export const SOCIAL_SCHEMA = [
       created_at text not null,
       primary key (buyer_id, creator_id)
     )`,
+  `create table if not exists social_dm_blocks (
+      blocker_id text not null references social_users(id),
+      blocked_id text not null references social_users(id),
+      created_at text not null,
+      primary key (blocker_id, blocked_id)
+    )`,
+  `create table if not exists social_dm_conversations (
+      id text primary key,
+      user_lo text not null references social_users(id),
+      user_hi text not null references social_users(id),
+      request_for text,
+      accepted integer not null default 0,
+      updated_at text not null,
+      unique (user_lo, user_hi)
+    )`,
+  `create table if not exists social_dm_messages (
+      id text primary key,
+      conversation_id text not null references social_dm_conversations(id),
+      sender_id text not null references social_users(id),
+      recipient_id text not null references social_users(id),
+      ciphertext text not null,
+      creator_wrap text,
+      buyer_wrap text,
+      price_usd text,
+      locked integer not null default 0,
+      created_at text not null,
+      read_at text
+    )`,
+  `create table if not exists social_dm_blobs (
+      id text primary key,
+      message_id text not null references social_dm_messages(id),
+      ciphertext text not null
+    )`,
+  `create table if not exists social_dm_inbox_pass (
+      buyer_id text not null references social_users(id),
+      creator_id text not null references social_users(id),
+      order_id text not null,
+      created_at text not null,
+      primary key (buyer_id, creator_id)
+    )`,
   `create table if not exists social_tips (
       id text primary key,
       from_id text not null references social_users(id),
@@ -264,7 +304,9 @@ const INDEXES = [
   'create index if not exists social_creator_orders_creator_idx on social_creator_orders(creator_id, status)',
   'create index if not exists social_subscriptions_creator_idx on social_subscriptions(creator_id, expires_at)',
   'create index if not exists social_secret_access_creator_idx on social_secret_access(creator_id)',
-  'create index if not exists social_tips_to_idx on social_tips(to_id, created_at)'
+  'create index if not exists social_tips_to_idx on social_tips(to_id, created_at)',
+  'create index if not exists social_dm_messages_convo_idx on social_dm_messages(conversation_id, created_at)',
+  'create index if not exists social_dm_messages_recipient_idx on social_dm_messages(recipient_id, read_at)'
 ]
 
 async function addColumn(store: BazaarStore, table: string, name: string, ddl: string) {
@@ -307,6 +349,8 @@ async function ensureSchema(store: BazaarStore) {
   await addColumn(store, 'social_posts', 'adult', 'integer not null default 0')
   await addColumn(store, 'social_posts', 'hidden_review', 'integer not null default 0')
   await addColumn(store, 'social_media', 'preview_key', 'text')
+  await addColumn(store, 'social_users', 'dm_inbox_usd', 'text')
+  await addColumn(store, 'social_creator_orders', 'message_id', 'text')
 }
 
 export async function socialStore(): Promise<BazaarStore> {

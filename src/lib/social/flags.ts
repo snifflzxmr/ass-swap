@@ -91,5 +91,10 @@ export const RESERVED_USERNAMES = new Set([
   'bookmarks',
   'lists',
   'creator',
-  'pay'
+  'pay',
+  'messages'
 ])
+export const DM_ID_RE = /^dm_[a-z0-9]+$/
+export const MSG_ID_RE = /^msg_[a-z0-9]+$/
+export const DM_CIPHER_MAX = 240_000
+export const DM_SENDS_PER_HOUR = 40

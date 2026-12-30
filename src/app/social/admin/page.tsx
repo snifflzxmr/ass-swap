@@ -67,13 +67,15 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                     <input type="hidden" name="postId" value={report.target_id} />
                     <button type="submit">Delete post</button>
                   </form>
-                ) : (
+                ) : report.target_type === 'profile' ? (
                   <form action="/api/social/admin/ban" method="post">
                     <HiddenPreview previewName={previewName} />
                     <input type="hidden" name="username" value={report.target_id} />
                     <input type="hidden" name="reason" value={report.reason} />
                     <button type="submit">Ban account and purge media</button>
                   </form>
+                ) : (
+                  <p className="social-muted">The reporter attached this excerpt. Moderators cannot decrypt the rest of the conversation.</p>
                 )}
                 <form action="/api/social/admin/resolve" method="post">
                   <HiddenPreview previewName={previewName} />

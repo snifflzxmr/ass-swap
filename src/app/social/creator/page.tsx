@@ -37,6 +37,9 @@ export default async function CreatorPage({ searchParams }: { searchParams: Prom
         <li>
           Secret vault: {dash.secretCount} · {dash.secretXmr} XMR
         </li>
+        <li>
+          Paid messages: {dash.dmCount} · {dash.dmXmr} XMR
+        </li>
       </ul>
       <h3>Active subscriptions</h3>
       {dash.activeSubscribers.length === 0 ? <p className="social-muted">None right now.</p> : null}
