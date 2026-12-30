@@ -85,7 +85,7 @@ test('quote and edit pages stay gated, with no-JS forms and a 15-minute window',
   assert.equal(EDIT_WINDOW_MS, 15 * 60 * 1000)
 })
 
-test('quotes embed the original post, edits keep history, and ban purges edit rows', { concurrency: false }, async () => {
+test('quotes embed the original post, edits keep history, and ban purges edit and quote rows', { concurrency: false }, async () => {
   const previousDatabase = process.env.DATABASE_URL
   const previousPostgres = process.env.POSTGRES_URL
   const previousPath = process.env.BAZAAR_DB_PATH
@@ -185,6 +185,32 @@ test('quotes embed the original post, edits keep history, and ban purges edit ro
       browserRequest(`posts/${bobPostId}/edit`, { method: 'POST', token: bob, body: JSON.stringify({ body: 'bob edited' }) }),
       { params: Promise.resolve({ path: ['posts', bobPostId, 'edit'] }) }
     )
+    const aliceQuote = await route.POST(
+      browserRequest('posts', {
+        method: 'POST',
+        token: alice,
+        body: JSON.stringify({ body: 'alice quoting bob', quoteId: bobPostId })
+      }),
+      { params: Promise.resolve({ path: ['posts'] }) }
+    )
+    assert.equal(aliceQuote.status, 200)
+    const aliceQuoteId = String((await jsonOf(aliceQuote)).id)
+    const carol = await register(route, 'quotecarol')
+    const carolQuote = await route.POST(
+      browserRequest('posts', {
+        method: 'POST',
+        token: carol,
+        body: JSON.stringify({ body: 'carol quoting bob quote', quoteId })
+      }),
+      { params: Promise.resolve({ path: ['posts'] }) }
+    )
+    assert.equal(carolQuote.status, 200)
+    const carolQuoteId = String((await jsonOf(carolQuote)).id)
+    const like = await route.POST(
+      browserRequest(`posts/${quoteId}/like`, { method: 'POST', token: carol, body: JSON.stringify({}) }),
+      { params: Promise.resolve({ path: ['posts', quoteId, 'like'] }) }
+    )
+    assert.equal(like.status, 200)
     const ban = await route.POST(
       browserRequest('admin/ban', { method: 'POST', token: admin, body: JSON.stringify({ username: 'quotebob', reason: 'spam' }) }),
       { params: Promise.resolve({ path: ['admin', 'ban'] }) }
@@ -194,6 +220,22 @@ test('quotes embed the original post, edits keep history, and ban purges edit ro
       `select count(*) as n from social_post_edits where user_id = (select id from social_users where username = 'quotebob')`
     )
     assert.equal(Number(leftover?.n ?? 0), 0)
+    const leftoverQuotes = await db.sqlGet<{ n: number }>(
+      `select count(*) as n from social_posts where user_id = ? and quote_id is not null`,
+      [bobUser.id]
+    )
+    assert.equal(Number(leftoverQuotes?.n ?? 0), 0)
+    assert.equal(await service.getPost(quoteId), null)
+    const leftoverLikes = await db.sqlGet<{ n: number }>(`select count(*) as n from social_likes where post_id = ?`, [quoteId])
+    assert.equal(Number(leftoverLikes?.n ?? 0), 0)
+    const aliceQuoteRow = await service.getPost(aliceQuoteId)
+    const carolQuoteRow = await service.getPost(carolQuoteId)
+    assert.equal(aliceQuoteRow?.quote_id, bobPostId)
+    assert.equal(carolQuoteRow?.quote_id, quoteId)
+    const [aliceQuoted] = await service.decoratePosts(aliceQuoteRow ? [aliceQuoteRow] : [], bobUser)
+    const [carolQuoted] = await service.decoratePosts(carolQuoteRow ? [carolQuoteRow] : [], bobUser)
+    assert.equal(aliceQuoted?.quote?.unavailable, true)
+    assert.equal(carolQuoted?.quote?.unavailable, true)
   } finally {
     if (previousDatabase === undefined) delete process.env.DATABASE_URL
     else process.env.DATABASE_URL = previousDatabase

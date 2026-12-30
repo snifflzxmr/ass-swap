@@ -201,6 +201,27 @@ export async function deletePost(actor: SocialUser, postId: string) {
   }
 }
 
+/** Hard-delete a banned account's quote posts. Other people's quotes of those posts stay and render as unavailable. */
+export async function purgeQuotesForUser(userId: string): Promise<void> {
+  const quotes = await sqlAll<{ id: string }>(
+    'select id from social_posts where user_id = ? and quote_id is not null',
+    [userId]
+  )
+  if (quotes.length === 0) return
+  const ids = quotes.map(row => row.id)
+  const placeholders = ids.map(() => '?').join(',')
+  await sqlRun(`delete from social_likes where post_id in (${placeholders})`, ids)
+  await sqlRun(`delete from social_reposts where post_id in (${placeholders})`, ids)
+  await sqlRun(`delete from social_bookmarks where post_id in (${placeholders})`, ids)
+  await sqlRun(`delete from social_post_tags where post_id in (${placeholders})`, ids)
+  await sqlRun(`delete from social_post_edits where post_id in (${placeholders})`, ids)
+  await sqlRun(`delete from social_notifications where post_id in (${placeholders})`, ids)
+  await sqlRun(`delete from social_reports where target_type = 'post' and target_id in (${placeholders})`, ids)
+  const { deleteMediaForPost } = await import('./media')
+  for (const id of ids) await deleteMediaForPost(id)
+  await sqlRun(`delete from social_posts where id in (${placeholders})`, ids)
+}
+
 export async function decoratePosts(rows: SocialPost[], viewer: SocialUser | null): Promise<TimelineItem[]> {
   return decorate(rows, viewer)
 }
