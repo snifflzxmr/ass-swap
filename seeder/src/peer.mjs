@@ -1,15 +1,16 @@
 import { RTCPeerConnection } from 'werift'
-import { decryptSignal, encryptSignal, presenceKey, signNostrEvent } from './crypto.mjs'
+import { decryptSignal, encryptSignal, hex, presenceKey, random, signNostrEvent } from './crypto.mjs'
 import { DROP_KIND, openRelays } from './nostr.mjs'
 
 export function startSeedPeer({ sessionId, secret, relays, stun, socks, community, archive, role, onArchive, onServe }) {
   const presence = presenceKey(secret)
+  const selfId = hex(random(8))
   const links = new Map()
   let held = archive
   const relay = openRelays(relays, sessionId, onEvent, socks)
 
   function publish(payload) {
-    relay.publish(signNostrEvent(presence.secret, presence.pubkey, DROP_KIND, [['d', sessionId]], encryptSignal(secret, { ...payload, from: presence.pubkey })))
+    relay.publish(signNostrEvent(presence.secret, presence.pubkey, DROP_KIND, [['d', sessionId]], encryptSignal(secret, { ...payload, from: selfId })))
   }
 
   function sendChunks(channel) {
@@ -90,8 +91,8 @@ export function startSeedPeer({ sessionId, secret, relays, stun, socks, communit
     } catch {
       return
     }
-    if (payload.from === presence.pubkey) return
-    if (payload.to && payload.to !== presence.pubkey) return
+    if (payload.from === selfId) return
+    if (payload.to && payload.to !== selfId) return
     if (payload.type === 'offer' && payload.sdp && payload.from) {
       const link = ensure(payload.from, false)
       if (!link.pc.remoteDescription) {

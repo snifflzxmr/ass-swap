@@ -161,7 +161,10 @@ export function startDropSession(opts: SessionOpts) {
   const started = Date.now()
   let transferred = 0
   let archive = opts.archive
-  const selfId = presence.pubkey
+  // The Nostr signing key is derived from the share secret, so every holder of
+  // that secret would otherwise look like the same peer. Route offers by a
+  // per-tab id carried inside the encrypted payload.
+  const selfId = bytesToHex(randomBytes(8))
 
   const publish = (payload: SignalPayload, key: Uint8Array) => {
     if (!relay) return
