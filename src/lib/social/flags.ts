@@ -47,11 +47,23 @@ export const EDIT_WINDOW_MS = 15 * 60 * 1000
 export const EDIT_ID_RE = /^edt_[a-z0-9]+$/
 export const REPORT_REASONS = [
   'Child sexual abuse material or sexual content involving minors',
+  'Underage or non-consensual content',
   'Doxxing or posting private info',
   'Spam or scams',
   'Impersonation',
   'Other'
 ] as const
+export const HIDE_PENDING_REVIEW_REASON = 'Underage or non-consensual content'
+export const PAY_ID_RE = /^pay_[a-z0-9]+$/
+export const POST_VISIBILITIES = ['free', 'subscribers', 'ppv', 'secret'] as const
+export type PostVisibility = (typeof POST_VISIBILITIES)[number]
+export const SECRET_TERMS = ['lifetime', 'days30'] as const
+export type SecretTerm = (typeof SECRET_TERMS)[number]
+export const CREATOR_USD_MIN = 1
+export const CREATOR_USD_MAX = 500
+export const TIP_PRESETS_USD = [3, 5, 10, 20] as const
+export const SUBSCRIPTION_DAYS = 30
+export const SECRET_BLURB_MAX = 280
 
 export const RESERVED_USERNAMES = new Set([
   'admin',
@@ -77,5 +89,7 @@ export const RESERVED_USERNAMES = new Set([
   'tag',
   'tags',
   'bookmarks',
-  'lists'
+  'lists',
+  'creator',
+  'pay'
 ])

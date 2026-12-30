@@ -1,5 +1,6 @@
 import { headers } from 'next/headers'
 import { currentUser } from '@/lib/social/auth'
+import { monetizationOpen } from '@/lib/social/creator'
 import { HiddenPreview } from './hidden-preview'
 import { SocialComposerBody } from './composer-body'
 import { SocialComposerFields } from './composer-fields'
@@ -23,6 +24,7 @@ export async function SocialComposer({
   const action = editPostId ? `/api/social/posts/${editPostId}/edit` : '/api/social/posts'
   const formId = editPostId ? 'edit' : parentId ? 'reply' : quoteId ? 'quote' : 'compose'
   const submit = editPostId ? 'Save edit' : parentId ? 'Reply' : quoteId ? 'Quote' : 'Post'
+  const selling = Boolean(user && monetizationOpen(user) && !parentId && !editPostId)
   return (
     <form action={action} method="post" encType="multipart/form-data" className="social-composer" id={formId}>
       <HiddenPreview previewName={previewName} />
@@ -73,6 +75,33 @@ export async function SocialComposer({
           <p className="social-muted">Leave the options blank to post without a poll. Results show after you vote or after the poll ends.</p>
         </details>
       )}
+      {selling ? (
+        <fieldset className="social-compose-pay">
+          <legend>Who can see this</legend>
+          <label>
+            <input type="radio" name="visibility" value="free" defaultChecked /> Free
+          </label>
+          <label>
+            <input type="radio" name="visibility" value="subscribers" /> Subscribers
+          </label>
+          <label>
+            <input type="radio" name="visibility" value="ppv" /> Pay-per-view
+          </label>
+          <label>
+            <input type="radio" name="visibility" value="secret" /> Secret vault
+          </label>
+          <label>
+            PPV price USD
+            <input name="ppvUsd" inputMode="decimal" placeholder="5.00" />
+          </label>
+          <label className="social-check">
+            <input type="checkbox" name="ppvWithSub" value="1" /> Subscribers unlock this PPV post
+          </label>
+        </fieldset>
+      ) : null}
+      <label className="social-check">
+        <input type="checkbox" name="adult" value="1" /> Mark this post 18+
+      </label>
       <details>
         <summary>Optional: paste a clearsigned post</summary>
         <textarea

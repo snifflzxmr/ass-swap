@@ -1,4 +1,5 @@
 import { isSocialAdmin, type SocialUser } from './auth'
+import { postVisibility, viewerCanReadPostBody, viewerCanSeePost } from './access'
 import { newId, sqlAll, sqlGet, sqlRun } from './db'
 import {
   IMAGE_MAX_BYTES,
@@ -11,6 +12,7 @@ import { SocialError } from './http'
 import { detectMedia } from './media-detect'
 import { deleteMediaBytes, getMediaBytes, putMediaBytes } from './media-store'
 import { assertRealImage, stripAndValidate } from './media-strip'
+import { blurredPreview, previewHref } from './preview'
 
 export type SocialMediaItem = {
   id: string
@@ -21,6 +23,7 @@ export type SocialMediaItem = {
   byte_size: number
   sort_index: number
   storage_key: string
+  preview_key?: string | null
 }
 
 export type PublicMedia = {
@@ -28,6 +31,7 @@ export type PublicMedia = {
   kind: 'image' | 'gif' | 'video'
   contentType: string
   href: string
+  preview?: boolean
 }
 
 export function mediaHref(id: string): string {
@@ -65,10 +69,12 @@ async function storePrepared(
   for (const [index, item] of items.entries()) {
     const id = newId('med')
     const storageKey = await putMediaBytes(id, item.bytes, item.contentType)
+    const preview = await blurredPreview(item.bytes)
+    const previewKey = await putMediaBytes(`${id}p`, preview, 'image/jpeg')
     await sqlRun(
-      `insert into social_media (id, post_id, user_id, kind, content_type, byte_size, sort_index, storage_key)
-       values (?, ?, ?, ?, ?, ?, ?, ?)`,
-      [id, postId, userId, item.kind, item.contentType, item.bytes.length, index, storageKey]
+      `insert into social_media (id, post_id, user_id, kind, content_type, byte_size, sort_index, storage_key, preview_key)
+       values (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [id, postId, userId, item.kind, item.contentType, item.bytes.length, index, storageKey, previewKey]
     )
   }
 }
@@ -93,53 +99,114 @@ export async function attachReadyUploads(postId: string, user: SocialUser, uploa
   await storePrepared(postId, user.id, items)
 }
 
-export async function mediaForPosts(postIds: string[]): Promise<Map<string, PublicMedia[]>> {
+type MediaPost = {
+  id: string
+  user_id: string
+  visibility: string | null
+  ppv_with_sub: number | boolean | string | null
+  hidden_review: number | boolean | string | null
+}
+
+export async function mediaForPosts(
+  postIds: string[],
+  access?: Map<string, { locked: boolean }>
+): Promise<Map<string, PublicMedia[]>> {
   const map = new Map<string, PublicMedia[]>()
   if (postIds.length === 0) return map
   const placeholders = postIds.map(() => '?').join(',')
   const rows = await sqlAll<SocialMediaItem>(
-    `select id, post_id, user_id, kind, content_type, byte_size, sort_index, storage_key
+    `select id, post_id, user_id, kind, content_type, byte_size, sort_index, storage_key, preview_key
        from social_media where post_id in (${placeholders})
        order by sort_index asc, id asc`,
     postIds
   )
   for (const row of rows) {
     const list = map.get(row.post_id) ?? []
-    list.push({ id: row.id, kind: row.kind, contentType: row.content_type, href: mediaHref(row.id) })
+    const locked = access?.get(row.post_id)?.locked === true
+    list.push({
+      id: row.id,
+      kind: row.kind,
+      contentType: locked ? 'image/jpeg' : row.content_type,
+      href: locked ? previewHref(row.id) : mediaHref(row.id),
+      preview: locked
+    })
     map.set(row.post_id, list)
   }
   return map
 }
 
-export async function loadMediaForServe(id: string): Promise<{ item: SocialMediaItem; bytes: Buffer } | null> {
+async function mediaPost(id: string): Promise<(SocialMediaItem & MediaPost) | null> {
   if (!MEDIA_ID_RE.test(id)) return null
-  const item = await sqlGet<SocialMediaItem>(
-    `select m.id, m.post_id, m.user_id, m.kind, m.content_type, m.byte_size, m.sort_index, m.storage_key
-       from social_media m
-       join social_posts p on p.id = m.post_id
-       join social_users u on u.id = m.user_id
-      where m.id = ? and p.deleted_at is null and u.is_banned = 0`,
-    [id]
+  return (
+    (await sqlGet<SocialMediaItem & MediaPost>(
+      `select m.id, m.post_id, m.user_id, m.kind, m.content_type, m.byte_size, m.sort_index, m.storage_key, m.preview_key,
+              p.visibility, p.ppv_with_sub, p.hidden_review, p.user_id as user_id
+         from social_media m
+         join social_posts p on p.id = m.post_id
+         join social_users u on u.id = m.user_id
+        where m.id = ? and p.deleted_at is null and u.is_banned = 0`,
+      [id]
+    )) ?? null
   )
+}
+
+export async function loadMediaForServe(
+  id: string,
+  viewer: SocialUser | null
+): Promise<{ item: SocialMediaItem; bytes: Buffer } | { denied: 403 | 404 } | null> {
+  const item = await mediaPost(id)
   if (!item) return null
+  const post = { id: item.post_id, user_id: item.user_id, visibility: item.visibility, ppv_with_sub: item.ppv_with_sub, hidden_review: item.hidden_review }
+  if (!(await viewerCanSeePost(viewer, post))) return { denied: 404 }
+  if (!(await viewerCanReadPostBody(viewer, post))) return { denied: 403 }
   const bytes = await getMediaBytes(item.storage_key)
   if (!bytes) return null
   return { item, bytes }
 }
 
+export async function loadPreviewForServe(
+  id: string,
+  viewer: SocialUser | null
+): Promise<{ bytes: Buffer; contentType: string } | { denied: 404 } | null> {
+  const item = await mediaPost(id)
+  if (!item) return null
+  const post = { id: item.post_id, user_id: item.user_id, visibility: item.visibility, ppv_with_sub: item.ppv_with_sub, hidden_review: item.hidden_review }
+  if (!(await viewerCanSeePost(viewer, post))) return { denied: 404 }
+  if (postVisibility(item.visibility) === 'secret' && !(await viewerCanReadPostBody(viewer, post))) return { denied: 404 }
+  let key = item.preview_key
+  if (!key) {
+    const original = await getMediaBytes(item.storage_key)
+    if (!original) return null
+    const preview = await blurredPreview(original)
+    key = await putMediaBytes(`${item.id}p`, preview, 'image/jpeg')
+    await sqlRun('update social_media set preview_key = ? where id = ?', [key, item.id])
+  }
+  const bytes = await getMediaBytes(key)
+  if (!bytes) return null
+  return { bytes, contentType: 'image/jpeg' }
+}
+
 export async function deleteMediaForPost(postId: string): Promise<void> {
   if (!POST_ID_RE.test(postId)) return
-  const rows = await sqlAll<{ id: string; storage_key: string }>('select id, storage_key from social_media where post_id = ?', [postId])
+  const rows = await sqlAll<{ id: string; storage_key: string; preview_key: string | null }>(
+    'select id, storage_key, preview_key from social_media where post_id = ?',
+    [postId]
+  )
   for (const row of rows) {
     await deleteMediaBytes(row.storage_key)
+    if (row.preview_key) await deleteMediaBytes(row.preview_key)
     await sqlRun('delete from social_media where id = ?', [row.id])
   }
 }
 
 export async function purgeMediaForUser(userId: string): Promise<void> {
-  const rows = await sqlAll<{ id: string; storage_key: string }>('select id, storage_key from social_media where user_id = ?', [userId])
+  const rows = await sqlAll<{ id: string; storage_key: string; preview_key: string | null }>(
+    'select id, storage_key, preview_key from social_media where user_id = ?',
+    [userId]
+  )
   for (const row of rows) {
     await deleteMediaBytes(row.storage_key)
+    if (row.preview_key) await deleteMediaBytes(row.preview_key)
     await sqlRun('delete from social_media where id = ?', [row.id])
   }
   const { purgeAvatarForUser } = await import('./profile-avatar')

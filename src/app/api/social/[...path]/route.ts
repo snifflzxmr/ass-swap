@@ -46,6 +46,17 @@ import {
 import { adminRemoveAvatar, loadAvatarForServe, removeOwnAvatar, saveAvatar } from '@/lib/social/profile-avatar'
 import { IMAGE_MAX_BYTES } from '@/lib/social/flags'
 import { adminRemoveBanner, loadBannerForServe, removeOwnBanner, saveBanner } from '@/lib/social/profile-banner'
+import { loadPreviewForServe } from '@/lib/social/media'
+import {
+  orderForBuyer,
+  orderPayment,
+  saveCreatorSettings,
+  startPpv,
+  startSecret,
+  startSubscribe,
+  startTip,
+  submitCreatorProof
+} from '@/lib/social/creator'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -190,10 +201,29 @@ export async function GET(request: Request, ctx: Ctx) {
       const admin = requireUser(user)
       return json({ reports: await listOpenReports(admin), banned: await listBannedUsers(admin) })
     }
+    if (path.startsWith('preview/')) {
+      if (!user) return json({ error: 'Sign in required.' }, 401)
+      const preview = await loadPreviewForServe(path.slice('preview/'.length), user)
+      if (!preview) return json({ error: 'not found' }, 404)
+      if ('denied' in preview) return json({ error: 'not found' }, preview.denied)
+      return new Response(new Uint8Array(preview.bytes), {
+        status: 200,
+        headers: {
+          'content-type': preview.contentType,
+          'content-disposition': 'inline',
+          'x-content-type-options': 'nosniff',
+          'cache-control': 'private, no-store',
+          'content-length': String(preview.bytes.length)
+        }
+      })
+    }
     if (path.startsWith('media/')) {
       if (!user) return json({ error: 'Sign in required.' }, 401)
-      const media = await loadMediaForServe(path.slice('media/'.length))
+      const media = await loadMediaForServe(path.slice('media/'.length), user)
       if (!media) return json({ error: 'not found' }, 404)
+      if ('denied' in media) {
+        return json({ error: media.denied === 404 ? 'not found' : 'This post is locked.' }, media.denied)
+      }
       return new Response(new Uint8Array(media.bytes), {
         status: 200,
         headers: {
@@ -203,6 +233,21 @@ export async function GET(request: Request, ctx: Ctx) {
           'cache-control': 'private, no-store',
           'content-length': String(media.bytes.length)
         }
+      })
+    }
+    if (path.startsWith('pay/')) {
+      const actor = requireUser(user)
+      const order = await orderForBuyer(actor, path.slice('pay/'.length))
+      const payment = order.status === 'verified' ? null : orderPayment(order)
+      return json({
+        id: order.id,
+        kind: order.kind,
+        usd: order.usd,
+        amount: order.amount_xmr,
+        status: order.status,
+        expiresAt: order.expires_at,
+        uri: payment?.uri ?? null,
+        qr: payment?.qr ?? null
       })
     }
     return json({ error: 'not found' }, 404)
@@ -336,7 +381,11 @@ export async function POST(request: Request, ctx: Ctx) {
         files,
         uploadIds,
         pollOptions: [payload.pollOption1, payload.pollOption2, payload.pollOption3, payload.pollOption4],
-        pollDuration: payload.pollDuration
+        pollDuration: payload.pollDuration,
+        visibility: payload.visibility,
+        ppvUsd: payload.ppvUsd,
+        ppvWithSub: payload.ppvWithSub,
+        adult: payload.adult
       })
       return ok(request, payload, { id }, payload.parentId ? `/social/p/${payload.parentId}` : '/social')
     }
@@ -545,6 +594,58 @@ export async function POST(request: Request, ctx: Ctx) {
       const actor = requireUser(user)
       await adminUnban(actor, payload.username ?? '')
       return ok(request, payload, { ok: true }, '/social/admin')
+    }
+
+    if (path === 'creator') {
+      const actor = requireUser(user)
+      await saveCreatorSettings(actor, {
+        address: payload.address,
+        subscriptionUsd: payload.subscriptionUsd,
+        secretUsd: payload.secretUsd,
+        secretTerm: payload.secretTerm,
+        secretWithSub: payload.secretWithSub,
+        secretBlurb: payload.secretBlurb,
+        affirm: payload.affirm,
+        enable: payload.enable,
+        profileAdult: payload.profileAdult
+      })
+      return ok(request, payload, { ok: true }, next || '/social/settings')
+    }
+
+    if (path === 'subscribe') {
+      const actor = requireUser(user)
+      if (rateLimited(`pay:${actor.id}`, 12, 15 * 60 * 1000)) throw new SocialError('Too many quotes. Wait a few minutes.', 429)
+      const order = await startSubscribe(actor, payload.username ?? '')
+      return ok(request, payload, { id: order.id }, `/social/pay/${order.id}`)
+    }
+
+    if (path === 'unlock') {
+      const actor = requireUser(user)
+      if (rateLimited(`pay:${actor.id}`, 12, 15 * 60 * 1000)) throw new SocialError('Too many quotes. Wait a few minutes.', 429)
+      const order = await startPpv(actor, payload.postId ?? '')
+      return ok(request, payload, { id: order.id }, `/social/pay/${order.id}`)
+    }
+
+    if (path === 'secret') {
+      const actor = requireUser(user)
+      if (rateLimited(`pay:${actor.id}`, 12, 15 * 60 * 1000)) throw new SocialError('Too many quotes. Wait a few minutes.', 429)
+      const order = await startSecret(actor, payload.username ?? '')
+      return ok(request, payload, { id: order.id }, `/social/pay/${order.id}`)
+    }
+
+    if (path === 'tip') {
+      const actor = requireUser(user)
+      if (rateLimited(`pay:${actor.id}`, 12, 15 * 60 * 1000)) throw new SocialError('Too many quotes. Wait a few minutes.', 429)
+      const order = await startTip(actor, { username: payload.username ?? '', postId: payload.postId, usd: payload.usd ?? '' })
+      return ok(request, payload, { id: order.id }, `/social/pay/${order.id}`)
+    }
+
+    if (path === 'pay/proof') {
+      const actor = requireUser(user)
+      if (rateLimited(`paychk:${actor.id}`, 8, 15 * 60 * 1000)) throw new SocialError('Too many payment checks. Wait a few minutes.', 429)
+      const order = await submitCreatorProof(actor, payload.orderId ?? '', payload.txid ?? '', payload.txKey ?? '')
+      const dest = order.status === 'verified' ? next || '/social' : `/social/pay/${order.id}`
+      return ok(request, payload, { status: order.status }, dest)
     }
 
     if (path === 'verified/start') {

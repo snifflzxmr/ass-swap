@@ -16,6 +16,10 @@ import { SocialLikeForm, SocialReplyCount, SocialRepostForm } from './action-for
 import { SocialPollCard } from './poll-card'
 import { SocialQuoteCard } from './quote-card'
 import { withinEditWindow } from '@/lib/social/edits'
+import { SocialAdultGate } from './adult-gate'
+import { SocialTipForm } from './tip-form'
+import { monetizationOpen } from '@/lib/social/creator'
+import { userByUsername } from '@/lib/social/accounts'
 
 function when(iso: string): string {
   return iso.replace('T', ' ').replace(/\.\d+Z$/, ' UTC')
@@ -39,8 +43,10 @@ export async function SocialPostCard({
   const quoteHref = await socialHref(`/social/quote/${post.id}`)
   const editHref = await socialHref(`/social/p/${post.id}/edit`)
   const admin = viewer ? isSocialAdmin(viewer) : false
-  const listing = await listingPreviewForBody(post.body)
+  const listing = post.locked ? null : await listingPreviewForBody(post.body)
   const canEdit = Boolean(viewer && viewer.id === post.user_id && withinEditWindow(post.created_at))
+  const author = await userByUsername(post.username)
+  const canTip = Boolean(viewer && author && viewer.id !== post.user_id && monetizationOpen(author) && !post.locked)
 
   return (
     <article className="social-card" data-social-post={post.id}>
@@ -66,13 +72,41 @@ export async function SocialPostCard({
           </a>
           {post.edited ? <span className="social-edited">Edited</span> : null}
         </div>
-        <div className="social-card-body" dangerouslySetInnerHTML={{ __html: await renderSocialHtml(post.body) }} />
-        <SocialPostMedia media={post.media ?? []} />
-        {post.quote ? <SocialQuoteCard quote={post.quote} /> : null}
-        {post.poll ? (
-          <SocialPollCard postId={post.id} poll={post.poll} viewer={viewer} next={next} previewName={previewName} />
-        ) : null}
-        {listing ? <SocialListingCard listing={listing} /> : null}
+        <SocialAdultGate adult={post.adult}>
+        {post.locked ? (
+          <div className="social-locked">
+            <p className="social-locked-label">
+              {post.visibility === 'ppv' ? `Pay-per-view · $${post.ppv_usd ?? ''}` : 'Subscribers only'}
+            </p>
+            <SocialPostMedia media={post.media ?? []} />
+            {viewer && viewer.id !== post.user_id ? (
+              post.visibility === 'ppv' ? (
+                <form action="/api/social/unlock" method="post">
+                  <HiddenPreview previewName={previewName} />
+                  <input type="hidden" name="postId" value={post.id} />
+                  <button type="submit">Unlock</button>
+                </form>
+              ) : (
+                <form action="/api/social/subscribe" method="post">
+                  <HiddenPreview previewName={previewName} />
+                  <input type="hidden" name="username" value={post.username} />
+                  <button type="submit">Subscribe</button>
+                </form>
+              )
+            ) : null}
+          </div>
+        ) : (
+          <>
+            <div className="social-card-body" dangerouslySetInnerHTML={{ __html: await renderSocialHtml(post.body) }} />
+            <SocialPostMedia media={post.media ?? []} />
+            {post.quote ? <SocialQuoteCard quote={post.quote} /> : null}
+            {post.poll ? (
+              <SocialPollCard postId={post.id} poll={post.poll} viewer={viewer} next={next} previewName={previewName} />
+            ) : null}
+            {listing ? <SocialListingCard listing={listing} /> : null}
+          </>
+        )}
+        </SocialAdultGate>
         <div className="social-card-actions">
           <SocialReplyCount postId={post.id} count={post.reply_count} href={thread} />
           {viewer ? (
@@ -101,7 +135,7 @@ export async function SocialPostCard({
               {showReply ? (
                 <a href={`${thread}#reply`}>Reply</a>
               ) : null}
-              <a href={quoteHref}>Quote</a>
+              {post.locked ? null : <a href={quoteHref}>Quote</a>}
               {canEdit ? <a href={editHref}>Edit</a> : null}
               {viewer.id === post.user_id || admin ? (
                 <form action={`/api/social/posts/${post.id}/delete`} method="post">
@@ -110,6 +144,7 @@ export async function SocialPostCard({
                   <button type="submit">Delete</button>
                 </form>
               ) : null}
+              {canTip ? <SocialTipForm username={post.username} postId={post.id} next={next} previewName={previewName} /> : null}
               <SocialReportForm previewName={previewName} targetType="post" targetId={post.id} next={next} />
             </>
           ) : (

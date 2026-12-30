@@ -2,10 +2,10 @@
 
 import { useState } from 'react'
 
-type Media = { id: string; kind: 'image' | 'gif' | 'video'; contentType: string; href: string }
+type Media = { id: string; kind: 'image' | 'gif' | 'video'; contentType: string; href: string; preview?: boolean }
 
 function safeMediaHref(href: string): string {
-  return href.startsWith('/api/social/media/') ? href : ''
+  return href.startsWith('/api/social/media/') || href.startsWith('/api/social/preview/') ? href : ''
 }
 
 export function SocialPostMedia({ media }: { media: Media[] }) {
@@ -17,6 +17,13 @@ export function SocialPostMedia({ media }: { media: Media[] }) {
         {media.map(item => {
           const href = safeMediaHref(item.href)
           if (!href) return null
+          if (item.preview) {
+            return (
+              <div key={item.id} className="social-media-thumb social-media-locked">
+                <img src={href} alt="" />
+              </div>
+            )
+          }
           return item.kind === 'video' ? (
             <video key={item.id} className="social-media-video" src={href} controls preload="metadata" />
           ) : (

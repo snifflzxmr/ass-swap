@@ -19,6 +19,8 @@ export default function RulesPage() {
         <li>No doxxing or posting people’s private info.</li>
         <li>No spam or scams.</li>
         <li>No impersonation.</li>
+        <li>Paid posts, subscriptions, tips, and Secret vault sales are for content you own. Everyone depicted must be 18 or older and must have consented.</li>
+        <li>Mark adult posts and profiles 18+. Viewers confirm once per browser session before seeing them.</li>
       </ol>
       <h3>Moderation</h3>
       <p>
@@ -28,7 +30,8 @@ export default function RulesPage() {
       <h3>What this site stores</h3>
       <p>
         Accounts are a username and a PGP public key. Posts can include text and media. The site does not store IP addresses,
-        user agents, or browser fingerprints.
+        user agents, or browser fingerprints. Creator payouts go to the Monero address the creator saved. The site stores a
+        hash of a payment transaction id so the same payment cannot unlock twice.
       </p>
     </article>
   )
