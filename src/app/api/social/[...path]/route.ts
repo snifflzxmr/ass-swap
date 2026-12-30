@@ -38,7 +38,8 @@ import {
   listMembers,
   listTimeline,
   listUserLists,
-  removeListMember
+  removeListMember,
+  renameList
 } from '@/lib/social/lists'
 import { adminRemoveAvatar, loadAvatarForServe, removeOwnAvatar, saveAvatar } from '@/lib/social/profile-avatar'
 import { IMAGE_MAX_BYTES } from '@/lib/social/flags'
@@ -402,6 +403,13 @@ export async function POST(request: Request, ctx: Ctx) {
       const listId = path.slice('lists/'.length, -'/delete'.length)
       await deleteList(actor, listId)
       return ok(request, payload, { ok: true }, '/social/lists')
+    }
+
+    if (path.startsWith('lists/') && path.endsWith('/rename')) {
+      const actor = requireUser(user)
+      const listId = path.slice('lists/'.length, -'/rename'.length)
+      const list = await renameList(actor, listId, payload.name ?? '')
+      return ok(request, payload, list, next || `/social/lists/${listId}`)
     }
 
     if (path.startsWith('lists/') && path.endsWith('/add')) {

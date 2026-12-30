@@ -38,7 +38,7 @@ Optional clearsigned posts show a Verified signature badge. Encrypted DMs are a 
 
 A Swap XMR card in the Social sidebar, and a section on smaller screens, opens the main Leprechaun Swap flow. Clearnet Social uses the swap host. The onion mirror keeps the path link.
 
-Bookmarks are private to the account that saved the post. Members can also make private lists of accounts and open a feed of those accounts’ posts.
+Bookmarks are private to the account that saved the post. Members can also make private lists of accounts and open a feed of those accounts’ posts. The owner can rename a list. A missing list, or a list that belongs to someone else, returns not found.
 
 ## Verified badge
 

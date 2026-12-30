@@ -1,4 +1,5 @@
 import { headers } from 'next/headers'
+import { notFound } from 'next/navigation'
 import { HiddenPreview } from '@/components/social/hidden-preview'
 import { SocialAvatar } from '@/components/social/avatar'
 import { SocialErrorBanner } from '@/components/social/error-banner'
@@ -8,6 +9,7 @@ import { SocialPostCard } from '@/components/social/post-card'
 import { requireSocialUser } from '@/lib/social/gate'
 import { socialHref } from '@/lib/social/href'
 import { socialGenericMetadata } from '@/lib/social/metadata'
+import { SocialError } from '@/lib/social/http'
 import { listMembers, listTimeline } from '@/lib/social/lists'
 
 export const dynamic = 'force-dynamic'
@@ -25,8 +27,15 @@ export default async function ListFeedPage({
   const { id } = await params
   const query = await searchParams
   const user = await requireSocialUser(`/social/lists/${id}`)
-  const feed = await listTimeline(user, id, Number(query.page ?? '1'))
-  const members = await listMembers(user, id)
+  let feed
+  let members
+  try {
+    feed = await listTimeline(user, id, Number(query.page ?? '1'))
+    members = await listMembers(user, id)
+  } catch (error) {
+    if (error instanceof SocialError && error.status === 404) notFound()
+    throw error
+  }
   const path = await socialHref(`/social/lists/${id}`)
   const previewName = (await headers()).get('x-preview-subdomain')
   const memberHrefs = await Promise.all(members.map(member => socialHref(`/social/u/${member.username}`)))
@@ -37,6 +46,15 @@ export default async function ListFeedPage({
       <div className="social-panel">
         <h2>{feed.list.name}</h2>
         <p className="social-muted">Private list feed.</p>
+        <form action={`/api/social/lists/${id}/rename`} method="post" className="social-form">
+          <HiddenPreview previewName={previewName} />
+          <input type="hidden" name="next" value={path} />
+          <label>
+            Rename list
+            <input name="name" maxLength={40} defaultValue={feed.list.name} />
+          </label>
+          <button type="submit">Rename list</button>
+        </form>
         <form action={`/api/social/lists/${id}/add`} method="post" className="social-form">
           <HiddenPreview previewName={previewName} />
           <input type="hidden" name="next" value={path} />

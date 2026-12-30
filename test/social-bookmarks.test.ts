@@ -66,9 +66,14 @@ async function register(route: typeof import('../src/app/api/social/[...path]/ro
 test('bookmark and list pages stay gated and keep no-JS forms', () => {
   const bookmarks = readFileSync(new URL('../src/app/social/bookmarks/page.tsx', import.meta.url), 'utf8')
   const lists = readFileSync(new URL('../src/app/social/lists/page.tsx', import.meta.url), 'utf8')
+  const feed = readFileSync(new URL('../src/app/social/lists/[id]/page.tsx', import.meta.url), 'utf8')
   const card = readFileSync(new URL('../src/components/social/post-card.tsx', import.meta.url), 'utf8')
   assert.match(bookmarks, /requireSocialUser\('\/social\/bookmarks'\)/)
   assert.match(lists, /method="post"/)
+  assert.match(feed, /notFound\(\)/)
+  assert.match(feed, /\/rename/)
+  assert.match(feed, /Rename list/)
+  assert.match(feed, /method="post"/)
   assert.match(card, /\/bookmark/)
   assert.match(card, /Bookmark/)
 })
@@ -130,6 +135,57 @@ test('bookmarks stay private, lists have their own feed, and ban purges both', {
       params: Promise.resolve({ path: ['lists', listId] })
     })
     assert.equal(bobPeek.status, 404)
+    assert.equal((await jsonOf(bobPeek)).error, 'List not found.')
+
+    const missing = await route.GET(browserRequest('lists/lst_missinglist0001', { token: alice }), {
+      params: Promise.resolve({ path: ['lists', 'lst_missinglist0001'] })
+    })
+    assert.equal(missing.status, 404)
+    const invalid = await route.GET(browserRequest('lists/not-a-list', { token: alice }), {
+      params: Promise.resolve({ path: ['lists', 'not-a-list'] })
+    })
+    assert.equal(invalid.status, 404)
+
+    const renamed = await route.POST(
+      browserRequest(`lists/${listId}/rename`, { method: 'POST', token: alice, body: JSON.stringify({ name: '  Grove circle  ' }) }),
+      { params: Promise.resolve({ path: ['lists', listId, 'rename'] }) }
+    )
+    assert.equal(renamed.status, 200)
+    assert.equal((await jsonOf(renamed)).name, 'Grove circle')
+
+    const tooLong = await route.POST(
+      browserRequest(`lists/${listId}/rename`, {
+        method: 'POST',
+        token: alice,
+        body: JSON.stringify({ name: 'x'.repeat(41) })
+      }),
+      { params: Promise.resolve({ path: ['lists', listId, 'rename'] }) }
+    )
+    assert.equal(tooLong.status, 400)
+
+    const emptyRename = await route.POST(
+      browserRequest(`lists/${listId}/rename`, { method: 'POST', token: alice, body: JSON.stringify({ name: '   ' }) }),
+      { params: Promise.resolve({ path: ['lists', listId, 'rename'] }) }
+    )
+    assert.equal(emptyRename.status, 400)
+
+    const bobRename = await route.POST(
+      browserRequest(`lists/${listId}/rename`, { method: 'POST', token: bob, body: JSON.stringify({ name: 'Stolen' }) }),
+      { params: Promise.resolve({ path: ['lists', listId, 'rename'] }) }
+    )
+    assert.equal(bobRename.status, 404)
+    assert.equal((await jsonOf(bobRename)).error, 'List not found.')
+
+    const markup = await route.POST(
+      browserRequest(`lists/${listId}/rename`, {
+        method: 'POST',
+        token: alice,
+        body: JSON.stringify({ name: '<b>Grove</b>' })
+      }),
+      { params: Promise.resolve({ path: ['lists', listId, 'rename'] }) }
+    )
+    assert.equal(markup.status, 200)
+    assert.equal((await jsonOf(markup)).name, '<b>Grove</b>')
 
     const added = await route.POST(
       browserRequest(`lists/${listId}/add`, { method: 'POST', token: alice, body: JSON.stringify({ username: 'listbob' }) }),

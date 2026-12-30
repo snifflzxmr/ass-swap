@@ -50,6 +50,14 @@ export async function deleteList(user: SocialUser, listId: string): Promise<void
   await sqlRun('delete from social_lists where id = ? and user_id = ?', [listId, user.id])
 }
 
+export async function renameList(user: SocialUser, listId: string, name: string): Promise<SocialList> {
+  if (isBanned(user)) throw new SocialError('This account is banned.', 403)
+  const list = await ownedList(user, listId)
+  const clean = cleanName(name)
+  await sqlRun('update social_lists set name = ? where id = ? and user_id = ?', [clean, listId, user.id])
+  return { ...list, name: clean }
+}
+
 export async function listUserLists(user: SocialUser): Promise<SocialList[]> {
   const rows = await sqlAll<SocialList>(
     `select l.id, l.user_id, l.name, l.created_at,
