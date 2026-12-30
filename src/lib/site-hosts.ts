@@ -254,23 +254,54 @@ function destinationFor(route: SubdomainRoute | null, mappedPath: string, search
   return `https://${host}${path}${search}`
 }
 
-export function retiredBazaarChatTarget(input: {
+const RETIRED_SOCIAL_HOST = 'social.leprechaunswap.io'
+
+export function retiredSocialTarget(input: {
   requestHost: string
   routingHost: string
   previewName: string | null
   pathname: string
 }): string | null {
   const path = barePath(input.pathname)
-  const marketChat = path === '/chat' || path.startsWith('/chat/')
-  const bazaarChat = path === '/bazaar/chat' || path.startsWith('/bazaar/chat/')
-  if (!bazaarChat && !(marketChat && (input.routingHost === 'market.leprechaunswap.io' || input.previewName === 'market'))) {
-    return null
+  const socialPath = path === '/social' || path.startsWith('/social/')
+  const socialHost =
+    input.routingHost === RETIRED_SOCIAL_HOST ||
+    input.requestHost === RETIRED_SOCIAL_HOST ||
+    input.previewName === 'social'
+  if (!socialPath && !socialHost) return null
+
+  if (hostnameIsOnion(input.requestHost) || hostnameIsOnion(input.routingHost)) {
+    return onionUrl('/')
   }
-  if (input.previewName === 'market') return withPreviewParam('/', 'market')
-  if (isProductionSiteHost(input.routingHost) && !input.previewName) {
-    return 'https://market.leprechaunswap.io/'
+  if (input.previewName || (!isProductionSiteHost(input.routingHost) && input.routingHost !== RETIRED_SOCIAL_HOST)) {
+    return '/'
   }
-  return '/bazaar'
+  return `https://${PRIMARY_HOST}/`
+}
+
+const RETIRED_BAZAAR_HOST = 'market.leprechaunswap.io'
+
+export function retiredBazaarTarget(input: {
+  requestHost: string
+  routingHost: string
+  previewName: string | null
+  pathname: string
+}): string | null {
+  const path = barePath(input.pathname)
+  const bazaarPath = path === '/bazaar' || path.startsWith('/bazaar/')
+  const bazaarHost =
+    input.routingHost === RETIRED_BAZAAR_HOST ||
+    input.requestHost === RETIRED_BAZAAR_HOST ||
+    input.previewName === 'market'
+  if (!bazaarPath && !bazaarHost) return null
+
+  if (hostnameIsOnion(input.requestHost) || hostnameIsOnion(input.routingHost)) {
+    return onionUrl('/')
+  }
+  if (input.previewName || (!isProductionSiteHost(input.routingHost) && input.routingHost !== RETIRED_BAZAAR_HOST)) {
+    return '/'
+  }
+  return `https://${PRIMARY_HOST}/`
 }
 
 export function redirectTargetFor(input: {

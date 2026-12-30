@@ -48,14 +48,6 @@
     0 0 0 4px color-mix(in oklab, var(--lp-emerald-bright) 16%, transparent);
 }
 
-.site-brand-mark.is-bazaar {
-  width: 3.2rem;
-  height: 3.2rem;
-  object-fit: contain;
-  border-radius: 0.65rem;
-  box-shadow: none;
-}
-
 .site-brand-name {
   display: none;
   font-family: var(--font-fraunces), Georgia, serif;

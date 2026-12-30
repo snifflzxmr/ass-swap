@@ -12,8 +12,6 @@ export type SiteNavSection = {
 // preview, and localhost.
 export const SITE_NAV_SECTIONS: readonly SiteNavSection[] = [
   { id: 'swap', path: '/', labelNs: 'header', labelKey: 'swap' },
-  { id: 'market', path: '/bazaar', labelNs: 'header', labelKey: 'market' },
-  { id: 'social', path: '/social', labelNs: 'header', labelKey: 'social' },
   { id: 'pay', path: '/pay', labelNs: 'menu', labelKey: 'pay' },
   { id: 'track', path: '/track', labelNs: 'menu', labelKey: 'track' },
   { id: 'node', path: '/node', labelNs: 'menu', labelKey: 'node' },
@@ -28,7 +26,7 @@ export const SITE_NAV_SECTIONS: readonly SiteNavSection[] = [
   { id: 'developers', path: '/developers', labelNs: 'footer', labelKey: 'developers' }
 ]
 
-export const PRIMARY_NAV_IDS = ['swap', 'market', 'social', 'track'] as const
+export const PRIMARY_NAV_IDS = ['swap', 'track'] as const
 
 export const REQUIRED_MOBILE_MENU_IDS = SITE_NAV_SECTIONS.map(section => section.id)
 

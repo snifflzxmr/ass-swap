@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { useXmrUsd } from '@/components/bazaar/use-xmr-usd'
+import { useXmrUsd } from '@/components/pay/use-xmr-usd'
 import { encodeDepositQr } from '@/lib/deposit-qr'
 import { checkTxKey, picoToXmr, type PayPublicTx } from '@/lib/pay/check-tx-key'
 import {

@@ -143,8 +143,6 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
 
   const tiles: TileProps[] = [
     { label: t('swap'), imageSrc: '/menu-swap.svg', framed: true, href: hrefFor('/'), current: current === 'swap', onClick: closeMenu, delay: 40 },
-    { label: header('market'), imageSrc: '/bazaar-tile.webp', imageFallback: '/bazaar-tile.png', href: hrefFor('/bazaar'), current: current === 'market', onClick: closeMenu, delay: 44 },
-    { label: header('social'), imageSrc: '/cannabis-leaf.png', framed: true, href: hrefFor('/social'), current: current === 'social', onClick: closeMenu, delay: 48 },
     { label: t('pay'), imageSrc: '/menu-pay.svg', href: hrefFor('/pay'), current: current === 'pay', onClick: closeMenu, delay: 52 },
     { label: t('track'), imageSrc: '/menu-track.svg', href: hrefFor('/track'), current: current === 'track', onClick: closeMenu, delay: 56 },
     { label: t('node'), imageSrc: MONERO_NODE_LOGO_WEBP, imageFallback: MONERO_NODE_LOGO_PNG, href: hrefFor('/node'), current: current === 'node', onClick: closeMenu, delay: 60 },

@@ -375,15 +375,6 @@ export async function markdownForPage(pathname: string): Promise<string | null> 
   if (pathname === '/rescue') return rescueMarkdown
   if (pathname === '/pay') return payMarkdown
   if (pathname === '/paper-wallet') return paperWalletMarkdown
-  if (pathname === '/bazaar') {
-    return `# Leprechaun Bazaar
-
-A non-custodial Monero marketplace on Leprechaun Swap. Sellers list goods and services priced in XMR. Buyers pay the seller's address. Payment proofs are checked against the Leprechaun Monero Node.
-
-- Page: ${canonicalUrl('/bazaar')}
-- Need XMR: ${AppConfig.baseUrl}/
-`
-  }
   if (pathname === '/monero') return moneroMarkdown
   if (pathname === '/node') return nodeMarkdown
   if (pathname === '/signals') return signalsMarkdown

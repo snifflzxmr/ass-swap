@@ -34,8 +34,6 @@ export function hostnameIsOnion(hostname: string): boolean {
 
 // The public clearnet names. Kept beside PRIMARY_HOST in src/config.ts.
 const SECTION_HOST_PATHS: Record<string, string> = {
-  'market.leprechaunswap.io': '/bazaar',
-  'social.leprechaunswap.io': '/social',
   'pay.leprechaunswap.io': '/pay',
   'paper.leprechaunswap.io': '/paper-wallet',
   'signals.leprechaunswap.io': '/signals',

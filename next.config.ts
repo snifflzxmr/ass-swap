@@ -35,7 +35,7 @@ const nextConfig: NextConfig = {
     '/*': ['./public/canary.txt']
   },
   poweredByHeader: false,
-  serverExternalPackages: ['xmr-pay', 'monero-ts', '@neondatabase/serverless', 'sharp', '@vercel/blob'],
+  serverExternalPackages: ['sharp'],
   // Next blocks dev assets when the browser host is not localhost. Local checks use 127.0.0.1.
   allowedDevOrigins: ['127.0.0.1'],
   // Stable path under /_next/static. A random id would change every build.
@@ -64,10 +64,6 @@ const nextConfig: NextConfig = {
       },
       {
         source: '/networks/:path*',
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }]
-      },
-      {
-        source: '/social/emoji/:path*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }]
       },
       {
@@ -115,7 +111,33 @@ const nextConfig: NextConfig = {
   // ("/docs", "/api-docs") lands on the documentation instead of a 404.
   async redirects() {
     const apexHost = [{ type: 'host' as const, value: 'leprechaunswap.io' }]
+    const socialHost = [{ type: 'host' as const, value: 'social.leprechaunswap.io' }]
+    const marketHost = [{ type: 'host' as const, value: 'market.leprechaunswap.io' }]
     return [
+      // Retired Social and Bazaar hosts and paths go to the swap homepage.
+      // Onion requests keep a relative / so the Tor mirror stays on its own homepage.
+      { source: '/', has: socialHost, destination: `https://${PRIMARY_HOST}/`, permanent: true },
+      { source: '/:path*', has: socialHost, destination: `https://${PRIMARY_HOST}/`, permanent: true },
+      { source: '/', has: marketHost, destination: `https://${PRIMARY_HOST}/`, permanent: true },
+      { source: '/:path*', has: marketHost, destination: `https://${PRIMARY_HOST}/`, permanent: true },
+      { source: '/social', has: apexHost, destination: `https://${PRIMARY_HOST}/`, permanent: true },
+      { source: '/social.md', has: apexHost, destination: `https://${PRIMARY_HOST}/`, permanent: true },
+      { source: '/social/:path*', has: apexHost, destination: `https://${PRIMARY_HOST}/`, permanent: true },
+      { source: '/bazaar', has: apexHost, destination: `https://${PRIMARY_HOST}/`, permanent: true },
+      { source: '/bazaar.md', has: apexHost, destination: `https://${PRIMARY_HOST}/`, permanent: true },
+      { source: '/bazaar/:path*', has: apexHost, destination: `https://${PRIMARY_HOST}/`, permanent: true },
+      { source: '/social', destination: '/', permanent: true },
+      { source: '/social.md', destination: '/', permanent: true },
+      { source: '/social/:path*', destination: '/', permanent: true },
+      { source: '/bazaar', destination: '/', permanent: true },
+      { source: '/bazaar.md', destination: '/', permanent: true },
+      { source: '/bazaar/:path*', destination: '/', permanent: true },
+      { source: '/api/social', destination: '/', permanent: true },
+      { source: '/api/social/:path*', destination: '/', permanent: true },
+      { source: '/api/bazaar', destination: '/', permanent: true },
+      { source: '/api/bazaar/:path*', destination: '/', permanent: true },
+      { source: '/api/xmrpay', destination: '/', permanent: true },
+      { source: '/api/xmrpay/:path*', destination: '/', permanent: true },
       // NIP-05 forbids redirects on /.well-known/nostr.json. Every other apex
       // path still canonicalizes to www, including /api and /_next which the
       // proxy matcher does not see. Section paths skip www and land on their host.

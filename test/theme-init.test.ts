@@ -69,7 +69,7 @@ test('theme cookie helpers keep only a theme name and the site domain', () => {
   assert.equal(parseThemePreference('light'), 'dark')
   assert.equal(parseThemePreference('nope'), null)
   assert.equal(themeCookieDomain('www.leprechaunswap.io'), '.leprechaunswap.io')
-  assert.equal(themeCookieDomain('social.leprechaunswap.io'), '.leprechaunswap.io')
+  assert.equal(themeCookieDomain('pay.leprechaunswap.io'), '.leprechaunswap.io')
   assert.equal(themeCookieDomain('leprechaunswap.io'), '.leprechaunswap.io')
   assert.equal(themeCookieDomain('localhost'), undefined)
   assert.equal(themeCookieDomain('example.onion'), undefined)
@@ -182,7 +182,7 @@ test('a saved cannabis theme is kept', () => {
 
 test('a cookie theme wins over a different localStorage theme on a section host', () => {
   const result = applyTheme({
-    hostname: 'social.leprechaunswap.io',
+    hostname: 'pay.leprechaunswap.io',
     userAgent: chrome,
     rtc: true,
     saved: 'dark',

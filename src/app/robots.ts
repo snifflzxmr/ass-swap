@@ -22,10 +22,6 @@ export default function robots(): MetadataRoute.Robots {
           '/monero',
           '/monero/card',
           '/node',
-          '/bazaar',
-          '/social',
-          '/bazaar-og-image.png',
-          '/social-og-image.png',
           '/og-image.png'
         ]
       }

@@ -4,7 +4,7 @@
 // `color-scheme`. The forest (dark) theme is the default. A saved `light` or
 // `system` choice is rewritten to `dark`, and the OS color scheme is ignored.
 // The cookie wins over localStorage so a choice made on www follows the visitor
-// onto social, market, track, and the other section hosts. A missing choice on
+// onto pay, track, and the other section hosts. A missing choice on
 // a .onion host or in Tor Browser still starts on Tor and stores that choice so
 // next-themes does not replace it. The widget embed paints forest a moment
 // later (src/app/widget/theme.ts) and must not read or write the site theme

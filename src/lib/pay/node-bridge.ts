@@ -24,9 +24,9 @@ const PRIMARY_TIMEOUT_MS = 8000
 const FALLBACK_TIMEOUT_MS = 4000
 
 const cache = globalThis as unknown as {
-  bazaarBridge?: Promise<string>
-  bazaarNodeStatus?: { at: number; value: NodeStatus }
-  bazaarRpcNodes?: { at: number; value: string[] }
+  moneroBridge?: Promise<string>
+  moneroNodeStatus?: { at: number; value: NodeStatus }
+  moneroRpcNodes?: { at: number; value: string[] }
 }
 
 function torProxy(): { host: string; port: number } {
@@ -183,11 +183,11 @@ export function rpcLabel(kind: 'leprechaun' | 'configured' | 'fallback'): string
 async function primaryBase(): Promise<string> {
   const node = configuredNode()
   if (!isOnionUrl(node)) return node.replace(/\/$/, '')
-  cache.bazaarBridge ??= startBridge(node).catch(error => {
-    cache.bazaarBridge = undefined
+  cache.moneroBridge ??= startBridge(node).catch(error => {
+    cache.moneroBridge = undefined
     throw error
   })
-  return cache.bazaarBridge
+  return cache.moneroBridge
 }
 
 export async function moneroRpcBase(): Promise<string> {
@@ -225,7 +225,7 @@ function statusFromInfo(info: NodeInfo, rpc: string, viaTor: boolean, fallback: 
 
 export async function verificationNodes(): Promise<string[]> {
   const now = Date.now()
-  if (cache.bazaarRpcNodes && now - cache.bazaarRpcNodes.at < 30_000) return cache.bazaarRpcNodes.value
+  if (cache.moneroRpcNodes && now - cache.moneroRpcNodes.at < 30_000) return cache.moneroRpcNodes.value
   const nodes: string[] = []
   try {
     const primary = await primaryBase()
@@ -248,13 +248,13 @@ export async function verificationNodes(): Promise<string[]> {
   for (const fallback of fallbacks) {
     if (fallback) nodes.push(fallback)
   }
-  cache.bazaarRpcNodes = { at: now, value: nodes }
+  cache.moneroRpcNodes = { at: now, value: nodes }
   return nodes
 }
 
 export async function probeMoneroNode(): Promise<NodeStatus> {
   const now = Date.now()
-  if (cache.bazaarNodeStatus && now - cache.bazaarNodeStatus.at < 30_000) return cache.bazaarNodeStatus.value
+  if (cache.moneroNodeStatus && now - cache.moneroNodeStatus.at < 30_000) return cache.moneroNodeStatus.value
   const configured = configuredNode()
   const primaryIsOnion = isOnionUrl(configured)
   const primaryLabel = primaryIsOnion || !process.env.MONERO_NODE_URL?.trim() ? rpcLabel('leprechaun') : rpcLabel('configured')
@@ -263,14 +263,14 @@ export async function probeMoneroNode(): Promise<NodeStatus> {
     const primary = await primaryBase()
     const info = await readInfo(primary, PRIMARY_TIMEOUT_MS)
     const value = statusFromInfo(info, primaryLabel, primaryIsOnion, false)
-    cache.bazaarNodeStatus = { at: now, value }
+    cache.moneroNodeStatus = { at: now, value }
     return value
   } catch {
     for (const fallback of fallbackNodes()) {
       try {
         const info = await readInfo(fallback, FALLBACK_TIMEOUT_MS)
         const value = statusFromInfo(info, rpcLabel('fallback'), false, true)
-        cache.bazaarNodeStatus = { at: now, value }
+        cache.moneroNodeStatus = { at: now, value }
         return value
       } catch {
         // Keep looking.
@@ -286,7 +286,7 @@ export async function probeMoneroNode(): Promise<NodeStatus> {
       fallback: false,
       error: 'node unreachable'
     }
-    cache.bazaarNodeStatus = { at: now, value }
+    cache.moneroNodeStatus = { at: now, value }
     return value
   }
 }

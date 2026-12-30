@@ -36,9 +36,6 @@ test('regular pages share the full site footer', () => {
     assert.match(file.source, /<Footer\s*\/>/, `${file.path} should render the shared Footer`)
   }
 
-  const bazaar = read('src/app/bazaar/layout.tsx')
-  assert.match(bazaar, /<Footer \/>/)
-
   const widget = read('src/app/widget/page.tsx')
   assert.equal(widget.includes('Footer'), false)
   assert.equal(read('src/app/widget/widget.tsx').includes('Footer'), false)
