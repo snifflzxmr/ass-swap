@@ -1,5 +1,6 @@
 import { AppConfig } from '@/config'
 import { NO_STORE_HEADERS } from '@/lib/cdn-cache'
+import { MONERO_EXPLORER_OPEN_HINT, MONERO_EXPLORER_URL } from '@/lib/monero-explorer'
 import { MONERO_NODE_NAME } from '@/lib/monero-node'
 import { cachedObservatoryGrade, securityScanBadges } from '@/lib/security-scans'
 
@@ -282,6 +283,7 @@ ${scanRow()}
 <a href="/nojs/pools?theme=${theme}">Pool stats</a>
 <a href="/nojs/monero?theme=${theme}">Monero status</a>
 <a href="/nojs/node?theme=${theme}">${escapeHtml(MONERO_NODE_NAME)}</a>
+<a href="${escapeHtml(MONERO_EXPLORER_URL)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(MONERO_EXPLORER_OPEN_HINT)}">Explorer</a>
 <a href="/nojs/time-machine?theme=${theme}">Time machine</a>
 <a href="/nojs/rescue?theme=${theme}">Stuck swap rescue</a>
 <a href="/nojs/pay?theme=${theme}">Monero pay link</a>
