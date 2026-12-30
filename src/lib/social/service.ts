@@ -215,6 +215,8 @@ export async function purgeQuotesForUser(userId: string): Promise<void> {
   await sqlRun(`delete from social_bookmarks where post_id in (${placeholders})`, ids)
   await sqlRun(`delete from social_post_tags where post_id in (${placeholders})`, ids)
   await sqlRun(`delete from social_post_edits where post_id in (${placeholders})`, ids)
+  const { deletePollsForPost } = await import('./polls')
+  for (const id of ids) await deletePollsForPost(id)
   await sqlRun(`delete from social_notifications where post_id in (${placeholders})`, ids)
   await sqlRun(`delete from social_reports where target_type = 'post' and target_id in (${placeholders})`, ids)
   const { deleteMediaForPost } = await import('./media')
