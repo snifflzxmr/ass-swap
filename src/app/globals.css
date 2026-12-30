@@ -7120,6 +7120,8 @@ html.psilocybin .swap-card.bg-modal.rounded-20 {
   background: color-mix(in oklab, var(--lp-gold) 8%, transparent);
 }
 .social-trending-mobile { display: none; margin: 0 0 0.8rem; }
+.social-swap-card-mobile { display: none; margin: 0 0 0.8rem; }
+.social-swap-link { display: inline-flex; justify-content: center; text-decoration: none; }
 .social-avatar { border-radius: 1rem; display: block; }
 .social-feed, .social-thread { display: grid; gap: 0.8rem; }
 .social-thread { margin-top: 0.8rem; padding-left: 0.8rem; border-left: 2px solid color-mix(in oklab, var(--lp-emerald) 40%, transparent); }
@@ -7422,6 +7424,7 @@ html.psilocybin .swap-card.bg-modal.rounded-20 {
   }
   .social-rail-right { display: none; }
   .social-trending-mobile { display: grid; }
+  .social-swap-card-mobile { display: grid; }
   .social-support-inline { display: flex; justify-content: flex-start; margin: 0 0 0.75rem; }
   .social-support-inline .support-btn {
     background: var(--lp-emerald);
