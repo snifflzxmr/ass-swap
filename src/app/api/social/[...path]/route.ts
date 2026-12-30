@@ -34,6 +34,14 @@ import { postsForTag, searchSocial, trendingTags } from '@/lib/social/search'
 import { bookmarkTimeline, toggleBookmark } from '@/lib/social/bookmarks'
 import { votePoll } from '@/lib/social/polls'
 import {
+  addMutedWord,
+  muteUser,
+  removeMutedWord,
+  setHide18Plus,
+  setProfile18Plus,
+  unmuteUser
+} from '@/lib/social/mutes'
+import {
   addListMember,
   createList,
   deleteList,
@@ -597,6 +605,42 @@ export async function POST(request: Request, ctx: Ctx) {
       const actor = requireUser(user)
       await updateBio(actor, payload.bio ?? '')
       return ok(request, payload, { ok: true }, `/social/u/${actor.username}`)
+    }
+
+    if (path === 'mute') {
+      const actor = requireUser(user)
+      await muteUser(actor, payload.username ?? '')
+      return ok(request, payload, { ok: true }, next || '/social/settings')
+    }
+
+    if (path === 'unmute') {
+      const actor = requireUser(user)
+      await unmuteUser(actor, payload.username ?? '')
+      return ok(request, payload, { ok: true }, next || '/social/settings')
+    }
+
+    if (path === 'mute-word') {
+      const actor = requireUser(user)
+      await addMutedWord(actor, payload.word ?? '')
+      return ok(request, payload, { ok: true }, '/social/settings')
+    }
+
+    if (path === 'unmute-word') {
+      const actor = requireUser(user)
+      await removeMutedWord(actor, payload.word ?? '')
+      return ok(request, payload, { ok: true }, '/social/settings')
+    }
+
+    if (path === 'hide-18plus') {
+      const actor = requireUser(user)
+      await setHide18Plus(actor, payload.hide === '1' || payload.hide === 'on' || payload.hide === 'true')
+      return ok(request, payload, { ok: true }, '/social/settings')
+    }
+
+    if (path === 'profile-18plus') {
+      const actor = requireUser(user)
+      await setProfile18Plus(actor, payload.adult === '1' || payload.adult === 'on' || payload.adult === 'true')
+      return ok(request, payload, { ok: true }, '/social/settings')
     }
 
     if (path === 'shop') {

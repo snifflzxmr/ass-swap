@@ -22,6 +22,8 @@ import { socialHref, withQuery } from '@/lib/social/href'
 import { socialGenericMetadata } from '@/lib/social/metadata'
 import { profilePosts } from '@/lib/social/service'
 import { listUserLists } from '@/lib/social/lists'
+import { isMuted } from '@/lib/social/mutes'
+import { asFlag } from '@/lib/bazaar/flags'
 import { renderSocialHtml } from '@/lib/social/render'
 import { lockedCounts, monetizationOpen, secretVaultFor, subscriptionState } from '@/lib/social/creator'
 import { hasSecretAccess } from '@/lib/social/access'
@@ -59,6 +61,7 @@ export default async function ProfilePage({
   const vault = selling ? await secretVaultFor(viewer, profile.user) : null
   const counts = await lockedCounts(profile.user.id)
   const adult = asFlag(profile.user.profile_adult)
+  const muted = viewer.id !== profile.user.id ? await isMuted(viewer, profile.user.id) : false
 
   return (
     <>
@@ -79,6 +82,7 @@ export default async function ProfilePage({
             <h2>@{profile.user.username}</h2>
             {hasPaidBadge(profile.user) ? <SocialPaidBadge place="profile" /> : null}
             {isSocialAdmin(profile.user) ? <SocialAdminBadge size="md" /> : null}
+            {adult ? <span className="social-muted">18+</span> : null}
           </div>
           <p className="social-fingerprint">
             PGP fingerprint
@@ -125,6 +129,14 @@ export default async function ProfilePage({
               next={path}
               previewName={previewName}
             />
+          ) : null}
+          {viewer && viewer.id !== profile.user.id ? (
+            <form action={muted ? '/api/social/unmute' : '/api/social/mute'} method="post">
+              <HiddenPreview previewName={previewName} />
+              <input type="hidden" name="next" value={path} />
+              <input type="hidden" name="username" value={profile.user.username} />
+              <button type="submit">{muted ? 'Unmute' : 'Mute'}</button>
+            </form>
           ) : null}
           {viewer && viewer.id !== profile.user.id
             ? (await listUserLists(viewer)).map(list => (

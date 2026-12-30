@@ -100,9 +100,11 @@ export async function pollsForPosts(postIds: string[], viewer: SocialUser | null
   )
   if (polls.length === 0) return views
   const options = await sqlAll<{ id: string; post_id: string; label: string; vote_count: number; sort_index: number }>(
-    `select id, post_id, label, vote_count, sort_index from social_poll_options
-      where post_id in (${placeholders})
-      order by sort_index asc`,
+    `select o.id, o.post_id, o.label, o.sort_index,
+            (select count(*) from social_poll_votes v where v.option_id = o.id) as vote_count
+       from social_poll_options o
+      where o.post_id in (${placeholders})
+      order by o.sort_index asc`,
     postIds
   )
   const voted = new Map<string, string>()
@@ -146,6 +148,15 @@ export async function deletePollsForPost(postId: string): Promise<void> {
   await sqlRun('delete from social_polls where post_id = ?', [postId])
 }
 
+export async function recountPollVotes(): Promise<void> {
+  await sqlRun(
+    `update social_poll_options
+        set vote_count = (
+          select count(*) from social_poll_votes where social_poll_votes.option_id = social_poll_options.id
+        )`
+  )
+}
+
 export async function purgePollsForUser(userId: string): Promise<void> {
   await sqlRun('delete from social_poll_votes where user_id = ? or post_id in (select id from social_posts where user_id = ?)', [
     userId,
@@ -153,4 +164,5 @@ export async function purgePollsForUser(userId: string): Promise<void> {
   ])
   await sqlRun('delete from social_poll_options where post_id in (select id from social_posts where user_id = ?)', [userId])
   await sqlRun('delete from social_polls where post_id in (select id from social_posts where user_id = ?)', [userId])
+  await recountPollVotes()
 }

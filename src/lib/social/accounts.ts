@@ -154,6 +154,8 @@ export async function banUser(admin: SocialUser, username: string, reason: strin
   await purgeQuotesForUser(target.id)
   const { purgeDmsForUser } = await import('./dm')
   await purgeDmsForUser(target.id)
+  const { purgeMutesForUser } = await import('./mutes')
+  await purgeMutesForUser(target.id)
 }
 
 export async function unbanUser(username: string): Promise<void> {

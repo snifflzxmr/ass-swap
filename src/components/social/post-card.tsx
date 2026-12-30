@@ -67,6 +67,7 @@ export async function SocialPostCard({
           {post.paidBadge ? <SocialPaidBadge /> : null}
           {post.isAdmin ? <SocialAdminBadge size="sm" /> : null}
           {post.verified ? <span className="social-verified">Verified signature</span> : null}
+          {post.adult ? <span className="social-muted">18+</span> : null}
           <a href={thread} className="social-card-time">
             {when(post.created_at)}
           </a>

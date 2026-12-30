@@ -299,9 +299,12 @@ async function decorate(rows: SocialPost[], viewer: SocialUser | null): Promise<
     )
     for (const row of bookmarkRows) bookmarked.add(row.post_id)
   }
+  const { muteStateFor, postHiddenByMute } = await import('./mutes')
+  const muteState = await muteStateFor(viewer)
   const visible: SocialPost[] = []
   for (const row of rows) {
     if (row.deleted_at || asFlag(row.author_banned)) continue
+    if (postHiddenByMute(row, viewer, muteState)) continue
     if (!(await viewerCanSeePost(viewer, row))) continue
     visible.push(row)
   }
@@ -528,6 +531,7 @@ export async function threadFor(postId: string, viewer: SocialUser | null) {
     [root.id]
   )
   const [rootItem] = await decorate([root], viewer)
+  if (!rootItem) return null
   return { root: rootItem, replies: await decorate(replies, viewer) }
 }
 

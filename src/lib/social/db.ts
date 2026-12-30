@@ -275,6 +275,18 @@ export const SOCIAL_SCHEMA = [
       amount_xmr text not null,
       order_id text not null,
       created_at text not null
+    )`,
+  `create table if not exists social_mutes (
+      user_id text not null references social_users(id),
+      muted_id text not null references social_users(id),
+      created_at text not null,
+      primary key (user_id, muted_id)
+    )`,
+  `create table if not exists social_muted_words (
+      user_id text not null references social_users(id),
+      word text not null,
+      created_at text not null,
+      primary key (user_id, word)
     )`
 ]
 
@@ -306,7 +318,9 @@ const INDEXES = [
   'create index if not exists social_secret_access_creator_idx on social_secret_access(creator_id)',
   'create index if not exists social_tips_to_idx on social_tips(to_id, created_at)',
   'create index if not exists social_dm_messages_convo_idx on social_dm_messages(conversation_id, created_at)',
-  'create index if not exists social_dm_messages_recipient_idx on social_dm_messages(recipient_id, read_at)'
+  'create index if not exists social_dm_messages_recipient_idx on social_dm_messages(recipient_id, read_at)',
+  'create index if not exists social_mutes_muted_idx on social_mutes(muted_id)',
+  'create index if not exists social_muted_words_user_idx on social_muted_words(user_id)'
 ]
 
 async function addColumn(store: BazaarStore, table: string, name: string, ddl: string) {
@@ -351,6 +365,7 @@ async function ensureSchema(store: BazaarStore) {
   await addColumn(store, 'social_media', 'preview_key', 'text')
   await addColumn(store, 'social_users', 'dm_inbox_usd', 'text')
   await addColumn(store, 'social_creator_orders', 'message_id', 'text')
+  await addColumn(store, 'social_users', 'hide_18plus', 'integer')
 }
 
 export async function socialStore(): Promise<BazaarStore> {

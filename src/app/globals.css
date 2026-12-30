@@ -7416,8 +7416,13 @@ html.psilocybin .swap-card.bg-modal.rounded-20 {
   border: 1px solid color-mix(in oklab, var(--lp-gold) 70%, white);
   color: var(--lp-gold);
 }
+.social-check { display: flex; align-items: center; gap: 0.5rem; }
+.social-check input { width: auto; min-height: 0; }
+.social-mute-list { display: grid; gap: 0.4rem; padding: 0; margin: 0.6rem 0 0; list-style: none; }
+.social-mute-list li { display: flex; justify-content: space-between; gap: 0.6rem; align-items: center; }
 .social-form, .social-composer { display: grid; gap: 0.7rem; }
 .social-form label, .social-composer label, .social-block, .social-report-form label { display: grid; gap: 0.3rem; font-size: 0.9rem; }
+.social-form label.social-check, .social-composer label.social-check { display: flex; align-items: center; gap: 0.5rem; }
 .social-form input, .social-form textarea, .social-composer textarea, .social-block textarea, .social-report-form input, .social-report-form select {
   width: 100%;
   min-height: 2.75rem;
@@ -7426,6 +7431,13 @@ html.psilocybin .swap-card.bg-modal.rounded-20 {
   background: transparent;
   color: inherit;
   padding: 0.6rem 0.75rem;
+}
+.social-form label.social-check input, .social-composer label.social-check input {
+  width: 1.1rem;
+  min-height: 1.1rem;
+  padding: 0;
+  border-radius: 0.25rem;
+  flex: 0 0 auto;
 }
 .social-help { font-size: 0.9rem; padding: 0.8rem; border-radius: 1rem; border: 1px dashed var(--hairline); }
 .social-paste { min-height: 2.75rem; justify-self: start; border: 1px solid var(--hairline); border-radius: 999px; padding: 0 0.9rem; background: transparent; color: inherit; font-weight: 650; }

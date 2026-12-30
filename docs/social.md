@@ -42,7 +42,9 @@ Bookmarks are private to the account that saved the post. Members can also make 
 
 A member can quote another post. The quote is a new post that shows the original underneath. Authors can edit a post for 15 minutes. Edited posts show an Edited marker. Earlier versions are not stored.
 
-A post can include a poll with 2 to 4 options and a duration. Each account gets one vote. Results stay hidden until that account votes or the poll ends.
+A post can include a poll with 2 to 4 options and a duration. Each account gets one vote. Results stay hidden until that account votes or the poll ends. Ban-and-purge removes a banned account's votes and recomputes the remaining totals from the vote rows.
+
+Members can mute accounts and words, and can hide 18+ posts and profiles. Those settings live on the signed-in account. Posts and profiles can carry a nullable `is_18plus` mark.
 
 ## Verified badge
 

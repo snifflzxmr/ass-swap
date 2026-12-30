@@ -182,6 +182,61 @@ test('polls take one vote, hide results until vote or end, and purge on ban', { 
     )
     assert.equal(late.status, 400)
 
+    const carol = await register(route, 'pollcarol')
+    const other = await route.POST(
+      browserRequest('posts', {
+        method: 'POST',
+        token: carol,
+        body: JSON.stringify({
+          body: 'Keep this poll',
+          pollOption1: 'Yes',
+          pollOption2: 'No',
+          pollDuration: '1d'
+        })
+      }),
+      { params: Promise.resolve({ path: ['posts'] }) }
+    )
+    assert.equal(other.status, 200)
+    const otherId = String((await jsonOf(other)).id)
+    const otherPost = await service.getPost(otherId)
+    const carolUser = await db.sqlGet<{
+      id: string
+      username: string
+      pgp_public_key: string
+      pgp_fingerprint: string
+      bio: string
+      is_banned: number
+      ban_reason: string | null
+      created_at: string
+    }>(`select id, username, pgp_public_key, pgp_fingerprint, bio, is_banned, ban_reason, created_at from social_users where username = 'pollcarol'`)
+    assert.ok(otherPost && carolUser)
+    const [otherBefore] = await service.decoratePosts([otherPost], bobUser)
+    const otherOption = otherBefore?.poll?.options[0]?.id
+    assert.ok(otherOption)
+    const otherVote = await route.POST(
+      browserRequest(`posts/${otherId}/vote`, { method: 'POST', token: bob, body: JSON.stringify({ optionId: otherOption }) }),
+      { params: Promise.resolve({ path: ['posts', otherId, 'vote'] }) }
+    )
+    assert.equal(otherVote.status, 200)
+    await db.sqlRun(`update social_polls set ends_at = ? where post_id = ?`, ['2020-01-01T00:00:00.000Z', otherId])
+
+    const banVoter = await route.POST(
+      browserRequest('admin/ban', { method: 'POST', token: admin, body: JSON.stringify({ username: 'pollbob', reason: 'spam' }) }),
+      { params: Promise.resolve({ path: ['admin', 'ban'] }) }
+    )
+    assert.equal(banVoter.status, 200)
+    const leftoverVotes = await db.sqlGet<{ n: number }>(`select count(*) as n from social_poll_votes where post_id = ?`, [otherId])
+    assert.equal(Number(leftoverVotes?.n ?? 0), 0)
+    const stored = await db.sqlGet<{ vote_count: number }>(
+      `select vote_count from social_poll_options where post_id = ? and sort_index = 0`,
+      [otherId]
+    )
+    assert.equal(Number(stored?.vote_count ?? -1), 0)
+    const [recounted] = await service.decoratePosts([otherPost], carolUser)
+    assert.equal(recounted?.poll?.ended, true)
+    assert.equal(recounted?.poll?.total, 0)
+    assert.equal(recounted?.poll?.options[0]?.votes, 0)
+
     const ban = await route.POST(
       browserRequest('admin/ban', { method: 'POST', token: admin, body: JSON.stringify({ username: 'pollalice', reason: 'spam' }) }),
       { params: Promise.resolve({ path: ['admin', 'ban'] }) }
