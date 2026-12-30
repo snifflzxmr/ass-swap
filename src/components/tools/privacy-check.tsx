@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { PRIVACY_QUESTIONS, scorePrivacy, type PrivacyAnswer } from '@/lib/tools/privacy-check'
-import { ToolkitNotice } from '@/components/tools/toolkit-shell'
+import { ToolkitNotice } from '@/components/tools/toolkit-notice'
 
 export function PrivacySelfCheck() {
   const [answers, setAnswers] = useState<PrivacyAnswer>({})

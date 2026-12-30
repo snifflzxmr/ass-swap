@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { ToolkitNotice } from '@/components/tools/toolkit-shell'
+import { ToolkitNotice } from '@/components/tools/toolkit-notice'
 import { checkLockerHealth, decryptLocker, encryptLocker, inspectLocker, type LockerInspect } from '@/lib/tools/locker'
 
 type Row = LockerInspect & { name: string; unlock: string; blob: Uint8Array }

@@ -4,7 +4,7 @@ import { FormEvent, useState } from 'react'
 import { decryptLocker, encryptLocker } from '@/lib/tools/locker'
 import { decryptPgpMessage, encryptPgpMessage } from '@/lib/tools/pgp'
 import { scorePassphrase } from '@/lib/tools/passphrase'
-import { ToolkitNotice } from '@/components/tools/toolkit-shell'
+import { ToolkitNotice } from '@/components/tools/toolkit-notice'
 import { zeroize } from '@/lib/tools/bytes'
 
 function download(name: string, bytes: Uint8Array, type: string) {

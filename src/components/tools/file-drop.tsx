@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { ToolkitNotice } from '@/components/tools/toolkit-shell'
+import { ToolkitNotice } from '@/components/tools/toolkit-notice'
 import { decodeDropFragment, encodeDropFragment, newDropSecret, unwrapDropSecret, wrapDropSecret } from '@/lib/tools/drop-crypto'
 import { archiveFromFile, newSessionId, packDropArchive, startDropSession, unpackDropArchive, type DropHealth } from '@/lib/tools/drop-session'
 import { DEFAULT_NOSTR_RELAYS, DEFAULT_STUN } from '@/lib/tools/nostr-signal'

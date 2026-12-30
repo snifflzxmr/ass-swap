@@ -3,7 +3,7 @@
 import { FormEvent, useState } from 'react'
 import { checkTxKey, isTxid, picoToXmr, type PayPublicTx } from '@/lib/pay/check-tx-key'
 import { checkPaymentProof, proofLooksLikeReserveOrSpend } from '@/lib/tools/tx-proof'
-import { ToolkitNotice } from '@/components/tools/toolkit-shell'
+import { ToolkitNotice } from '@/components/tools/toolkit-notice'
 
 type Mode = 'txkey' | 'proof'
 

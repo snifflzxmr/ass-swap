@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { inspectPhoto, scrubPhotoLossless, type PhotoFinding, type PhotoKind } from '@/lib/tools/photo-meta'
-import { ToolkitNotice } from '@/components/tools/toolkit-shell'
+import { ToolkitNotice } from '@/components/tools/toolkit-notice'
 
 type Item = {
   id: string

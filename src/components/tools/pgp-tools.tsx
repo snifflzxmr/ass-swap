@@ -10,7 +10,7 @@ import {
   verifyPgpMessage,
   type PgpKeyInfo
 } from '@/lib/tools/pgp'
-import { ToolkitNotice } from '@/components/tools/toolkit-shell'
+import { ToolkitNotice } from '@/components/tools/toolkit-notice'
 
 type Tab = 'generate' | 'encrypt' | 'decrypt' | 'sign' | 'verify' | 'inspect'
 
