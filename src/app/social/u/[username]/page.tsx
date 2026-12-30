@@ -1,6 +1,7 @@
 import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { SocialReportForm } from '@/components/social/report-form'
+import { HiddenPreview } from '@/components/social/hidden-preview'
 import { SocialAvatar } from '@/components/social/avatar'
 import { SocialBanner } from '@/components/social/banner'
 import { SocialFollowForm, SocialProfileCounts } from '@/components/social/action-forms'
@@ -17,6 +18,7 @@ import { requireSocialUser } from '@/lib/social/gate'
 import { socialHref } from '@/lib/social/href'
 import { socialGenericMetadata } from '@/lib/social/metadata'
 import { profilePosts } from '@/lib/social/service'
+import { listUserLists } from '@/lib/social/lists'
 import { renderSocialHtml } from '@/lib/social/render'
 
 export const dynamic = 'force-dynamic'
@@ -93,6 +95,16 @@ export default async function ProfilePage({
               previewName={previewName}
             />
           ) : null}
+          {viewer && viewer.id !== profile.user.id
+            ? (await listUserLists(viewer)).map(list => (
+                <form key={list.id} action={`/api/social/lists/${list.id}/add`} method="post">
+                  <HiddenPreview previewName={previewName} />
+                  <input type="hidden" name="next" value={path} />
+                  <input type="hidden" name="username" value={profile.user.username} />
+                  <button type="submit">Add to {list.name}</button>
+                </form>
+              ))
+            : null}
           {viewer ? (
             <SocialReportForm previewName={previewName} targetType="profile" targetId={profile.user.username} next={path} />
           ) : null}

@@ -27,6 +27,10 @@ export const TAG_RE = /^[a-z0-9_]{1,40}$/
 export const SEARCH_MAX = 80
 export const TRENDING_WINDOW_MS = 48 * 60 * 60 * 1000
 export const TRENDING_LIMIT = 8
+export const LIST_ID_RE = /^lst_[a-z0-9]+$/
+export const LIST_NAME_MAX = 40
+export const LISTS_PER_USER = 20
+export const LIST_MEMBERS_MAX = 100
 export const REPORT_REASONS = [
   'Child sexual abuse material or sexual content involving minors',
   'Doxxing or posting private info',
@@ -57,5 +61,7 @@ export const RESERVED_USERNAMES = new Set([
   'notifications',
   'search',
   'tag',
-  'tags'
+  'tags',
+  'bookmarks',
+  'lists'
 ])

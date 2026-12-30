@@ -18,11 +18,13 @@ export async function SocialShell({ children }: { children: React.ReactNode }) {
   const user = await currentUser()
   const headerList = await headers()
   const previewName = headerList.get('x-preview-subdomain')
-  const [home, following, search, login, register, rules, admin, profile, settings, verified, notifications, members, active, unread] =
+  const [home, following, search, bookmarks, lists, login, register, rules, admin, profile, settings, verified, notifications, members, active, unread] =
     await Promise.all([
       socialHref('/social'),
       socialHref('/social/following'),
       socialHref('/social/search'),
+      socialHref('/social/bookmarks'),
+      socialHref('/social/lists'),
       socialHref('/social/login'),
       socialHref('/social/register'),
       socialHref('/social/rules'),
@@ -49,6 +51,8 @@ export async function SocialShell({ children }: { children: React.ReactNode }) {
             <SocialNotifyBadge initial={unread} />
           </a>
           <a href={search}>Search</a>
+          <a href={bookmarks}>Bookmarks</a>
+          <a href={lists}>Lists</a>
         </>
       ) : null}
       <a href={rules}>Rules</a>
