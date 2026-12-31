@@ -123,6 +123,7 @@ const server = createServer((req, res) => {
     peers.get(id)?.close()
     peers.delete(id)
     store.remove(id)
+    held = store.list().length
     res.end('removed')
     return
   }

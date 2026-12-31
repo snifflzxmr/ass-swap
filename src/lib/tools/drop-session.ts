@@ -134,6 +134,7 @@ type PeerLink = {
   channel: RTCDataChannel | null
   remote: string
   key: Uint8Array
+  pendingIce: RTCIceCandidateInit[]
 }
 
 export function startDropSession(opts: SessionOpts) {
@@ -192,6 +193,21 @@ export function startDropSession(opts: SessionOpts) {
   }
 
   const iceServers = opts.stun.map(urls => ({ urls }))
+
+  const waitForIce = (pc: RTCPeerConnection) =>
+    new Promise<void>(resolve => {
+      if (pc.iceGatheringState === 'complete') {
+        resolve()
+        return
+      }
+      const timer = window.setTimeout(() => resolve(), 2500)
+      pc.addEventListener('icegatheringstatechange', () => {
+        if (pc.iceGatheringState === 'complete') {
+          window.clearTimeout(timer)
+          resolve()
+        }
+      })
+    })
 
   const sendChunks = (channel: RTCDataChannel, from = 0) => {
     if (!archive) return
@@ -322,7 +338,7 @@ export function startDropSession(opts: SessionOpts) {
     const existing = links.get(remote)
     if (existing) return existing
     const pc = new RTCPeerConnection({ iceServers })
-    const link: PeerLink = { pc, channel: null, remote, key }
+    const link: PeerLink = { pc, channel: null, remote, key, pendingIce: [] }
     links.set(remote, link)
     pc.onicecandidate = event => {
       if (event.candidate) publish({ type: 'ice', to: remote, candidate: event.candidate.toJSON() }, key)
@@ -344,7 +360,9 @@ export function startDropSession(opts: SessionOpts) {
       attachChannel(link, channel, false)
       void pc.createOffer().then(async offer => {
         await pc.setLocalDescription(offer)
-        publish({ type: 'offer', to: remote, sdp: offer }, key)
+        await waitForIce(pc)
+        const local = pc.localDescription
+        if (local) publish({ type: 'offer', to: remote, sdp: local }, key)
       })
     }
     return link
@@ -385,19 +403,28 @@ export function startDropSession(opts: SessionOpts) {
         const link = ensurePeer(payload.from, key, false)
         if (!link.pc.currentRemoteDescription) {
           void link.pc.setRemoteDescription(payload.sdp).then(async () => {
+            for (const candidate of link.pendingIce.splice(0)) void link.pc.addIceCandidate(candidate)
             const answer = await link.pc.createAnswer()
             await link.pc.setLocalDescription(answer)
-            publish({ type: 'answer', to: payload.from, sdp: answer }, key)
+            await waitForIce(link.pc)
+            const local = link.pc.localDescription
+            if (local) publish({ type: 'answer', to: payload.from, sdp: local }, key)
           })
         }
       }
       if (payload.type === 'answer' && payload.sdp) {
         const link = links.get(payload.from)
-        if (link && !link.pc.currentRemoteDescription) void link.pc.setRemoteDescription(payload.sdp)
+        if (link && !link.pc.currentRemoteDescription) {
+          void link.pc.setRemoteDescription(payload.sdp).then(() => {
+            for (const candidate of link.pendingIce.splice(0)) void link.pc.addIceCandidate(candidate)
+          })
+        }
       }
       if (payload.type === 'ice' && payload.candidate) {
         const link = links.get(payload.from)
-        if (link) void link.pc.addIceCandidate(payload.candidate)
+        if (!link) return
+        if (!link.pc.remoteDescription) link.pendingIce.push(payload.candidate)
+        else void link.pc.addIceCandidate(payload.candidate)
       }
     } catch {
       // Encrypted signaling from another share fails closed.

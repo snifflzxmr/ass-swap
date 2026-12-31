@@ -1,6 +1,8 @@
-import { RTCPeerConnection } from 'werift'
+import { createRequire } from 'node:module'
 import { decryptSignal, encryptSignal, hex, presenceKey, random, signNostrEvent } from './crypto.mjs'
 import { DROP_KIND, openRelays } from './nostr.mjs'
+
+const { PeerConnection } = createRequire(import.meta.url)('node-datachannel')
 
 export function startSeedPeer({ sessionId, secret, relays, stun, socks, community, archive, role, onArchive, onServe }) {
   const presence = presenceKey(secret)
@@ -15,12 +17,12 @@ export function startSeedPeer({ sessionId, secret, relays, stun, socks, communit
 
   function sendChunks(channel) {
     if (!held) return
-    channel.send(JSON.stringify({ type: 'meta', count: held.chunks.length }))
+    channel.sendMessage(JSON.stringify({ type: 'meta', count: held.chunks.length }))
     held.chunks.forEach((packet, index) => {
       const framed = Buffer.alloc(4 + packet.length)
       framed.writeUInt32BE(index, 0)
       Buffer.from(packet).copy(framed, 4)
-      channel.send(framed)
+      channel.sendMessageBinary(framed)
     })
     onServe?.()
   }
@@ -30,11 +32,10 @@ export function startSeedPeer({ sessionId, secret, relays, stun, socks, communit
     let expect = 0
     let capability
     let expiresAt
-    channel.onopen = () => {
+    channel.onOpen(() => {
       if (role === 'seed' && held) sendChunks(channel)
-    }
-    channel.onmessage = message => {
-      const data = message.data
+    })
+    channel.onMessage(data => {
       if (typeof data === 'string') {
         try {
           const control = JSON.parse(data)
@@ -49,7 +50,7 @@ export function startSeedPeer({ sessionId, secret, relays, stun, socks, communit
             const framed = Buffer.alloc(4 + packet.length)
             framed.writeUInt32BE(control.index, 0)
             Buffer.from(packet).copy(framed, 4)
-            channel.send(framed)
+            channel.sendMessageBinary(framed)
           }
         } catch {
           // Ignore a malformed control frame.
@@ -61,26 +62,34 @@ export function startSeedPeer({ sessionId, secret, relays, stun, socks, communit
       const index = framed.readUInt32BE(0)
       chunks[index] = new Uint8Array(framed.subarray(4))
       if (role === 'hold' && expect > 1 && chunks.filter(Boolean).length === expect) {
-        held = { chunks, meta: { name: 'held.lepdrop', type: 'application/octet-stream', size: chunks.reduce((sum, chunk) => sum + chunk.length, 0) }, hash: '' }
+        held = {
+          chunks,
+          meta: { name: 'held.lepdrop', type: 'application/octet-stream', size: chunks.reduce((sum, chunk) => sum + chunk.length, 0) },
+          hash: ''
+        }
         onArchive?.(held, capability, expiresAt)
       }
-    }
+    })
     void remote
   }
 
-  function ensure(remote, offerer) {
+  function ensure(remote) {
     if (links.has(remote)) return links.get(remote)
-    const pc = new RTCPeerConnection({ iceServers: stun.map(urls => ({ urls })) })
-    const link = { pc, remote }
+    const pc = new PeerConnection(`seed-${remote}`, {
+      iceServers: stun.map(urls => urls.replace(/^stun:/, ''))
+    })
+    const link = { pc, remote, channel: null }
     links.set(remote, link)
-    pc.onicecandidate = event => {
-      if (event.candidate) publish({ type: 'ice', to: remote, candidate: event.candidate.toJSON ? event.candidate.toJSON() : event.candidate })
-    }
-    pc.ondatachannel = event => attach(event.channel, remote)
-    if (offerer) {
-      const channel = pc.createDataChannel('drop', { ordered: true })
+    pc.onLocalDescription((sdp, type) => {
+      publish({ type, to: remote, sdp: { type, sdp } })
+    })
+    pc.onLocalCandidate((candidate, mid) => {
+      publish({ type: 'ice', to: remote, candidate: { candidate, sdpMid: mid } })
+    })
+    pc.onDataChannel(channel => {
+      link.channel = channel
       attach(channel, remote)
-    }
+    })
     return link
   }
 
@@ -93,23 +102,13 @@ export function startSeedPeer({ sessionId, secret, relays, stun, socks, communit
     }
     if (payload.from === selfId) return
     if (payload.to && payload.to !== selfId) return
-    if (payload.type === 'offer' && payload.sdp && payload.from) {
-      const link = ensure(payload.from, false)
-      if (!link.pc.remoteDescription) {
-        void link.pc.setRemoteDescription(payload.sdp).then(async () => {
-          const answer = await link.pc.createAnswer()
-          await link.pc.setLocalDescription(answer)
-          publish({ type: 'answer', to: payload.from, sdp: { type: answer.type, sdp: answer.sdp } })
-        })
-      }
+    if (payload.type === 'offer' && payload.sdp?.sdp && payload.from) {
+      const link = ensure(payload.from)
+      link.pc.setRemoteDescription(payload.sdp.sdp, payload.sdp.type || 'offer')
     }
-    if (payload.type === 'answer' && payload.sdp && payload.from) {
-      const link = links.get(payload.from)
-      if (link) void link.pc.setRemoteDescription(payload.sdp)
-    }
-    if (payload.type === 'ice' && payload.candidate && payload.from) {
-      const link = links.get(payload.from)
-      if (link) void link.pc.addIceCandidate(payload.candidate)
+    if (payload.type === 'ice' && payload.candidate?.candidate && payload.from) {
+      const link = links.get(payload.from) || ensure(payload.from)
+      link.pc.addRemoteCandidate(payload.candidate.candidate, payload.candidate.sdpMid || '0')
     }
   }
 
@@ -125,7 +124,7 @@ export function startSeedPeer({ sessionId, secret, relays, stun, socks, communit
     close() {
       clearInterval(beat)
       relay.close()
-      for (const link of links.values()) void link.pc.close()
+      for (const link of links.values()) link.pc.close()
     }
   }
 }
