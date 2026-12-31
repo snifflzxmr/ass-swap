@@ -6,22 +6,21 @@ import {
   encryptPgpMessage,
   generatePgpKey,
   inspectPgpKey,
+  pgpFailureMessage,
   signPgpMessage,
   verifyPgpMessage,
   type PgpKeyInfo
 } from '@/lib/tools/pgp'
-import { ToolkitHow } from '@/components/tools/toolkit-how'
-import { ToolkitNotice } from '@/components/tools/toolkit-notice'
 
-type Tab = 'generate' | 'encrypt' | 'decrypt' | 'sign' | 'verify' | 'inspect'
+type Tab = 'generate' | 'import' | 'encrypt' | 'decrypt' | 'sign' | 'verify'
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: 'generate', label: 'Generate' },
+  { id: 'generate', label: 'Generate key' },
+  { id: 'import', label: 'Import key' },
   { id: 'encrypt', label: 'Encrypt' },
   { id: 'decrypt', label: 'Decrypt' },
   { id: 'sign', label: 'Sign' },
-  { id: 'verify', label: 'Verify' },
-  { id: 'inspect', label: 'Inspect' }
+  { id: 'verify', label: 'Verify' }
 ]
 
 async function copyText(value: string) {
@@ -53,7 +52,7 @@ export function PgpTools() {
   const [plain, setPlain] = useState('')
   const [cipher, setCipher] = useState('')
   const [signed, setSigned] = useState('')
-  const [inspectArmored, setInspectArmored] = useState('')
+  const [importArmored, setImportArmored] = useState('')
   const [info, setInfo] = useState<PgpKeyInfo | null>(null)
   const [status, setStatus] = useState('')
   const [error, setError] = useState('')
@@ -68,7 +67,7 @@ export function PgpTools() {
     setPlain('')
     setCipher('')
     setSigned('')
-    setInspectArmored('')
+    setImportArmored('')
     setInfo(null)
     setStatus('')
     setError('')
@@ -83,39 +82,29 @@ export function PgpTools() {
     }
   }, [])
 
-  const run = async (work: () => Promise<void>) => {
+  const run = async (pending: string, action: Parameters<typeof pgpFailureMessage>[1], work: () => Promise<void>) => {
     setBusy(true)
     setError('')
-    setStatus('')
+    setStatus(pending)
     try {
       await work()
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'That PGP operation failed.')
+      setStatus('')
+      setError(pgpFailureMessage(caught, action))
     } finally {
       setBusy(false)
     }
   }
 
   return (
-    <div className="space-y-6">
-      <ToolkitNotice>
+    <div className="space-y-5">
+      <aside className="bg-modal space-y-2 rounded-2xl border border-[var(--gold-edge)] p-4 text-sm leading-relaxed">
         <p>
-          <strong className="text-txt-high-contrast">Private keys, passphrases, and plaintext stay in this browser.</strong> Nothing is uploaded, stored,
-          or written to local storage. For a high-stakes key, generate it offline on a machine you control, not in a website tab.
+          <strong className="text-txt-high-contrast">Keys, passphrases, and messages stay in this browser.</strong> Nothing is uploaded, stored, or sent to this site. Private keys never leave the tab.
         </p>
-      </ToolkitNotice>
-      <ToolkitHow
-        summary={
-          <p>Generate a key, encrypt or decrypt a message, sign, verify, or inspect a key. Private keys and plaintext stay in this tab. This page does not store them.</p>
-        }
-        details={
-          <>
-            <p>New keys use OpenPGP curve25519. A passphrase, if you set one, protects the private key with OpenPGP iterated S2K. That step stays on the main thread and does not load a WebAssembly Argon2 module.</p>
-            <p>Encrypt uses the recipient public key. Decrypt needs the matching private key and its passphrase. Sign produces a cleartext signed message. Verify checks that signature against the public key.</p>
-            <p>Inspect reads a public or private key and shows the fingerprint, user ids, dates, and algorithm. Nothing is uploaded.</p>
-          </>
-        }
-      />
+        <p>For a key you will rely on for a long time, create it offline on a machine you control.</p>
+      </aside>
+
       <div className="flex flex-wrap gap-2">
         {TABS.map(item => (
           <button key={item.id} type="button" className={`rounded-full border px-3 py-2 text-sm ${tab === item.id ? 'border-menu-gold' : ''}`} onClick={() => setTab(item.id)}>
@@ -132,19 +121,76 @@ export function PgpTools() {
           className="bg-modal space-y-3 rounded-2xl border p-4"
           onSubmit={(event: FormEvent) => {
             event.preventDefault()
-            void run(async () => {
+            void run('Creating a curve25519 key in this browser', 'generate', async () => {
               const keys = await generatePgpKey({ name, email, passphrase })
               setPublicKey(keys.publicKey)
               setPrivateKey(keys.privateKey)
-              setStatus(`Created a curve25519 key. Fingerprint ${keys.fingerprint}`)
+              setStatus(`Key created. Fingerprint ${keys.fingerprint}. Save the private key somewhere safe.`)
             })
           }}
         >
-          <input value={name} onChange={event => setName(event.target.value)} placeholder="Name (optional)" autoComplete="off" className="bg-body w-full rounded-xl border p-3 text-base outline-none" />
-          <input value={email} onChange={event => setEmail(event.target.value)} placeholder="Email (optional)" autoComplete="off" className="bg-body w-full rounded-xl border p-3 text-base outline-none" />
-          <input value={passphrase} onChange={event => setPassphrase(event.target.value)} placeholder="Passphrase (optional)" type="password" autoComplete="new-password" className="bg-body w-full rounded-xl border p-3 text-base outline-none" />
+          <h2 className="text-txt-high-contrast text-base font-semibold">Generate a key</h2>
+          <ol className="text-txt-med-contrast list-decimal space-y-1 pl-5 text-sm">
+            <li>Add a name if you want one on the key.</li>
+            <li>Set a passphrase to lock the private key.</li>
+            <li>Create the key, then save both the public key and the private key.</li>
+          </ol>
+          <label className="block text-sm">
+            Name on the key
+            <input value={name} onChange={event => setName(event.target.value)} placeholder="Optional" autoComplete="off" className="bg-body mt-1 w-full rounded-xl border p-3 text-base outline-none" />
+          </label>
+          <label className="block text-sm">
+            Email on the key
+            <input value={email} onChange={event => setEmail(event.target.value)} placeholder="Optional" autoComplete="off" className="bg-body mt-1 w-full rounded-xl border p-3 text-base outline-none" />
+          </label>
+          <label className="block text-sm">
+            Passphrase for the private key
+            <input value={passphrase} onChange={event => setPassphrase(event.target.value)} placeholder="Optional, but recommended" type="password" autoComplete="new-password" className="bg-body mt-1 w-full rounded-xl border p-3 text-base outline-none" />
+          </label>
           <button type="submit" disabled={busy} className="bg-green-default rounded-full px-5 py-2.5 text-sm font-semibold text-black disabled:opacity-60">
-            {busy ? 'Generating…' : 'Generate keypair'}
+            Generate key
+          </button>
+        </form>
+      ) : null}
+
+      {tab === 'import' ? (
+        <form
+          className="bg-modal space-y-3 rounded-2xl border p-4"
+          onSubmit={(event: FormEvent) => {
+            event.preventDefault()
+            void run('Reading the key in this browser', 'inspect', async () => {
+              const next = await inspectPgpKey(importArmored)
+              setInfo(next)
+              if (importArmored.includes('PRIVATE KEY')) setPrivateKey(importArmored)
+              else setPublicKey(importArmored)
+              setStatus('Key loaded. It stayed in this browser.')
+            })
+          }}
+        >
+          <h2 className="text-txt-high-contrast text-base font-semibold">Import a key</h2>
+          <ol className="text-txt-med-contrast list-decimal space-y-1 pl-5 text-sm">
+            <li>Paste a public key or a private key, or choose a key file.</li>
+            <li>Load it. Encrypt and verify use the public key. Decrypt and sign use the private key.</li>
+          </ol>
+          <label className="block text-sm">
+            Public or private key
+            <textarea value={importArmored} onChange={event => setImportArmored(event.target.value)} placeholder="Paste the key, including the BEGIN and END lines" className="bg-body mt-1 min-h-28 w-full rounded-xl border p-3 font-mono text-sm outline-none" />
+          </label>
+          <label className="inline-flex cursor-pointer items-center rounded-full border px-4 py-2 text-sm">
+            Choose a key file
+            <input
+              type="file"
+              accept=".asc,.pgp,.key,text/plain"
+              className="sr-only"
+              onChange={event => {
+                const file = event.target.files?.[0]
+                if (!file) return
+                void file.text().then(text => setImportArmored(text))
+              }}
+            />
+          </label>
+          <button type="submit" disabled={busy} className="bg-green-default rounded-full px-5 py-2.5 text-sm font-semibold text-black disabled:opacity-60">
+            Load key
           </button>
         </form>
       ) : null}
@@ -154,14 +200,26 @@ export function PgpTools() {
           className="bg-modal space-y-3 rounded-2xl border p-4"
           onSubmit={(event: FormEvent) => {
             event.preventDefault()
-            void run(async () => {
+            void run('Encrypting in this browser', 'encrypt', async () => {
               setCipher(await encryptPgpMessage(publicKey, plain))
-              setStatus('Encrypted in this browser.')
+              setStatus('Encrypted. Only the matching private key can open this message.')
             })
           }}
         >
-          <textarea value={publicKey} onChange={event => setPublicKey(event.target.value)} placeholder="Public key" className="bg-body min-h-28 w-full rounded-xl border p-3 font-mono text-sm outline-none" />
-          <textarea value={plain} onChange={event => setPlain(event.target.value)} placeholder="Message" className="bg-body min-h-28 w-full rounded-xl border p-3 text-base outline-none" />
+          <h2 className="text-txt-high-contrast text-base font-semibold">Encrypt a message</h2>
+          <ol className="text-txt-med-contrast list-decimal space-y-1 pl-5 text-sm">
+            <li>Paste the recipient’s public key.</li>
+            <li>Write the message.</li>
+            <li>Encrypt, then copy the encrypted block.</li>
+          </ol>
+          <label className="block text-sm">
+            Recipient public key
+            <textarea value={publicKey} onChange={event => setPublicKey(event.target.value)} className="bg-body mt-1 min-h-28 w-full rounded-xl border p-3 font-mono text-sm outline-none" />
+          </label>
+          <label className="block text-sm">
+            Message
+            <textarea value={plain} onChange={event => setPlain(event.target.value)} className="bg-body mt-1 min-h-28 w-full rounded-xl border p-3 text-base outline-none" />
+          </label>
           <button type="submit" disabled={busy} className="bg-green-default rounded-full px-5 py-2.5 text-sm font-semibold text-black disabled:opacity-60">
             Encrypt
           </button>
@@ -173,15 +231,30 @@ export function PgpTools() {
           className="bg-modal space-y-3 rounded-2xl border p-4"
           onSubmit={(event: FormEvent) => {
             event.preventDefault()
-            void run(async () => {
+            void run('Decrypting in this browser', 'decrypt', async () => {
               setPlain(await decryptPgpMessage(privateKey, passphrase, cipher))
               setStatus('Decrypted in this browser.')
             })
           }}
         >
-          <textarea value={privateKey} onChange={event => setPrivateKey(event.target.value)} placeholder="Private key" className="bg-body min-h-28 w-full rounded-xl border p-3 font-mono text-sm outline-none" />
-          <input value={passphrase} onChange={event => setPassphrase(event.target.value)} placeholder="Passphrase" type="password" autoComplete="off" className="bg-body w-full rounded-xl border p-3 text-base outline-none" />
-          <textarea value={cipher} onChange={event => setCipher(event.target.value)} placeholder="Encrypted message" className="bg-body min-h-28 w-full rounded-xl border p-3 font-mono text-sm outline-none" />
+          <h2 className="text-txt-high-contrast text-base font-semibold">Decrypt a message</h2>
+          <ol className="text-txt-med-contrast list-decimal space-y-1 pl-5 text-sm">
+            <li>Paste your private key.</li>
+            <li>Enter the passphrase if the key has one.</li>
+            <li>Paste the encrypted message and decrypt.</li>
+          </ol>
+          <label className="block text-sm">
+            Your private key
+            <textarea value={privateKey} onChange={event => setPrivateKey(event.target.value)} className="bg-body mt-1 min-h-28 w-full rounded-xl border p-3 font-mono text-sm outline-none" />
+          </label>
+          <label className="block text-sm">
+            Passphrase
+            <input value={passphrase} onChange={event => setPassphrase(event.target.value)} type="password" autoComplete="off" className="bg-body mt-1 w-full rounded-xl border p-3 text-base outline-none" />
+          </label>
+          <label className="block text-sm">
+            Encrypted message
+            <textarea value={cipher} onChange={event => setCipher(event.target.value)} className="bg-body mt-1 min-h-28 w-full rounded-xl border p-3 font-mono text-sm outline-none" />
+          </label>
           <button type="submit" disabled={busy} className="bg-green-default rounded-full px-5 py-2.5 text-sm font-semibold text-black disabled:opacity-60">
             Decrypt
           </button>
@@ -193,15 +266,30 @@ export function PgpTools() {
           className="bg-modal space-y-3 rounded-2xl border p-4"
           onSubmit={(event: FormEvent) => {
             event.preventDefault()
-            void run(async () => {
+            void run('Signing in this browser', 'sign', async () => {
               setSigned(await signPgpMessage(privateKey, passphrase, plain))
-              setStatus('Cleartext signature created.')
+              setStatus('Signed. The message stays readable, and the signature shows it came from this key.')
             })
           }}
         >
-          <textarea value={privateKey} onChange={event => setPrivateKey(event.target.value)} placeholder="Private key" className="bg-body min-h-28 w-full rounded-xl border p-3 font-mono text-sm outline-none" />
-          <input value={passphrase} onChange={event => setPassphrase(event.target.value)} placeholder="Passphrase" type="password" autoComplete="off" className="bg-body w-full rounded-xl border p-3 text-base outline-none" />
-          <textarea value={plain} onChange={event => setPlain(event.target.value)} placeholder="Message" className="bg-body min-h-28 w-full rounded-xl border p-3 text-base outline-none" />
+          <h2 className="text-txt-high-contrast text-base font-semibold">Sign a message</h2>
+          <ol className="text-txt-med-contrast list-decimal space-y-1 pl-5 text-sm">
+            <li>Paste your private key and passphrase.</li>
+            <li>Write the message.</li>
+            <li>Sign, then share the signed message and your public key.</li>
+          </ol>
+          <label className="block text-sm">
+            Your private key
+            <textarea value={privateKey} onChange={event => setPrivateKey(event.target.value)} className="bg-body mt-1 min-h-28 w-full rounded-xl border p-3 font-mono text-sm outline-none" />
+          </label>
+          <label className="block text-sm">
+            Passphrase
+            <input value={passphrase} onChange={event => setPassphrase(event.target.value)} type="password" autoComplete="off" className="bg-body mt-1 w-full rounded-xl border p-3 text-base outline-none" />
+          </label>
+          <label className="block text-sm">
+            Message
+            <textarea value={plain} onChange={event => setPlain(event.target.value)} className="bg-body mt-1 min-h-28 w-full rounded-xl border p-3 text-base outline-none" />
+          </label>
           <button type="submit" disabled={busy} className="bg-green-default rounded-full px-5 py-2.5 text-sm font-semibold text-black disabled:opacity-60">
             Sign
           </button>
@@ -213,36 +301,30 @@ export function PgpTools() {
           className="bg-modal space-y-3 rounded-2xl border p-4"
           onSubmit={(event: FormEvent) => {
             event.preventDefault()
-            void run(async () => {
+            void run('Checking the signature in this browser', 'verify', async () => {
               const result = await verifyPgpMessage(publicKey, signed)
               setPlain(result.text)
-              if (result.ok) setStatus(result.detail)
-              else setError(result.detail)
+              if (result.ok) setStatus('Signature matches this public key.')
+              else setError('Signature does not match this public key, or the message was changed.')
             })
           }}
         >
-          <textarea value={publicKey} onChange={event => setPublicKey(event.target.value)} placeholder="Public key" className="bg-body min-h-28 w-full rounded-xl border p-3 font-mono text-sm outline-none" />
-          <textarea value={signed} onChange={event => setSigned(event.target.value)} placeholder="Signed message" className="bg-body min-h-28 w-full rounded-xl border p-3 font-mono text-sm outline-none" />
+          <h2 className="text-txt-high-contrast text-base font-semibold">Verify a signature</h2>
+          <ol className="text-txt-med-contrast list-decimal space-y-1 pl-5 text-sm">
+            <li>Paste the signer’s public key.</li>
+            <li>Paste the signed message.</li>
+            <li>Verify. A match means this key signed that exact message.</li>
+          </ol>
+          <label className="block text-sm">
+            Signer public key
+            <textarea value={publicKey} onChange={event => setPublicKey(event.target.value)} className="bg-body mt-1 min-h-28 w-full rounded-xl border p-3 font-mono text-sm outline-none" />
+          </label>
+          <label className="block text-sm">
+            Signed message
+            <textarea value={signed} onChange={event => setSigned(event.target.value)} className="bg-body mt-1 min-h-28 w-full rounded-xl border p-3 font-mono text-sm outline-none" />
+          </label>
           <button type="submit" disabled={busy} className="bg-green-default rounded-full px-5 py-2.5 text-sm font-semibold text-black disabled:opacity-60">
             Verify
-          </button>
-        </form>
-      ) : null}
-
-      {tab === 'inspect' ? (
-        <form
-          className="bg-modal space-y-3 rounded-2xl border p-4"
-          onSubmit={(event: FormEvent) => {
-            event.preventDefault()
-            void run(async () => {
-              setInfo(await inspectPgpKey(inspectArmored))
-              setStatus('Key inspected in this browser.')
-            })
-          }}
-        >
-          <textarea value={inspectArmored} onChange={event => setInspectArmored(event.target.value)} placeholder="Public or private key" className="bg-body min-h-28 w-full rounded-xl border p-3 font-mono text-sm outline-none" />
-          <button type="submit" disabled={busy} className="bg-green-default rounded-full px-5 py-2.5 text-sm font-semibold text-black disabled:opacity-60">
-            Inspect
           </button>
         </form>
       ) : null}
@@ -258,17 +340,13 @@ export function PgpTools() {
         </p>
       ) : null}
 
-      {publicKey ? (
-        <KeyBlock label="Public key" value={publicKey} filename="public.asc" />
-      ) : null}
-      {privateKey ? (
-        <KeyBlock label="Private key" value={privateKey} filename="private.asc" />
-      ) : null}
+      {publicKey ? <KeyBlock label="Public key" value={publicKey} filename="public.asc" /> : null}
+      {privateKey ? <KeyBlock label="Private key" value={privateKey} filename="private.asc" /> : null}
       {cipher ? <KeyBlock label="Encrypted message" value={cipher} filename="message.asc" /> : null}
       {signed ? <KeyBlock label="Signed message" value={signed} filename="signed.asc" /> : null}
       {plain && (tab === 'decrypt' || tab === 'verify') ? (
         <div className="bg-modal rounded-2xl border p-4">
-          <p className="text-txt-high-contrast text-sm font-medium">Plaintext</p>
+          <p className="text-txt-high-contrast text-sm font-medium">Message</p>
           <pre className="mt-2 whitespace-pre-wrap text-sm">{plain}</pre>
         </div>
       ) : null}
@@ -279,7 +357,7 @@ export function PgpTools() {
             <dd className="font-mono break-all">{info.fingerprint}</dd>
           </div>
           <div>
-            <dt className="text-txt-label-small">User IDs</dt>
+            <dt className="text-txt-label-small">Names on the key</dt>
             <dd>{info.userIds.join(', ') || '—'}</dd>
           </div>
           <div>

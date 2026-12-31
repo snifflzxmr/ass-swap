@@ -14,7 +14,6 @@ import { verifyMarkdown } from '@/lib/verify-copy'
 import { hasHitRate } from '@/lib/signals/calibration'
 import { parseSignalAsset, signalAsset, type SignalAssetId } from '@/lib/signals/asset'
 import { canonicalUrl } from '@/lib/site-hosts'
-import { TOOLKIT_GUIDES, toolkitGuideBySlug, type ToolkitGuide } from '@/lib/tools/guides'
 
 // Markdown twins for HTML pages: appending .md to any content page URL returns
 // the markdown representation of that page (/ -> /index.md, /developers ->
@@ -191,6 +190,13 @@ A matching proof shows paid or not paid, the amount received, and the confirmati
 This page never asks for a seed phrase, a private spend key, or a view key.
 `
 
+const pgpMarkdown = `# PGP tools — Leprechaun Swap
+
+Generate, import, encrypt, decrypt, sign, and verify OpenPGP keys in the browser. New keys use curve25519. Private keys, passphrases, and messages stay in the tab. Nothing is uploaded.
+
+- Page: ${canonicalUrl('/tools/pgp')}
+`
+
 const paperWalletMarkdown = `# Monero paper wallet — Leprechaun Swap
 
 Generate a real Monero mainnet paper wallet in the browser and mint a printable double-sided Treasury-style bill. The front is the public deposit side. The back is the vault side with the 25-word seed and private keys.
@@ -201,41 +207,6 @@ Keys are created with the browser CSPRNG and optional local entropy. The page do
 
 Anyone who sees the vault side can spend the coins. A view-only export shares the address, view key, and restore date without the spend key.
 `
-
-const toolsMarkdown = `# Privacy Toolkit — Leprechaun Swap
-
-No-account Monero privacy tools. These pages never ask for a seed phrase or a private spend key.
-
-- Hub: ${canonicalUrl('/tools')}
-- Tx proof checker: ${canonicalUrl('/tools/check')}
-- Wallet privacy self-check: ${canonicalUrl('/tools/privacy-check')}
-- Paper wallet: ${canonicalUrl('/paper-wallet')}
-- PGP tools: ${canonicalUrl('/tools/pgp')}
-- Photo metadata scrubber: ${canonicalUrl('/tools/photos')}
-- File locker: ${canonicalUrl('/tools/locker')}
-- Encrypted file drop: ${canonicalUrl('/tools/drop')}
-- Personal vault: ${canonicalUrl('/tools/safe')}
-- Vault dashboard: ${canonicalUrl('/tools/vault')}
-- Guides: ${canonicalUrl('/tools/guides')}
-- Threat model: ${canonicalUrl('/tools/threat-model')}
-
-The payment checker fetches only the public transaction by id. The transaction key, address, and proof stay in the browser. PGP and photo tools do not upload files or keys.
-`
-
-function toolkitGuidesIndexMarkdown(): string {
-  const lines = TOOLKIT_GUIDES.map(guide => `- [${guide.title}](${canonicalUrl('/tools/guides/' + guide.slug)}): ${guide.blurb}`)
-  return `# Privacy guides — Leprechaun Swap\n\n${lines.join('\n')}\n`
-}
-
-function toolkitGuideMarkdown(guide: ToolkitGuide): string {
-  const sections = guide.sections.map(section => `## ${section.heading}\n\n${section.paragraphs.join('\n\n')}`).join('\n\n')
-  return `# ${guide.title}
-
-${guide.intro.join('\n\n')}
-
-${sections}
-`
-}
 
 const rescueMarkdown = `# Stuck swap rescue — Leprechaun Swap
 
@@ -411,12 +382,7 @@ export async function markdownForPage(pathname: string): Promise<string | null> 
   if (pathname === '/rescue') return rescueMarkdown
   if (pathname === '/pay') return payMarkdown
   if (pathname === '/paper-wallet') return paperWalletMarkdown
-  if (pathname === '/tools') return toolsMarkdown
-  if (pathname.startsWith('/tools/guides/')) {
-    const guide = toolkitGuideBySlug(pathname.slice('/tools/guides/'.length))
-    return guide ? toolkitGuideMarkdown(guide) : null
-  }
-  if (pathname === '/tools/guides') return toolkitGuidesIndexMarkdown()
+  if (pathname === '/tools/pgp' || pathname === '/tools') return pgpMarkdown
   if (pathname === '/monero') return moneroMarkdown
   if (pathname === '/node') return nodeMarkdown
   if (pathname === '/signals') return signalsMarkdown

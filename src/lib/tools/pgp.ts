@@ -85,6 +85,28 @@ export async function verifyPgpMessage(publicKeyArmored: string, signed: string)
   }
 }
 
+export function pgpFailureMessage(caught: unknown, action: 'generate' | 'encrypt' | 'decrypt' | 'sign' | 'verify' | 'inspect'): string {
+  const detail = caught instanceof Error ? caught.message : ''
+  const lower = detail.toLowerCase()
+  if (lower.includes('passphrase') || lower.includes('decrypting private key') || lower.includes('incorrect key')) {
+    return 'That passphrase did not unlock the private key. Check the passphrase and try again.'
+  }
+  if (lower.includes('misformed') || lower.includes('armor') || lower.includes('invalid eof') || lower.includes('unexpected end') || lower.includes('unknown packet')) {
+    return 'That text is not a complete PGP key or message. Paste the full block, including the BEGIN and END lines.'
+  }
+  if (action === 'decrypt' && (lower.includes('decrypt') || lower.includes('session key') || lower.includes('no decryption'))) {
+    return 'This private key could not open that message. Use the matching private key and the full encrypted block.'
+  }
+  if (action === 'encrypt' || action === 'verify' || action === 'inspect') {
+    return 'That public key could not be read. Paste a complete public key and try again.'
+  }
+  if (action === 'sign' || action === 'decrypt') {
+    return 'That private key could not be read. Paste a complete private key and try again.'
+  }
+  if (action === 'generate') return 'The key could not be created in this browser. Try again.'
+  return 'That PGP step failed. Check the key and the message, then try again.'
+}
+
 export async function inspectPgpKey(armored: string): Promise<PgpKeyInfo> {
   const openpgp = await pgp()
   const key = armored.includes('PRIVATE KEY')

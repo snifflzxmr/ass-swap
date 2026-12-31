@@ -64,9 +64,13 @@ test('the header and drawer render every required section from the shared config
   assert.match(css, /\.site-nav-onion,\n\.site-nav-theme \{\n  display: inline-flex;/)
   assert.equal(header.includes('/social'), false)
   assert.equal(header.includes('/bazaar'), false)
-  for (const path of ['/', '/pay', '/track', '/node', '/status', '/guides', '/pools', '/paper-wallet', '/tools', '/signals', '/time-machine', '/rescue', '/verify', '/developers']) {
+  for (const path of ['/', '/pay', '/track', '/node', '/status', '/guides', '/pools', '/paper-wallet', '/tools/pgp', '/signals', '/time-machine', '/rescue', '/verify', '/developers']) {
     assert.match(menu, new RegExp(`hrefFor\\('${path}'\\)`), path)
   }
+  assert.equal(menu.includes("hrefFor('/tools')"), false)
+  assert.equal(menu.includes('privacyToolkit'), false)
+  assert.equal(menu.includes('/tools/check'), false)
+  assert.equal(menu.includes('/tools/safe'), false)
   assert.match(menu, /header\('history'\)/)
   assert.match(menu, /header\('wallet'\)/)
   assert.match(menu, /OnionSiteButton/)
