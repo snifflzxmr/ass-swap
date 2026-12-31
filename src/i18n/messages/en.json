@@ -10,6 +10,7 @@
     "track": "Track a swap",
     "rescue": "Stuck swap rescue",
     "pay": "Monero pay link",
+    "getPaid": "Get paid in Monero",
     "paperWallet": "Paper wallet",
     "privacyTools": "Privacy tools",
     "signals": "Signals",
@@ -84,6 +85,7 @@
     "moneroNote": "Monero and the Monero logo are trademarks of The Monero Project. Leprechaun Swap is not affiliated with the Monero Project.",
     "moneroNode": "Leprechaun Monero Node",
     "pay": "Monero pay link",
+    "getPaid": "Get paid in Monero",
     "paperWallet": "Paper wallet",
     "privacyTools": "Privacy tools",
     "explorer": "Explorer"
@@ -1242,5 +1244,32 @@
     "errorKey": "That transaction key is not valid.",
     "errorAddress": "Invalid Monero address.",
     "errorProof": "Enter the address, the transaction id, and the transaction key."
+  },
+  "getPaid": {
+    "metaTitle": "Get paid in Monero",
+    "metaDescription": "Create a Monero payment request. The payer opens the link and swaps into your XMR address. No account. Nothing is stored.",
+    "title": "Get paid in Monero",
+    "intro": "Enter an amount and your Monero receive address. The site builds a shareable link and a QR code. The address, amount, and label stay after the #, so this server never receives them. The payer opens the link and swaps into that address.",
+    "noJs": "No JavaScript? Create the request on the no-script page.",
+    "noscript": "JavaScript is turned off, so this page cannot build a link or open the swap.",
+    "safeTitle": "Never share a seed phrase, spend key, or view key.",
+    "safeBody": "This page asks only for a receive address. Anyone who asks for a seed or a view key is a scammer.",
+    "localBody": "The request lives in the link. This site does not store it, and the link carries no secret.",
+    "addressLabel": "Monero receive address",
+    "addressPlaceholder": "Standard address (4…) or subaddress (8…)",
+    "amountLabel": "Amount in XMR",
+    "labelLabel": "Label",
+    "labelPlaceholder": "Optional, shown to the payer",
+    "usdEstimate": "About {usd} at the live XMR price.",
+    "create": "Create payment request",
+    "requestTitle": "Payment request",
+    "payBodyNative": "The payer sends BTC, ETH, or another supported asset. THORChain settles the swap to the Monero address below.",
+    "payBodyPrivate": "Native THORChain Monero swaps are not live. The payer uses the Private tab, through exchanges kyc.rip rates no-KYC and no-logs, and the payout goes to the Monero address below. The browser never calls kyc.rip.",
+    "qrAlt": "QR code for the payment request link",
+    "copyLink": "Copy payment request link",
+    "copied": "Copied",
+    "newRequest": "New request",
+    "shareHint": "The link is the page address, including everything after #. Send that link or the QR code to the payer.",
+    "swapTitle": "Pay this request"
   }
 }

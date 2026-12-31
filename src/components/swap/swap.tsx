@@ -52,6 +52,7 @@ import { isXmrAssetId, isXmrChain } from '@/lib/xmr'
 import { isZanoAssetId, isZanoChain } from '@/lib/zano'
 import { cn } from '@/lib/utils'
 import { useIsLimitSwap, useIsPrivateSend, useSetIsLimitSwap, useSetIsPrivateSwap } from '@/store/limit-swap-store'
+import { usePaymentRequest } from '@/store/payment-request-store'
 import { useSwapStore } from '@/store/swap-store'
 
 type SwapMode = 'swap' | 'limit' | 'private'
@@ -72,6 +73,7 @@ export const Swap = () => {
   const setIsPrivateSwap = useSetIsPrivateSwap()
   const isPrivateSend = useIsPrivateSend()
   const pairKey = useSwapStore(state => `${state.assetFrom?.identifier}|${state.assetTo?.identifier}`)
+  const paymentRequest = usePaymentRequest()
   const { assets } = useAssets()
   const { valueFrom } = useSwap()
   const { quote, error: quoteError, isLoading: quoteLoading, haltedNotices } = useQuote()
@@ -145,9 +147,16 @@ export const Swap = () => {
 
     if (nextFrom && nextFrom !== assetFrom) setAssetFrom(nextFrom)
     if (nextTo && nextTo !== assetTo) setAssetTo(nextTo)
+
+    if (paymentRequest) {
+      const xmr = assets.find(asset => (isXmrAssetId(asset.identifier) || isXmrChain(asset.chain)) && inMode(asset))
+      const btc = assets.find(asset => asset.identifier === DEFAULT_SELL && inMode(asset))
+      if (btc && assetFrom?.identifier !== btc.identifier && !inMode(assetFrom)) setAssetFrom(btc)
+      if (xmr && assetTo?.identifier !== xmr.identifier) setAssetTo(xmr)
+    }
     // Also reruns on pair changes: a saved same-asset pair rehydrates after the first run.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isPrivateTab, isPrivateSend, assets, pairKey, chainsReady, unusable])
+  }, [isPrivateTab, isPrivateSend, assets, pairKey, chainsReady, unusable, paymentRequest])
 
   const xmrSell = !!assetFrom && (isXmrChain(assetFrom.chain) || isXmrAssetId(assetFrom.identifier))
 

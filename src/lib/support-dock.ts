@@ -13,6 +13,7 @@ export type SupportDockHost = {
 // render matches the HTML. Do not read window during render.
 export function hidesSupportDock(path: string, host: SupportDockHost): boolean {
   if (path === '/widget' || path.startsWith('/widget/')) return true
+  if (path === '/get-paid' || path.startsWith('/get-paid/')) return true
 
   const sectionHost = Boolean(subdomainRouteByHost(host.routingHost) || (host.previewName && subdomainRouteByName(host.previewName)))
   const onion = hostnameIsOnion(host.requestHost) || hostnameIsOnion(host.routingHost)
