@@ -7,7 +7,6 @@ import { MONERO_NODE_NAME } from '@/lib/monero-node'
 import { buildPageMetadata } from '@/lib/page-metadata'
 import { canonicalUrl } from '@/lib/site-hosts'
 import { TOOLKIT_GUIDES } from '@/lib/tools/guides'
-import { requestSiteHref } from '@/lib/site-href'
 
 export const metadata: Metadata = {
   ...buildPageMetadata({
@@ -32,8 +31,6 @@ const TOOLS = [
 ] as const
 
 export default async function ToolsHubPage() {
-  const hrefs = Object.fromEntries(await Promise.all(TOOLS.map(async tool => [tool.href, await requestSiteHref(tool.href)] as const)))
-  const node = await requestSiteHref('/node')
   return (
     <main className="bg-body min-h-screen">
       <Header />
@@ -47,7 +44,7 @@ export default async function ToolsHubPage() {
         <ul className="mt-8 grid gap-3 sm:grid-cols-2">
           {TOOLS.map(tool => (
             <li key={tool.href}>
-              <SiteAnchor href={hrefs[tool.href] ?? tool.href} className="bg-modal hover:border-menu-gold block h-full rounded-2xl border px-4 py-4 transition-colors">
+              <SiteAnchor href={tool.href} className="bg-modal hover:border-menu-gold block h-full rounded-2xl border px-4 py-4 transition-colors">
                 <span className="text-txt-high-contrast font-semibold">{tool.title}</span>
                 <span className="text-txt-med-contrast mt-1 block text-sm leading-relaxed">{tool.blurb}</span>
               </SiteAnchor>
@@ -60,7 +57,7 @@ export default async function ToolsHubPage() {
             Prefer your own node. If you need a remote node, this site publishes {MONERO_NODE_NAME} over Tor. The explorer reads that same node.
           </p>
           <p className="mt-3 flex flex-wrap gap-4 text-sm">
-            <SiteAnchor href={node} className="underline underline-offset-2">
+            <SiteAnchor href="/node" className="underline underline-offset-2">
               {MONERO_NODE_NAME}
             </SiteAnchor>
             <a href={MONERO_EXPLORER_URL} target="_blank" rel="noopener noreferrer" title={MONERO_EXPLORER_OPEN_HINT} className="underline underline-offset-2">
