@@ -70,6 +70,7 @@ export function PersonalVault() {
   const [backupNote, setBackupNote] = useState('')
   const [pendingRestore, setPendingRestore] = useState<Uint8Array | null>(null)
   const backupBlob = useRef<Uint8Array | null>(null)
+  const backupRecord = useRef<{ sessionId: string; secret: string; seed: string; invite: string } | null>(null)
   const score = scorePassphrase(passphrase)
 
   const lock = () => {
@@ -94,12 +95,6 @@ export function PersonalVault() {
     window.addEventListener('keydown', bump)
     document.addEventListener('visibilitychange', hide)
     bump()
-    const saved = localStorage.getItem(backupKey)
-    if (saved) {
-      const record = JSON.parse(saved) as { invite: string }
-      setBackupOn(true)
-      setSeederInvite(record.invite)
-    }
     const fragment = decodeDropFragment(window.location.hash)
     if (fragment) {
       setBackupNote('Fetching the encrypted vault backup. Enter the vault passphrase after it arrives.')
@@ -129,10 +124,10 @@ export function PersonalVault() {
   useEffect(() => {
     if (!backupOn || !unlocked) return
     const timer = window.setInterval(() => {
-      const raw = localStorage.getItem(backupKey)
+      const record = backupRecord.current
       const blob = backupBlob.current
-      if (!raw || !blob) return
-      void uploadBackup(blob, JSON.parse(raw) as { sessionId: string; secret: string; seed: string; invite: string }).catch(() => undefined)
+      if (!record || !blob) return
+      void uploadBackup(blob, record).catch(() => undefined)
     }, 6 * 60 * 60 * 1000)
     return () => window.clearInterval(timer)
   }, [backupOn, unlocked])
@@ -162,8 +157,6 @@ export function PersonalVault() {
     setBusy(false)
     abort.current = null
   }
-
-  const backupKey = 'leprechaun-vault-backup'
 
   const uploadBackup = async (blob: Uint8Array, record: { sessionId: string; secret: string; seed: string; invite: string }) => {
     const inbox = decodeInboxCapability(record.invite)
@@ -203,7 +196,7 @@ export function PersonalVault() {
         invite: seederInvite.trim()
       }
       await uploadBackup(blob, record)
-      localStorage.setItem(backupKey, JSON.stringify(record))
+      backupRecord.current = record
       backupBlob.current = blob
       const restoreSecret = hexToBytes(record.secret)
       if (!restoreSecret) throw new Error('The backup key could not be stored.')
@@ -217,16 +210,16 @@ export function PersonalVault() {
   }
 
   const removeBackup = () => {
-    const raw = localStorage.getItem(backupKey)
-    localStorage.removeItem(backupKey)
+    const record = backupRecord.current
+    backupRecord.current = null
+    backupBlob.current = null
     setBackupOn(false)
     setRestoreLink('')
     backupSession.current?.close()
-    if (!raw) {
+    if (!record) {
       setBackupNote('Backup is off.')
       return
     }
-    const record = JSON.parse(raw) as { sessionId: string; seed: string; invite: string }
     const inbox = decodeInboxCapability(record.invite)
     if (inbox) {
       startDropSession({
@@ -414,7 +407,7 @@ export function PersonalVault() {
           Back up my encrypted vault to the Leprechaun seeder
         </label>
         <p className="text-sm">
-          Off unless you turn it on. The seeder receives ciphertext only. Anyone with the restore link can fetch that ciphertext and cannot open it without your passphrase. Use a strong passphrase. Turning this off removes the backup.
+          Off unless you turn it on. The seeder receives ciphertext only. Anyone with the restore link can fetch that ciphertext and cannot open it without your passphrase. Use a strong passphrase. Copy the restore link before leaving this page. The drop key is not stored in this browser. Turning this off removes the backup.
         </p>
         <input value={seederInvite} onChange={event => setSeederInvite(event.target.value)} placeholder="Seeder inbox invite" spellCheck={false} className="bg-body w-full rounded-xl border p-3 font-mono text-xs outline-none" />
         {restoreLink ? (
