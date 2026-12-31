@@ -47,14 +47,32 @@ export function DistributedStorage({ passphrase, keyfile }: { passphrase: string
   const [vaultCopy, setVaultCopy] = useState<Uint8Array | null>(null)
   const abort = useRef<AbortController | null>(null)
   const session = useRef<{ close: () => void } | null>(null)
+  const inviteRef = useRef('')
+  const gatewayRef = useRef('')
+  const trackerRef = useRef('')
+  const fileNameRef = useRef('')
+  const fileBytesRef = useRef<Uint8Array | null>(null)
+  const restoreInputRef = useRef('')
+  const passphraseRef = useRef(passphrase)
+  const keyfileRef = useRef(keyfile)
+  passphraseRef.current = passphrase
+  keyfileRef.current = keyfile
 
   useEffect(() => {
     const parsed = decodeStoreFragment(window.location.hash)
     if (!parsed) return
     setEnabled(true)
-    setRestoreInput(`${window.location.origin}/tools/safe#${encodeStoreFragment(parsed)}`)
-    if (parsed.gateway) setGateway(parsed.gateway)
-    if (parsed.tracker) setTracker(parsed.tracker)
+    const link = `${window.location.origin}/tools/safe#${encodeStoreFragment(parsed)}`
+    restoreInputRef.current = link
+    setRestoreInput(link)
+    if (parsed.gateway) {
+      gatewayRef.current = parsed.gateway
+      setGateway(parsed.gateway)
+    }
+    if (parsed.tracker) {
+      trackerRef.current = parsed.tracker
+      setTracker(parsed.tracker)
+    }
     window.history.replaceState(null, '', window.location.pathname + window.location.search)
     setNote('Restore link loaded. Enter the passphrase, then retrieve and decrypt.')
   }, [])
@@ -85,38 +103,43 @@ export function DistributedStorage({ passphrase, keyfile }: { passphrase: string
   const storeFile = async () => {
     setError('')
     setOpened('')
-    if (!passphrase) {
+    const pass = passphraseRef.current
+    const chosen = fileBytesRef.current
+    const chosenName = fileNameRef.current
+    const gatewayUrl = gatewayRef.current
+    const trackerUrl = trackerRef.current
+    if (!pass) {
       setError('Enter a passphrase.')
       return
     }
-    if (!fileBytes || !fileName) {
+    if (!chosen || !chosenName) {
       setError('Choose a file to store.')
       return
     }
-    const inbox = decodeInboxCapability(invite)
+    const inbox = decodeInboxCapability(inviteRef.current)
     if (!inbox) {
       setError('Paste the seeder inbox invite.')
       return
     }
-    if (!gateway.startsWith('https://') && !gateway.startsWith('http://127.0.0.1') && !gateway.startsWith('http://localhost')) {
+    if (!gatewayUrl.startsWith('https://') && !gatewayUrl.startsWith('http://127.0.0.1') && !gatewayUrl.startsWith('http://localhost')) {
       setError('Enter the self-hosted gateway URL.')
       return
     }
-    if (!tracker.startsWith('wss://') && !tracker.startsWith('ws://127.0.0.1') && !tracker.startsWith('ws://localhost')) {
+    if (!trackerUrl.startsWith('wss://') && !trackerUrl.startsWith('ws://127.0.0.1') && !trackerUrl.startsWith('ws://localhost')) {
       setError('Enter the self-hosted tracker URL.')
       return
     }
     try {
       const blob = await createSafe(
-        passphrase,
-        keyfile,
-        [{ id: crypto.randomUUID(), kind: 'file', name: fileName, folder: 'Stored', tags: [], mime: 'application/octet-stream', updatedAt: Date.now(), bytes: fileBytes }],
+        pass,
+        keyfileRef.current,
+        [{ id: crypto.randomUUID(), kind: 'file', name: chosenName, folder: 'Stored', tags: [], mime: 'application/octet-stream', updatedAt: Date.now(), bytes: chosen }],
         { hooks: hooks() }
       )
       setVaultCopy(blob)
       const cid = rawCid(blob)
       setPinStatus('Waiting for the Katana pin')
-      const seeded = await seedCiphertext(blob, tracker, setHealth)
+      const seeded = await seedCiphertext(blob, trackerUrl, setHealth)
       setHealth(seeded)
       const seedSecret = newSeedSecret()
       const sessionId = Array.from(crypto.getRandomValues(new Uint8Array(8)), byte => byte.toString(16).padStart(2, '0')).join('')
@@ -142,7 +165,7 @@ export function DistributedStorage({ passphrase, keyfile }: { passphrase: string
       let pinned = false
       while (Date.now() < deadline) {
         try {
-          const fetched = await fetchPinnedCiphertext(gateway, cid)
+          const fetched = await fetchPinnedCiphertext(gatewayUrl, cid)
           if (rawCid(fetched) === cid) {
             pinned = true
             break
@@ -153,7 +176,7 @@ export function DistributedStorage({ passphrase, keyfile }: { passphrase: string
         await new Promise(resolve => window.setTimeout(resolve, 1000))
       }
       setPinStatus(pinned ? 'Pinned on the anchor' : 'Pin not confirmed')
-      const link = `${window.location.origin}/tools/safe#${encodeStoreFragment({ cid, gateway, infoHash: seeded.infoHash, tracker })}`
+      const link = `${window.location.origin}/tools/safe#${encodeStoreFragment({ cid, gateway: gatewayUrl, infoHash: seeded.infoHash, tracker: trackerUrl })}`
       setRestoreLink(link)
       setNote(
         pinned
@@ -161,7 +184,7 @@ export function DistributedStorage({ passphrase, keyfile }: { passphrase: string
           : 'This tab is seeding, but the gateway did not return the CID yet. Keep the local vault file. The Katana pin is the anchor.'
       )
     } catch (caught) {
-      setError(caught instanceof Error ? argonFailureMessage(caught) : 'The file could not be stored.')
+      setError(caught instanceof Error ? caught.message : 'The file could not be stored.')
     } finally {
       setBusy(false)
       abort.current = null
@@ -171,18 +194,20 @@ export function DistributedStorage({ passphrase, keyfile }: { passphrase: string
   const restoreFile = async () => {
     setError('')
     setOpened('')
-    const hash = restoreInput.includes('#') ? restoreInput.slice(restoreInput.indexOf('#')) : restoreInput
+    const restoreValue = restoreInputRef.current
+    const hash = restoreValue.includes('#') ? restoreValue.slice(restoreValue.indexOf('#')) : restoreValue
     const parsed = decodeStoreFragment(hash)
     if (!parsed) {
       setError('That restore link is not a distributed-storage link.')
       return
     }
-    if (!passphrase) {
+    const pass = passphraseRef.current
+    if (!pass) {
       setError('Enter the passphrase.')
       return
     }
-    const gatewayUrl = parsed.gateway || gateway
-    const trackerUrl = parsed.tracker || tracker
+    const gatewayUrl = parsed.gateway || gatewayRef.current
+    const trackerUrl = parsed.tracker || trackerRef.current
     try {
       let blob: Uint8Array | null = null
       if (gatewayUrl) {
@@ -199,7 +224,7 @@ export function DistributedStorage({ passphrase, keyfile }: { passphrase: string
       }
       if (!blob) throw new Error('No pin or seed returned the ciphertext.')
       if (rawCid(blob) !== parsed.cid) throw new Error('The fetched bytes do not match the CID.')
-      const openedVault = await unlockSafe(blob, passphrase, keyfile, hooks())
+      const openedVault = await unlockSafe(blob, pass, keyfileRef.current, hooks())
       const item = openedVault.items[0]
       if (!item) throw new Error('The vault had no file.')
       setOpened(`${item.name} (${item.bytes.length} bytes)`)
@@ -241,17 +266,20 @@ export function DistributedStorage({ passphrase, keyfile }: { passphrase: string
         <p className="text-sm">Off unless you turn it on. This publishes ciphertext for a file you chose. It does not seed anyone else’s files.</p>
         {enabled ? (
           <div className="space-y-3">
-            <input value={invite} onChange={event => setInvite(event.target.value)} placeholder="Seeder inbox invite" spellCheck={false} className="bg-body w-full rounded-xl border p-3 font-mono text-xs outline-none" />
-            <input value={gateway} onChange={event => setGateway(event.target.value)} placeholder="Self-hosted IPFS gateway, https://…" spellCheck={false} className="bg-body w-full rounded-xl border p-3 font-mono text-xs outline-none" />
-            <input value={tracker} onChange={event => setTracker(event.target.value)} placeholder="Self-hosted tracker, wss://…" spellCheck={false} className="bg-body w-full rounded-xl border p-3 font-mono text-xs outline-none" />
+            <input value={invite} onChange={event => { inviteRef.current = event.target.value; setInvite(event.target.value) }} placeholder="Seeder inbox invite" spellCheck={false} className="bg-body w-full rounded-xl border p-3 font-mono text-xs outline-none" />
+            <input value={gateway} onChange={event => { gatewayRef.current = event.target.value; setGateway(event.target.value) }} placeholder="Self-hosted IPFS gateway, https://…" spellCheck={false} className="bg-body w-full rounded-xl border p-3 font-mono text-xs outline-none" />
+            <input value={tracker} onChange={event => { trackerRef.current = event.target.value; setTracker(event.target.value) }} placeholder="Self-hosted tracker, wss://…" spellCheck={false} className="bg-body w-full rounded-xl border p-3 font-mono text-xs outline-none" />
             {publicGateway(gateway) ? <p className="text-sm">This gateway is public. It and the IPFS DHT can see the CID and who requests it. The content stays encrypted.</p> : null}
             <ToolkitFileButton
               label="Choose file to store"
               onFiles={async files => {
                 const file = files?.[0]
                 if (!file) return
+                const bytes = new Uint8Array(await file.arrayBuffer())
+                fileNameRef.current = file.name
+                fileBytesRef.current = bytes
                 setFileName(file.name)
-                setFileBytes(new Uint8Array(await file.arrayBuffer()))
+                setFileBytes(bytes)
               }}
             />
             {fileName ? <p className="text-sm">Selected: {fileName}</p> : null}
@@ -275,7 +303,7 @@ export function DistributedStorage({ passphrase, keyfile }: { passphrase: string
                 </button>
               </div>
             ) : null}
-            <input value={restoreInput} onChange={event => setRestoreInput(event.target.value)} placeholder="Restore link" spellCheck={false} className="bg-body w-full rounded-xl border p-3 font-mono text-xs outline-none" />
+            <input value={restoreInput} onChange={event => { restoreInputRef.current = event.target.value; setRestoreInput(event.target.value) }} placeholder="Restore link" spellCheck={false} className="bg-body w-full rounded-xl border p-3 font-mono text-xs outline-none" />
             <button type="button" disabled={busy} className="rounded-full border px-4 py-2 text-sm" onClick={() => void restoreFile()}>
               Retrieve and decrypt
             </button>

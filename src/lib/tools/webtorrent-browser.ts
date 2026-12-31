@@ -27,9 +27,34 @@ let active: TorrentHandle | null = null
 
 async function client(): Promise<Client> {
   if (!clientPromise) {
-    clientPromise = import('webtorrent').then(mod => {
-      const WebTorrent = mod.default
-      return new WebTorrent({ dht: false, lsd: false, utPex: false }) as unknown as Client
+    clientPromise = new Promise<Client>((resolve, reject) => {
+      const start = () => {
+        const WebTorrent = (window as unknown as { LeprechaunWebTorrent?: new (opts: Record<string, unknown>) => Client }).LeprechaunWebTorrent
+        if (!WebTorrent) {
+          reject(new Error('WebTorrent failed to load.'))
+          return
+        }
+        resolve(new WebTorrent({ dht: false, lsd: false, utPex: false }))
+      }
+      if ((window as unknown as { LeprechaunWebTorrent?: unknown }).LeprechaunWebTorrent) {
+        start()
+        return
+      }
+      const script = document.createElement('script')
+      script.type = 'module'
+      script.src = '/webtorrent-boot.js'
+      script.onerror = () => reject(new Error('WebTorrent failed to load.'))
+      document.head.appendChild(script)
+      const started = Date.now()
+      const timer = window.setInterval(() => {
+        if ((window as unknown as { LeprechaunWebTorrent?: unknown }).LeprechaunWebTorrent) {
+          window.clearInterval(timer)
+          start()
+        } else if (Date.now() - started > 15000) {
+          window.clearInterval(timer)
+          reject(new Error('WebTorrent failed to load.'))
+        }
+      }, 50)
     })
   }
   return clientPromise
