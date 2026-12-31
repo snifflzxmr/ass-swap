@@ -21,10 +21,10 @@ export function decodeTorrentFragment(hash: string): { infoHash: string; tracker
   return { infoHash, tracker }
 }
 
-export function torrentSeedOptions(tracker: string) {
+export function torrentSeedOptions(trackers: string[]) {
   return {
     name: TORRENT_FILE_NAME,
-    announceList: tracker ? [[tracker]] : [],
+    announceList: trackers.map(tracker => [tracker]),
     pieceLength: TORRENT_PIECE_LENGTH,
     private: true
   }

@@ -5,13 +5,21 @@ import WebTorrent from 'webtorrent'
 
 const PIECE = 256 * 1024
 
+export const PUBLIC_WEBTORRENT_TRACKERS = [
+  'wss://tracker.openwebtorrent.com',
+  'wss://tracker.webtorrent.dev',
+  'wss://tracker.btorrent.xyz'
+]
+
 export function readTorrentConfig(env = process.env) {
+  const announce = (env.SEEDER_TRACKER_ANNOUNCE || '').trim()
   return {
     enabled: env.SEEDER_TORRENT === '1',
     tracker: env.SEEDER_TRACKER === '1',
     host: env.SEEDER_TRACKER_HOST || '127.0.0.1',
     port: Number(env.SEEDER_TRACKER_PORT || 8742),
-    announce: env.SEEDER_TRACKER_ANNOUNCE || '',
+    announce,
+    announces: announce ? [announce] : [...PUBLIC_WEBTORRENT_TRACKERS],
     tlsKey: env.SEEDER_TRACKER_TLS_KEY || '',
     tlsCert: env.SEEDER_TRACKER_TLS_CERT || ''
   }
@@ -20,7 +28,7 @@ export function readTorrentConfig(env = process.env) {
 export function startTorrentAnchor(config) {
   const torrents = new Map()
   let tracker = null
-  let announce = config.announce
+  let announces = config.announces?.length ? [...config.announces] : [...PUBLIC_WEBTORRENT_TRACKERS]
 
   if (config.tracker) {
     const serverOpts = { http: false, udp: false, ws: true, stats: false }
@@ -35,9 +43,9 @@ export function startTorrentAnchor(config) {
     tracker = new Server(serverOpts)
     tracker.on('error', () => undefined)
     tracker.listen(config.port, config.host)
-    if (!announce) {
+    if (!config.announce) {
       const scheme = config.tlsKey && config.tlsCert ? 'wss' : 'ws'
-      announce = `${scheme}://${config.host}:${config.port}`
+      announces = [`${scheme}://${config.host}:${config.port}`]
     }
   }
 
@@ -53,8 +61,8 @@ export function startTorrentAnchor(config) {
       buf,
       {
         name: 'lepseed.bin',
-        announceList: announce ? [[announce]] : [],
-        announce: announce ? [announce] : [],
+        announceList: announces.map(item => [item]),
+        announce: announces,
         pieceLength: PIECE,
         private: true
       },
@@ -85,5 +93,5 @@ export function startTorrentAnchor(config) {
     tracker?.close()
   }
 
-  return { seed, remove, status, close, announce: () => announce }
+  return { seed, remove, status, close, announce: () => announces[0] || '', announces: () => announces }
 }

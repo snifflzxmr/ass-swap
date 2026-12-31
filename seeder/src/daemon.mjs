@@ -1,9 +1,9 @@
+import { createHash } from 'node:crypto'
 import { createServer } from 'node:http'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { decodeSeedCapability, encodeInboxCapability, fromHex, hex, random } from './crypto.mjs'
-import { pinCiphertext, pinPresent, rawCid, readIpfsConfig, unpinCid } from './ipfs-pin.mjs'
 import { DEFAULT_RELAYS, DEFAULT_STUN } from './nostr.mjs'
 import { startSeedPeer } from './peer.mjs'
 import { openPinStore } from './pin-store.mjs'
@@ -22,7 +22,6 @@ const socks = process.env.SEEDER_TOR_SOCKS || ''
 const mirror = readMirrorConfig()
 const torrentConfig = readTorrentConfig()
 const torrentAnchor = startTorrentAnchor(torrentConfig)
-const ipfs = readIpfsConfig()
 const pinStore = openPinStore(join(dataDir, 'pins'), { quotaBytes, maxFileBytes })
 
 mkdirSync(dataDir, { recursive: true, mode: 0o700 })
@@ -86,22 +85,16 @@ function seedShare(sessionId, seedSecret, archive) {
 async function holdCiphertext(bytes, capability) {
   const parsed = decodeSeedCapability(capability)
   if (!parsed || bytes.subarray(0, 8).toString() !== 'LEPVAULT') return
-  const cid = ipfs.enabled ? await pinCiphertext(ipfs, bytes) : rawCid(bytes)
-  pinStore.put(parsed.sessionId, bytes, cid, hex(parsed.seedSecret))
+  const digest = createHash('sha256').update(bytes).digest('hex')
+  pinStore.put(parsed.sessionId, bytes, digest, hex(parsed.seedSecret))
   torrentAnchor.seed(parsed.sessionId, bytes)
+  mirrorShare(mirror, parsed.sessionId, bytes)
 }
 
-async function dropCiphertext(id) {
-  const row = pinStore.get(id)
+function dropCiphertext(id) {
   pinStore.remove(id)
   torrentAnchor.remove(id)
-  if (row?.meta?.cid) {
-    try {
-      await unpinCid(ipfs, row.meta.cid)
-    } catch {
-      // The local pin record is already gone. A later Kubo GC can collect an unpinned block.
-    }
-  }
+  unmirrorShare(mirror, id)
 }
 
 function resume() {
@@ -116,8 +109,8 @@ function resume() {
   for (const row of pinStore.list()) {
     const got = pinStore.get(row.id)
     if (!got) continue
-    if (ipfs.enabled) void pinCiphertext(ipfs, got.bytes).catch(() => undefined)
     torrentAnchor.seed(row.id, got.bytes)
+    mirrorShare(mirror, row.id, got.bytes)
   }
 }
 
@@ -146,7 +139,7 @@ startSeedPeer({
     if (!parsed) return
     const pinned = pinStore.get(parsed.sessionId)
     if (pinned && pinned.meta.seedSecret === hex(parsed.seedSecret)) {
-      void dropCiphertext(parsed.sessionId)
+      dropCiphertext(parsed.sessionId)
       return
     }
     let current = null
@@ -175,24 +168,22 @@ setInterval(() => {
 const server = createServer((req, res) => {
   const url = new URL(req.url || '/', 'http://127.0.0.1')
   if (req.method === 'GET' && url.pathname === '/status') {
-    void Promise.all(pinStore.list().map(async row => ({
-      id: row.id,
-      cid: row.cid,
-      size: row.size,
-      pinned: await pinPresent(ipfs, row.cid)
-    }))).then(pins => {
-      res.setHeader('content-type', 'application/json')
-      res.end(JSON.stringify({
-        shares: held,
-        served,
-        bytes: store.usage() + pinStore.usage(),
-        inbox: encodeInboxCapability(inbox.sessionId, inboxSecret),
-        tracker: torrentAnchor.announce(),
-        gateway: ipfs.enabled ? ipfs.gateway : '',
-        torrents: torrentAnchor.status(),
-        pins
+    const torrents = torrentAnchor.status()
+    res.setHeader('content-type', 'application/json')
+    res.end(JSON.stringify({
+      shares: held,
+      served,
+      bytes: store.usage() + pinStore.usage(),
+      inbox: encodeInboxCapability(inbox.sessionId, inboxSecret),
+      tracker: torrentAnchor.announce(),
+      trackers: torrentAnchor.announces(),
+      torrents,
+      holds: pinStore.list().map(row => ({
+        id: row.id,
+        size: row.size,
+        infoHash: torrents.find(item => item.id === row.id)?.infoHash || ''
       }))
-    })
+    }))
     return
   }
   if (req.method === 'GET' && url.pathname === '/shares') {
@@ -205,7 +196,7 @@ const server = createServer((req, res) => {
     peers.get(id)?.close()
     peers.delete(id)
     store.remove(id)
-    void dropCiphertext(id)
+    dropCiphertext(id)
     unmirrorShare(mirror, id)
     held = store.list().length
     res.end('removed')

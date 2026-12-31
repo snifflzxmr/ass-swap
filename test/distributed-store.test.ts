@@ -1,23 +1,23 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { isRawCid, rawCid } from '../src/lib/tools/cid.ts'
-import { decodeStoreFragment, encodeStoreFragment } from '../src/lib/tools/distributed-store.ts'
+import { decodeStoreFragment, encodeStoreFragment, PUBLIC_WEBTORRENT_TRACKERS } from '../src/lib/tools/distributed-store.ts'
 
-test('raw CID matches the Kubo raw block id and the restore fragment carries no key', () => {
-  const bytes = new TextEncoder().encode('LEPVAULT-test-bytes')
-  const cid = rawCid(bytes)
-  assert.equal(cid, 'bafkreieqbsc2scxaeqrwlju2xjnpbwqtm7ebxpragg375c5uav3osifhii')
-  assert.equal(isRawCid(cid), true)
+test('the restore fragment carries the infohash and trackers, and no key', () => {
+  const infoHash = '0123456789abcdef0123456789abcdef01234567'
   const fragment = encodeStoreFragment({
-    cid,
-    gateway: 'https://gateway.example',
-    infoHash: '0123456789abcdef0123456789abcdef01234567',
-    tracker: 'wss://tracker.example'
+    infoHash,
+    trackers: ['wss://tracker.example']
   })
   assert.equal(fragment.includes('pass'), false)
   assert.equal(fragment.includes('secret'), false)
-  const parsed = decodeStoreFragment(`#${fragment}`)
-  assert.equal(parsed?.cid, cid)
-  assert.equal(parsed?.gateway, 'https://gateway.example')
   assert.equal(fragment.includes('key='), false)
+  assert.equal(fragment.includes('gw='), false)
+  const parsed = decodeStoreFragment(`#${fragment}`)
+  assert.equal(parsed?.infoHash, infoHash)
+  assert.deepEqual(parsed?.trackers, ['wss://tracker.example'])
+})
+
+test('a restore fragment with no tracker falls back to the public trackers', () => {
+  const parsed = decodeStoreFragment('#lepstore1.0123456789abcdef0123456789abcdef01234567')
+  assert.deepEqual(parsed?.trackers, [...PUBLIC_WEBTORRENT_TRACKERS])
 })

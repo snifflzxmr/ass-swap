@@ -45,34 +45,30 @@ The BitTorrent copy is reachable only by torrent clients. The website does not r
 
 Vault backups use the same hold path as drops. A backup expires after 24 hours unless the vault page is open, unlocked, and the backup toggle stays on, in which case the browser renews it. Closing the page stops renewal.
 
-## Distributed storage: Kubo pin and WebTorrent anchor
+## Distributed storage: WebTorrent anchor
 
 The running Katana service needs an in-place upgrade after this lands. The website deploy does not upgrade the seeder.
 
-Durability is an IPFS pin. Live browser seeding is WebTorrent. The seeder stores ciphertext only. It never receives the passphrase or the vault key.
+The browser encrypts the file, then seeds the ciphertext over WebTorrent while the tab is open. The seeder keeps a WebTorrent anchor seed of that same ciphertext, using WebRTC and outbound connections only. No inbound port is required. The seeder stores ciphertext only. It never receives the passphrase or the vault key.
 
-Install Kubo on the Katana, keep the API on localhost, and do not point the public gateway at a node that will fetch arbitrary CIDs:
+Peer discovery uses public wss WebTorrent trackers by default:
+
+- `wss://tracker.openwebtorrent.com`
+- `wss://tracker.webtorrent.dev`
+- `wss://tracker.btorrent.xyz`
+
+Those trackers see the infohash and the address that announces it. This seeder does not use the DHT. Content stays encrypted. A home node does not need to host a public TLS tracker or gateway.
+
+To use a self-hosted tracker instead, set the announce URL browsers and the anchor should use:
 
 ```bash
-curl -L -o /tmp/kubo.tar.gz https://github.com/ipfs/kubo/releases/download/v0.43.2/kubo_v0.43.2_linux-amd64.tar.gz
-tar -xzf /tmp/kubo.tar.gz -C /tmp
-sudo bash /tmp/kubo/install.sh
-export IPFS_PATH=/mnt/SEAGATE14/leprechaun-seeder/ipfs
-ipfs init --profile=server
-ipfs config Addresses.API /ip4/127.0.0.1/tcp/5001
-ipfs config Addresses.Gateway /ip4/127.0.0.1/tcp/8080
-ipfs config --json Gateway.NoFetch true
-ipfs config --json Gateway.HTTPHeaders.Access-Control-Allow-Origin '["*"]'
-ipfs config --json Gateway.HTTPHeaders.Access-Control-Allow-Methods '["GET"]'
-ipfs daemon
+SEEDER_TORRENT=1
+SEEDER_TRACKER_ANNOUNCE=wss://tracker.example
 ```
 
-Put TLS in front of the gateway and the tracker. The vault page is HTTPS, so the browser needs `https://` for the gateway and `wss://` for the tracker. Example with the seeder tracker bound to localhost:
+A local tracker process is optional and off unless `SEEDER_TRACKER=1`. Bind it to localhost and put TLS in front if browsers must reach it:
 
 ```bash
-SEEDER_IPFS=1
-SEEDER_IPFS_API=http://127.0.0.1:5001
-SEEDER_IPFS_GATEWAY=http://127.0.0.1:8080
 SEEDER_TORRENT=1
 SEEDER_TRACKER=1
 SEEDER_TRACKER_HOST=127.0.0.1
@@ -80,9 +76,7 @@ SEEDER_TRACKER_PORT=8742
 SEEDER_TRACKER_ANNOUNCE=wss://tracker.example
 ```
 
-`SEEDER_TRACKER_ANNOUNCE` is the public `wss://` URL browsers use. The tracker and the gateway see CIDs, infohashes, and requester addresses. Content stays encrypted. A public gateway or the public DHT sees the same identifiers. Prefer this self-hosted pair.
-
-Unpinned blocks are garbage-collected. The Katana pin is the anchor. A pin stays until it is removed. The optional qBittorrent mirror is a classic-client copy and does not speak WebRTC to the browser.
+The file stays available only while a seed is running. The Katana anchor is what keeps it alive after the browser tab closes. Remove the hold to stop that seed. The optional qBittorrent mirror is a classic-client copy and does not speak WebRTC to the browser.
 
 Then restart the user service:
 
