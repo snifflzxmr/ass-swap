@@ -39,7 +39,7 @@ function requestNonce() {
 
 // next.config headers are not applied to a response this proxy returns itself.
 function withSecurityHeaders(response: NextResponse, pathname: string, nonce: string, onionPath = pathname) {
-  for (const header of documentSecurityHeaders(allowsFraming(pathname), nonce)) response.headers.set(header.key, header.value)
+  for (const header of documentSecurityHeaders(allowsFraming(pathname), nonce, pathname)) response.headers.set(header.key, header.value)
   response.headers.set('Onion-Location', onionUrl(onionPath))
   return response
 }
@@ -63,7 +63,7 @@ function nextWithNonce(req: NextRequest, rewritePath?: string | null, onionPath?
   if (isPrefetch(req) && !rewritePath) return NextResponse.next()
   const nonce = requestNonce()
   const pathname = rewritePath || req.nextUrl.pathname
-  const csp = contentSecurityPolicy(allowsFraming(pathname), nonce)
+  const csp = contentSecurityPolicy(allowsFraming(pathname), nonce, pathname === '/tools' || pathname.startsWith('/tools/'))
   const requestHeaders = new Headers(req.headers)
   requestHeaders.set('x-nonce', nonce)
   requestHeaders.set('x-pathname', pathname)
@@ -82,6 +82,9 @@ function nextWithNonce(req: NextRequest, rewritePath?: string | null, onionPath?
   }
   response.headers.set('Content-Security-Policy', csp)
   response.headers.set('Onion-Location', onionUrl(onionPath ?? pathname))
+  if (pathname === '/tools' || pathname.startsWith('/tools/')) {
+    for (const header of documentSecurityHeaders(false, nonce, pathname)) response.headers.set(header.key, header.value)
+  }
   return applyCorp(response, pathname)
 }
 

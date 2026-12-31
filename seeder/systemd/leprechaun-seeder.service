@@ -1,0 +1,14 @@
+[Unit]
+Description=Leprechaun ciphertext seeder
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/leprechaun-seeder
+ExecStart=/usr/bin/node %h/leprechaun-seeder/src/daemon.mjs
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target

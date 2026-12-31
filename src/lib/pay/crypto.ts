@@ -78,6 +78,92 @@ export function generateKeyDerivation(viewPub: Uint8Array, txSecret: Uint8Array)
   return pointToBytes(mul8(point.multiplyUnsafe(scalar)))
 }
 
+export function scalarToBytes(value: bigint): Uint8Array {
+  let n = ((value % L) + L) % L
+  const out = new Uint8Array(32)
+  for (let i = 0; i < 32; i++) {
+    out[i] = Number(n & 0xffn)
+    n >>= 8n
+  }
+  return out
+}
+
+export function randomScalarBytes(): Uint8Array {
+  for (;;) {
+    const bytes = new Uint8Array(32)
+    crypto.getRandomValues(bytes)
+    const reduced = reduceScalar(bytes)
+    if (reduced !== 0n) return scalarToBytes(reduced)
+  }
+}
+
+export function scalarmultBase(scalar: Uint8Array): Uint8Array | null {
+  const value = scalarFromBytes(scalar)
+  if (value === null || value === 0n) return null
+  return pointToBytes(ed25519.Point.BASE.multiplyUnsafe(value))
+}
+
+export function scalarmult(pointBytes: Uint8Array, scalar: Uint8Array): Uint8Array | null {
+  const point = pointFromBytes(pointBytes)
+  const value = scalarFromBytes(scalar)
+  if (!point || value === null) return null
+  if (value === 0n) return pointToBytes(ed25519.Point.ZERO)
+  return pointToBytes(point.multiplyUnsafe(value))
+}
+
+export function addPoints(left: Uint8Array, right: Uint8Array): Uint8Array | null {
+  const a = pointFromBytes(left)
+  const b = pointFromBytes(right)
+  if (!a || !b) return null
+  return pointToBytes(a.add(b))
+}
+
+export function scMulSub(k: Uint8Array, c: Uint8Array, r: Uint8Array): Uint8Array | null {
+  const kk = scalarFromBytes(k)
+  const cc = scalarFromBytes(c)
+  const rr = scalarFromBytes(r)
+  if (kk === null || cc === null || rr === null) return null
+  return scalarToBytes(kk - cc * rr)
+}
+
+export function concatBytes(...parts: Uint8Array[]): Uint8Array {
+  const out = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0))
+  let offset = 0
+  for (const part of parts) {
+    out.set(part, offset)
+    offset += part.length
+  }
+  return out
+}
+
+export const ZERO_POINT = new Uint8Array(32)
+
+const INV_EIGHT = (() => {
+  // Modular inverse of 8 modulo L, used to clear torsion: 8 * ((1/8) * P).
+  let a = 8n
+  let b = L
+  let x0 = 1n
+  let x1 = 0n
+  while (b !== 0n) {
+    const q = a / b
+    ;[a, b] = [b, a % b]
+    ;[x0, x1] = [x1, x0 - q * x1]
+  }
+  return ((x0 % L) + L) % L
+})()
+
+export function clearTorsion(pointBytes: Uint8Array): Uint8Array | null {
+  const point = pointFromBytes(pointBytes)
+  if (!point) return null
+  return pointToBytes(mul8(point.multiplyUnsafe(INV_EIGHT)))
+}
+
+export function derivationFromSharedSecret(shared: Uint8Array): Uint8Array | null {
+  const point = pointFromBytes(shared)
+  if (!point) return null
+  return pointToBytes(mul8(point))
+}
+
 export function derivationToScalar(derivation: Uint8Array, outputIndex: number): bigint {
   const index = encodeVarint(outputIndex)
   const buf = new Uint8Array(derivation.length + index.length)

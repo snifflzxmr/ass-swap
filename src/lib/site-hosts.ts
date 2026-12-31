@@ -39,6 +39,7 @@ const PRIMARY_PREFIXES = [
   '/nojs',
   '/privacy',
   '/privacy-proof',
+  '/tools',
   '/swap',
   '/terms',
   '/widget',

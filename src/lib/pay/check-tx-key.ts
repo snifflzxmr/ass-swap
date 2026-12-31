@@ -272,6 +272,19 @@ function outputAmount(tx: PayPublicTx, derivation: Uint8Array, additional: Uint8
   return 0n
 }
 
+export function receivedFromDerivations(
+  tx: PayPublicTx,
+  derivation: Uint8Array,
+  additional: Uint8Array[],
+  spend: Uint8Array
+): bigint {
+  let received = 0n
+  for (let i = 0; i < tx.vout.length; i++) {
+    received += outputAmount(tx, derivation, additional, i, spend)
+  }
+  return received
+}
+
 export function checkTxKey(input: { tx: PayPublicTx; txKey: string; address: string }): CheckTxKeyResult | { error: string } {
   const keys = parseTxKeys(input.txKey)
   if (!keys) return { error: 'bad-key' }
@@ -288,10 +301,7 @@ export function checkTxKey(input: { tx: PayPublicTx; txKey: string; address: str
     additional.push(derivation)
   }
 
-  let received = 0n
-  for (let i = 0; i < input.tx.vout.length; i++) {
-    received += outputAmount(input.tx, primary, additional, i, address.spend)
-  }
+  const received = receivedFromDerivations(input.tx, primary, additional, address.spend)
 
   return {
     receivedPico: received,

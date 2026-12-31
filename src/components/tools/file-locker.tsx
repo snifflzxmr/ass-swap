@@ -1,0 +1,142 @@
+'use client'
+
+import { FormEvent, useState } from 'react'
+import { decryptLocker, encryptLocker } from '@/lib/tools/locker'
+import { decryptPgpMessage, encryptPgpMessage } from '@/lib/tools/pgp'
+import { scorePassphrase } from '@/lib/tools/passphrase'
+import { ToolkitNotice } from '@/components/tools/toolkit-notice'
+import { zeroize } from '@/lib/tools/bytes'
+
+function download(name: string, bytes: Uint8Array, type: string) {
+  const copy = new Uint8Array(bytes.byteLength)
+  copy.set(bytes)
+  const url = URL.createObjectURL(new Blob([copy], { type }))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = name
+  link.click()
+  URL.revokeObjectURL(url)
+}
+
+export function FileLocker() {
+  const [mode, setMode] = useState<'pass' | 'pgp'>('pass')
+  const [passphrase, setPassphrase] = useState('')
+  const [confirmWeak, setConfirmWeak] = useState(false)
+  const [publicKey, setPublicKey] = useState('')
+  const [privateKey, setPrivateKey] = useState('')
+  const [files, setFiles] = useState<File[]>([])
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [status, setStatus] = useState('')
+  const score = scorePassphrase(passphrase)
+
+  const encrypt = async (event: FormEvent) => {
+    event.preventDefault()
+    setError('')
+    setStatus('')
+    if (!files.length) {
+      setError('Choose at least one file.')
+      return
+    }
+    if (mode === 'pass' && score.label === 'weak' && !confirmWeak) {
+      setError(score.warning || 'Confirm the weak passphrase to continue.')
+      return
+    }
+    setBusy(true)
+    try {
+      for (const file of files) {
+        const bytes = new Uint8Array(await file.arrayBuffer())
+        if (mode === 'pass') {
+          const packed = await encryptLocker(passphrase, { name: file.name, type: file.type || 'application/octet-stream', size: file.size }, bytes)
+          download(`${file.name}.leplock`, packed, 'application/octet-stream')
+        } else {
+          const armored = await encryptPgpMessage(publicKey, JSON.stringify({ name: file.name, type: file.type, data: Array.from(bytes) }))
+          download(`${file.name}.asc`, new TextEncoder().encode(armored), 'text/plain')
+        }
+        zeroize(bytes)
+      }
+      setStatus('Encrypted in this browser. Nothing was uploaded.')
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Encryption failed.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const decrypt = async (event: FormEvent) => {
+    event.preventDefault()
+    setError('')
+    setBusy(true)
+    try {
+      for (const file of files) {
+        if (file.name.endsWith('.asc') || mode === 'pgp') {
+          const text = await file.text()
+          const plain = await decryptPgpMessage(privateKey, passphrase, text)
+          const parsed = JSON.parse(plain) as { name: string; type: string; data: number[] }
+          download(parsed.name, Uint8Array.from(parsed.data), parsed.type || 'application/octet-stream')
+        } else {
+          const packed = new Uint8Array(await file.arrayBuffer())
+          const opened = await decryptLocker(passphrase, packed)
+          download(opened.meta.name, opened.bytes, opened.meta.type)
+          zeroize(opened.bytes)
+        }
+      }
+      setStatus('Decrypted in this browser.')
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Decryption failed.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <ToolkitNotice>
+        <p>Files, passphrases, and keys stay in this browser. Nothing is uploaded or stored. Argon2id uses 64 MiB of memory. A large file is processed in 64 KiB authenticated chunks.</p>
+      </ToolkitNotice>
+      <div className="flex gap-2">
+        <button type="button" className={`rounded-full border px-4 py-2 text-sm ${mode === 'pass' ? 'border-menu-gold' : ''}`} onClick={() => setMode('pass')}>
+          Passphrase
+        </button>
+        <button type="button" className={`rounded-full border px-4 py-2 text-sm ${mode === 'pgp' ? 'border-menu-gold' : ''}`} onClick={() => setMode('pgp')}>
+          PGP public key
+        </button>
+      </div>
+      <form className="bg-modal space-y-3 rounded-2xl border p-4" onSubmit={event => void encrypt(event)}>
+        <input type="file" multiple onChange={event => setFiles(Array.from(event.target.files ?? []))} />
+        {mode === 'pass' ? (
+          <>
+            <input type="password" autoComplete="off" spellCheck={false} value={passphrase} onChange={event => setPassphrase(event.target.value)} placeholder="Passphrase" className="bg-body w-full rounded-xl border p-3 text-base outline-none" />
+            <p className="text-sm">
+              Strength: {score.label} ({score.bits} bits)
+            </p>
+            {score.label === 'weak' ? (
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={confirmWeak} onChange={event => setConfirmWeak(event.target.checked)} />
+                Use this weak passphrase anyway
+              </label>
+            ) : null}
+          </>
+        ) : (
+          <textarea value={publicKey} onChange={event => setPublicKey(event.target.value)} placeholder="Recipient public key" spellCheck={false} className="bg-body min-h-28 w-full rounded-xl border p-3 font-mono text-sm outline-none" />
+        )}
+        <button type="submit" disabled={busy} className="bg-green-default rounded-full px-5 py-2.5 text-sm font-semibold text-black disabled:opacity-60">
+          Encrypt and download
+        </button>
+      </form>
+      <form className="bg-modal space-y-3 rounded-2xl border p-4" onSubmit={event => void decrypt(event)}>
+        <p className="text-txt-high-contrast text-sm font-medium">Decrypt</p>
+        <input type="file" multiple onChange={event => setFiles(Array.from(event.target.files ?? []))} />
+        <input type="password" autoComplete="off" spellCheck={false} value={passphrase} onChange={event => setPassphrase(event.target.value)} placeholder="Passphrase" className="bg-body w-full rounded-xl border p-3 text-base outline-none" />
+        {mode === 'pgp' ? (
+          <textarea value={privateKey} onChange={event => setPrivateKey(event.target.value)} placeholder="Private key" spellCheck={false} className="bg-body min-h-28 w-full rounded-xl border p-3 font-mono text-sm outline-none" />
+        ) : null}
+        <button type="submit" disabled={busy} className="rounded-full border px-5 py-2.5 text-sm font-semibold">
+          Decrypt and download
+        </button>
+      </form>
+      {error ? <p role="alert" className="text-lucian text-sm">{error}</p> : null}
+      {status ? <p role="status" className="text-sm">{status}</p> : null}
+    </div>
+  )
+}
