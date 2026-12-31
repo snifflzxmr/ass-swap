@@ -7,7 +7,7 @@ import { canonicalUrl } from '@/lib/site-hosts'
 export const metadata: Metadata = {
   ...buildPageMetadata({
     title: 'Personal vault',
-    description: 'Keep notes, files, and your own crypto secrets in an encrypted vault on this device. Nothing is uploaded.'
+    description: 'Keep notes, files, and your own crypto secrets in an encrypted vault. Optional distributed storage publishes ciphertext only.'
   }),
   alternates: { canonical: `${canonicalUrl('/tools/safe')}` }
 }

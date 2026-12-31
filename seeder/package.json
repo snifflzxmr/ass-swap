@@ -17,8 +17,10 @@
     "@noble/hashes": "1.8.0",
     "@noble/post-quantum": "0.8.2",
     "@noble/secp256k1": "3.0.0",
+    "bittorrent-tracker": "11.2.3",
     "node-datachannel": "0.32.3",
     "socks": "2.8.7",
+    "webtorrent": "3.0.21",
     "ws": "8.23.4"
   }
 }
