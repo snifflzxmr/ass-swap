@@ -1,14 +1,14 @@
-import { argon2idAsync } from '@noble/hashes/argon2'
 import { xchacha20poly1305 } from '@noble/ciphers/chacha'
 import { sha256 } from '@noble/hashes/sha2'
 import { concatBytes, fromUtf8, randomBytes, readU32be, u32be, utf8, zeroize } from '@/lib/tools/bytes'
+import { ARGON_DESKTOP, chooseArgonParams, deriveArgon2id, paramsAreWeak, type KdfHooks } from '@/lib/tools/argon2-kdf'
 
 export const LOCKER_MAGIC = utf8('LEPLOCK1')
 export const LOCKER_VERSION = 1
 export const LOCKER_CHUNK = 64 * 1024
-export const ARGON_MEMORY_KIB = 64 * 1024
-export const ARGON_TIME = 3
-export const ARGON_PARALLEL = 1
+export const ARGON_MEMORY_KIB = ARGON_DESKTOP.memoryKiB
+export const ARGON_TIME = ARGON_DESKTOP.time
+export const ARGON_PARALLEL = ARGON_DESKTOP.parallel
 
 export type LockerMeta = {
   name: string
@@ -23,8 +23,8 @@ function nonceFor(prefix: Uint8Array, index: number): Uint8Array {
   return nonce
 }
 
-async function deriveKey(passphrase: string, salt: Uint8Array, memory = ARGON_MEMORY_KIB, time = ARGON_TIME, parallel = ARGON_PARALLEL) {
-  return argon2idAsync(passphrase, salt, { t: time, m: memory, p: parallel, dkLen: 32 })
+async function deriveKey(passphrase: string, salt: Uint8Array, memory = ARGON_MEMORY_KIB, time = ARGON_TIME, parallel = ARGON_PARALLEL, hooks?: KdfHooks) {
+  return deriveArgon2id(utf8(passphrase), salt, { memoryKiB: memory, time, parallel }, hooks)
 }
 
 function headerBytes(salt: Uint8Array, prefix: Uint8Array, memory: number, time: number, parallel: number, version = LOCKER_VERSION): Uint8Array {
@@ -35,16 +35,18 @@ export async function encryptLocker(
   passphrase: string,
   meta: LockerMeta,
   plaintext: Uint8Array,
-  params?: { memory?: number; time?: number; parallel?: number; version?: number }
+  params?: { memory?: number; time?: number; parallel?: number; version?: number },
+  hooks?: KdfHooks
 ): Promise<Uint8Array> {
   const salt = randomBytes(16)
   const prefix = randomBytes(20)
-  const memory = params?.memory ?? ARGON_MEMORY_KIB
-  const time = params?.time ?? ARGON_TIME
-  const parallel = params?.parallel ?? ARGON_PARALLEL
+  const chosen = params?.memory || params?.time ? null : typeof window === 'undefined' ? ARGON_DESKTOP : await chooseArgonParams(hooks)
+  const memory = params?.memory ?? chosen?.memoryKiB ?? ARGON_MEMORY_KIB
+  const time = params?.time ?? chosen?.time ?? ARGON_TIME
+  const parallel = params?.parallel ?? chosen?.parallel ?? ARGON_PARALLEL
   const version = params?.version ?? LOCKER_VERSION
   const header = headerBytes(salt, prefix, memory, time, parallel, version)
-  const key = await deriveKey(passphrase, salt, memory, time, parallel)
+  const key = await deriveKey(passphrase, salt, memory, time, parallel, hooks)
   try {
     const metaBytes = utf8(JSON.stringify(meta))
     const parts: Uint8Array[] = [header]
@@ -67,7 +69,7 @@ export async function encryptLocker(
   }
 }
 
-export async function decryptLocker(passphrase: string, blob: Uint8Array): Promise<{ meta: LockerMeta; bytes: Uint8Array }> {
+export async function decryptLocker(passphrase: string, blob: Uint8Array, hooks?: KdfHooks): Promise<{ meta: LockerMeta; bytes: Uint8Array }> {
   if (blob.length < 8 + 2 + 12 + 16 + 20) throw new Error('That file is not a locker archive.')
   if (fromUtf8(blob.subarray(0, 8)) !== 'LEPLOCK1') throw new Error('That file is not a locker archive.')
   if (blob[8] !== LOCKER_VERSION && blob[8] !== 0) throw new Error('This locker version is not supported.')
@@ -77,7 +79,7 @@ export async function decryptLocker(passphrase: string, blob: Uint8Array): Promi
   const salt = blob.subarray(22, 38)
   const prefix = blob.subarray(38, 58)
   const header = blob.subarray(0, 58)
-  const key = await deriveKey(passphrase, salt, memory, time, parallel)
+  const key = await deriveKey(passphrase, salt, memory, time, parallel, hooks)
   try {
     let offset = 58
     let expected = 0
@@ -116,6 +118,7 @@ export async function decryptLocker(passphrase: string, blob: Uint8Array): Promi
     if (error instanceof Error && error.message.startsWith('The archive')) throw error
     if (error instanceof Error && error.message.startsWith('That file')) throw error
     if (error instanceof Error && error.message.startsWith('This locker')) throw error
+    if (error instanceof Error && (error.message === 'Cancelled.' || error.message.includes('Argon2id') || error.message.includes('key-derivation') || error.message.includes('Vanadium'))) throw error
     throw new Error('Could not decrypt. The passphrase may be wrong, or the file was changed.')
   } finally {
     zeroize(key)
@@ -186,7 +189,7 @@ export function inspectLocker(blob: Uint8Array): LockerInspect {
     if (final === 1) sawFinal = true
   }
   if (!sawFinal && structure === 'ok') structure = 'truncated'
-  const weak = version < LOCKER_VERSION || memoryKiB < ARGON_MEMORY_KIB || time < ARGON_TIME
+  const weak = version < LOCKER_VERSION || paramsAreWeak(memoryKiB, time)
   return {
     format: 'LEPLOCK1',
     version,
@@ -219,6 +222,7 @@ export async function checkLockerHealth(
     if (inspect.structure === 'truncated' || message.includes('truncated')) return { ...inspect, unlock: 'Truncated' }
     if (inspect.structure === 'reordered' || inspect.structure === 'corrupt') return { ...inspect, unlock: 'Corrupted' }
     if (message.includes('hash')) return { ...inspect, unlock: 'Tampered' }
+    if (message === 'Cancelled.' || message.includes('Argon2id') || message.includes('key-derivation') || message.includes('Vanadium')) throw error
     return { ...inspect, unlock: 'Wrong key' }
   }
 }

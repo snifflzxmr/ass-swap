@@ -9,7 +9,7 @@ import { scorePrivacy } from '../src/lib/tools/privacy-check.ts'
 import { inspectPhoto, scrubPhotoLossless } from '../src/lib/tools/photo-meta.ts'
 import { decryptPgpMessage, encryptPgpMessage, generatePgpKey, inspectPgpKey, signPgpMessage, verifyPgpMessage } from '../src/lib/tools/pgp.ts'
 import { checkLockerHealth, encryptLocker, inspectLocker } from '../src/lib/tools/locker.ts'
-import { decodeDropFragment, encodeDropFragment, decryptDropChunk, encryptDropChunk, newDropSecret } from '../src/lib/tools/drop-crypto.ts'
+import { decodeDropFragment, encodeDropFragment, decryptDropChunk, encryptDropChunk, newDropSecret, unwrapDropSecret, wrapDropSecret } from '../src/lib/tools/drop-crypto.ts'
 import { decodeInboxCapability, decodeSeedCapability, encodeInboxCapability, encodeSeedCapability } from '../src/lib/tools/seed-capability.ts'
 import { contentSecurityPolicy, documentSecurityHeaders } from '../src/lib/security-headers.ts'
 import { markdownForPage } from '../src/lib/agent/markdown-pages.ts'
@@ -206,6 +206,9 @@ test('the toolkit is linked, log-free, and never asks for a seed', async () => {
   assert.equal(read('src/app/tools/page.tsx').includes('requestSiteHref'), false)
   assert.match(read('src/app/tools/page.tsx'), /SiteAnchor href=\{tool\.href\}/)
   assert.match(read('src/app/tools/page.tsx'), /SiteAnchor href="\/node"/)
+  assert.match(read('src/lib/tools/argon2-kdf.ts'), /argon2-worker/)
+  assert.match(read('src/components/tools/personal-vault.tsx'), /Cancel/)
+  assert.match(read('src/components/tools/file-locker.tsx'), /does not need WebAssembly/)
   assert.equal(read('src/app/api/tools/tx/route.ts').includes('console.'), false)
   assert.match(read('src/app/api/tools/tx/route.ts'), /Send only the transaction id/)
   assert.match(read('src/components/tools/tx-checker.tsx'), /never asks for a seed phrase/)
@@ -234,7 +237,7 @@ test('locker round-trip, tamper, truncate, and weak params', async () => {
   assert.equal(wrong.unlock, 'Wrong key')
 })
 
-test('drop chunks authenticate and the fragment carries the key', () => {
+test('drop chunks authenticate and the fragment carries the key', async () => {
   const secret = newDropSecret()
   const packet = encryptDropChunk(secret, 1, false, new TextEncoder().encode('chunk'))
   assert.equal(new TextDecoder().decode(decryptDropChunk(secret, 1, false, packet)), 'chunk')
@@ -245,6 +248,9 @@ test('drop chunks authenticate and the fragment carries the key', () => {
   const seed = newDropSecret()
   const seeded = encodeDropFragment('0123456789abcdef', secret, seed)
   assert.equal(decodeDropFragment('#' + seeded)?.seedSecret?.length, 32)
+  const wrapped = await wrapDropSecret(secret, 'drop passphrase')
+  assert.equal(wrapped[0], 2)
+  assert.deepEqual(await unwrapDropSecret(wrapped, 'drop passphrase'), secret)
   assert.equal(decodeSeedCapability(encodeSeedCapability('0123456789abcdef', seed))?.sessionId, '0123456789abcdef')
   assert.equal(decodeInboxCapability(encodeInboxCapability('fedcba9876543210', seed))?.sessionId, 'fedcba9876543210')
 })

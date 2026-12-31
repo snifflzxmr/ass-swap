@@ -1,7 +1,9 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { KdfStatus } from '@/components/tools/kdf-status'
 import { ToolkitNotice } from '@/components/tools/toolkit-notice'
+import { argonFailureMessage, type KdfHooks } from '@/lib/tools/argon2-kdf'
 import { scorePassphrase } from '@/lib/tools/passphrase'
 import {
   createSafe,
@@ -51,6 +53,10 @@ export function PersonalVault() {
   const [recipientPublic, setRecipientPublic] = useState('')
   const [shareSecret, setShareSecret] = useState('')
   const [openedShare, setOpenedShare] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [progress, setProgress] = useState(0)
+  const [kdfLabel, setKdfLabel] = useState('Deriving the vault key')
+  const abort = useRef<AbortController | null>(null)
   const idle = useRef<number | null>(null)
   const score = scorePassphrase(passphrase)
 
@@ -93,21 +99,52 @@ export function PersonalVault() {
     })
   }, [items, query])
 
+  const hooks = (): KdfHooks => {
+    abort.current?.abort()
+    const controller = new AbortController()
+    abort.current = controller
+    setBusy(true)
+    setProgress(0)
+    setError('')
+    return {
+      signal: controller.signal,
+      onProgress: value => setProgress(value)
+    }
+  }
+
+  const finish = () => {
+    setBusy(false)
+    abort.current = null
+  }
+
   const persist = async (next: SafeItem[], pass = passphrase) => {
-    const blob = await createSafe(pass, keyfile, next)
-    setItems(next)
-    setItemHealth(next.map(item => ({ id: item.id, name: item.name, status: 'Healthy' as const })))
-    setUnlocked(true)
-    setStatus('Unlocked')
-    return blob
+    if (!pass) {
+      setError('Enter a passphrase.')
+      return null
+    }
+    setKdfLabel('Deriving the vault key')
+    try {
+      const blob = await createSafe(pass, keyfile, next, { hooks: hooks() })
+      setItems(next)
+      setItemHealth(next.map(item => ({ id: item.id, name: item.name, status: 'Healthy' as const })))
+      setUnlocked(true)
+      setStatus('Unlocked')
+      return blob
+    } catch (caught) {
+      setError(argonFailureMessage(caught))
+      return null
+    } finally {
+      finish()
+    }
   }
 
   const unlockBytes = async (blob: Uint8Array) => {
     setError('')
     const inspected = inspectSafe(blob)
     setHealth(`${inspected.format} v${inspected.version}, Argon2id m=${inspected.memoryKiB} t=${inspected.time}${inspected.weak ? ', re-key recommended' : ''}`)
+    setKdfLabel('Unlocking the vault')
     try {
-      const opened = await unlockSafe(blob, passphrase, keyfile)
+      const opened = await unlockSafe(blob, passphrase, keyfile, hooks())
       setItems(opened.items)
       setItemHealth(opened.health.itemHealth)
       setUnlocked(true)
@@ -115,7 +152,9 @@ export function PersonalVault() {
       setStatus(damaged ? `Opened ${opened.items.length} items. ${damaged} corrupted.` : `Healthy. ${opened.items.length} items.`)
       setHealth(`${opened.health.format} v${opened.health.version}, ${opened.health.items} items, ${opened.health.status}`)
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Unlock failed.')
+      setError(argonFailureMessage(caught))
+    } finally {
+      finish()
     }
   }
 
@@ -192,6 +231,9 @@ export function PersonalVault() {
         <p>
           Quantum-resistant here means the vault file uses a 256-bit symmetric key from Argon2id and XChaCha20-Poly1305. That layer is not broken by known quantum attacks. Sharing to another person’s key, and the drop handshake, use ML-KEM-768 with X25519 and ML-DSA-65 with Ed25519. A stolen unlocked device, a weak passphrase, or a future break of those algorithms is outside that protection.
         </p>
+        <p>
+          Argon2id runs in plain JavaScript and does not need WebAssembly or JavaScript JIT. On a slow phone the key step can take a while. The page stays usable, and Cancel stops it. New vaults store the memory and time cost in the file, with a minimum of 19 MiB and 2 passes.
+        </p>
       </ToolkitNotice>
 
       <div className="bg-modal space-y-3 rounded-2xl border p-4">
@@ -200,7 +242,7 @@ export function PersonalVault() {
         <input type="file" onChange={async event => setKeyfile(event.target.files?.[0] ? new Uint8Array(await event.target.files[0].arrayBuffer()) : null)} />
         <p className="text-sm">Optional keyfile. The same file is required to unlock.</p>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="bg-green-default rounded-full px-4 py-2 text-sm font-semibold text-black" onClick={() => void persist([])}>
+          <button type="button" disabled={busy} className="bg-green-default rounded-full px-4 py-2 text-sm font-semibold text-black disabled:opacity-60" onClick={() => void persist([])}>
             Create vault
           </button>
           <label className="rounded-full border px-4 py-2 text-sm">
@@ -231,6 +273,7 @@ export function PersonalVault() {
           </button>
         </div>
       </div>
+      <KdfStatus busy={busy} progress={progress} label={kdfLabel} onCancel={() => abort.current?.abort()} />
 
       {unlocked ? (
         <div className="space-y-4">
@@ -308,7 +351,10 @@ export function PersonalVault() {
             <button
               type="button"
               className="rounded-full border px-4 py-2 text-sm"
-              onClick={async () => download('vault.lepvault', await createSafe(passphrase, keyfile, items))}
+              onClick={async () => {
+                const blob = await persist(items)
+                if (blob) download('vault.lepvault', blob)
+              }}
             >
               Download vault file
             </button>
@@ -316,7 +362,9 @@ export function PersonalVault() {
               type="button"
               className="rounded-full border px-4 py-2 text-sm"
               onClick={async () => {
-                await saveDeviceVault(await createSafe(passphrase, keyfile, items))
+                const blob = await persist(items)
+                if (!blob) return
+                await saveDeviceVault(blob)
                 setStatus('Encrypted vault saved on this device.')
               }}
             >
@@ -333,6 +381,7 @@ export function PersonalVault() {
               className="rounded-full border px-4 py-2 text-sm"
               onClick={async () => {
                 const blob = await persist(items, nextPass)
+                if (!blob) return
                 setPassphrase(nextPass)
                 download('vault.lepvault', blob)
                 setStatus('Passphrase rotated. Download the new vault file.')

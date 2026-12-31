@@ -1,6 +1,7 @@
 import { xchacha20poly1305 } from '@noble/ciphers/chacha'
 import { sha256 } from '@noble/hashes/sha2'
-import { bytesToHex, concatBytes, fromUtf8, hexToBytes, randomBytes, utf8, zeroize } from '@/lib/tools/bytes'
+import { bytesToHex, concatBytes, fromUtf8, hexToBytes, randomBytes, readU32be, u32be, utf8, zeroize } from '@/lib/tools/bytes'
+import { ARGON_DESKTOP, chooseArgonParams, deriveArgon2id, type KdfHooks } from '@/lib/tools/argon2-kdf'
 
 export const DROP_CHUNK = 16 * 1024
 
@@ -26,28 +27,32 @@ export function decodeDropFragment(hash: string): { sessionId: string; secret: U
   return { sessionId, secret, seedSecret }
 }
 
-export async function wrapDropSecret(secret: Uint8Array, passphrase: string): Promise<Uint8Array> {
+export async function wrapDropSecret(secret: Uint8Array, passphrase: string, hooks?: KdfHooks): Promise<Uint8Array> {
   if (!passphrase) return secret
   const salt = randomBytes(16)
-  const { argon2idAsync } = await import('@noble/hashes/argon2')
-  const key = await argon2idAsync(passphrase, salt, { t: 3, m: 64 * 1024, p: 1, dkLen: 32 })
+  const params = typeof window === 'undefined' ? ARGON_DESKTOP : await chooseArgonParams(hooks)
+  const key = await deriveArgon2id(utf8(passphrase), salt, params, hooks)
   try {
     const nonce = randomBytes(24)
     const cipher = xchacha20poly1305(key, nonce).encrypt(secret)
-    return concatBytes(Uint8Array.of(1), salt, nonce, cipher)
+    return concatBytes(Uint8Array.of(2), u32be(params.memoryKiB), u32be(params.time), salt, nonce, cipher)
   } finally {
     zeroize(key)
   }
 }
 
-export async function unwrapDropSecret(wrapped: Uint8Array, passphrase: string): Promise<Uint8Array> {
+export async function unwrapDropSecret(wrapped: Uint8Array, passphrase: string, hooks?: KdfHooks): Promise<Uint8Array> {
   if (wrapped.length === 32) return wrapped
-  if (wrapped[0] !== 1 || wrapped.length < 1 + 16 + 24 + 16) throw new Error('This drop needs the extra passphrase.')
-  const salt = wrapped.subarray(1, 17)
-  const nonce = wrapped.subarray(17, 41)
-  const cipher = wrapped.subarray(41)
-  const { argon2idAsync } = await import('@noble/hashes/argon2')
-  const key = await argon2idAsync(passphrase, salt, { t: 3, m: 64 * 1024, p: 1, dkLen: 32 })
+  const version = wrapped[0]
+  if (version !== 1 && version !== 2) throw new Error('This drop needs the extra passphrase.')
+  const header = version === 2 ? 1 + 8 : 1
+  if (wrapped.length < header + 16 + 24 + 16) throw new Error('This drop needs the extra passphrase.')
+  const memoryKiB = version === 2 ? readU32be(wrapped, 1) : ARGON_DESKTOP.memoryKiB
+  const time = version === 2 ? readU32be(wrapped, 5) : ARGON_DESKTOP.time
+  const salt = wrapped.subarray(header, header + 16)
+  const nonce = wrapped.subarray(header + 16, header + 40)
+  const cipher = wrapped.subarray(header + 40)
+  const key = await deriveArgon2id(utf8(passphrase), salt, { memoryKiB, time, parallel: 1 }, hooks)
   try {
     return xchacha20poly1305(key, nonce).decrypt(cipher)
   } catch {
