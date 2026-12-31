@@ -1,7 +1,10 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { KdfStatus } from '@/components/tools/kdf-status'
+
+const DistributedStorage = dynamic(() => import('@/components/tools/distributed-storage').then(mod => mod.DistributedStorage), { ssr: false })
 import { ToolkitFileButton } from '@/components/tools/toolkit-file-button'
 import { ToolkitHow } from '@/components/tools/toolkit-how'
 import { ToolkitNotice } from '@/components/tools/toolkit-notice'
@@ -355,7 +358,7 @@ export function PersonalVault() {
     <div className="space-y-6">
       <ToolkitNotice>
         <p>
-          <strong className="text-txt-high-contrast">This site never asks for a seed.</strong> This vault is only for your own safekeeping. Secrets stay in this tab. Nothing is uploaded.
+          <strong className="text-txt-high-contrast">This site never asks for a seed.</strong> This vault is only for your own safekeeping. Secrets stay in this tab. The local vault uploads nothing. Distributed storage is a separate opt-in and publishes ciphertext only.
         </p>
         <p>
           Quantum-resistant here means the vault file uses a 256-bit symmetric key from Argon2id and XChaCha20-Poly1305. That layer is not broken by known quantum attacks. Sharing to another person’s key, and the drop handshake, use ML-KEM-768 with X25519 and ML-DSA-65 with Ed25519. A stolen unlocked device, a weak passphrase, or a future break of those algorithms is outside that protection.
@@ -417,6 +420,7 @@ export function PersonalVault() {
         </div>
       </div>
       <KdfStatus busy={busy} progress={progress} label={kdfLabel} onCancel={() => abort.current?.abort()} />
+      <DistributedStorage passphrase={passphrase} keyfile={keyfile} />
       <div className="bg-modal space-y-3 rounded-2xl border p-4">
         <label className="flex items-center gap-2 text-sm">
           <input

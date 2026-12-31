@@ -45,6 +45,52 @@ The BitTorrent copy is reachable only by torrent clients. The website does not r
 
 Vault backups use the same hold path as drops. A backup expires after 24 hours unless the vault page is open, unlocked, and the backup toggle stays on, in which case the browser renews it. Closing the page stops renewal.
 
+## Distributed storage: Kubo pin and WebTorrent anchor
+
+The running Katana service needs an in-place upgrade after this lands. The website deploy does not upgrade the seeder.
+
+Durability is an IPFS pin. Live browser seeding is WebTorrent. The seeder stores ciphertext only. It never receives the passphrase or the vault key.
+
+Install Kubo on the Katana, keep the API on localhost, and do not point the public gateway at a node that will fetch arbitrary CIDs:
+
+```bash
+curl -L -o /tmp/kubo.tar.gz https://github.com/ipfs/kubo/releases/download/v0.43.2/kubo_v0.43.2_linux-amd64.tar.gz
+tar -xzf /tmp/kubo.tar.gz -C /tmp
+sudo bash /tmp/kubo/install.sh
+export IPFS_PATH=/mnt/SEAGATE14/leprechaun-seeder/ipfs
+ipfs init --profile=server
+ipfs config Addresses.API /ip4/127.0.0.1/tcp/5001
+ipfs config Addresses.Gateway /ip4/127.0.0.1/tcp/8080
+ipfs config --json Gateway.NoFetch true
+ipfs config --json Gateway.HTTPHeaders.Access-Control-Allow-Origin '["*"]'
+ipfs config --json Gateway.HTTPHeaders.Access-Control-Allow-Methods '["GET"]'
+ipfs daemon
+```
+
+Put TLS in front of the gateway and the tracker. The vault page is HTTPS, so the browser needs `https://` for the gateway and `wss://` for the tracker. Example with the seeder tracker bound to localhost:
+
+```bash
+SEEDER_IPFS=1
+SEEDER_IPFS_API=http://127.0.0.1:5001
+SEEDER_IPFS_GATEWAY=http://127.0.0.1:8080
+SEEDER_TORRENT=1
+SEEDER_TRACKER=1
+SEEDER_TRACKER_HOST=127.0.0.1
+SEEDER_TRACKER_PORT=8742
+SEEDER_TRACKER_ANNOUNCE=wss://tracker.example
+```
+
+`SEEDER_TRACKER_ANNOUNCE` is the public `wss://` URL browsers use. The tracker and the gateway see CIDs, infohashes, and requester addresses. Content stays encrypted. A public gateway or the public DHT sees the same identifiers. Prefer this self-hosted pair.
+
+Unpinned blocks are garbage-collected. The Katana pin is the anchor. A pin stays until it is removed. The optional qBittorrent mirror is a classic-client copy and does not speak WebRTC to the browser.
+
+Then restart the user service:
+
+```bash
+bash seeder/scripts/install-service.sh
+systemctl --user restart leprechaun-seeder
+```
+
 ```bash
 node src/daemon.mjs
 node src/cli.mjs status

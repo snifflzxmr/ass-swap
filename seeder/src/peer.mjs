@@ -5,7 +5,7 @@ import { cipherFromJson, decapsulateHybrid, generateHybridKem, pubToJson } from 
 
 const { PeerConnection } = createRequire(import.meta.url)('node-datachannel')
 
-export function startSeedPeer({ sessionId, secret, relays, stun, socks, community, archive, role, onArchive, onForget, onServe }) {
+export function startSeedPeer({ sessionId, secret, relays, stun, socks, community, archive, role, onArchive, onStore, onForget, onServe }) {
   const presence = presenceKey(secret)
   const selfId = hex(random(8))
   const links = new Map()
@@ -33,6 +33,8 @@ export function startSeedPeer({ sessionId, secret, relays, stun, socks, communit
     let expect = 0
     let capability
     let expiresAt
+    let storeHold = false
+    let infoHash = ''
     const kem = generateHybridKem()
     let session = null
     channel.onOpen(() => {
@@ -54,6 +56,8 @@ export function startSeedPeer({ sessionId, secret, relays, stun, socks, communit
             expect = control.count || 0
             capability = control.capability
             expiresAt = control.expiresAt
+            storeHold = Boolean(control.store || control.torrent)
+            infoHash = typeof control.infoHash === 'string' ? control.infoHash : ''
           }
           if (control.type === 'forget' && role === 'hold') onForget?.(control.capability)
           if (control.type === 'want' && held?.chunks[control.index]) {
@@ -72,7 +76,12 @@ export function startSeedPeer({ sessionId, secret, relays, stun, socks, communit
       if (framed.length < 5) return
       const index = framed.readUInt32BE(0)
       chunks[index] = new Uint8Array(framed.subarray(4))
-      if (role === 'hold' && expect > 1 && chunks.filter(Boolean).length === expect) {
+      if (role === 'hold' && expect > 0 && chunks.filter(Boolean).length === expect) {
+        if (storeHold) {
+          const bytes = Buffer.concat(chunks.map(chunk => Buffer.from(chunk)))
+          onStore?.(bytes, capability, infoHash)
+          return
+        }
         held = {
           chunks,
           meta: { name: 'held.lepdrop', type: 'application/octet-stream', size: chunks.reduce((sum, chunk) => sum + chunk.length, 0) },

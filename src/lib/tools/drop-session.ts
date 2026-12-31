@@ -142,6 +142,8 @@ type SessionOpts = {
   capability?: string
   expiresAt?: number
   forget?: boolean
+  store?: boolean
+  infoHash?: string
   onHealth: (health: DropHealth) => void
   onComplete?: (file: { name: string; type: string; bytes: Uint8Array }) => void
   onArchive?: (archive: DropArchive, capability?: string, expiresAt?: number) => void
@@ -279,7 +281,7 @@ export function startDropSession(opts: SessionOpts) {
         return
       }
       if (opts.role === 'upload' && archive) {
-        channel.send(JSON.stringify({ type: 'hold', count: archive.chunks.length, capability: opts.capability, expiresAt: opts.expiresAt }))
+        channel.send(JSON.stringify({ type: 'hold', count: archive.chunks.length, capability: opts.capability, expiresAt: opts.expiresAt, store: Boolean(opts.store), infoHash: opts.infoHash }))
         sendChunks(channel)
         return
       }
