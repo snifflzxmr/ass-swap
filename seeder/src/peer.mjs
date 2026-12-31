@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module'
 import { decryptSignal, encryptSignal, hex, presenceKey, random, signNostrEvent } from './crypto.mjs'
 import { DROP_KIND, openRelays } from './nostr.mjs'
+import { cipherFromJson, decapsulateHybrid, generateHybridKem, pubToJson } from './pq.mjs'
 
 const { PeerConnection } = createRequire(import.meta.url)('node-datachannel')
 
@@ -32,13 +33,22 @@ export function startSeedPeer({ sessionId, secret, relays, stun, socks, communit
     let expect = 0
     let capability
     let expiresAt
+    const kem = generateHybridKem()
+    let session = null
     channel.onOpen(() => {
-      if (role === 'seed' && held) sendChunks(channel)
+      channel.sendMessage(JSON.stringify({ type: 'pq-hello', pub: pubToJson(kem.publicKey) }))
     })
     channel.onMessage(data => {
       if (typeof data === 'string') {
         try {
           const control = JSON.parse(data)
+          if (control.type === 'pq-hello' && control.pub) return
+          if (control.type === 'pq-reply' && control.cipher && !session) {
+            session = decapsulateHybrid(kem.secretKey, kem.publicKey, cipherFromJson(control.cipher))
+            if (role === 'seed' && held) sendChunks(channel)
+            return
+          }
+          if (!session) return
           if (control.type === 'ready' && held) sendChunks(channel)
           if (control.type === 'hold') {
             expect = control.count || 0
