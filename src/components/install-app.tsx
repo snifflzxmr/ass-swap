@@ -82,7 +82,7 @@ export function InstallPrompt() {
   const [note, setNote] = useState<string | null>(null)
 
   useEffect(() => {
-    const alone = window.matchMedia('(display-mode: standalone)').matches || window.location.pathname.startsWith('/widget')
+    const alone = window.matchMedia('(display-mode: standalone)').matches || window.location.pathname.startsWith('/widget') || window.location.pathname.startsWith('/embed')
     let dismissed = false
     try {
       dismissed = localStorage.getItem(DISMISS_KEY) === '1'

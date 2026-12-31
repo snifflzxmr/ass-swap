@@ -30,7 +30,7 @@ var domain=(host==='leprechaunswap.io'||host.slice(-18)==='.leprechaunswap.io')?
 var secure=location.protocol==='https:'?'; Secure':'';
 document.cookie='theme='+encodeURIComponent(v)+'; Path=/; Max-Age=31536000; SameSite=Lax'+domain+secure;
 }
-var widget=(location.pathname||'').indexOf('/widget')===0;
+var widget=(location.pathname||'').indexOf('/widget')===0||(location.pathname||'').indexOf('/embed')===0;
 if(widget){
 var we=document.documentElement;
 we.classList.remove('light','dark','plasma','tor','monero','cannabis','psilocybin');

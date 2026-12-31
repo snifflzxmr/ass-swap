@@ -182,7 +182,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     routingHost: headerList.get('x-routing-host') || routing.routingHost,
     previewName: headerList.get('x-preview-subdomain') || routing.previewName
   }
-  const widgetPage = pathname === '/widget' || pathname.startsWith('/widget/')
+  const widgetPage = pathname === '/widget' || pathname.startsWith('/widget/') || pathname === '/embed' || pathname.startsWith('/embed/')
 
   return (
     <html lang={locale as Locale} dir={getLangDir(locale as Locale)} data-brand={AppConfig.id} className={themeClass ?? undefined} suppressHydrationWarning>

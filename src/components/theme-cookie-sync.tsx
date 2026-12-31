@@ -6,7 +6,7 @@ import { useTheme } from 'next-themes'
 import { parseThemePreference, readThemeCookie, writeThemePreference } from '@/lib/theme-preference'
 
 function isWidgetPath(pathname: string | null): boolean {
-  return pathname === '/widget' || Boolean(pathname?.startsWith('/widget/'))
+  return pathname === '/widget' || Boolean(pathname?.startsWith('/widget/')) || pathname === '/embed' || Boolean(pathname?.startsWith('/embed/'))
 }
 
 // next-themes writes localStorage, which is per hostname. Mirror a real choice

@@ -190,6 +190,7 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
     { label: t('rescue'), imageSrc: '/menu-rescue.svg', href: hrefFor('/rescue'), current: current === 'rescue', onClick: closeMenu, delay: 88 },
     { label: t('verify'), imageSrc: '/menu-proof.svg', href: hrefFor('/verify'), current: current === 'verify', onClick: closeMenu, delay: 92 },
     { label: footer('developers'), imageSrc: '/menu-dev.svg', href: hrefFor('/developers'), current: current === 'developers', onClick: closeMenu, delay: 96 },
+    { label: 'Embed', imageSrc: '/menu-dev.svg', href: hrefFor('/embed'), onClick: closeMenu, delay: 98 },
     { label: t('monero'), imageSrc: '/monero-symbol.svg', framed: true, href: hrefFor('/monero'), onClick: closeMenu, delay: 100 },
     { label: t('noJs'), imageSrc: '/menu-nojs.svg', href: hrefFor('/nojs'), onClick: closeMenu, delay: 104 },
     { label: t('pairs'), imageSrc: '/menu-pairs.svg', href: hrefFor('/swap'), onClick: closeMenu, delay: 108 },

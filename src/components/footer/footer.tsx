@@ -148,6 +148,7 @@ export async function Footer() {
       title: 'Developers',
       links: [
         { href: href.developers, label: 'Developer portal' },
+        { href: '/embed', label: 'Embed' },
         { href: href.quickstart, label: 'Quickstart' },
         { href: href.api, label: 'REST API' },
         { href: href.mcp, label: 'MCP' },

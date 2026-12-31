@@ -76,12 +76,12 @@ const nextConfig: NextConfig = {
           ...baselineSecurityHeaders()
         ]
       },
-      // The swap UI must not be framed. /widget is the embed and is excluded.
+      // The swap UI must not be framed. /widget and /embed are the embeds and are excluded.
       // Content-Security-Policy is set per request in src/proxy.ts. A static
       // copy here would be enforced as well, and the nonce policy could not
       // replace it.
       {
-        source: '/((?!widget$).*)',
+        source: '/((?!widget$|embed$).*)',
         headers: [{ key: 'X-Frame-Options', value: 'DENY' }]
       },
       // Tor Browser reads Onion-Location and offers its own onion prompt.

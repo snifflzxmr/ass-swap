@@ -30,7 +30,7 @@ function prefersMarkdown(req: NextRequest) {
 }
 
 function allowsFraming(pathname: string) {
-  return pathname === '/widget' || pathname.startsWith('/widget/')
+  return pathname === '/widget' || pathname.startsWith('/widget/') || pathname === '/embed' || pathname.startsWith('/embed/')
 }
 
 function requestNonce() {
