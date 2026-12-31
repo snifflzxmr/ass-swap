@@ -78,6 +78,22 @@ export function unpackDropArchive(blob: Uint8Array): DropArchive {
   return { meta, chunks, hash }
 }
 
+export async function archiveFromBytes(name: string, bytes: Uint8Array, secret: Uint8Array): Promise<DropArchive> {
+  const meta = { name, type: 'application/octet-stream', size: bytes.length }
+  const chunks: Uint8Array[] = [encryptDropChunk(secret, 0, false, utf8(JSON.stringify(meta)))]
+  const plainParts: Uint8Array[] = [utf8(JSON.stringify(meta))]
+  let index = 1
+  for (let offset = 0; offset < bytes.length; offset += DROP_CHUNK) {
+    const chunk = bytes.subarray(offset, Math.min(bytes.length, offset + DROP_CHUNK))
+    plainParts.push(chunk)
+    chunks.push(encryptDropChunk(secret, index, false, chunk))
+    index += 1
+  }
+  const hash = hashBytes(concatBytes(...plainParts))
+  chunks.push(encryptDropChunk(secret, index, true, utf8(hash)))
+  return { meta, chunks, hash }
+}
+
 export async function archiveFromFile(file: File, secret: Uint8Array): Promise<DropArchive> {
   const meta = { name: file.name, type: file.type || 'application/octet-stream', size: file.size }
   const chunks: Uint8Array[] = [encryptDropChunk(secret, 0, false, utf8(JSON.stringify(meta)))]
@@ -125,6 +141,7 @@ type SessionOpts = {
   archive?: DropArchive
   capability?: string
   expiresAt?: number
+  forget?: boolean
   onHealth: (health: DropHealth) => void
   onComplete?: (file: { name: string; type: string; bytes: Uint8Array }) => void
   onArchive?: (archive: DropArchive, capability?: string, expiresAt?: number) => void
@@ -257,6 +274,10 @@ export function startDropSession(opts: SessionOpts) {
     let holdExpiry = opts.expiresAt
     const beginTransfer = () => {
       if (!link.session) return
+      if (opts.role === 'upload' && opts.forget) {
+        channel.send(JSON.stringify({ type: 'forget', capability: opts.capability }))
+        return
+      }
       if (opts.role === 'upload' && archive) {
         channel.send(JSON.stringify({ type: 'hold', count: archive.chunks.length, capability: opts.capability, expiresAt: opts.expiresAt }))
         sendChunks(channel)

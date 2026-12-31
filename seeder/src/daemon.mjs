@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { decodeSeedCapability, encodeInboxCapability, fromHex, hex, random } from './crypto.mjs'
 import { DEFAULT_RELAYS, DEFAULT_STUN } from './nostr.mjs'
 import { startSeedPeer } from './peer.mjs'
+import { mirrorShare, readMirrorConfig, unmirrorShare } from './qbt-mirror.mjs'
 import { openStore } from './store.mjs'
 
 const dataDir = process.env.SEEDER_DATA_DIR || join(homedir(), 'leprechaun-seeder', 'data')
@@ -15,6 +16,7 @@ const statusPort = Number(process.env.SEEDER_STATUS_PORT || 8741)
 const relays = (process.env.SEEDER_RELAYS || DEFAULT_RELAYS.join(',')).split(',').map(item => item.trim()).filter(Boolean)
 const stun = (process.env.SEEDER_STUN || DEFAULT_STUN.join(',')).split(',').map(item => item.trim()).filter(Boolean)
 const socks = process.env.SEEDER_TOR_SOCKS || ''
+const mirror = readMirrorConfig()
 
 mkdirSync(dataDir, { recursive: true, mode: 0o700 })
 const inboxPath = join(dataDir, 'inbox.json')
@@ -75,6 +77,7 @@ function resume() {
     if (!row.seedSecret) continue
     const blob = store.get(row.id)
     if (!blob) continue
+    mirrorShare(mirror, row.id, blob.bytes)
     seedShare(row.id, fromHex(row.seedSecret), unpackChunks(blob.bytes))
   }
   held = store.list().length
@@ -93,7 +96,24 @@ startSeedPeer({
     if (!parsed) return
     const packed = packChunks(archive.chunks)
     store.put(parsed.sessionId, packed, Math.min(expiresAt || Date.now() + 24 * 60 * 60 * 1000, Date.now() + maxExpiryMs), hex(parsed.seedSecret))
+    mirrorShare(mirror, parsed.sessionId, packed)
     seedShare(parsed.sessionId, parsed.seedSecret, archive)
+    held = store.list().length
+  },
+  onForget(capability) {
+    const parsed = decodeSeedCapability(capability)
+    if (!parsed) return
+    let current = null
+    try {
+      current = store.get(parsed.sessionId)
+    } catch {
+      return
+    }
+    if (!current || current.meta.seedSecret !== hex(parsed.seedSecret)) return
+    peers.get(parsed.sessionId)?.close()
+    peers.delete(parsed.sessionId)
+    store.remove(parsed.sessionId)
+    unmirrorShare(mirror, parsed.sessionId)
     held = store.list().length
   }
 })
@@ -123,6 +143,7 @@ const server = createServer((req, res) => {
     peers.get(id)?.close()
     peers.delete(id)
     store.remove(id)
+    unmirrorShare(mirror, id)
     held = store.list().length
     res.end('removed')
     return

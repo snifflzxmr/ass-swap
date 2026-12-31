@@ -5,7 +5,7 @@ import { cipherFromJson, decapsulateHybrid, generateHybridKem, pubToJson } from 
 
 const { PeerConnection } = createRequire(import.meta.url)('node-datachannel')
 
-export function startSeedPeer({ sessionId, secret, relays, stun, socks, community, archive, role, onArchive, onServe }) {
+export function startSeedPeer({ sessionId, secret, relays, stun, socks, community, archive, role, onArchive, onForget, onServe }) {
   const presence = presenceKey(secret)
   const selfId = hex(random(8))
   const links = new Map()
@@ -55,6 +55,7 @@ export function startSeedPeer({ sessionId, secret, relays, stun, socks, communit
             capability = control.capability
             expiresAt = control.expiresAt
           }
+          if (control.type === 'forget' && role === 'hold') onForget?.(control.capability)
           if (control.type === 'want' && held?.chunks[control.index]) {
             const packet = held.chunks[control.index]
             const framed = Buffer.alloc(4 + packet.length)

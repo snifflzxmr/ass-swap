@@ -4,6 +4,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { KdfStatus } from '@/components/tools/kdf-status'
 import { ToolkitNotice } from '@/components/tools/toolkit-notice'
 import { argonFailureMessage, type KdfHooks } from '@/lib/tools/argon2-kdf'
+import { bytesToHex, hexToBytes } from '@/lib/tools/bytes'
+import { decodeDropFragment, encodeDropFragment, newDropSecret } from '@/lib/tools/drop-crypto'
+import { archiveFromBytes, newSessionId, startDropSession } from '@/lib/tools/drop-session'
+import { DEFAULT_NOSTR_RELAYS, DEFAULT_STUN } from '@/lib/tools/nostr-signal'
+import { decodeInboxCapability, encodeSeedCapability, newSeedSecret } from '@/lib/tools/seed-capability'
 import { scorePassphrase } from '@/lib/tools/passphrase'
 import {
   createSafe,
@@ -58,6 +63,13 @@ export function PersonalVault() {
   const [kdfLabel, setKdfLabel] = useState('Deriving the vault key')
   const abort = useRef<AbortController | null>(null)
   const idle = useRef<number | null>(null)
+  const backupSession = useRef<ReturnType<typeof startDropSession> | null>(null)
+  const [backupOn, setBackupOn] = useState(false)
+  const [seederInvite, setSeederInvite] = useState('')
+  const [restoreLink, setRestoreLink] = useState('')
+  const [backupNote, setBackupNote] = useState('')
+  const [pendingRestore, setPendingRestore] = useState<Uint8Array | null>(null)
+  const backupBlob = useRef<Uint8Array | null>(null)
   const score = scorePassphrase(passphrase)
 
   const lock = () => {
@@ -82,6 +94,29 @@ export function PersonalVault() {
     window.addEventListener('keydown', bump)
     document.addEventListener('visibilitychange', hide)
     bump()
+    const saved = localStorage.getItem(backupKey)
+    if (saved) {
+      const record = JSON.parse(saved) as { invite: string }
+      setBackupOn(true)
+      setSeederInvite(record.invite)
+    }
+    const fragment = decodeDropFragment(window.location.hash)
+    if (fragment) {
+      setBackupNote('Fetching the encrypted vault backup. Enter the vault passphrase after it arrives.')
+      startDropSession({
+        sessionId: fragment.sessionId,
+        secret: fragment.secret,
+        relays: DEFAULT_NOSTR_RELAYS,
+        stun: DEFAULT_STUN,
+        swarm: false,
+        role: 'receive',
+        onHealth: () => undefined,
+        onComplete: file => {
+          setPendingRestore(file.bytes)
+          setBackupNote('Encrypted vault backup downloaded. Enter the vault passphrase and open it.')
+        }
+      })
+    }
     return () => {
       window.removeEventListener('pointerdown', bump)
       window.removeEventListener('keydown', bump)
@@ -90,6 +125,17 @@ export function PersonalVault() {
       lock()
     }
   }, [])
+
+  useEffect(() => {
+    if (!backupOn || !unlocked) return
+    const timer = window.setInterval(() => {
+      const raw = localStorage.getItem(backupKey)
+      const blob = backupBlob.current
+      if (!raw || !blob) return
+      void uploadBackup(blob, JSON.parse(raw) as { sessionId: string; secret: string; seed: string; invite: string }).catch(() => undefined)
+    }, 6 * 60 * 60 * 1000)
+    return () => window.clearInterval(timer)
+  }, [backupOn, unlocked])
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -115,6 +161,87 @@ export function PersonalVault() {
   const finish = () => {
     setBusy(false)
     abort.current = null
+  }
+
+  const backupKey = 'leprechaun-vault-backup'
+
+  const uploadBackup = async (blob: Uint8Array, record: { sessionId: string; secret: string; seed: string; invite: string }) => {
+    const inbox = decodeInboxCapability(record.invite)
+    if (!inbox) throw new Error('Paste the seeder inbox invite.')
+    const secret = hexToBytes(record.secret)
+    const seed = hexToBytes(record.seed)
+    if (!secret || !seed) throw new Error('The saved backup record is incomplete.')
+    const archive = await archiveFromBytes('vault.lepvault', blob, secret)
+    backupSession.current?.close()
+    backupSession.current = startDropSession({
+      sessionId: inbox.sessionId,
+      seedSecret: inbox.inboxSecret,
+      relays: DEFAULT_NOSTR_RELAYS,
+      stun: DEFAULT_STUN,
+      swarm: false,
+      role: 'upload',
+      archive,
+      capability: encodeSeedCapability(record.sessionId, seed),
+      expiresAt: Date.now() + 24 * 60 * 60 * 1000,
+      onHealth: () => undefined
+    })
+  }
+
+  const enableBackup = async () => {
+    if (!unlocked) {
+      setError('Unlock the vault before turning backup on.')
+      return
+    }
+    setError('')
+    try {
+      const blob = await persist(items)
+      if (!blob) return
+      const record = {
+        sessionId: newSessionId(),
+        secret: bytesToHex(newDropSecret()),
+        seed: bytesToHex(newSeedSecret()),
+        invite: seederInvite.trim()
+      }
+      await uploadBackup(blob, record)
+      localStorage.setItem(backupKey, JSON.stringify(record))
+      backupBlob.current = blob
+      const restoreSecret = hexToBytes(record.secret)
+      if (!restoreSecret) throw new Error('The backup key could not be stored.')
+      const link = `${window.location.origin}/tools/safe#${encodeDropFragment(record.sessionId, restoreSecret)}`
+      setRestoreLink(link)
+      setBackupOn(true)
+      setBackupNote('Encrypted vault backup is uploading to the seeder. The passphrase and keys stay in this browser.')
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'The backup could not start.')
+    }
+  }
+
+  const removeBackup = () => {
+    const raw = localStorage.getItem(backupKey)
+    localStorage.removeItem(backupKey)
+    setBackupOn(false)
+    setRestoreLink('')
+    backupSession.current?.close()
+    if (!raw) {
+      setBackupNote('Backup is off.')
+      return
+    }
+    const record = JSON.parse(raw) as { sessionId: string; seed: string; invite: string }
+    const inbox = decodeInboxCapability(record.invite)
+    if (inbox) {
+      startDropSession({
+        sessionId: inbox.sessionId,
+        seedSecret: inbox.inboxSecret,
+        relays: DEFAULT_NOSTR_RELAYS,
+        stun: DEFAULT_STUN,
+        swarm: false,
+        role: 'upload',
+        forget: true,
+        capability: encodeSeedCapability(record.sessionId, hexToBytes(record.seed) ?? new Uint8Array()),
+        onHealth: () => undefined
+      })
+    }
+    setBackupNote('Backup removed from this browser. The seeder deletes its copy when it receives the removal.')
   }
 
   const persist = async (next: SafeItem[], pass = passphrase) => {
@@ -274,6 +401,39 @@ export function PersonalVault() {
         </div>
       </div>
       <KdfStatus busy={busy} progress={progress} label={kdfLabel} onCancel={() => abort.current?.abort()} />
+      <div className="bg-modal space-y-3 rounded-2xl border p-4">
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={backupOn}
+            onChange={event => {
+              if (event.target.checked) void enableBackup()
+              else removeBackup()
+            }}
+          />
+          Back up my encrypted vault to the Leprechaun seeder
+        </label>
+        <p className="text-sm">
+          Off unless you turn it on. The seeder receives ciphertext only. Anyone with the restore link can fetch that ciphertext and cannot open it without your passphrase. Use a strong passphrase. Turning this off removes the backup.
+        </p>
+        <input value={seederInvite} onChange={event => setSeederInvite(event.target.value)} placeholder="Seeder inbox invite" spellCheck={false} className="bg-body w-full rounded-xl border p-3 font-mono text-xs outline-none" />
+        {restoreLink ? (
+          <button type="button" className="rounded-full border px-4 py-2 text-sm" onClick={() => void navigator.clipboard.writeText(restoreLink)}>
+            Copy restore link
+          </button>
+        ) : null}
+        {backupOn ? (
+          <button type="button" className="rounded-full border px-4 py-2 text-sm" onClick={() => removeBackup()}>
+            Remove backup
+          </button>
+        ) : null}
+        {pendingRestore ? (
+          <button type="button" className="rounded-full border px-4 py-2 text-sm" onClick={() => void unlockBytes(pendingRestore)}>
+            Open restored vault
+          </button>
+        ) : null}
+        {backupNote ? <p className="text-sm">{backupNote}</p> : null}
+      </div>
 
       {unlocked ? (
         <div className="space-y-4">
