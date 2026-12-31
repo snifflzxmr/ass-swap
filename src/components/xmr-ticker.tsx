@@ -32,7 +32,7 @@ function Sparkline({ values, up }: { values: number[]; up: boolean }) {
 
 export function XmrTicker() {
   const path = usePathname() || ''
-  const hidden = path === '/widget' || path.startsWith('/widget/')
+  const hidden = path === '/widget' || path.startsWith('/widget/') || path === '/embed' || path.startsWith('/embed/')
   const [quote, setQuote] = useState<Quote | null>(null)
   const [tick, setTick] = useState<'up' | 'down' | null>(null)
   const previous = useRef<number | null>(null)

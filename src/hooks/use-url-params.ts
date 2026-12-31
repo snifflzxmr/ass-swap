@@ -49,7 +49,7 @@ function resolveAsset(assets: Asset[], token: string | null, fallback: string): 
 }
 
 const readPair = (pathname: string, params: Pick<URLSearchParams, 'get'>) => {
-  if (pathname.startsWith('/widget')) return { sell: params.get('from'), buy: params.get('to') }
+  if (pathname.startsWith('/widget') || pathname.startsWith('/embed')) return { sell: params.get('from'), buy: params.get('to') }
   if (pathname === '/get-paid' || pathname.startsWith('/get-paid/')) return { sell: 'BTC', buy: 'XMR' }
   return parsePath(pathname)
 }
@@ -71,7 +71,7 @@ export const useUrlParams = () => {
   const skipNextSync = useRef(true)
   const pathname = usePathname()
   const searchParams = useSearchParams()
-  const isWidget = pathname.startsWith('/widget')
+  const isWidget = pathname.startsWith('/widget') || pathname.startsWith('/embed')
   const isGetPaid = pathname === '/get-paid' || pathname.startsWith('/get-paid/')
   const { assets } = useModeAssets()
   const { assetFrom, assetTo, hasHydrated, setAssetFrom, setAssetTo } = useSwapStore()

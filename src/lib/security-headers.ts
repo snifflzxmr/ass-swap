@@ -84,7 +84,7 @@ export function contentSecurityPolicy(allowFraming: boolean, nonce?: string, str
     "object-src 'none'",
     strict ? "base-uri 'none'" : "base-uri 'self'",
     "form-action 'self'",
-    ...(allowFraming ? [] : ["frame-ancestors 'none'"]),
+    allowFraming ? 'frame-ancestors *' : "frame-ancestors 'none'",
     'upgrade-insecure-requests'
   ]
 
@@ -140,7 +140,7 @@ export function corpForPath(pathname: string, allowFraming: boolean): 'cross-ori
   if (isShareCardPath(pathname)) return 'cross-origin'
   // NIP-05 clients are cross-origin web apps and must be able to read this JSON.
   if (pathname === '/.well-known/nostr.json') return 'cross-origin'
-  if (allowFraming || pathname === '/widget.js') return null
+  if (allowFraming || pathname === '/widget.js' || pathname === '/embed.js') return null
   return 'same-origin'
 }
 

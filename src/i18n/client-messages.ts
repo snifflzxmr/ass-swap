@@ -34,6 +34,8 @@ function extraNamespaces(pathname: string): readonly string[] | 'all' {
     pathname === '/' ||
     pathname === '/widget' ||
     pathname.startsWith('/widget/') ||
+    pathname === '/embed' ||
+    pathname.startsWith('/embed/') ||
     pathname.startsWith('/swap/') ||
     /^\/sell-.+-buy-.+$/.test(pathname)
   ) {
