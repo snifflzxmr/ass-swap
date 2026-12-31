@@ -1,6 +1,8 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import { ToolkitFileButton } from '@/components/tools/toolkit-file-button'
+import { ToolkitHow } from '@/components/tools/toolkit-how'
 import { ToolkitNotice } from '@/components/tools/toolkit-notice'
 import { decodeDropFragment, unwrapDropSecret } from '@/lib/tools/drop-crypto'
 import { startDropSession, type DropHealth } from '@/lib/tools/drop-session'
@@ -96,6 +98,18 @@ export function VaultDashboard() {
         <p>Session only. Reloading the page clears this dashboard. Nothing is stored. Drop locker files to inspect headers. Unlock to run a full integrity check.</p>
         <p>Drop-link health listens for encrypted presence only. Needs seeding means no holder is online. Seeding means a holder, swarm peer, or Leprechaun seeder is announcing.</p>
       </ToolkitNotice>
+      <ToolkitHow
+        summary={
+          <p>Drop locker files here to read their headers. Unlock runs a full integrity check in this tab. Reloading the page clears the list. Nothing is stored.</p>
+        }
+        details={
+          <>
+            <p>A locker file starts with LEPLOCK1. The header stores the Argon2id memory, time, and parallelism used to make the key. Header health does not need the passphrase.</p>
+            <p>Unlock derives the key, checks every XChaCha20-Poly1305 chunk, and checks the final hash. Re-encrypt is offered when the stored parameters are weaker than the current locker.</p>
+            <p>Watching a drop link listens for encrypted presence on Nostr relays. It does not download the file.</p>
+          </>
+        }
+      />
       <section className="bg-modal space-y-3 rounded-2xl border p-4">
         <h2 className="text-txt-high-contrast font-semibold">Connection health</h2>
         <input value={dropLink} onChange={event => setDropLink(event.target.value)} placeholder="Drop link" spellCheck={false} className="bg-body w-full rounded-xl border p-3 font-mono text-sm outline-none" />
@@ -113,7 +127,7 @@ export function VaultDashboard() {
           <Health label="Leprechaun seeder" value={health.communitySeeder ? 'Holding' : 'Not holding'} />
         </div>
       </section>
-      <input type="file" multiple accept=".leplock" onChange={event => void onFiles(event.target.files)} />
+      <ToolkitFileButton label="Choose files" multiple accept=".leplock" onFiles={files => void onFiles(files)} />
       <input type="password" autoComplete="off" spellCheck={false} value={passphrase} onChange={event => setPassphrase(event.target.value)} placeholder="Passphrase for unlock" className="bg-body w-full rounded-xl border p-3 text-base outline-none" />
       {error ? <p role="alert" className="text-lucian text-sm">{error}</p> : null}
       <div className="grid gap-3">

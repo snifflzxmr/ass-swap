@@ -215,6 +215,23 @@ test('the toolkit is linked, log-free, and never asks for a seed', async () => {
   assert.match(read('src/components/tools/pgp-tools.tsx'), /Clear all/)
   assert.equal(read('src/components/tools/pgp-tools.tsx').includes('localStorage'), false)
   assert.equal(read('src/components/tools/photo-scrubber.tsx').includes('fetch('), false)
+  for (const path of [
+    'src/components/tools/photo-scrubber.tsx',
+    'src/components/tools/file-locker.tsx',
+    'src/components/tools/file-drop.tsx',
+    'src/components/tools/vault-dashboard.tsx',
+    'src/components/tools/personal-vault.tsx'
+  ]) {
+    assert.match(read(path), /ToolkitFileButton/)
+    assert.equal(read(path).includes('type="file"'), false)
+  }
+  assert.match(read('src/components/tools/toolkit-file-button.tsx'), /type="file"/)
+  assert.match(read('src/components/tools/toolkit-file-button.tsx'), /sr-only/)
+  assert.match(read('src/components/tools/personal-vault.tsx'), /Select keyfile/)
+  assert.match(read('src/components/tools/personal-vault.tsx'), /Import vault/)
+  assert.match(read('src/components/tools/toolkit-how.tsx'), /How this works \/ Technical details/)
+  assert.match(read('src/components/tools/personal-vault.tsx'), /ML-KEM-768/)
+  assert.match(read('src/components/tools/file-drop.tsx'), /URL fragment/)
   const md = await markdownForPage('/tools')
   assert.match(md ?? '', /Privacy Toolkit/)
 })

@@ -10,6 +10,7 @@ import {
   verifyPgpMessage,
   type PgpKeyInfo
 } from '@/lib/tools/pgp'
+import { ToolkitHow } from '@/components/tools/toolkit-how'
 import { ToolkitNotice } from '@/components/tools/toolkit-notice'
 
 type Tab = 'generate' | 'encrypt' | 'decrypt' | 'sign' | 'verify' | 'inspect'
@@ -103,6 +104,18 @@ export function PgpTools() {
           or written to local storage. For a high-stakes key, generate it offline on a machine you control, not in a website tab.
         </p>
       </ToolkitNotice>
+      <ToolkitHow
+        summary={
+          <p>Generate a key, encrypt or decrypt a message, sign, verify, or inspect a key. Private keys and plaintext stay in this tab. This page does not store them.</p>
+        }
+        details={
+          <>
+            <p>New keys use OpenPGP curve25519. A passphrase, if you set one, protects the private key with OpenPGP iterated S2K. That step stays on the main thread and does not load a WebAssembly Argon2 module.</p>
+            <p>Encrypt uses the recipient public key. Decrypt needs the matching private key and its passphrase. Sign produces a cleartext signed message. Verify checks that signature against the public key.</p>
+            <p>Inspect reads a public or private key and shows the fingerprint, user ids, dates, and algorithm. Nothing is uploaded.</p>
+          </>
+        }
+      />
       <div className="flex flex-wrap gap-2">
         {TABS.map(item => (
           <button key={item.id} type="button" className={`rounded-full border px-3 py-2 text-sm ${tab === item.id ? 'border-menu-gold' : ''}`} onClick={() => setTab(item.id)}>

@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { ToolkitFileButton } from '@/components/tools/toolkit-file-button'
+import { ToolkitHow } from '@/components/tools/toolkit-how'
 import { ToolkitNotice } from '@/components/tools/toolkit-notice'
 import { decodeDropFragment, encodeDropFragment, newDropSecret, unwrapDropSecret, wrapDropSecret } from '@/lib/tools/drop-crypto'
 import { archiveFromFile, newSessionId, packDropArchive, startDropSession, unpackDropArchive, type DropHealth } from '@/lib/tools/drop-session'
@@ -158,6 +160,18 @@ export function FileDrop() {
         <p>Illegal content is prohibited. Default is one receiver, then the sender session ends. Swarm mode is off unless you turn it on.</p>
         <p>Allowing a Leprechaun seeder means an encrypted copy is held on that seeder until expiry. The seeder never gets the decryption key. Default is off.</p>
       </ToolkitNotice>
+      <ToolkitHow
+        summary={
+          <p>The sender encrypts the file in the browser and shares a link. The decryption key sits in the part of the link after #, which browsers do not send to this site. A holder has to stay online, or reopen the .lepdrop archive, before a receiver can download.</p>
+        }
+        details={
+          <>
+            <p>The file is split into chunks and sealed with XChaCha20-Poly1305 under a random 32-byte secret. An optional extra passphrase wraps that secret with Argon2id. The secret, or the wrapped secret, is placed in the URL fragment.</p>
+            <p>Browsers find each other through public Nostr relays. Signaling messages are encrypted to the drop secret. The file itself moves over a WebRTC data channel. After the channel opens, the peers do a hybrid key exchange with ML-KEM-768 and X25519 before transfer starts. That handshake does not use ML-DSA signatures.</p>
+            <p>This site stores nothing. Relays see encrypted signaling. WebRTC shows each peer’s IP address to the other peer. STUN learns a public IP and never the file. There is no TURN server. An optional Leprechaun seeder can hold ciphertext until expiry. It gets a seed capability, not the decryption key.</p>
+          </>
+        }
+      />
       <div className="bg-modal grid gap-3 rounded-2xl border p-4 sm:grid-cols-2">
         <Health label="Seeding" value={health.seeding} />
         <Health label="Relays" value={String(health.relaysReachable)} />
@@ -170,7 +184,7 @@ export function FileDrop() {
         <Health label="Leprechaun seeder" value={health.communitySeeder ? 'Holding' : 'Not holding'} />
       </div>
       <div className="bg-modal space-y-3 rounded-2xl border p-4">
-        <input type="file" onChange={event => setFile(event.target.files?.[0] ?? null)} />
+        <ToolkitFileButton label="Choose file" onFiles={files => setFile(files?.[0] ?? null)} />
         {file && file.size > 100 * 1024 * 1024 ? <p className="text-sm">Large file: both pages must stay open.</p> : null}
         <input type="password" autoComplete="off" spellCheck={false} value={passphrase} onChange={event => setPassphrase(event.target.value)} placeholder="Optional extra passphrase" className="bg-body w-full rounded-xl border p-3 text-base outline-none" />
         <label className="flex items-center gap-2 text-sm">
@@ -197,7 +211,7 @@ export function FileDrop() {
             Seed for others
           </button>
         </div>
-        <input type="file" accept=".lepdrop" onChange={event => setArchiveFile(event.target.files?.[0] ?? null)} />
+        <ToolkitFileButton label="Choose file" accept=".lepdrop" onFiles={files => setArchiveFile(files?.[0] ?? null)} />
         <input value={link} onChange={event => setLink(event.target.value)} placeholder="Drop link" spellCheck={false} className="bg-body w-full rounded-xl border p-3 font-mono text-sm outline-none" />
       </div>
       <label className="block text-sm">

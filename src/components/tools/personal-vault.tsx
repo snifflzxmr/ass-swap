@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { KdfStatus } from '@/components/tools/kdf-status'
+import { ToolkitFileButton } from '@/components/tools/toolkit-file-button'
+import { ToolkitHow } from '@/components/tools/toolkit-how'
 import { ToolkitNotice } from '@/components/tools/toolkit-notice'
 import { argonFailureMessage, type KdfHooks } from '@/lib/tools/argon2-kdf'
 import { bytesToHex, hexToBytes } from '@/lib/tools/bytes'
@@ -362,28 +364,42 @@ export function PersonalVault() {
           Argon2id runs in plain JavaScript and does not need WebAssembly or JavaScript JIT. On a slow phone the key step can take a while. The page stays usable, and Cancel stops it. New vaults store the memory and time cost in the file, with a minimum of 19 MiB and 2 passes.
         </p>
       </ToolkitNotice>
+      <ToolkitHow
+        summary={
+          <>
+            <p>This vault keeps notes, files, photos, videos, and secrets you choose to store. You unlock it with a passphrase, and optionally a keyfile. The vault lives as a downloadable file. You can also keep an encrypted copy in this browser. Nothing is sent to a server.</p>
+            <p>Quantum-resistant here means the vault file uses a 256-bit symmetric key. Sharing and the drop handshake add hybrid post-quantum key exchange. That does not protect an unlocked screen, a weak passphrase, or a compromised browser.</p>
+          </>
+        }
+        details={
+          <>
+            <p>Each item gets its own random key and is sealed with XChaCha20-Poly1305. The master key wraps those item keys. The master key comes from Argon2id over the passphrase, or the passphrase plus the keyfile bytes. A fast device uses 64 MiB, 3 passes, and parallelism 1. A slower device can go down to 19 MiB and 2 passes. The chosen memory and time costs are stored in the file header.</p>
+            <p>The optional keyfile is a second factor. The same file is required to unlock. The vault is stored only as a downloadable .lepvault file, and optionally as an encrypted copy in this browser’s IndexedDB. The page locks after 5 minutes without a pointer or key press, and when the tab is hidden.</p>
+            <p>Sharing one item uses hybrid key exchange: ML-KEM-768 with X25519. The share is signed with ML-DSA-65 and Ed25519. The opt-in seeder backup sends the already encrypted vault over the same drop path. That transfer uses the hybrid ML-KEM-768 and X25519 handshake. It does not add a separate ML-DSA signature. The seeder receives ciphertext and a seed capability, not the passphrase.</p>
+          </>
+        }
+      />
 
       <div className="bg-modal space-y-3 rounded-2xl border p-4">
         <input type="password" autoComplete="off" value={passphrase} onChange={event => setPassphrase(event.target.value)} placeholder="Passphrase" className="bg-body w-full rounded-xl border p-3 text-base outline-none" />
         <p className="text-sm">Strength: {score.label}</p>
-        <input type="file" onChange={async event => setKeyfile(event.target.files?.[0] ? new Uint8Array(await event.target.files[0].arrayBuffer()) : null)} />
+        <ToolkitFileButton
+          label="Select keyfile"
+          onFiles={async files => setKeyfile(files?.[0] ? new Uint8Array(await files[0].arrayBuffer()) : null)}
+        />
         <p className="text-sm">Optional keyfile. The same file is required to unlock.</p>
         <div className="flex flex-wrap gap-2">
           <button type="button" disabled={busy} className="bg-green-default rounded-full px-4 py-2 text-sm font-semibold text-black disabled:opacity-60" onClick={() => void persist([])}>
             Create vault
           </button>
-          <label className="rounded-full border px-4 py-2 text-sm">
-            Unlock file
-            <input
-              type="file"
-              accept=".lepvault"
-              className="hidden"
-              onChange={async event => {
-                const file = event.target.files?.[0]
-                if (file) await unlockBytes(new Uint8Array(await file.arrayBuffer()))
-              }}
-            />
-          </label>
+          <ToolkitFileButton
+            label="Import vault"
+            accept=".lepvault"
+            onFiles={async files => {
+              const file = files?.[0]
+              if (file) await unlockBytes(new Uint8Array(await file.arrayBuffer()))
+            }}
+          />
           <button
             type="button"
             className="rounded-full border px-4 py-2 text-sm"
@@ -440,18 +456,9 @@ export function PersonalVault() {
           <div className="bg-modal space-y-3 rounded-2xl border p-4">
             <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search decrypted index" className="bg-body w-full rounded-xl border p-3 text-base outline-none" />
             <input value={folder} onChange={event => setFolder(event.target.value)} placeholder="Folder" className="bg-body w-full rounded-xl border p-3 text-base outline-none" />
-            <label className="block text-sm">
-              Add files
-              <input aria-label="Add files" type="file" multiple onChange={event => void addFiles(event.target.files, 'file')} />
-            </label>
-            <label className="block text-sm">
-              Add photo
-              <input aria-label="Add photo" type="file" accept="image/*" onChange={event => void addFiles(event.target.files, 'photo')} />
-            </label>
-            <label className="block text-sm">
-              Add video
-              <input aria-label="Add video" type="file" accept="video/*" onChange={event => void addFiles(event.target.files, 'video')} />
-            </label>
+            <ToolkitFileButton label="Choose files" multiple onFiles={files => void addFiles(files, 'file')} />
+            <ToolkitFileButton label="Select photo(s)" accept="image/*" onFiles={files => void addFiles(files, 'photo')} />
+            <ToolkitFileButton label="Choose file" accept="video/*" onFiles={files => void addFiles(files, 'video')} />
             <NoteBox onAdd={text => void addNote(text)} />
             <SecretBox onAdd={(seed, address, notes) => void addSecret(seed, address, notes)} />
           </div>
@@ -592,26 +599,22 @@ export function PersonalVault() {
               Share first item
             </button>
             <textarea value={shareSecret} onChange={event => setShareSecret(event.target.value)} placeholder="Share secret key" className="bg-body min-h-20 w-full rounded-xl border p-3 font-mono text-xs outline-none" />
-            <label className="block text-sm">
-              Open share file
-              <input
-                aria-label="Open share file"
-                type="file"
-                accept=".lepshare"
-                onChange={async event => {
-                  const file = event.target.files?.[0]
-                  if (!file) return
-                  try {
-                    const item = openSharedItem(new Uint8Array(await file.arrayBuffer()), shareSecret)
-                    const text = item.kind === 'note' ? new TextDecoder().decode(item.bytes) : item.name
-                    setOpenedShare(text)
-                    setStatus('Share opened.')
-                  } catch (caught) {
-                    setError(caught instanceof Error ? caught.message : 'The share could not be opened.')
-                  }
-                }}
-              />
-            </label>
+            <ToolkitFileButton
+              label="Choose file"
+              accept=".lepshare"
+              onFiles={async files => {
+                const file = files?.[0]
+                if (!file) return
+                try {
+                  const item = openSharedItem(new Uint8Array(await file.arrayBuffer()), shareSecret)
+                  const text = item.kind === 'note' ? new TextDecoder().decode(item.bytes) : item.name
+                  setOpenedShare(text)
+                  setStatus('Share opened.')
+                } catch (caught) {
+                  setError(caught instanceof Error ? caught.message : 'The share could not be opened.')
+                }
+              }}
+            />
             {openedShare ? <p className="text-sm">Opened share: {openedShare}</p> : null}
           </div>
         </div>

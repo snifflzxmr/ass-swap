@@ -6,6 +6,8 @@ import { argonFailureMessage } from '@/lib/tools/argon2-kdf'
 import { KdfStatus } from '@/components/tools/kdf-status'
 import { decryptPgpMessage, encryptPgpMessage } from '@/lib/tools/pgp'
 import { scorePassphrase } from '@/lib/tools/passphrase'
+import { ToolkitFileButton } from '@/components/tools/toolkit-file-button'
+import { ToolkitHow } from '@/components/tools/toolkit-how'
 import { ToolkitNotice } from '@/components/tools/toolkit-notice'
 import { zeroize } from '@/lib/tools/bytes'
 
@@ -109,6 +111,18 @@ export function FileLocker() {
       <ToolkitNotice>
         <p>Files, passphrases, and keys stay in this browser. Nothing is uploaded or stored. Argon2id runs in plain JavaScript and does not need WebAssembly or JavaScript JIT. A fast device uses 64 MiB. A slow phone uses at least 19 MiB and 2 passes, and the file stores those values. A large file is processed in 64 KiB authenticated chunks.</p>
       </ToolkitNotice>
+      <ToolkitHow
+        summary={
+          <p>Choose files, then encrypt them with a passphrase or a recipient PGP public key. The encrypted download stays on this device. Decrypt needs the same passphrase, or the matching private key.</p>
+        }
+        details={
+          <>
+            <p>Passphrase archives are LEPLOCK1 files. The key comes from Argon2id. A fast device uses 64 MiB, 3 passes, and parallelism 1. A slower device can go down to 19 MiB and 2 passes. Those values are stored in the file header.</p>
+            <p>The file is sealed with XChaCha20-Poly1305 in 64 KiB chunks. Each chunk is authenticated. Decrypt checks every chunk and a final hash.</p>
+            <p>PGP mode wraps the file in an OpenPGP message to the public key you paste. This page does not upload the file, the passphrase, or the key.</p>
+          </>
+        }
+      />
       <div className="flex gap-2">
         <button type="button" className={`rounded-full border px-4 py-2 text-sm ${mode === 'pass' ? 'border-menu-gold' : ''}`} onClick={() => setMode('pass')}>
           Passphrase
@@ -118,7 +132,7 @@ export function FileLocker() {
         </button>
       </div>
       <form className="bg-modal space-y-3 rounded-2xl border p-4" onSubmit={event => void encrypt(event)}>
-        <input type="file" multiple onChange={event => setFiles(Array.from(event.target.files ?? []))} />
+        <ToolkitFileButton label="Choose files" multiple onFiles={files => setFiles(Array.from(files ?? []))} />
         {mode === 'pass' ? (
           <>
             <input type="password" autoComplete="off" spellCheck={false} value={passphrase} onChange={event => setPassphrase(event.target.value)} placeholder="Passphrase" className="bg-body w-full rounded-xl border p-3 text-base outline-none" />
@@ -141,7 +155,7 @@ export function FileLocker() {
       </form>
       <form className="bg-modal space-y-3 rounded-2xl border p-4" onSubmit={event => void decrypt(event)}>
         <p className="text-txt-high-contrast text-sm font-medium">Decrypt</p>
-        <input type="file" multiple onChange={event => setFiles(Array.from(event.target.files ?? []))} />
+        <ToolkitFileButton label="Choose files" multiple onFiles={files => setFiles(Array.from(files ?? []))} />
         <input type="password" autoComplete="off" spellCheck={false} value={passphrase} onChange={event => setPassphrase(event.target.value)} placeholder="Passphrase" className="bg-body w-full rounded-xl border p-3 text-base outline-none" />
         {mode === 'pgp' ? (
           <textarea value={privateKey} onChange={event => setPrivateKey(event.target.value)} placeholder="Private key" spellCheck={false} className="bg-body min-h-28 w-full rounded-xl border p-3 font-mono text-sm outline-none" />
