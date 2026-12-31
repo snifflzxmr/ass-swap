@@ -122,7 +122,7 @@ export async function Footer() {
         { href: href.rescue, label: 'Rescue' },
         { href: href.pay, label: t('pay') },
         { href: href.paper, label: t('paperWallet') },
-        { href: href.tools, label: t('privacyToolkit') },
+        { href: href.tools, label: t('privacyTools') },
         { href: href.signals, label: 'Signals' },
         { href: href.monero, label: 'Monero' },
         { href: href.node, label: t('moneroNode') },

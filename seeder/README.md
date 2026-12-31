@@ -1,5 +1,7 @@
 # Leprechaun seeder
 
+Dormant. The website no longer includes the Privacy Toolkit, file drop, or vault storage, and it does not call this seeder.
+
 Headless holder for encrypted drop archives. It stores ciphertext and a seed capability. It never receives the decryption key or the plaintext.
 
 Default data directory: `~/leprechaun-seeder/data`. Point `SEEDER_DATA_DIR` at `/mnt/SEAGATE14` if that disk should hold the archives.

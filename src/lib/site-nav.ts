@@ -54,6 +54,7 @@ export function currentSiteSection(input: { pathname: string | null; routingHost
     return sectionIdForPath(hostRoute.path)
   }
 
+  if (pathname === '/tools' || pathname.startsWith('/tools/')) return 'tools'
   return sectionIdForPath(pathname)
 }
 

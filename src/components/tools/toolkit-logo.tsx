@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils'
 
-const LABEL = 'Privacy Toolkit, no-tracking eye'
+const LABEL = 'Privacy tools, no-tracking eye'
 
 function CannabisMark({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
   const leaflet = 'M0 0C2.4-2.8 2.6-7.2 0-11.6-2.6-7.2-2.4-2.8 0 0Z'

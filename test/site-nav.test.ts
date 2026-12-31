@@ -67,6 +67,10 @@ test('the header and drawer render every required section from the shared config
   for (const path of ['/', '/pay', '/track', '/node', '/status', '/guides', '/pools', '/paper-wallet', '/tools', '/signals', '/time-machine', '/rescue', '/verify', '/developers']) {
     assert.match(menu, new RegExp(`hrefFor\\('${path}'\\)`), path)
   }
+  assert.equal(menu.includes('privacyToolkit'), false)
+  assert.equal(menu.includes('/tools/check'), false)
+  assert.equal(menu.includes('/tools/safe'), false)
+  assert.match(menu, /menu-toolkit\.svg/)
   assert.match(menu, /header\('history'\)/)
   assert.match(menu, /header\('wallet'\)/)
   assert.match(menu, /OnionSiteButton/)

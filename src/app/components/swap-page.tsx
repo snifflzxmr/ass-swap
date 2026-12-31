@@ -5,6 +5,7 @@ import { Header } from '@/components/header/header'
 import { CoinMarquee } from '@/components/home/coin-marquee'
 import { GroveLight } from '@/components/home/grove-light'
 import { HomePitch, NetworkStat } from '@/components/home/home-pitch'
+import { HomeTools } from '@/components/home/home-tools'
 import { Swap } from '@/components/swap/swap'
 import { TelegramSupportButton } from '@/components/telegram-support-button'
 import { requestSiteHref } from '@/lib/site-href'
@@ -52,6 +53,7 @@ export async function SwapPage() {
           <CoinMarquee />
         </Suspense>
       </div>
+      <HomeTools />
       <HomePitch>
         <Suspense fallback={null}>
           <NetworkStat />

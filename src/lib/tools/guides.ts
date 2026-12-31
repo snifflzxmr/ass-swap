@@ -115,7 +115,7 @@ export const TOOLKIT_GUIDES: readonly ToolkitGuide[] = [
     blurb: 'Offline copies, no photos, and no seed typed into a website.',
     description: 'How to back up a 25-word Monero seed, what this site will never ask for, and what to do if a seed was photographed.',
     intro: [
-      'The seed is the wallet. A 25-word Monero seed restores the spend key and the view key. Anyone who reads it can spend the coins. This Privacy Toolkit never asks for a seed or a private spend key.',
+      'The seed is the wallet. A 25-word Monero seed restores the spend key and the view key. Anyone who reads it can spend the coins. This site never asks for a seed or a private spend key.',
       'A paper wallet from this site is generated in the browser. Treat the printed vault side the same way you would treat a written seed: offline, unread by cameras, and stored where a fire or a housemate is part of the plan.'
     ],
     sections: [
@@ -147,7 +147,7 @@ export const TOOLKIT_GUIDES: readonly ToolkitGuide[] = [
       {
         heading: 'Usually fine to share',
         paragraphs: [
-          'The pair you tried to swap, the approximate time, the public transaction id of a deposit, and a screenshot that does not show a seed, a QR of a vault side, or a full wallet window. For a payment check, the checker on this site wants a txid, a tx key, and an address. Those stay in the browser.',
+          'The pair you tried to swap, the approximate time, the public transaction id of a deposit, and a screenshot that does not show a seed, a QR of a vault side, or a full wallet window.',
           'The site’s PGP key on the proof page is for encrypting a message to the operator. It is not a reason to paste a seed into that message.'
         ]
       },

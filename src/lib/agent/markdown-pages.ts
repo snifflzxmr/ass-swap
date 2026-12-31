@@ -191,35 +191,21 @@ A matching proof shows paid or not paid, the amount received, and the confirmati
 This page never asks for a seed phrase, a private spend key, or a view key.
 `
 
-const paperWalletMarkdown = `# Monero paper wallet — Leprechaun Swap
+const toolsMarkdown = `# Privacy tools — Leprechaun Swap
 
-Generate a real Monero mainnet paper wallet in the browser and mint a printable double-sided Treasury-style bill. The front is the public deposit side. The back is the vault side with the 25-word seed and private keys.
-
-- Page: ${canonicalUrl('/paper-wallet')}
-
-Keys are created with the browser CSPRNG and optional local entropy. The page does not send keys, write them to storage, or ask for an account. Disconnect from the internet, or download the offline HTML file, before generating a bill you will fund.
-
-Anyone who sees the vault side can spend the coins. A view-only export shares the address, view key, and restore date without the spend key.
-`
-
-const toolsMarkdown = `# Privacy Toolkit — Leprechaun Swap
-
-No-account Monero privacy tools. These pages never ask for a seed phrase or a private spend key.
+PGP tools, privacy guides, and the threat model. These pages never ask for a seed phrase or a private spend key.
 
 - Hub: ${canonicalUrl('/tools')}
-- Tx proof checker: ${canonicalUrl('/tools/check')}
-- Wallet privacy self-check: ${canonicalUrl('/tools/privacy-check')}
-- Paper wallet: ${canonicalUrl('/paper-wallet')}
 - PGP tools: ${canonicalUrl('/tools/pgp')}
-- Photo metadata scrubber: ${canonicalUrl('/tools/photos')}
-- File locker: ${canonicalUrl('/tools/locker')}
-- Encrypted file drop: ${canonicalUrl('/tools/drop')}
-- Personal vault: ${canonicalUrl('/tools/safe')}
-- Vault dashboard: ${canonicalUrl('/tools/vault')}
-- Guides: ${canonicalUrl('/tools/guides')}
+- Privacy guides: ${canonicalUrl('/tools/guides')}
 - Threat model: ${canonicalUrl('/tools/threat-model')}
+`
 
-The payment checker fetches only the public transaction by id. The transaction key, address, and proof stay in the browser. PGP and photo tools do not upload files or keys.
+const threatModelMarkdown = `# Threat model — Leprechaun Swap
+
+PGP runs in the tab. Private keys, passphrases, and messages stay in the browser. The privacy guides are reading pages. None of these pages ask for a seed phrase or a private spend key.
+
+- Page: ${canonicalUrl('/tools/threat-model')}
 `
 
 function toolkitGuidesIndexMarkdown(): string {
@@ -236,6 +222,24 @@ ${guide.intro.join('\n\n')}
 ${sections}
 `
 }
+
+const pgpMarkdown = `# PGP tools — Leprechaun Swap
+
+Generate, import, encrypt, decrypt, sign, and verify OpenPGP keys in the browser. New keys use curve25519. Private keys, passphrases, and messages stay in the tab. Nothing is uploaded.
+
+- Page: ${canonicalUrl('/tools/pgp')}
+`
+
+const paperWalletMarkdown = `# Monero paper wallet — Leprechaun Swap
+
+Generate a real Monero mainnet paper wallet in the browser and mint a printable double-sided Treasury-style bill. The front is the public deposit side. The back is the vault side with the 25-word seed and private keys.
+
+- Page: ${canonicalUrl('/paper-wallet')}
+
+Keys are created with the browser CSPRNG and optional local entropy. The page does not send keys, write them to storage, or ask for an account. Disconnect from the internet, or download the offline HTML file, before generating a bill you will fund.
+
+Anyone who sees the vault side can spend the coins. A view-only export shares the address, view key, and restore date without the spend key.
+`
 
 const rescueMarkdown = `# Stuck swap rescue — Leprechaun Swap
 
@@ -412,11 +416,13 @@ export async function markdownForPage(pathname: string): Promise<string | null> 
   if (pathname === '/pay') return payMarkdown
   if (pathname === '/paper-wallet') return paperWalletMarkdown
   if (pathname === '/tools') return toolsMarkdown
+  if (pathname === '/tools/pgp') return pgpMarkdown
   if (pathname.startsWith('/tools/guides/')) {
     const guide = toolkitGuideBySlug(pathname.slice('/tools/guides/'.length))
     return guide ? toolkitGuideMarkdown(guide) : null
   }
   if (pathname === '/tools/guides') return toolkitGuidesIndexMarkdown()
+  if (pathname === '/tools/threat-model') return threatModelMarkdown
   if (pathname === '/monero') return moneroMarkdown
   if (pathname === '/node') return nodeMarkdown
   if (pathname === '/signals') return signalsMarkdown

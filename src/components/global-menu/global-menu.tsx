@@ -183,7 +183,7 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
     { label: t('guides'), imageSrc: '/menu-faq.svg', href: hrefFor('/guides'), current: current === 'guides', onClick: closeMenu, delay: 68 },
     { label: t('pools'), imageSrc: '/networks/thor.svg', framed: true, href: hrefFor('/pools'), current: current === 'pools', onClick: closeMenu, delay: 72 },
     { label: t('paperWallet'), imageSrc: '/monero-symbol.svg', framed: true, href: hrefFor('/paper-wallet'), current: current === 'paper', onClick: closeMenu, delay: 76 },
-    { label: t('privacyToolkit'), imageSrc: '/menu-toolkit.svg', href: hrefFor('/tools'), current: current === 'tools', onClick: closeMenu, delay: 78 },
+    { label: t('privacyTools'), imageSrc: '/menu-toolkit.svg', href: hrefFor('/tools'), current: current === 'tools', onClick: closeMenu, delay: 78 },
     { label: t('signals'), imageSrc: '/menu-signals.svg', href: hrefFor('/signals'), current: current === 'signals', onClick: closeMenu, delay: 80 },
     { label: t('timeMachine'), imageSrc: '/menu-time.svg', href: hrefFor('/time-machine'), current: current === 'time-machine', onClick: closeMenu, delay: 84 },
     { label: t('rescue'), imageSrc: '/menu-rescue.svg', href: hrefFor('/rescue'), current: current === 'rescue', onClick: closeMenu, delay: 88 },

@@ -22,7 +22,7 @@ export function ToolkitShell({
         <p className="text-txt-label-small flex items-center gap-2 text-xs">
           <ToolkitLogo className="size-7" />
           <SiteAnchor href="/tools" className="underline underline-offset-2">
-            Privacy Toolkit
+            Privacy tools
           </SiteAnchor>
         </p>
         {eyebrow ? <p className="eyebrow mt-3">{eyebrow}</p> : null}
