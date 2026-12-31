@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import { inspectPhoto, scrubPhotoLossless, type PhotoFinding, type PhotoKind } from '@/lib/tools/photo-meta'
+import { ToolkitFileButton } from '@/components/tools/toolkit-file-button'
+import { ToolkitHow } from '@/components/tools/toolkit-how'
 import { ToolkitNotice } from '@/components/tools/toolkit-notice'
 
 type Item = {
@@ -128,18 +130,35 @@ export function PhotoScrubber() {
       <ToolkitNotice>
         <p>Photos stay in this browser. Nothing is uploaded. GPS, camera serials, and thumbnails are metadata: they travel with the file even when the picture looks ordinary.</p>
       </ToolkitNotice>
-      <label
-        className="bg-modal flex min-h-36 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed p-6 text-center text-sm"
+      <ToolkitHow
+        summary={
+          <p>Choose photos or drop them on the page. The browser lists GPS, camera, serial, timestamps, software, and thumbnails, then lets you download a copy with that metadata removed.</p>
+        }
+        details={
+          <>
+            <p>JPEG, PNG, and WebP are read in this tab. The scrubber drops EXIF, XMP, IPTC, comments, and similar sidecar blocks. The picture bytes are otherwise left alone when the photo is already upright.</p>
+            <p>If the file stores an orientation tag, the page redraws the pixels so the clean copy still displays upright. That rewrite recompresses the image. HEIC is decoded and written as JPEG when this browser can decode it.</p>
+            <p>Nothing is uploaded. A photo that has already been copied, messaged, or screenshotted may already have lost some metadata before it reaches this page.</p>
+          </>
+        }
+      />
+      <ToolkitFileButton
+        label="Select photo(s)"
+        accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
+        multiple
+        onFiles={files => void onFiles(files)}
+      />
+      <div
+        className="bg-modal flex min-h-36 flex-col items-center justify-center rounded-2xl border border-dashed p-6 text-center text-sm"
         onDragOver={event => event.preventDefault()}
         onDrop={event => {
           event.preventDefault()
           void onFiles(event.dataTransfer.files)
         }}
       >
-        <span className="text-txt-high-contrast font-medium">Drop photos here, or choose files</span>
+        <span className="text-txt-high-contrast font-medium">Drop photos here, or use Select photo(s)</span>
         <span className="text-txt-med-contrast mt-1">JPEG, PNG, WebP. HEIC if this browser can decode it.</span>
-        <input className="sr-only" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple onChange={event => void onFiles(event.target.files)} />
-      </label>
+      </div>
       {busy ? <p className="text-sm">Reading photos…</p> : null}
       {error ? (
         <p role="alert" className="text-lucian text-sm">

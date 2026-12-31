@@ -3,6 +3,7 @@
 import { FormEvent, useState } from 'react'
 import { checkTxKey, isTxid, picoToXmr, type PayPublicTx } from '@/lib/pay/check-tx-key'
 import { checkPaymentProof, proofLooksLikeReserveOrSpend } from '@/lib/tools/tx-proof'
+import { ToolkitHow } from '@/components/tools/toolkit-how'
 import { ToolkitNotice } from '@/components/tools/toolkit-notice'
 
 type Mode = 'txkey' | 'proof'
@@ -93,6 +94,18 @@ export function TxChecker() {
           payment proof is enough to check a payment. Those secrets stay in this browser. The server is asked only for the public transaction by its id.
         </p>
       </ToolkitNotice>
+      <ToolkitHow
+        summary={
+          <p>Paste a transaction id, the recipient address, and either the transaction key or an OutProof/InProof. The browser checks whether that payment reached the address. This page never asks for a seed or a spend key.</p>
+        }
+        details={
+          <>
+            <p>The page asks this site only for the public transaction with that id. The transaction key, address, and proof stay in the browser. The check uses the same payment math as a Monero wallet’s transaction-key check.</p>
+            <p>A matching result shows the amount received and the confirmations. A reserve proof or a spend proof is not checked here. Those need wallet-side data this page does not collect.</p>
+            <p>The Monero node that answers the public lookup can see the transaction id. This page does not hide that id from the node.</p>
+          </>
+        }
+      />
 
       <div className="flex flex-wrap gap-2">
         <button type="button" className={`rounded-full border px-4 py-2 text-sm ${mode === 'txkey' ? 'border-menu-gold' : ''}`} onClick={() => setMode('txkey')}>
