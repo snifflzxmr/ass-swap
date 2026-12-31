@@ -14,6 +14,7 @@ import { verifyMarkdown } from '@/lib/verify-copy'
 import { hasHitRate } from '@/lib/signals/calibration'
 import { parseSignalAsset, signalAsset, type SignalAssetId } from '@/lib/signals/asset'
 import { canonicalUrl } from '@/lib/site-hosts'
+import { TOOLKIT_GUIDES, toolkitGuideBySlug, type ToolkitGuide } from '@/lib/tools/guides'
 
 // Markdown twins for HTML pages: appending .md to any content page URL returns
 // the markdown representation of that page (/ -> /index.md, /developers ->
@@ -189,6 +190,38 @@ A matching proof shows paid or not paid, the amount received, and the confirmati
 
 This page never asks for a seed phrase, a private spend key, or a view key.
 `
+
+const toolsMarkdown = `# Privacy tools — Leprechaun Swap
+
+PGP tools, privacy guides, and the threat model. These pages never ask for a seed phrase or a private spend key.
+
+- Hub: ${canonicalUrl('/tools')}
+- PGP tools: ${canonicalUrl('/tools/pgp')}
+- Privacy guides: ${canonicalUrl('/tools/guides')}
+- Threat model: ${canonicalUrl('/tools/threat-model')}
+`
+
+const threatModelMarkdown = `# Threat model — Leprechaun Swap
+
+PGP runs in the tab. Private keys, passphrases, and messages stay in the browser. The privacy guides are reading pages. None of these pages ask for a seed phrase or a private spend key.
+
+- Page: ${canonicalUrl('/tools/threat-model')}
+`
+
+function toolkitGuidesIndexMarkdown(): string {
+  const lines = TOOLKIT_GUIDES.map(guide => `- [${guide.title}](${canonicalUrl('/tools/guides/' + guide.slug)}): ${guide.blurb}`)
+  return `# Privacy guides — Leprechaun Swap\n\n${lines.join('\n')}\n`
+}
+
+function toolkitGuideMarkdown(guide: ToolkitGuide): string {
+  const sections = guide.sections.map(section => `## ${section.heading}\n\n${section.paragraphs.join('\n\n')}`).join('\n\n')
+  return `# ${guide.title}
+
+${guide.intro.join('\n\n')}
+
+${sections}
+`
+}
 
 const pgpMarkdown = `# PGP tools — Leprechaun Swap
 
@@ -382,7 +415,14 @@ export async function markdownForPage(pathname: string): Promise<string | null> 
   if (pathname === '/rescue') return rescueMarkdown
   if (pathname === '/pay') return payMarkdown
   if (pathname === '/paper-wallet') return paperWalletMarkdown
-  if (pathname === '/tools/pgp' || pathname === '/tools') return pgpMarkdown
+  if (pathname === '/tools') return toolsMarkdown
+  if (pathname === '/tools/pgp') return pgpMarkdown
+  if (pathname.startsWith('/tools/guides/')) {
+    const guide = toolkitGuideBySlug(pathname.slice('/tools/guides/'.length))
+    return guide ? toolkitGuideMarkdown(guide) : null
+  }
+  if (pathname === '/tools/guides') return toolkitGuidesIndexMarkdown()
+  if (pathname === '/tools/threat-model') return threatModelMarkdown
   if (pathname === '/monero') return moneroMarkdown
   if (pathname === '/node') return nodeMarkdown
   if (pathname === '/signals') return signalsMarkdown

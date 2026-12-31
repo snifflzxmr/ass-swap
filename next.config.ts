@@ -126,7 +126,6 @@ const nextConfig: NextConfig = {
       { source: '/bazaar', has: apexHost, destination: `https://${PRIMARY_HOST}/`, permanent: true },
       { source: '/bazaar.md', has: apexHost, destination: `https://${PRIMARY_HOST}/`, permanent: true },
       { source: '/bazaar/:path*', has: apexHost, destination: `https://${PRIMARY_HOST}/`, permanent: true },
-      { source: '/tools', destination: '/tools/pgp', permanent: true },
       { source: '/social', destination: '/', permanent: true },
       { source: '/social.md', destination: '/', permanent: true },
       { source: '/social/:path*', destination: '/', permanent: true },

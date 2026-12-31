@@ -287,7 +287,7 @@ ${scanRow()}
 <a href="/nojs/time-machine?theme=${theme}">Time machine</a>
 <a href="/nojs/rescue?theme=${theme}">Stuck swap rescue</a>
 <a href="/nojs/pay?theme=${theme}">Monero pay link</a>
-<a href="/tools/pgp">PGP tools</a>
+<a href="/tools">Privacy tools</a>
 <a href="/">Swap</a>
 <a href="/privacy">Privacy</a>
 </div>
