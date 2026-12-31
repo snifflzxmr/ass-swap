@@ -43,6 +43,7 @@ const PRIMARY_PREFIXES = [
   '/swap',
   '/terms',
   '/widget',
+  '/get-paid',
   '/tcy',
   '/thorname',
   '/memo',

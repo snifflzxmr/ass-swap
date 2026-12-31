@@ -48,8 +48,11 @@ function resolveAsset(assets: Asset[], token: string | null, fallback: string): 
   return assets.find(a => a.identifier === fallback)
 }
 
-const readPair = (pathname: string, params: Pick<URLSearchParams, 'get'>) =>
-  pathname.startsWith('/widget') ? { sell: params.get('from'), buy: params.get('to') } : parsePath(pathname)
+const readPair = (pathname: string, params: Pick<URLSearchParams, 'get'>) => {
+  if (pathname.startsWith('/widget')) return { sell: params.get('from'), buy: params.get('to') }
+  if (pathname === '/get-paid' || pathname.startsWith('/get-paid/')) return { sell: 'BTC', buy: 'XMR' }
+  return parsePath(pathname)
+}
 
 // The buy asset the address bar names. It is never rewritten to a same-asset (private send) pair,
 // so it still holds the last real buy asset when Send mode or the PRIVATE tab is left.
@@ -69,12 +72,15 @@ export const useUrlParams = () => {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const isWidget = pathname.startsWith('/widget')
+  const isGetPaid = pathname === '/get-paid' || pathname.startsWith('/get-paid/')
   const { assets } = useModeAssets()
   const { assetFrom, assetTo, hasHydrated, setAssetFrom, setAssetTo } = useSwapStore()
   const isPrivateSwap = useIsPrivateSwap()
   const setIsPrivateSwap = useSetIsPrivateSwap()
   const landing = pairRouteFromPathname(pathname)
-  const isPrivateUrl = searchParams.get('private') === 'true' || !!landing?.private
+  // Get-paid settles in XMR. Native THORChain XMR is used only when that pool is live;
+  // until then the Private tab is the route that lists XMR. The panel can switch later.
+  const isPrivateUrl = searchParams.get('private') === 'true' || !!landing?.private || isGetPaid
   // The store starts on SWAP (every visit is a full load), so only `?private=true` has a tab to apply
   const [urlTabApplied, setUrlTabApplied] = useState(!isPrivateUrl)
 
@@ -102,6 +108,7 @@ export const useUrlParams = () => {
     pathname,
     searchParams,
     isWidget,
+    isGetPaid,
     urlTabApplied,
     setAssetFrom,
     setAssetTo,
@@ -111,7 +118,7 @@ export const useUrlParams = () => {
   // Sync URL on user-driven asset and tab changes (skip the first sync after init so `/` stays clean,
   // unless the tab was changed before init and the URL's flag is now stale)
   useEffect(() => {
-    if (isWidget) return
+    if (isWidget || isGetPaid) return
     if (!initialized.current || !assetFrom || !assetTo) return
     const skip = skipNextSync.current
     skipNextSync.current = false
@@ -128,7 +135,7 @@ export const useUrlParams = () => {
     if (window.location.pathname + window.location.search !== newUrl) {
       window.history.replaceState(window.history.state, '', newUrl)
     }
-  }, [assetFrom, assetTo, isPrivateSwap, isPrivateUrl, isWidget])
+  }, [assetFrom, assetTo, isPrivateSwap, isPrivateUrl, isWidget, isGetPaid])
 
   // The tab to render: the URL's until it is in the store, so the server and the first client
   // render already show it instead of switching after load

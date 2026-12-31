@@ -44,6 +44,7 @@ import { isZanoAssetId, isZanoChain, sellAmountForAsset } from '@/lib/zano'
 import { useIsLimitSwapPaused, useLimitSwapMaxBlocks } from '@/hooks/use-mimir'
 import { useIsLimitSwap, useLimitSwapBuyAmount, useLimitSwapExpiry } from '@/store/limit-swap-store'
 import { useReplacementOrder } from '@/store/replacement-order-store'
+import { usePaymentRequest } from '@/store/payment-request-store'
 import { WalletAccount } from '@/store/wallets-store'
 
 interface SwapRecipientProps {
@@ -77,7 +78,9 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
 
   // A replacement for a cancelled limit order keeps the destination the original order paid out to.
   const replacementOrder = useReplacementOrder()
-  const [destinationAddress, setDestinationAddress] = useState<string>(() => replacementOrder?.destination ?? '')
+  const paymentRequest = usePaymentRequest()
+  const lockedDestination = paymentRequest?.address?.trim() ?? ''
+  const [destinationAddress, setDestinationAddress] = useState<string>(() => replacementOrder?.destination ?? lockedDestination)
   const [refundAddress, setRefundAddress] = useState<string>('')
   const [pastedField, setPastedField] = useState<{ refund: boolean; destination: boolean }>({ refund: false, destination: false })
   const [destinationMemo, setDestinationMemo] = useState('')
@@ -127,6 +130,10 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
   useEffect(() => {
     if (destinationName.address) setDestinationAddress(destinationName.address)
   }, [destinationName.address])
+
+  useEffect(() => {
+    if (lockedDestination) setDestinationAddress(lockedDestination)
+  }, [lockedDestination])
 
   useEffect(() => {
     if (refundName.address) setRefundAddress(refundName.address)
@@ -236,7 +243,7 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
             onChange={e => applyAddress(e.target.value)}
             onPaste={() => setPastedField(current => ({ ...current, [field]: true }))}
             enterKeyHint="done"
-            readOnly={isMobile && editingField !== field}
+            readOnly={(field === 'destination' && !!lockedDestination) || (isMobile && editingField !== field)}
             onPointerDown={() => setEditingField(field)}
             onBlur={() => setEditingField(undefined)}
             className={cn(
@@ -257,7 +264,7 @@ export const SwapRecipient = ({ provider, onFetchQuote }: SwapRecipientProps) =>
             />
           )}
 
-          {address.length ? (
+          {address.length && !(field === 'destination' && lockedDestination) ? (
             <>
               {/* Beside the clear button, not in place of it: waiting on a name lasts long enough that losing the button would be felt. */}
               {busy && <LoaderCircle size={20} className="text-txt-label-small absolute end-14 top-1/2 -translate-y-1/2 animate-spin" />}

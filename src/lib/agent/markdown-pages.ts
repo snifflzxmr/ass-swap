@@ -191,6 +191,18 @@ A matching proof shows paid or not paid, the amount received, and the confirmati
 This page never asks for a seed phrase, a private spend key, or a view key.
 `
 
+const getPaidMarkdown = `# Get paid in Monero — Leprechaun Swap
+
+Create a payment request for a mainnet Monero address. Share the link or the QR code. The payer opens the link and lands on a swap pre-filled to settle in Monero to that address. No account. The address, amount, and label stay in the URL fragment after #, so this server does not receive them. The link carries no secret.
+
+- Page: ${canonicalUrl('/get-paid')}
+- No JavaScript: ${AppConfig.baseUrl}/nojs/get-paid
+
+The payee enters a standard address (4…) or a subaddress (8…), an amount in XMR, and an optional label. Native THORChain Monero swaps are used when that pool is live. Until then the payer uses the Private tab, through exchanges kyc.rip rates no-KYC and no-logs. The browser never calls kyc.rip.
+
+This page never asks for a seed phrase, a private spend key, or a view key.
+`
+
 const toolsMarkdown = `# Privacy tools — Leprechaun Swap
 
 PGP tools, privacy guides, and the threat model. These pages never ask for a seed phrase or a private spend key.
@@ -414,6 +426,7 @@ export async function markdownForPage(pathname: string): Promise<string | null> 
   if (pathname === '/pools') return poolsMarkdown
   if (pathname === '/rescue') return rescueMarkdown
   if (pathname === '/pay') return payMarkdown
+  if (pathname === '/get-paid') return getPaidMarkdown
   if (pathname === '/paper-wallet') return paperWalletMarkdown
   if (pathname === '/tools') return toolsMarkdown
   if (pathname === '/tools/pgp') return pgpMarkdown
