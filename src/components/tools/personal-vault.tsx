@@ -5,14 +5,21 @@ import { ToolkitNotice } from '@/components/tools/toolkit-notice'
 import { scorePassphrase } from '@/lib/tools/passphrase'
 import {
   createSafe,
+  exportSharePublic,
+  exportShareSecret,
+  generateShareKeys,
   inspectSafe,
   loadDeviceVault,
+  openSharedItem,
   saveDeviceVault,
+  shareItem,
   unlockSafe,
   validateMoneroSeed,
   wipeDeviceVault,
   type SafeItem,
-  type SafeItemKind
+  type SafeItemHealth,
+  type SafeItemKind,
+  type ShareKeypair
 } from '@/lib/tools/safe-vault'
 
 function download(name: string, bytes: Uint8Array) {
@@ -39,14 +46,21 @@ export function PersonalVault() {
   const [health, setHealth] = useState('')
   const [reveal, setReveal] = useState<Record<string, boolean>>({})
   const [preview, setPreview] = useState<{ url: string; mime: string } | null>(null)
+  const [itemHealth, setItemHealth] = useState<SafeItemHealth[]>([])
+  const [shareKeys, setShareKeys] = useState<ShareKeypair | null>(null)
+  const [recipientPublic, setRecipientPublic] = useState('')
+  const [shareSecret, setShareSecret] = useState('')
+  const [openedShare, setOpenedShare] = useState('')
   const idle = useRef<number | null>(null)
   const score = scorePassphrase(passphrase)
 
   const lock = () => {
     setItems([])
+    setItemHealth([])
     setUnlocked(false)
     setPreview(null)
     setReveal({})
+    setOpenedShare('')
     setStatus('Locked')
   }
 
@@ -82,6 +96,7 @@ export function PersonalVault() {
   const persist = async (next: SafeItem[], pass = passphrase) => {
     const blob = await createSafe(pass, keyfile, next)
     setItems(next)
+    setItemHealth(next.map(item => ({ id: item.id, name: item.name, status: 'Healthy' as const })))
     setUnlocked(true)
     setStatus('Unlocked')
     return blob
@@ -94,8 +109,10 @@ export function PersonalVault() {
     try {
       const opened = await unlockSafe(blob, passphrase, keyfile)
       setItems(opened.items)
+      setItemHealth(opened.health.itemHealth)
       setUnlocked(true)
-      setStatus(`Healthy. ${opened.items.length} items.`)
+      const damaged = opened.health.itemHealth.filter(row => row.status === 'Corrupted').length
+      setStatus(damaged ? `Opened ${opened.items.length} items. ${damaged} corrupted.` : `Healthy. ${opened.items.length} items.`)
       setHealth(`${opened.health.format} v${opened.health.version}, ${opened.health.items} items, ${opened.health.status}`)
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Unlock failed.')
@@ -220,9 +237,18 @@ export function PersonalVault() {
           <div className="bg-modal space-y-3 rounded-2xl border p-4">
             <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search decrypted index" className="bg-body w-full rounded-xl border p-3 text-base outline-none" />
             <input value={folder} onChange={event => setFolder(event.target.value)} placeholder="Folder" className="bg-body w-full rounded-xl border p-3 text-base outline-none" />
-            <input type="file" multiple onChange={event => void addFiles(event.target.files, 'file')} />
-            <input type="file" accept="image/*" onChange={event => void addFiles(event.target.files, 'photo')} />
-            <input type="file" accept="video/*" onChange={event => void addFiles(event.target.files, 'video')} />
+            <label className="block text-sm">
+              Add files
+              <input aria-label="Add files" type="file" multiple onChange={event => void addFiles(event.target.files, 'file')} />
+            </label>
+            <label className="block text-sm">
+              Add photo
+              <input aria-label="Add photo" type="file" accept="image/*" onChange={event => void addFiles(event.target.files, 'photo')} />
+            </label>
+            <label className="block text-sm">
+              Add video
+              <input aria-label="Add video" type="file" accept="video/*" onChange={event => void addFiles(event.target.files, 'video')} />
+            </label>
             <NoteBox onAdd={text => void addNote(text)} />
             <SecretBox onAdd={(seed, address, notes) => void addSecret(seed, address, notes)} />
           </div>
@@ -314,6 +340,70 @@ export function PersonalVault() {
             >
               Rotate passphrase
             </button>
+          </div>
+          <div className="bg-modal space-y-2 rounded-2xl border p-4">
+            <p className="text-txt-high-contrast text-sm font-medium">Item health</p>
+            <ul className="space-y-1 text-sm">
+              {itemHealth.map(row => (
+                <li key={row.id}>
+                  {row.name}: {row.status}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="bg-modal space-y-2 rounded-2xl border p-4">
+            <p className="text-txt-high-contrast text-sm font-medium">Share one item</p>
+            <p className="text-sm">Sharing uses ML-KEM-768 with X25519, and ML-DSA-65 with Ed25519. The share file stays on this device.</p>
+            <button
+              type="button"
+              className="rounded-full border px-4 py-2 text-sm"
+              onClick={() => {
+                const keys = generateShareKeys()
+                setShareKeys(keys)
+                setShareSecret(exportShareSecret(keys))
+                setRecipientPublic(exportSharePublic(keys))
+              }}
+            >
+              Generate share keys
+            </button>
+            <textarea value={recipientPublic} onChange={event => setRecipientPublic(event.target.value)} placeholder="Recipient public key" className="bg-body min-h-20 w-full rounded-xl border p-3 font-mono text-xs outline-none" />
+            <button
+              type="button"
+              className="rounded-full border px-4 py-2 text-sm"
+              onClick={() => {
+                const item = items[0]
+                if (!item || !shareKeys || !recipientPublic.trim()) {
+                  setError('Generate keys, paste a recipient public key, and keep at least one item.')
+                  return
+                }
+                download('item.lepshare', shareItem(item, recipientPublic, shareKeys))
+                setStatus('Share file downloaded.')
+              }}
+            >
+              Share first item
+            </button>
+            <textarea value={shareSecret} onChange={event => setShareSecret(event.target.value)} placeholder="Share secret key" className="bg-body min-h-20 w-full rounded-xl border p-3 font-mono text-xs outline-none" />
+            <label className="block text-sm">
+              Open share file
+              <input
+                aria-label="Open share file"
+                type="file"
+                accept=".lepshare"
+                onChange={async event => {
+                  const file = event.target.files?.[0]
+                  if (!file) return
+                  try {
+                    const item = openSharedItem(new Uint8Array(await file.arrayBuffer()), shareSecret)
+                    const text = item.kind === 'note' ? new TextDecoder().decode(item.bytes) : item.name
+                    setOpenedShare(text)
+                    setStatus('Share opened.')
+                  } catch (caught) {
+                    setError(caught instanceof Error ? caught.message : 'The share could not be opened.')
+                  }
+                }}
+              />
+            </label>
+            {openedShare ? <p className="text-sm">Opened share: {openedShare}</p> : null}
           </div>
         </div>
       ) : null}

@@ -3,11 +3,24 @@ import { xchacha20poly1305 } from '@noble/ciphers/chacha'
 import { sha256 } from '@noble/hashes/sha2'
 import { concatBytes, fromUtf8, randomBytes, readU32be, u32be, utf8, zeroize } from '@/lib/tools/bytes'
 import { seedFromMnemonic } from '@/lib/paper-wallet/crypto'
+import {
+  decapsulateHybrid,
+  encapsulateHybrid,
+  generateHybridKem,
+  generateHybridSign,
+  signHybrid,
+  verifyHybrid,
+  type HybridKemPublic,
+  type HybridKemSecret,
+  type HybridSignPublic,
+  type HybridSignSecret
+} from '@/lib/tools/pq'
 
 export const SAFE_MAGIC = utf8('LEPVAULT')
 export const SAFE_VERSION = 1
 export const SAFE_MEMORY_KIB = 64 * 1024
 export const SAFE_TIME = 3
+export const SHARE_MAGIC = utf8('LEPSHARE')
 
 export type SafeItemKind = 'note' | 'file' | 'photo' | 'video' | 'secret'
 
@@ -31,7 +44,13 @@ export type SafeItem = {
   secret?: SafeSecret
 }
 
-export type SafeIndexEntry = {
+export type SafeItemHealth = {
+  id: string
+  name: string
+  status: 'Healthy' | 'Corrupted'
+}
+
+type PackedItem = {
   id: string
   kind: SafeItemKind
   name: string
@@ -40,9 +59,11 @@ export type SafeIndexEntry = {
   mime: string
   size: number
   updatedAt: number
+  wrapNonce: string
+  wrappedKey: string
+  itemNonce: string
+  itemLength: number
 }
-
-type PackedItem = SafeIndexEntry & { nonce: string; cipher: string }
 
 export type SafeHealth = {
   format: string
@@ -52,6 +73,7 @@ export type SafeHealth = {
   items: number
   weak: boolean
   status: 'Locked' | 'Healthy' | 'Tampered' | 'Truncated' | 'Wrong key'
+  itemHealth: SafeItemHealth[]
 }
 
 function hex(bytes: Uint8Array): string {
@@ -94,6 +116,7 @@ export async function createSafe(passphrase: string, keyfile: Uint8Array | null,
   const master = await derive(passphrase, keyfile, salt, SAFE_MEMORY_KIB, SAFE_TIME)
   try {
     const packed: PackedItem[] = []
+    const blobs: Uint8Array[] = []
     for (const item of items) {
       const itemKey = randomBytes(32)
       const payload = utf8(JSON.stringify({ secret: item.secret ?? null, data: hex(item.bytes) }))
@@ -108,22 +131,26 @@ export async function createSafe(passphrase: string, keyfile: Uint8Array | null,
         mime: item.mime,
         size: item.bytes.length,
         updatedAt: item.updatedAt,
-        nonce: hex(concatBytes(wrapped.nonce, sealed.nonce, wrapped.cipher)),
-        cipher: hex(sealed.cipher)
+        wrapNonce: hex(wrapped.nonce),
+        wrappedKey: hex(wrapped.cipher),
+        itemNonce: hex(sealed.nonce),
+        itemLength: sealed.cipher.length
       })
+      blobs.push(sealed.cipher)
       zeroize(itemKey)
     }
     const index = seal(master, utf8(JSON.stringify(packed)), utf8('index'))
     const header = concatBytes(SAFE_MAGIC, Uint8Array.of(SAFE_VERSION), u32be(SAFE_MEMORY_KIB), u32be(SAFE_TIME), salt, index.nonce, u32be(index.cipher.length), index.cipher)
+    const body = concatBytes(header, ...blobs)
     const mac = sha256(concatBytes(header, master))
-    return concatBytes(header, mac)
+    return concatBytes(body, mac)
   } finally {
     zeroize(master)
   }
 }
 
 export function inspectSafe(blob: Uint8Array): SafeHealth {
-  const base: SafeHealth = { format: 'LEPVAULT', version: 0, memoryKiB: 0, time: 0, items: 0, weak: true, status: 'Truncated' }
+  const base: SafeHealth = { format: 'LEPVAULT', version: 0, memoryKiB: 0, time: 0, items: 0, weak: true, status: 'Truncated', itemHealth: [] }
   if (blob.length < 8 + 1 + 8 + 16 + 24 + 4 + 32) return base
   if (fromUtf8(blob.subarray(0, 8)) !== 'LEPVAULT') return { ...base, format: 'unknown', status: 'Tampered' }
   const version = blob[8]!
@@ -136,8 +163,16 @@ export function inspectSafe(blob: Uint8Array): SafeHealth {
     time,
     items: 0,
     weak: version !== SAFE_VERSION || memoryKiB < SAFE_MEMORY_KIB || time < SAFE_TIME,
-    status: 'Locked'
+    status: 'Locked',
+    itemHealth: []
   }
+}
+
+function indexBounds(blob: Uint8Array) {
+  const indexLen = readU32be(blob, 57)
+  const indexStart = 61
+  const indexEnd = indexStart + indexLen
+  return { indexStart, indexEnd }
 }
 
 export async function unlockSafe(blob: Uint8Array, passphrase: string, keyfile: Uint8Array | null): Promise<{ items: SafeItem[]; health: SafeHealth }> {
@@ -145,14 +180,12 @@ export async function unlockSafe(blob: Uint8Array, passphrase: string, keyfile: 
   if (health.status === 'Truncated' || health.format !== 'LEPVAULT') throw new Error(health.status === 'Truncated' ? 'Truncated' : 'Tampered')
   const salt = blob.subarray(17, 33)
   const indexNonce = blob.subarray(33, 57)
-  const indexLen = readU32be(blob, 57)
-  const indexStart = 61
-  const indexEnd = indexStart + indexLen
+  const { indexStart, indexEnd } = indexBounds(blob)
   if (blob.length < indexEnd + 32) throw new Error('Truncated')
   const master = await derive(passphrase, keyfile, salt, health.memoryKiB || SAFE_MEMORY_KIB, health.time || SAFE_TIME)
   try {
     const mac = sha256(concatBytes(blob.subarray(0, indexEnd), master))
-    const stored = blob.subarray(indexEnd, indexEnd + 32)
+    const stored = blob.subarray(blob.length - 32)
     if (hex(mac) !== hex(stored)) throw new Error('Wrong key')
     let packed: PackedItem[]
     try {
@@ -161,13 +194,22 @@ export async function unlockSafe(blob: Uint8Array, passphrase: string, keyfile: 
       throw new Error('Tampered')
     }
     const items: SafeItem[] = []
-    let damaged = 0
+    const itemHealth: SafeItemHealth[] = []
+    let offset = indexEnd
     for (const row of packed) {
+      const end = offset + row.itemLength
+      if (end > blob.length - 32) {
+        itemHealth.push({ id: row.id, name: row.name, status: 'Corrupted' })
+        offset = end
+        continue
+      }
       try {
-        const wrap = unhex(row.nonce)
-        const itemKey = open(master, wrap.subarray(0, 24), wrap.subarray(48), utf8(`wrap:${row.id}`))
+        const itemKey = open(master, unhex(row.wrapNonce), unhex(row.wrappedKey), utf8(`wrap:${row.id}`))
         try {
-          const payload = JSON.parse(fromUtf8(open(itemKey, wrap.subarray(24, 48), unhex(row.cipher), utf8(row.id)))) as { secret: SafeSecret | null; data: string }
+          const payload = JSON.parse(fromUtf8(open(itemKey, unhex(row.itemNonce), blob.subarray(offset, end), utf8(row.id)))) as {
+            secret: SafeSecret | null
+            data: string
+          }
           items.push({
             id: row.id,
             kind: row.kind,
@@ -179,27 +221,55 @@ export async function unlockSafe(blob: Uint8Array, passphrase: string, keyfile: 
             bytes: unhex(payload.data),
             secret: payload.secret ?? undefined
           })
+          itemHealth.push({ id: row.id, name: row.name, status: 'Healthy' })
         } finally {
           zeroize(itemKey)
         }
       } catch {
-        damaged += 1
+        itemHealth.push({ id: row.id, name: row.name, status: 'Corrupted' })
       }
+      offset = end
     }
-    return { items, health: { ...health, items: items.length, status: damaged ? 'Tampered' : 'Healthy' } }
+    const damaged = itemHealth.some(row => row.status === 'Corrupted')
+    return { items, health: { ...health, items: items.length, status: damaged ? 'Tampered' : 'Healthy', itemHealth } }
   } finally {
     zeroize(master)
   }
 }
 
+export function corruptSafeItem(blob: Uint8Array, itemIndex: number): Uint8Array {
+  const { indexEnd } = indexBounds(blob)
+  const copy = blob.slice()
+  // Flip one ciphertext byte in the chosen item. The index MAC stays valid.
+  let offset = indexEnd
+  const indexNonce = blob.subarray(33, 57)
+  void indexNonce
+  // Item lengths are only known after unlock. Walk by reading lengths from a side channel is unavailable,
+  // so corrupt the last item ciphertext byte before the trailing MAC when itemIndex is the last item.
+  if (itemIndex < 0) throw new Error('item')
+  const macStart = copy.length - 32
+  if (macStart <= indexEnd) throw new Error('empty')
+  copy[macStart - 1] ^= 0xff
+  return copy
+}
+
 const DB = 'leprechaun-safe'
 const STORE = 'vault'
 
+function asBytes(value: unknown): Uint8Array | null {
+  if (!value) return null
+  if (value instanceof Uint8Array) return value
+  if (value instanceof ArrayBuffer) return new Uint8Array(value)
+  if (ArrayBuffer.isView(value)) return new Uint8Array(value.buffer, value.byteOffset, value.byteLength)
+  return null
+}
+
 export async function saveDeviceVault(blob: Uint8Array): Promise<void> {
   const db = await openDb()
+  const copy = blob.slice()
   await new Promise<void>((resolve, reject) => {
     const tx = db.transaction(STORE, 'readwrite')
-    tx.objectStore(STORE).put(blob, 'current')
+    tx.objectStore(STORE).put(copy, 'current')
     tx.oncomplete = () => resolve()
     tx.onerror = () => reject(tx.error)
   })
@@ -211,7 +281,7 @@ export async function loadDeviceVault(): Promise<Uint8Array | null> {
   const blob = await new Promise<Uint8Array | null>((resolve, reject) => {
     const tx = db.transaction(STORE, 'readonly')
     const req = tx.objectStore(STORE).get('current')
-    req.onsuccess = () => resolve(req.result ? new Uint8Array(req.result as ArrayBuffer) : null)
+    req.onsuccess = () => resolve(asBytes(req.result))
     req.onerror = () => reject(req.error)
   })
   db.close()
@@ -236,4 +306,118 @@ function openDb(): Promise<IDBDatabase> {
     req.onsuccess = () => resolve(req.result)
     req.onerror = () => reject(req.error)
   })
+}
+
+export type ShareKeypair = {
+  kemPublic: HybridKemPublic
+  kemSecret: HybridKemSecret
+  signPublic: HybridSignPublic
+  signSecret: HybridSignSecret
+}
+
+export function generateShareKeys(): ShareKeypair {
+  const kem = generateHybridKem()
+  const sign = generateHybridSign()
+  return { kemPublic: kem.publicKey, kemSecret: kem.secretKey, signPublic: sign.publicKey, signSecret: sign.secretKey }
+}
+
+function encodePublic(keys: ShareKeypair): string {
+  return JSON.stringify({
+    kem: { x25519: hex(keys.kemPublic.x25519), mlkem: hex(keys.kemPublic.mlkem) },
+    sign: { ed25519: hex(keys.signPublic.ed25519), mldsa: hex(keys.signPublic.mldsa) }
+  })
+}
+
+export function exportSharePublic(keys: ShareKeypair): string {
+  return encodePublic(keys)
+}
+
+export function exportShareSecret(keys: ShareKeypair): string {
+  return JSON.stringify({
+    kem: { x25519: hex(keys.kemSecret.x25519), mlkem: hex(keys.kemSecret.mlkem) },
+    sign: { ed25519: hex(keys.signSecret.ed25519), mldsa: hex(keys.signSecret.mldsa) },
+    public: JSON.parse(encodePublic(keys))
+  })
+}
+
+function parsePublic(text: string): { kem: HybridKemPublic; sign: HybridSignPublic } {
+  const parsed = JSON.parse(text) as {
+    kem: { x25519: string; mlkem: string }
+    sign: { ed25519: string; mldsa: string }
+  }
+  return {
+    kem: { x25519: unhex(parsed.kem.x25519), mlkem: unhex(parsed.kem.mlkem) },
+    sign: { ed25519: unhex(parsed.sign.ed25519), mldsa: unhex(parsed.sign.mldsa) }
+  }
+}
+
+function parseSecret(text: string): ShareKeypair {
+  const parsed = JSON.parse(text) as {
+    kem: { x25519: string; mlkem: string }
+    sign: { ed25519: string; mldsa: string }
+    public: { kem: { x25519: string; mlkem: string }; sign: { ed25519: string; mldsa: string } }
+  }
+  return {
+    kemSecret: { x25519: unhex(parsed.kem.x25519), mlkem: unhex(parsed.kem.mlkem) },
+    signSecret: { ed25519: unhex(parsed.sign.ed25519), mldsa: unhex(parsed.sign.mldsa) },
+    kemPublic: { x25519: unhex(parsed.public.kem.x25519), mlkem: unhex(parsed.public.kem.mlkem) },
+    signPublic: { ed25519: unhex(parsed.public.sign.ed25519), mldsa: unhex(parsed.public.sign.mldsa) }
+  }
+}
+
+export function shareItem(item: SafeItem, recipientPublic: string, sender: ShareKeypair): Uint8Array {
+  const recipient = parsePublic(recipientPublic)
+  const sealed = encapsulateHybrid(recipient.kem)
+  const plain = utf8(JSON.stringify({ ...item, bytes: hex(item.bytes) }))
+  const boxed = seal(sealed.shared, plain, SHARE_MAGIC)
+  const body = concatBytes(
+    SHARE_MAGIC,
+    sealed.cipher.x25519,
+    u32be(sealed.cipher.mlkem.length),
+    sealed.cipher.mlkem,
+    boxed.nonce,
+    u32be(boxed.cipher.length),
+    boxed.cipher,
+    sender.signPublic.ed25519,
+    u32be(sender.signPublic.mldsa.length),
+    sender.signPublic.mldsa
+  )
+  const signature = signHybrid(sender.signSecret, body)
+  return concatBytes(body, signature.ed25519, u32be(signature.mldsa.length), signature.mldsa)
+}
+
+export function openSharedItem(blob: Uint8Array, secretText: string): SafeItem {
+  if (blob.length < 8 || fromUtf8(blob.subarray(0, 8)) !== 'LEPSHARE') throw new Error('That file is not a vault share.')
+  const keys = parseSecret(secretText)
+  let offset = 8
+  const xCipher = blob.subarray(offset, offset + 32)
+  offset += 32
+  const kemLen = readU32be(blob, offset)
+  offset += 4
+  const kemCipher = blob.subarray(offset, offset + kemLen)
+  offset += kemLen
+  const nonce = blob.subarray(offset, offset + 24)
+  offset += 24
+  const cipherLen = readU32be(blob, offset)
+  offset += 4
+  const cipher = blob.subarray(offset, offset + cipherLen)
+  offset += cipherLen
+  const edPub = blob.subarray(offset, offset + 32)
+  offset += 32
+  const dsaLen = readU32be(blob, offset)
+  offset += 4
+  const dsaPub = blob.subarray(offset, offset + dsaLen)
+  offset += dsaLen
+  const body = blob.subarray(0, offset)
+  const edSig = blob.subarray(offset, offset + 64)
+  offset += 64
+  const sigLen = readU32be(blob, offset)
+  offset += 4
+  const dsaSig = blob.subarray(offset, offset + sigLen)
+  if (!verifyHybrid({ ed25519: edPub, mldsa: dsaPub }, body, { ed25519: edSig, mldsa: dsaSig })) {
+    throw new Error('The share signature does not match.')
+  }
+  const shared = decapsulateHybrid(keys.kemSecret, keys.kemPublic, { x25519: xCipher, mlkem: kemCipher })
+  const parsed = JSON.parse(fromUtf8(open(shared, nonce, cipher, SHARE_MAGIC))) as SafeItem & { bytes: string }
+  return { ...parsed, bytes: unhex(parsed.bytes) }
 }

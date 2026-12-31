@@ -3,7 +3,18 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { ml_kem768 } from '@noble/post-quantum/ml-kem.js'
 import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js'
-import { createSafe, inspectSafe, unlockSafe, validateMoneroSeed } from '../src/lib/tools/safe-vault.ts'
+import {
+  corruptSafeItem,
+  createSafe,
+  exportSharePublic,
+  exportShareSecret,
+  generateShareKeys,
+  inspectSafe,
+  openSharedItem,
+  shareItem,
+  unlockSafe,
+  validateMoneroSeed
+} from '../src/lib/tools/safe-vault.ts'
 import { encapsulateHybrid, decapsulateHybrid, generateHybridKem, generateHybridSign, signHybrid, verifyHybrid } from '../src/lib/tools/pq.ts'
 import { mnemonicFromSeed } from '../src/lib/paper-wallet/crypto.ts'
 
@@ -61,6 +72,19 @@ test('personal vault round-trip, corrupt item, and passphrase rotation', async (
   assert.equal(again.items.length, 2)
   await assert.rejects(() => unlockSafe(blob, 'wrong passphrase!!', null))
   const broken = blob.slice()
-  broken[broken.length - 40] ^= 1
+  broken[20] ^= 1
   await assert.rejects(() => unlockSafe(broken, 'correct horse battery staple', null))
+  const oneBad = corruptSafeItem(blob, 1)
+  const partial = await unlockSafe(oneBad, 'correct horse battery staple', null)
+  assert.equal(partial.items.length, 1)
+  assert.equal(partial.health.itemHealth.some(row => row.status === 'Corrupted'), true)
+  assert.equal(partial.health.itemHealth.some(row => row.status === 'Healthy'), true)
+  const keyed = await createSafe('correct horse battery staple', new TextEncoder().encode('keyfile-bytes'), items)
+  await assert.rejects(() => unlockSafe(keyed, 'correct horse battery staple', null))
+  const withKey = await unlockSafe(keyed, 'correct horse battery staple', new TextEncoder().encode('keyfile-bytes'))
+  assert.equal(withKey.items.length, 2)
+  const keys = generateShareKeys()
+  const shared = shareItem(opened.items[0]!, exportSharePublic(keys), keys)
+  const openedShare = openSharedItem(shared, exportShareSecret(keys))
+  assert.equal(new TextDecoder().decode(openedShare.bytes), 'hello')
 })
