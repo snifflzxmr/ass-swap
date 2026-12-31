@@ -46,6 +46,7 @@ export function GetPaidPanel() {
   const setRequest = useSetPaymentRequest()
   const [draft, setDraft] = useState<GetPaidRequest>(emptyGetPaid)
   const [ready, setReady] = useState(false)
+  const [created, setCreated] = useState(false)
   const [qr, setQr] = useState('')
   const [copied, setCopied] = useState(false)
   const [error, setError] = useState('')
@@ -54,10 +55,12 @@ export function GetPaidPanel() {
   const amountError = draft.amount.trim() ? getPaidAmountError(draft.amount) : null
   const share = getPaidReady(draft) && typeof window !== 'undefined' ? getPaidShareUrl(window.location.origin, draft) : ''
   const estimate = usdEstimate(draft.amount, usd)
-  const paying = ready && getPaidReady(draft)
+  const paying = ready && created && getPaidReady(draft)
 
   useEffect(() => {
-    setDraft(decodeGetPaidFragment(window.location.hash))
+    const next = decodeGetPaidFragment(window.location.hash)
+    setDraft(next)
+    setCreated(getPaidReady(next))
     setReady(true)
   }, [])
 
@@ -117,6 +120,7 @@ export function GetPaidPanel() {
       return
     }
     setError('')
+    setCreated(true)
   }
 
   async function copyLink() {
@@ -234,6 +238,7 @@ export function GetPaidPanel() {
                 className="rounded-full border px-4 py-2 text-sm"
                 onClick={() => {
                   setDraft(emptyGetPaid())
+                  setCreated(false)
                   setRequest(null)
                 }}
               >
