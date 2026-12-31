@@ -92,7 +92,7 @@ export async function fetchCiphertext(infoHash: string, trackers: string[], onHe
   const trackerQuery = trackers.map(tracker => `&tr=${encodeURIComponent(tracker)}`).join('')
   const magnet = `magnet:?xt=urn:btih:${infoHash}${trackerQuery}`
   return new Promise((resolve, reject) => {
-    const timer = window.setTimeout(() => reject(new Error('No seed answered for that restore link.')), 45000)
+    const timer = window.setTimeout(() => reject(new Error('No copy of this file answered.')), 45000)
     wt.add(magnet, { announce: trackers }, torrent => {
       active = torrent
       const push = () => onHealth(healthOf(torrent))
