@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module'
 import { decryptSignal, encryptSignal, hex, presenceKey, random, signNostrEvent } from './crypto.mjs'
 import { DROP_KIND, openRelays } from './nostr.mjs'
-import { cipherFromJson, cipherToJson, decapsulateHybrid, encapsulateHybrid, generateHybridKem, pubFromJson, pubToJson } from './pq.mjs'
+import { cipherFromJson, decapsulateHybrid, generateHybridKem, pubToJson } from './pq.mjs'
 
 const { PeerConnection } = createRequire(import.meta.url)('node-datachannel')
 

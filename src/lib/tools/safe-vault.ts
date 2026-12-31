@@ -240,12 +240,8 @@ export async function unlockSafe(blob: Uint8Array, passphrase: string, keyfile: 
 export function corruptSafeItem(blob: Uint8Array, itemIndex: number): Uint8Array {
   const { indexEnd } = indexBounds(blob)
   const copy = blob.slice()
-  // Flip one ciphertext byte in the chosen item. The index MAC stays valid.
-  let offset = indexEnd
-  const indexNonce = blob.subarray(33, 57)
-  void indexNonce
-  // Item lengths are only known after unlock. Walk by reading lengths from a side channel is unavailable,
-  // so corrupt the last item ciphertext byte before the trailing MAC when itemIndex is the last item.
+  // Flip the last ciphertext byte of the last item. The index MAC stays valid,
+  // so unlock can still open the other items and mark this one corrupted.
   if (itemIndex < 0) throw new Error('item')
   const macStart = copy.length - 32
   if (macStart <= indexEnd) throw new Error('empty')
