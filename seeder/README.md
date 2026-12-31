@@ -6,6 +6,45 @@ Default data directory: `~/leprechaun-seeder/data`. Point `SEEDER_DATA_DIR` at `
 
 The status service binds `127.0.0.1:8741` only.
 
+## Optional qBittorrent mirror
+
+Off unless `SEEDER_QBT_MIRROR=1`. When a share is held, the seeder writes the ciphertext blob and a `.torrent` into dedicated folders. Those folders are only for Leprechaun seeder blobs. Do not point them at a personal download folder or a watch folder that already holds other torrents.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `SEEDER_QBT_MIRROR` | off | Set to `1` to enable the mirror |
+| `SEEDER_QBT_DATA_DIR` | `~/leprechaun-seeder/qbt/data` | Ciphertext blobs kept by the seeder |
+| `SEEDER_QBT_WATCH_DIR` | `~/leprechaun-seeder/qbt/watch` | Dedicated qBittorrent monitored folder. Only `.torrent` files for these blobs |
+| `SEEDER_QBT_SAVE_PATH` | same as the data dir | Where qBittorrent should keep the ciphertext |
+| `SEEDER_QBT_CATEGORY` | `leprechaun-seeder` | Category to assign to that monitored folder |
+
+On the Katana, with the data disk:
+
+```bash
+mkdir -p /mnt/SEAGATE14/leprechaun-seeder/qbt/data /mnt/SEAGATE14/leprechaun-seeder/qbt/watch /mnt/SEAGATE14/leprechaun-seeder/qbt/save
+```
+
+Add these to the user service environment, or export them before `node src/daemon.mjs`:
+
+```bash
+SEEDER_QBT_MIRROR=1
+SEEDER_QBT_DATA_DIR=/mnt/SEAGATE14/leprechaun-seeder/qbt/data
+SEEDER_QBT_WATCH_DIR=/mnt/SEAGATE14/leprechaun-seeder/qbt/watch
+SEEDER_QBT_SAVE_PATH=/mnt/SEAGATE14/leprechaun-seeder/qbt/save
+SEEDER_QBT_CATEGORY=leprechaun-seeder
+```
+
+In qBittorrent:
+
+1. Options → Downloads → Automatically add torrents from monitored folder.
+2. Add only `SEEDER_QBT_WATCH_DIR`. Do not reuse the folder that watches personal torrents.
+3. Set that monitored folder’s override save path to `SEEDER_QBT_SAVE_PATH`.
+4. Set the category for torrents added from that folder to `SEEDER_QBT_CATEGORY`.
+
+The BitTorrent copy is reachable only by torrent clients. The website does not read it. The file is still ciphertext. A restore still needs the vault passphrase. Removing a share deletes the blob, the saved copy, and the torrent from these dedicated folders.
+
+Vault backups use the same hold path as drops. A backup expires after 24 hours unless the vault page is open, unlocked, and the backup toggle stays on, in which case the browser renews it. Closing the page stops renewal.
+
 ```bash
 node src/daemon.mjs
 node src/cli.mjs status
