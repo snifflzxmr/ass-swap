@@ -1,7 +1,9 @@
 'use client'
 
-import { FormEvent, useState } from 'react'
+import { FormEvent, useRef, useState } from 'react'
 import { decryptLocker, encryptLocker } from '@/lib/tools/locker'
+import { argonFailureMessage } from '@/lib/tools/argon2-kdf'
+import { KdfStatus } from '@/components/tools/kdf-status'
 import { decryptPgpMessage, encryptPgpMessage } from '@/lib/tools/pgp'
 import { scorePassphrase } from '@/lib/tools/passphrase'
 import { ToolkitNotice } from '@/components/tools/toolkit-notice'
@@ -26,8 +28,19 @@ export function FileLocker() {
   const [privateKey, setPrivateKey] = useState('')
   const [files, setFiles] = useState<File[]>([])
   const [busy, setBusy] = useState(false)
+  const [progress, setProgress] = useState(0)
   const [error, setError] = useState('')
   const [status, setStatus] = useState('')
+  const abort = useRef<AbortController | null>(null)
+
+  const begin = () => {
+    abort.current?.abort()
+    const controller = new AbortController()
+    abort.current = controller
+    setBusy(true)
+    setProgress(0)
+    return { signal: controller.signal, onProgress: (value: number) => setProgress(value) }
+  }
   const score = scorePassphrase(passphrase)
 
   const encrypt = async (event: FormEvent) => {
@@ -42,12 +55,12 @@ export function FileLocker() {
       setError(score.warning || 'Confirm the weak passphrase to continue.')
       return
     }
-    setBusy(true)
+    const hooks = begin()
     try {
       for (const file of files) {
         const bytes = new Uint8Array(await file.arrayBuffer())
         if (mode === 'pass') {
-          const packed = await encryptLocker(passphrase, { name: file.name, type: file.type || 'application/octet-stream', size: file.size }, bytes)
+          const packed = await encryptLocker(passphrase, { name: file.name, type: file.type || 'application/octet-stream', size: file.size }, bytes, undefined, hooks)
           download(`${file.name}.leplock`, packed, 'application/octet-stream')
         } else {
           const armored = await encryptPgpMessage(publicKey, JSON.stringify({ name: file.name, type: file.type, data: Array.from(bytes) }))
@@ -57,16 +70,17 @@ export function FileLocker() {
       }
       setStatus('Encrypted in this browser. Nothing was uploaded.')
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Encryption failed.')
+      setError(argonFailureMessage(caught))
     } finally {
       setBusy(false)
+      abort.current = null
     }
   }
 
   const decrypt = async (event: FormEvent) => {
     event.preventDefault()
     setError('')
-    setBusy(true)
+    const hooks = begin()
     try {
       for (const file of files) {
         if (file.name.endsWith('.asc') || mode === 'pgp') {
@@ -76,23 +90,24 @@ export function FileLocker() {
           download(parsed.name, Uint8Array.from(parsed.data), parsed.type || 'application/octet-stream')
         } else {
           const packed = new Uint8Array(await file.arrayBuffer())
-          const opened = await decryptLocker(passphrase, packed)
+          const opened = await decryptLocker(passphrase, packed, hooks)
           download(opened.meta.name, opened.bytes, opened.meta.type)
           zeroize(opened.bytes)
         }
       }
       setStatus('Decrypted in this browser.')
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Decryption failed.')
+      setError(argonFailureMessage(caught))
     } finally {
       setBusy(false)
+      abort.current = null
     }
   }
 
   return (
     <div className="space-y-6">
       <ToolkitNotice>
-        <p>Files, passphrases, and keys stay in this browser. Nothing is uploaded or stored. Argon2id uses 64 MiB of memory. A large file is processed in 64 KiB authenticated chunks.</p>
+        <p>Files, passphrases, and keys stay in this browser. Nothing is uploaded or stored. Argon2id runs in plain JavaScript and does not need WebAssembly or JavaScript JIT. A fast device uses 64 MiB. A slow phone uses at least 19 MiB and 2 passes, and the file stores those values. A large file is processed in 64 KiB authenticated chunks.</p>
       </ToolkitNotice>
       <div className="flex gap-2">
         <button type="button" className={`rounded-full border px-4 py-2 text-sm ${mode === 'pass' ? 'border-menu-gold' : ''}`} onClick={() => setMode('pass')}>
@@ -135,6 +150,7 @@ export function FileLocker() {
           Decrypt and download
         </button>
       </form>
+      <KdfStatus busy={busy && mode === 'pass'} progress={progress} label="Deriving the locker key" onCancel={() => abort.current?.abort()} />
       {error ? <p role="alert" className="text-lucian text-sm">{error}</p> : null}
       {status ? <p role="status" className="text-sm">{status}</p> : null}
     </div>

@@ -1,7 +1,7 @@
-import { argon2idAsync } from '@noble/hashes/argon2'
 import { xchacha20poly1305 } from '@noble/ciphers/chacha'
 import { sha256 } from '@noble/hashes/sha2'
 import { concatBytes, fromUtf8, randomBytes, readU32be, u32be, utf8, zeroize } from '@/lib/tools/bytes'
+import { ARGON_DESKTOP, chooseArgonParams, deriveArgon2id, paramsAreWeak, type ArgonParams, type KdfHooks } from '@/lib/tools/argon2-kdf'
 import { seedFromMnemonic } from '@/lib/paper-wallet/crypto'
 import {
   decapsulateHybrid,
@@ -18,8 +18,8 @@ import {
 
 export const SAFE_MAGIC = utf8('LEPVAULT')
 export const SAFE_VERSION = 1
-export const SAFE_MEMORY_KIB = 64 * 1024
-export const SAFE_TIME = 3
+export const SAFE_MEMORY_KIB = ARGON_DESKTOP.memoryKiB
+export const SAFE_TIME = ARGON_DESKTOP.time
 export const SHARE_MAGIC = utf8('LEPSHARE')
 
 export type SafeItemKind = 'note' | 'file' | 'photo' | 'video' | 'secret'
@@ -86,9 +86,13 @@ function unhex(value: string): Uint8Array {
   return out
 }
 
-async function derive(passphrase: string, keyfile: Uint8Array | null, salt: Uint8Array, memory: number, time: number) {
+async function derive(passphrase: string, keyfile: Uint8Array | null, salt: Uint8Array, memory: number, time: number, hooks?: KdfHooks) {
   const material = keyfile ? concatBytes(utf8(passphrase), keyfile) : utf8(passphrase)
-  return argon2idAsync(material, salt, { t: time, m: memory, p: 1, dkLen: 32 })
+  try {
+    return await deriveArgon2id(material, salt, { memoryKiB: memory, time, parallel: 1 }, hooks)
+  } finally {
+    zeroize(material)
+  }
 }
 
 function seal(key: Uint8Array, plain: Uint8Array, aad: Uint8Array): { nonce: Uint8Array; cipher: Uint8Array } {
@@ -111,9 +115,15 @@ export function validateMoneroSeed(seed: string): string | null {
   }
 }
 
-export async function createSafe(passphrase: string, keyfile: Uint8Array | null, items: SafeItem[]): Promise<Uint8Array> {
+export async function createSafe(
+  passphrase: string,
+  keyfile: Uint8Array | null,
+  items: SafeItem[],
+  options?: { params?: ArgonParams; hooks?: KdfHooks }
+): Promise<Uint8Array> {
   const salt = randomBytes(16)
-  const master = await derive(passphrase, keyfile, salt, SAFE_MEMORY_KIB, SAFE_TIME)
+  const params = options?.params ?? (typeof window === 'undefined' ? ARGON_DESKTOP : await chooseArgonParams(options?.hooks))
+  const master = await derive(passphrase, keyfile, salt, params.memoryKiB, params.time, options?.hooks)
   try {
     const packed: PackedItem[] = []
     const blobs: Uint8Array[] = []
@@ -140,7 +150,7 @@ export async function createSafe(passphrase: string, keyfile: Uint8Array | null,
       zeroize(itemKey)
     }
     const index = seal(master, utf8(JSON.stringify(packed)), utf8('index'))
-    const header = concatBytes(SAFE_MAGIC, Uint8Array.of(SAFE_VERSION), u32be(SAFE_MEMORY_KIB), u32be(SAFE_TIME), salt, index.nonce, u32be(index.cipher.length), index.cipher)
+    const header = concatBytes(SAFE_MAGIC, Uint8Array.of(SAFE_VERSION), u32be(params.memoryKiB), u32be(params.time), salt, index.nonce, u32be(index.cipher.length), index.cipher)
     const body = concatBytes(header, ...blobs)
     const mac = sha256(concatBytes(header, master))
     return concatBytes(body, mac)
@@ -162,7 +172,7 @@ export function inspectSafe(blob: Uint8Array): SafeHealth {
     memoryKiB,
     time,
     items: 0,
-    weak: version !== SAFE_VERSION || memoryKiB < SAFE_MEMORY_KIB || time < SAFE_TIME,
+    weak: version !== SAFE_VERSION || paramsAreWeak(memoryKiB, time),
     status: 'Locked',
     itemHealth: []
   }
@@ -175,14 +185,19 @@ function indexBounds(blob: Uint8Array) {
   return { indexStart, indexEnd }
 }
 
-export async function unlockSafe(blob: Uint8Array, passphrase: string, keyfile: Uint8Array | null): Promise<{ items: SafeItem[]; health: SafeHealth }> {
+export async function unlockSafe(
+  blob: Uint8Array,
+  passphrase: string,
+  keyfile: Uint8Array | null,
+  hooks?: KdfHooks
+): Promise<{ items: SafeItem[]; health: SafeHealth }> {
   const health = inspectSafe(blob)
   if (health.status === 'Truncated' || health.format !== 'LEPVAULT') throw new Error(health.status === 'Truncated' ? 'Truncated' : 'Tampered')
   const salt = blob.subarray(17, 33)
   const indexNonce = blob.subarray(33, 57)
   const { indexStart, indexEnd } = indexBounds(blob)
   if (blob.length < indexEnd + 32) throw new Error('Truncated')
-  const master = await derive(passphrase, keyfile, salt, health.memoryKiB || SAFE_MEMORY_KIB, health.time || SAFE_TIME)
+  const master = await derive(passphrase, keyfile, salt, health.memoryKiB || SAFE_MEMORY_KIB, health.time || SAFE_TIME, hooks)
   try {
     const mac = sha256(concatBytes(blob.subarray(0, indexEnd), master))
     const stored = blob.subarray(blob.length - 32)

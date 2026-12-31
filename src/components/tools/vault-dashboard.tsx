@@ -42,8 +42,12 @@ export function VaultDashboard() {
 
   const unlock = async (row: Row) => {
     setError('')
-    const result = await checkLockerHealth(row.blob, passphrase)
-    setRows(current => current.map(item => (item.name === row.name ? { ...item, ...result } : item)))
+    try {
+      const result = await checkLockerHealth(row.blob, passphrase)
+      setRows(current => current.map(item => (item.name === row.name ? { ...item, ...result } : item)))
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Unlock failed.')
+    }
   }
 
   const reencrypt = async (row: Row) => {

@@ -73,6 +73,7 @@ export function FileDrop() {
           setDetail('Choose a file.')
           return
         }
+        if (passphrase) setDetail('Deriving the drop key. The page stays usable.')
         const wrapped = await wrapDropSecret(secret, passphrase)
         if (allowSeeder) seedSecret = newSeedSecret()
         const share = `${window.location.origin}${window.location.pathname}#${encodeDropFragment(sessionId, wrapped, seedSecret)}`
@@ -101,6 +102,7 @@ export function FileDrop() {
           return
         }
         sessionId = parsed.sessionId
+        if (passphrase) setDetail('Deriving the drop key. The page stays usable.')
         secret = await unwrapDropSecret(parsed.secret, passphrase)
         seedSecret = parsed.seedSecret
         if (mode === 'reseed') {
