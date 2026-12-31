@@ -95,9 +95,9 @@ export function PersonalVault() {
     window.addEventListener('keydown', bump)
     document.addEventListener('visibilitychange', hide)
     bump()
-    const fragment = decodeDropFragment(window.location.hash)
-    console.info('vault-restore', window.location.hash, Boolean(fragment))
-    if (fragment) {
+    const restoreFromHash = () => {
+      const fragment = decodeDropFragment(window.location.hash)
+      if (!fragment) return
       setBackupNote('Fetching the encrypted vault backup. Enter the vault passphrase after it arrives.')
       startDropSession({
         sessionId: fragment.sessionId,
@@ -114,9 +114,12 @@ export function PersonalVault() {
         }
       })
     }
+    restoreFromHash()
+    window.addEventListener('hashchange', restoreFromHash)
     return () => {
       window.removeEventListener('pointerdown', bump)
       window.removeEventListener('keydown', bump)
+      window.removeEventListener('hashchange', restoreFromHash)
       document.removeEventListener('visibilitychange', hide)
       if (idle.current) window.clearTimeout(idle.current)
       lock()
