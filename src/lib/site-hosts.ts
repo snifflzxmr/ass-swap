@@ -195,6 +195,9 @@ function withPreviewParam(pathAndQuery: string, routeName: string | null): strin
 }
 
 export function siteHref(internalPath: string, ctx: HrefContext): string {
+  // A caller may already hold a mapped URL. Prefixing "/" would turn
+  // https://paper.leprechaunswap.io/ into the relative path /https://paper...
+  if (internalPath.startsWith('https://') || internalPath.startsWith('http://')) return internalPath
   const raw = internalPath.startsWith('/') ? internalPath : `/${internalPath}`
   const { pathname, search, hash } = splitPath(raw)
   const target = subdomainRouteForPath(pathname)

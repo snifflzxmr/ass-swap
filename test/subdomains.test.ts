@@ -97,6 +97,14 @@ test('site hrefs stay on the current host in preview and jump hosts in productio
     siteHref('/faq', { requestHost: 'pay.leprechaunswap.io', routingHost: 'pay.leprechaunswap.io', previewName: null }),
     'https://www.leprechaunswap.io/faq'
   )
+  const production = { requestHost: 'www.leprechaunswap.io', routingHost: 'www.leprechaunswap.io', previewName: null }
+  const paper = siteHref('/paper-wallet', production)
+  const node = siteHref('/node', production)
+  assert.equal(paper, 'https://paper.leprechaunswap.io/')
+  assert.equal(node, 'https://node.leprechaunswap.io/')
+  assert.equal(siteHref(paper, production), paper)
+  assert.equal(siteHref(node, production), node)
+  assert.equal(siteHref(paper, production).startsWith('/https://'), false)
 })
 
 test('developer aliases do not loop with the developers host or preview override', async () => {
