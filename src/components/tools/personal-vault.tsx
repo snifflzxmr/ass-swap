@@ -96,6 +96,7 @@ export function PersonalVault() {
     document.addEventListener('visibilitychange', hide)
     bump()
     const fragment = decodeDropFragment(window.location.hash)
+    console.info('vault-restore', window.location.hash, Boolean(fragment))
     if (fragment) {
       setBackupNote('Fetching the encrypted vault backup. Enter the vault passphrase after it arrives.')
       startDropSession({
