@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Footer } from '@/components/footer/footer'
 import { Header } from '@/components/header/header'
 import { SiteAnchor } from '@/components/site-link'
+import { ToolkitLogo } from '@/components/tools/toolkit-logo'
 
 export function ToolkitShell({
   eyebrow,
@@ -18,7 +19,8 @@ export function ToolkitShell({
     <main className="bg-body min-h-screen">
       <Header />
       <div className="mx-auto w-full max-w-3xl px-4 py-8 pb-28">
-        <p className="text-txt-label-small text-xs">
+        <p className="text-txt-label-small flex items-center gap-2 text-xs">
+          <ToolkitLogo className="size-7" />
           <SiteAnchor href="/tools" className="underline underline-offset-2">
             Privacy Toolkit
           </SiteAnchor>

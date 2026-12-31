@@ -7,6 +7,7 @@ import { MONERO_NODE_NAME } from '@/lib/monero-node'
 import { buildPageMetadata } from '@/lib/page-metadata'
 import { canonicalUrl } from '@/lib/site-hosts'
 import { TOOLKIT_GUIDES } from '@/lib/tools/guides'
+import { TOOLKIT_LOGO_CONCEPTS, ToolkitLogo } from '@/components/tools/toolkit-logo'
 
 export const metadata: Metadata = {
   ...buildPageMetadata({
@@ -36,7 +37,27 @@ export default async function ToolsHubPage() {
       <Header />
       <div className="mx-auto w-full max-w-5xl px-4 py-8 pb-28">
         <p className="eyebrow">No account</p>
-        <h1 className="text-txt-high-contrast mt-2 text-3xl font-bold">Privacy Toolkit</h1>
+        <div className="mt-2 flex items-center gap-3">
+          <ToolkitLogo className="size-14" />
+          <h1 className="text-txt-high-contrast text-3xl font-bold">Privacy Toolkit</h1>
+        </div>
+        <section className="bg-modal mt-6 rounded-2xl border p-4" aria-labelledby="toolkit-logo-concepts">
+          <h2 id="toolkit-logo-concepts" className="text-txt-high-contrast text-lg font-semibold">
+            Logo concepts
+          </h2>
+          <p className="text-txt-med-contrast mt-2 text-sm leading-relaxed">
+            Three marks for the Privacy Toolkit. Each one uses privacy symbols and the cannabis leaf. The header above uses the shield lock until a concept is chosen.
+          </p>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+            {TOOLKIT_LOGO_CONCEPTS.map(concept => (
+              <li key={concept.id} className="rounded-2xl border p-3">
+                <ToolkitLogo concept={concept.id} className="size-20" />
+                <p className="text-txt-high-contrast mt-3 font-semibold">{concept.name}</p>
+                <p className="text-txt-med-contrast mt-1 text-sm leading-relaxed">{concept.detail}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
         <p className="text-txt-med-contrast mt-3 max-w-3xl text-sm leading-relaxed">
           Practical Monero privacy tools that need no account. These pages never ask for a seed phrase or a private spend key. A transaction key, a
           view-only proof, or a PGP key is processed in the browser whenever the math allows it.
