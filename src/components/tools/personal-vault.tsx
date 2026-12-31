@@ -101,6 +101,7 @@ export function PersonalVault() {
       startDropSession({
         sessionId: fragment.sessionId,
         secret: fragment.secret,
+        seedSecret: fragment.seedSecret,
         relays: DEFAULT_NOSTR_RELAYS,
         stun: DEFAULT_STUN,
         swarm: false,
@@ -200,7 +201,9 @@ export function PersonalVault() {
       backupBlob.current = blob
       const restoreSecret = hexToBytes(record.secret)
       if (!restoreSecret) throw new Error('The backup key could not be stored.')
-      const link = `${window.location.origin}/tools/safe#${encodeDropFragment(record.sessionId, restoreSecret)}`
+      const restoreSeed = hexToBytes(record.seed)
+      if (!restoreSeed) throw new Error('The backup seed capability could not be stored.')
+      const link = `${window.location.origin}/tools/safe#${encodeDropFragment(record.sessionId, restoreSecret, restoreSeed)}`
       setRestoreLink(link)
       setBackupOn(true)
       setBackupNote('Encrypted vault backup is uploading to the seeder. The passphrase and keys stay in this browser.')
@@ -407,7 +410,7 @@ export function PersonalVault() {
           Back up my encrypted vault to the Leprechaun seeder
         </label>
         <p className="text-sm">
-          Off unless you turn it on. The seeder receives ciphertext only. Anyone with the restore link can fetch that ciphertext and cannot open it without your passphrase. Use a strong passphrase. Copy the restore link before leaving this page. The drop key is not stored in this browser. Turning this off removes the backup.
+          Off unless you turn it on. The seeder receives ciphertext only. Anyone with the restore link can fetch that ciphertext and cannot open it without your passphrase. Use a strong passphrase. Copy the restore link before leaving this page. The link is not stored in this browser. Turning this off removes the backup.
         </p>
         <input value={seederInvite} onChange={event => setSeederInvite(event.target.value)} placeholder="Seeder inbox invite" spellCheck={false} className="bg-body w-full rounded-xl border p-3 font-mono text-xs outline-none" />
         {restoreLink ? (
