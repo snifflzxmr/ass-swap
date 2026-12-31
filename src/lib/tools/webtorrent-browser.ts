@@ -69,14 +69,14 @@ function healthOf(torrent: TorrentHandle): TorrentHealth {
   }
 }
 
-export async function seedCiphertext(bytes: Uint8Array, tracker: string, onHealth: (health: TorrentHealth) => void): Promise<TorrentHealth> {
+export async function seedCiphertext(bytes: Uint8Array, trackers: string[], onHealth: (health: TorrentHealth) => void): Promise<TorrentHealth> {
   const wt = await client()
   const copy = new Uint8Array(bytes.byteLength)
   copy.set(bytes)
   const file = new File([copy], TORRENT_FILE_NAME, { type: 'application/octet-stream' })
   return new Promise((resolve, reject) => {
     const timer = window.setTimeout(() => reject(new Error('The browser could not start seeding.')), 20000)
-    wt.seed(file, { ...torrentSeedOptions(tracker), announce: tracker ? [tracker] : [] }, torrent => {
+    wt.seed(file, { ...torrentSeedOptions(trackers), announce: trackers }, torrent => {
       window.clearTimeout(timer)
       active = torrent
       const push = () => onHealth(healthOf(torrent))
@@ -87,14 +87,13 @@ export async function seedCiphertext(bytes: Uint8Array, tracker: string, onHealt
   })
 }
 
-export async function fetchCiphertext(infoHash: string, tracker: string, onHealth: (health: TorrentHealth) => void): Promise<Uint8Array> {
+export async function fetchCiphertext(infoHash: string, trackers: string[], onHealth: (health: TorrentHealth) => void): Promise<Uint8Array> {
   const wt = await client()
-  const magnet = tracker
-    ? `magnet:?xt=urn:btih:${infoHash}&tr=${encodeURIComponent(tracker)}`
-    : `magnet:?xt=urn:btih:${infoHash}`
+  const trackerQuery = trackers.map(tracker => `&tr=${encodeURIComponent(tracker)}`).join('')
+  const magnet = `magnet:?xt=urn:btih:${infoHash}${trackerQuery}`
   return new Promise((resolve, reject) => {
     const timer = window.setTimeout(() => reject(new Error('No seed answered for that restore link.')), 45000)
-    wt.add(magnet, { announce: tracker ? [tracker] : [] }, torrent => {
+    wt.add(magnet, { announce: trackers }, torrent => {
       active = torrent
       const push = () => onHealth(healthOf(torrent))
       torrent.on('wire', push)

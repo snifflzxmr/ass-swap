@@ -5,8 +5,7 @@ import { KdfStatus } from '@/components/tools/kdf-status'
 import { ToolkitFileButton } from '@/components/tools/toolkit-file-button'
 import { ToolkitHow } from '@/components/tools/toolkit-how'
 import { argonFailureMessage, type KdfHooks } from '@/lib/tools/argon2-kdf'
-import { rawCid } from '@/lib/tools/cid'
-import { decodeStoreFragment, encodeStoreFragment, fetchPinnedCiphertext, rawArchiveChunks } from '@/lib/tools/distributed-store'
+import { decodeStoreFragment, encodeStoreFragment, PUBLIC_WEBTORRENT_TRACKERS, rawArchiveChunks, trackersFor } from '@/lib/tools/distributed-store'
 import { startDropSession } from '@/lib/tools/drop-session'
 import { DEFAULT_NOSTR_RELAYS, DEFAULT_STUN } from '@/lib/tools/nostr-signal'
 import { createSafe, unlockSafe } from '@/lib/tools/safe-vault'
@@ -24,20 +23,18 @@ function download(name: string, bytes: Uint8Array) {
   URL.revokeObjectURL(url)
 }
 
-function publicGateway(url: string): boolean {
-  return /ipfs\.io|dweb\.link|cloudflare-ipfs|gateway\.pinata|w3s\.link|nftstorage\.link/i.test(url)
+function allowedTrackerInput(value: string): boolean {
+  return !value || value.startsWith('wss://') || value.startsWith('ws://127.0.0.1') || value.startsWith('ws://localhost')
 }
 
 export function DistributedStorage({ passphrase, keyfile }: { passphrase: string; keyfile: Uint8Array | null }) {
   const [enabled, setEnabled] = useState(false)
   const [invite, setInvite] = useState('')
-  const [gateway, setGateway] = useState('')
   const [tracker, setTracker] = useState('')
   const [fileName, setFileName] = useState('')
-  const [fileBytes, setFileBytes] = useState<Uint8Array | null>(null)
   const [restoreLink, setRestoreLink] = useState('')
   const [restoreInput, setRestoreInput] = useState('')
-  const [pinStatus, setPinStatus] = useState('Not pinned')
+  const [anchorStatus, setAnchorStatus] = useState('Not seeded')
   const [health, setHealth] = useState<TorrentHealth | null>(null)
   const [note, setNote] = useState('')
   const [error, setError] = useState('')
@@ -48,15 +45,17 @@ export function DistributedStorage({ passphrase, keyfile }: { passphrase: string
   const abort = useRef<AbortController | null>(null)
   const session = useRef<{ close: () => void } | null>(null)
   const inviteRef = useRef('')
-  const gatewayRef = useRef('')
   const trackerRef = useRef('')
   const fileNameRef = useRef('')
   const fileBytesRef = useRef<Uint8Array | null>(null)
   const restoreInputRef = useRef('')
   const passphraseRef = useRef(passphrase)
   const keyfileRef = useRef(keyfile)
-  passphraseRef.current = passphrase
-  keyfileRef.current = keyfile
+
+  useEffect(() => {
+    passphraseRef.current = passphrase
+    keyfileRef.current = keyfile
+  }, [passphrase, keyfile])
 
   useEffect(() => {
     const parsed = decodeStoreFragment(window.location.hash)
@@ -65,13 +64,10 @@ export function DistributedStorage({ passphrase, keyfile }: { passphrase: string
     const link = `${window.location.origin}/tools/safe#${encodeStoreFragment(parsed)}`
     restoreInputRef.current = link
     setRestoreInput(link)
-    if (parsed.gateway) {
-      gatewayRef.current = parsed.gateway
-      setGateway(parsed.gateway)
-    }
-    if (parsed.tracker) {
-      trackerRef.current = parsed.tracker
-      setTracker(parsed.tracker)
+    const custom = parsed.trackers.length === 1 && !PUBLIC_WEBTORRENT_TRACKERS.includes(parsed.trackers[0] as (typeof PUBLIC_WEBTORRENT_TRACKERS)[number])
+    if (custom) {
+      trackerRef.current = parsed.trackers[0]
+      setTracker(parsed.trackers[0])
     }
     window.history.replaceState(null, '', window.location.pathname + window.location.search)
     setNote('Restore link loaded. Enter the passphrase, then retrieve and decrypt.')
@@ -106,8 +102,7 @@ export function DistributedStorage({ passphrase, keyfile }: { passphrase: string
     const pass = passphraseRef.current
     const chosen = fileBytesRef.current
     const chosenName = fileNameRef.current
-    const gatewayUrl = gatewayRef.current
-    const trackerUrl = trackerRef.current
+    const trackerUrl = trackerRef.current.trim()
     if (!pass) {
       setError('Enter a passphrase.')
       return
@@ -121,14 +116,11 @@ export function DistributedStorage({ passphrase, keyfile }: { passphrase: string
       setError('Paste the seeder inbox invite.')
       return
     }
-    if (!gatewayUrl.startsWith('https://') && !gatewayUrl.startsWith('http://127.0.0.1') && !gatewayUrl.startsWith('http://localhost')) {
-      setError('Enter the self-hosted gateway URL.')
+    if (!allowedTrackerInput(trackerUrl)) {
+      setError('Use a wss:// tracker, or leave the tracker blank for the public trackers.')
       return
     }
-    if (!trackerUrl.startsWith('wss://') && !trackerUrl.startsWith('ws://127.0.0.1') && !trackerUrl.startsWith('ws://localhost')) {
-      setError('Enter the self-hosted tracker URL.')
-      return
-    }
+    const trackers = trackersFor(trackerUrl)
     try {
       const blob = await createSafe(
         pass,
@@ -137,9 +129,8 @@ export function DistributedStorage({ passphrase, keyfile }: { passphrase: string
         { hooks: hooks() }
       )
       setVaultCopy(blob)
-      const cid = rawCid(blob)
-      setPinStatus('Waiting for the Katana pin')
-      const seeded = await seedCiphertext(blob, trackerUrl, setHealth)
+      setAnchorStatus('Waiting for the Katana anchor')
+      const seeded = await seedCiphertext(blob, trackers, setHealth)
       setHealth(seeded)
       const seedSecret = newSeedSecret()
       const sessionId = Array.from(crypto.getRandomValues(new Uint8Array(8)), byte => byte.toString(16).padStart(2, '0')).join('')
@@ -161,27 +152,26 @@ export function DistributedStorage({ passphrase, keyfile }: { passphrase: string
         capability: encodeSeedCapability(sessionId, seedSecret),
         onHealth: () => undefined
       })
-      const deadline = Date.now() + 30000
-      let pinned = false
+      const deadline = Date.now() + 45000
+      let anchored = false
       while (Date.now() < deadline) {
-        try {
-          const fetched = await fetchPinnedCiphertext(gatewayUrl, cid)
-          if (rawCid(fetched) === cid) {
-            pinned = true
+        const next = readTorrentHealth()
+        if (next) {
+          setHealth(next)
+          if (next.peers > 0) {
+            anchored = true
             break
           }
-        } catch {
-          // The pin is not readable yet.
         }
         await new Promise(resolve => window.setTimeout(resolve, 1000))
       }
-      setPinStatus(pinned ? 'Pinned on the anchor' : 'Pin not confirmed')
-      const link = `${window.location.origin}/tools/safe#${encodeStoreFragment({ cid, gateway: gatewayUrl, infoHash: seeded.infoHash, tracker: trackerUrl })}`
+      setAnchorStatus(anchored ? 'Katana anchor is seeding' : 'Anchor peer not seen yet')
+      const link = `${window.location.origin}/tools/safe#${encodeStoreFragment({ infoHash: seeded.infoHash, trackers })}`
       setRestoreLink(link)
       setNote(
-        pinned
-          ? 'Ciphertext is pinned and this tab is seeding it. Copy the restore link. The passphrase is not in the link.'
-          : 'This tab is seeding, but the gateway did not return the CID yet. Keep the local vault file. The Katana pin is the anchor.'
+        anchored
+          ? 'Ciphertext is seeded by this tab and the Katana anchor. Copy the restore link. The passphrase is not in the link.'
+          : 'This tab is seeding. The Katana anchor peer was not seen yet. Keep the local vault file. The file stays available only while a seed is running.'
       )
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'The file could not be stored.')
@@ -198,7 +188,7 @@ export function DistributedStorage({ passphrase, keyfile }: { passphrase: string
     const hash = restoreValue.includes('#') ? restoreValue.slice(restoreValue.indexOf('#')) : restoreValue
     const parsed = decodeStoreFragment(hash)
     if (!parsed) {
-      setError('That restore link is not a distributed-storage link.')
+      setError('That restore link is not a torrent storage link.')
       return
     }
     const pass = passphraseRef.current
@@ -206,24 +196,13 @@ export function DistributedStorage({ passphrase, keyfile }: { passphrase: string
       setError('Enter the passphrase.')
       return
     }
-    const gatewayUrl = parsed.gateway || gatewayRef.current
-    const trackerUrl = parsed.tracker || trackerRef.current
+    const trackers = parsed.trackers.length ? parsed.trackers : trackersFor(trackerRef.current)
     try {
-      let blob: Uint8Array | null = null
-      if (gatewayUrl) {
-        try {
-          blob = await fetchPinnedCiphertext(gatewayUrl, parsed.cid)
-          setPinStatus('Fetched from the pinned gateway')
-        } catch {
-          setPinStatus('Gateway fetch failed')
-        }
+      const blob = await fetchCiphertext(parsed.infoHash, trackers, setHealth)
+      if (blob.length < 8 || new TextDecoder().decode(blob.subarray(0, 8)) !== 'LEPVAULT') {
+        throw new Error('The swarm returned something other than vault ciphertext.')
       }
-      if (!blob && parsed.infoHash) {
-        blob = await fetchCiphertext(parsed.infoHash, trackerUrl, setHealth)
-        setPinStatus('Fetched from WebTorrent peers')
-      }
-      if (!blob) throw new Error('No pin or seed returned the ciphertext.')
-      if (rawCid(blob) !== parsed.cid) throw new Error('The fetched bytes do not match the CID.')
+      setAnchorStatus('Fetched from WebTorrent peers')
       const openedVault = await unlockSafe(blob, pass, keyfileRef.current, hooks())
       const item = openedVault.items[0]
       if (!item) throw new Error('The vault had no file.')
@@ -243,16 +222,16 @@ export function DistributedStorage({ passphrase, keyfile }: { passphrase: string
       <ToolkitHow
         summary={
           <>
-            <p>Distributed storage keeps an encrypted file available after you close this tab. The browser encrypts the file first. The Katana community node then pins that ciphertext on IPFS. That pin is the durable copy. While this tab is open, the browser also seeds the same ciphertext to other browsers over WebTorrent.</p>
-            <p>The file stays retrievable only while a pin or a seed still holds it. If the Katana pin is removed and no peer is seeding, the file is gone. Keep the downloadable encrypted copy as a safety net.</p>
+            <p>Torrent storage keeps an encrypted file available after you close this tab. The browser encrypts the file first, then seeds that ciphertext over WebTorrent while this tab is open. The Katana seeder holds the same ciphertext and keeps seeding it as a WebTorrent anchor, so a restore can still work after the tab closes.</p>
+            <p>The file stays retrievable only while a seed is running. If the Katana anchor stops and no other peer is seeding, the file is gone. Keep the downloadable encrypted copy as a safety net.</p>
           </>
         }
         details={
           <>
-            <p>The vault file is sealed with Argon2id and XChaCha20-Poly1305 before anything is published. The CID is the SHA-256 of that ciphertext, encoded as a CIDv1 raw block. IPFS, the gateway, the tracker, and WebTorrent peers see the CID, the infohash, and ciphertext. They do not receive the passphrase, the vault key, or a Monero seed.</p>
-            <p>The restore link carries the CID, and optionally the gateway, infohash, and tracker, in the URL fragment. The fragment is not sent to this website. The link does not contain the key. Anyone with the link can fetch the ciphertext and still cannot open it without the passphrase.</p>
-            <p>Unpinned IPFS blocks are garbage-collected. A public gateway or the public IPFS DHT can see the CID and the address that requests it. Prefer the self-hosted gateway and tracker on the Katana. A public WebTorrent tracker can see the infohash. This site does not proxy those requests, so it does not receive the visitor IP for them.</p>
-            <p>A browser WebTorrent peer speaks WebRTC. A classic BitTorrent client does not. The Katana WebTorrent anchor can seed to browsers. The optional qBittorrent mirror is a separate classic-client copy of ciphertext and does not replace the IPFS pin.</p>
+            <p>The vault file is sealed with Argon2id and XChaCha20-Poly1305 before anything is published. WebTorrent peers and trackers see the infohash and ciphertext. They do not receive the passphrase, the vault key, or a Monero seed.</p>
+            <p>The restore link carries the infohash and the tracker list in the URL fragment. The fragment is not sent to this website. The link does not contain the key. Anyone with the link can fetch the ciphertext and still cannot open it without the passphrase.</p>
+            <p>By default, peer discovery uses public wss WebTorrent trackers. Those trackers see the infohash and the address that announces it. This client does not use the DHT. Content stays encrypted. A self-hosted wss tracker can be entered instead. This site does not proxy tracker or peer requests, so it does not receive the visitor IP for them.</p>
+            <p>A browser WebTorrent peer speaks WebRTC. A classic BitTorrent client does not. The Katana WebTorrent anchor can seed to browsers. The optional qBittorrent mirror is a separate classic-client copy of the same ciphertext. A browser restore does not download from that classic copy.</p>
           </>
         }
       />
@@ -261,15 +240,14 @@ export function DistributedStorage({ passphrase, keyfile }: { passphrase: string
         <h2 className="text-txt-high-contrast text-base font-semibold">Torrent-powered / distributed storage</h2>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={enabled} onChange={event => setEnabled(event.target.checked)} />
-          Store my own encrypted file with a Katana pin and live seeding
+          Store my own encrypted file with WebTorrent seeding
         </label>
         <p className="text-sm">Off unless you turn it on. This publishes ciphertext for a file you chose. It does not seed anyone else’s files.</p>
         {enabled ? (
           <div className="space-y-3">
             <input value={invite} onChange={event => { inviteRef.current = event.target.value; setInvite(event.target.value) }} placeholder="Seeder inbox invite" spellCheck={false} className="bg-body w-full rounded-xl border p-3 font-mono text-xs outline-none" />
-            <input value={gateway} onChange={event => { gatewayRef.current = event.target.value; setGateway(event.target.value) }} placeholder="Self-hosted IPFS gateway, https://…" spellCheck={false} className="bg-body w-full rounded-xl border p-3 font-mono text-xs outline-none" />
-            <input value={tracker} onChange={event => { trackerRef.current = event.target.value; setTracker(event.target.value) }} placeholder="Self-hosted tracker, wss://…" spellCheck={false} className="bg-body w-full rounded-xl border p-3 font-mono text-xs outline-none" />
-            {publicGateway(gateway) ? <p className="text-sm">This gateway is public. It and the IPFS DHT can see the CID and who requests it. The content stays encrypted.</p> : null}
+            <input value={tracker} onChange={event => { trackerRef.current = event.target.value; setTracker(event.target.value) }} placeholder="Optional self-hosted tracker, wss://…" spellCheck={false} className="bg-body w-full rounded-xl border p-3 font-mono text-xs outline-none" />
+            <p className="text-sm">Leave the tracker blank to use public WebTorrent trackers. Those trackers see the infohash and who announces it. The file stays encrypted.</p>
             <ToolkitFileButton
               label="Choose file to store"
               onFiles={async files => {
@@ -279,13 +257,12 @@ export function DistributedStorage({ passphrase, keyfile }: { passphrase: string
                 fileNameRef.current = file.name
                 fileBytesRef.current = bytes
                 setFileName(file.name)
-                setFileBytes(bytes)
               }}
             />
             {fileName ? <p className="text-sm">Selected: {fileName}</p> : null}
             <div className="flex flex-wrap gap-2">
               <button type="button" disabled={busy} className="bg-green-default rounded-full px-4 py-2 text-sm font-semibold text-black disabled:opacity-60" onClick={() => void storeFile()}>
-                Encrypt, pin, and seed
+                Encrypt and seed
               </button>
               {vaultCopy ? (
                 <button type="button" className="rounded-full border px-4 py-2 text-sm" onClick={() => download('stored.lepvault', vaultCopy)}>
@@ -293,7 +270,7 @@ export function DistributedStorage({ passphrase, keyfile }: { passphrase: string
                 </button>
               ) : null}
             </div>
-            <p className="text-sm">Pin: {pinStatus}</p>
+            <p className="text-sm">Anchor: {anchorStatus}</p>
             <p className="text-sm">Live peers: {health ? health.peers : 0}. Seeding: {health?.seeding ? 'yes' : 'no'}.</p>
             {restoreLink ? (
               <div className="space-y-2">
