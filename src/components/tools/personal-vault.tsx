@@ -13,7 +13,8 @@ import { bytesToHex, hexToBytes } from '@/lib/tools/bytes'
 import { decodeDropFragment, encodeDropFragment, newDropSecret } from '@/lib/tools/drop-crypto'
 import { archiveFromBytes, newSessionId, startDropSession } from '@/lib/tools/drop-session'
 import { DEFAULT_NOSTR_RELAYS, DEFAULT_STUN } from '@/lib/tools/nostr-signal'
-import { decodeInboxCapability, encodeSeedCapability, newSeedSecret } from '@/lib/tools/seed-capability'
+import { encodeSeedCapability, newSeedSecret } from '@/lib/tools/seed-capability'
+import { configuredSeederInbox, resolveSeederInbox } from '@/lib/tools/seeder-inbox'
 import { scorePassphrase } from '@/lib/tools/passphrase'
 import {
   createSafe,
@@ -169,8 +170,8 @@ export function PersonalVault() {
   }
 
   const uploadBackup = async (blob: Uint8Array, record: { sessionId: string; secret: string; seed: string; invite: string }) => {
-    const inbox = decodeInboxCapability(record.invite)
-    if (!inbox) throw new Error('Paste the seeder inbox invite.')
+    const inbox = resolveSeederInbox(record.invite)
+    if (!inbox) throw new Error(configuredSeederInbox() ? 'The configured seeder inbox is not valid.' : 'Paste the seeder inbox invite.')
     const secret = hexToBytes(record.secret)
     const seed = hexToBytes(record.seed)
     if (!secret || !seed) throw new Error('The saved backup record is incomplete.')
@@ -203,7 +204,7 @@ export function PersonalVault() {
         sessionId: newSessionId(),
         secret: bytesToHex(newDropSecret()),
         seed: bytesToHex(newSeedSecret()),
-        invite: seederInvite.trim()
+        invite: configuredSeederInbox() || seederInvite.trim()
       }
       await uploadBackup(blob, record)
       backupRecord.current = record
@@ -232,7 +233,7 @@ export function PersonalVault() {
       setBackupNote('Backup is off.')
       return
     }
-    const inbox = decodeInboxCapability(record.invite)
+    const inbox = resolveSeederInbox(record.invite)
     if (inbox) {
       startDropSession({
         sessionId: inbox.sessionId,
@@ -436,7 +437,9 @@ export function PersonalVault() {
         <p className="text-sm">
           Off unless you turn it on. The seeder receives ciphertext only. Anyone with the restore link can fetch that ciphertext and cannot open it without your passphrase. Use a strong passphrase. Copy the restore link before leaving this page. The link is not stored in this browser. Turning this off removes the backup.
         </p>
-        <input value={seederInvite} onChange={event => setSeederInvite(event.target.value)} placeholder="Seeder inbox invite" spellCheck={false} className="bg-body w-full rounded-xl border p-3 font-mono text-xs outline-none" />
+        {configuredSeederInbox() ? null : (
+          <input value={seederInvite} onChange={event => setSeederInvite(event.target.value)} placeholder="Seeder inbox invite" spellCheck={false} className="bg-body w-full rounded-xl border p-3 font-mono text-xs outline-none" />
+        )}
         {restoreLink ? (
           <button type="button" className="rounded-full border px-4 py-2 text-sm" onClick={() => void navigator.clipboard.writeText(restoreLink)}>
             Copy restore link

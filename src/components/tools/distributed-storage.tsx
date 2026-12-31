@@ -9,7 +9,8 @@ import { decodeStoreFragment, encodeStoreFragment, PUBLIC_WEBTORRENT_TRACKERS, r
 import { startDropSession } from '@/lib/tools/drop-session'
 import { DEFAULT_NOSTR_RELAYS, DEFAULT_STUN } from '@/lib/tools/nostr-signal'
 import { createSafe, unlockSafe } from '@/lib/tools/safe-vault'
-import { decodeInboxCapability, encodeSeedCapability, newSeedSecret } from '@/lib/tools/seed-capability'
+import { encodeSeedCapability, newSeedSecret } from '@/lib/tools/seed-capability'
+import { configuredSeederInbox, resolveSeederInbox } from '@/lib/tools/seeder-inbox'
 import { fetchCiphertext, readTorrentHealth, seedCiphertext, stopTorrentClient, type TorrentHealth } from '@/lib/tools/webtorrent-browser'
 
 function download(name: string, bytes: Uint8Array) {
@@ -111,9 +112,9 @@ export function DistributedStorage({ passphrase, keyfile }: { passphrase: string
       setError('Choose a file to store.')
       return
     }
-    const inbox = decodeInboxCapability(inviteRef.current)
+    const inbox = resolveSeederInbox(inviteRef.current)
     if (!inbox) {
-      setError('Paste the seeder inbox invite.')
+      setError(configuredSeederInbox() ? 'The configured seeder inbox is not valid.' : 'Paste the seeder inbox invite.')
       return
     }
     if (!allowedTrackerInput(trackerUrl)) {
@@ -222,7 +223,7 @@ export function DistributedStorage({ passphrase, keyfile }: { passphrase: string
       <ToolkitHow
         summary={
           <>
-            <p>Torrent storage keeps an encrypted file available after you close this tab. The browser encrypts the file first, then seeds that ciphertext over WebTorrent while this tab is open. The Katana seeder holds the same ciphertext and keeps seeding it as a WebTorrent anchor, so a restore can still work after the tab closes.</p>
+            <p>Torrent storage keeps an encrypted file available after you close this tab. The browser encrypts the file first, then seeds that ciphertext over WebTorrent while this tab is open. No seeder invite is needed to store. The Katana seeder holds the same ciphertext and keeps seeding it as a WebTorrent anchor, so a restore can still work after the tab closes. What is stored is always ciphertext.</p>
             <p>The file stays retrievable only while a seed is running. If the Katana anchor stops and no other peer is seeding, the file is gone. Keep the downloadable encrypted copy as a safety net.</p>
           </>
         }
@@ -245,7 +246,9 @@ export function DistributedStorage({ passphrase, keyfile }: { passphrase: string
         <p className="text-sm">Off unless you turn it on. This publishes ciphertext for a file you chose. It does not seed anyone else’s files.</p>
         {enabled ? (
           <div className="space-y-3">
-            <input value={invite} onChange={event => { inviteRef.current = event.target.value; setInvite(event.target.value) }} placeholder="Seeder inbox invite" spellCheck={false} className="bg-body w-full rounded-xl border p-3 font-mono text-xs outline-none" />
+            {configuredSeederInbox() ? null : (
+              <input value={invite} onChange={event => { inviteRef.current = event.target.value; setInvite(event.target.value) }} placeholder="Seeder inbox invite" spellCheck={false} className="bg-body w-full rounded-xl border p-3 font-mono text-xs outline-none" />
+            )}
             <input value={tracker} onChange={event => { trackerRef.current = event.target.value; setTracker(event.target.value) }} placeholder="Optional self-hosted tracker, wss://…" spellCheck={false} className="bg-body w-full rounded-xl border p-3 font-mono text-xs outline-none" />
             <p className="text-sm">Leave the tracker blank to use public WebTorrent trackers. Those trackers see the infohash and who announces it. The file stays encrypted.</p>
             <ToolkitFileButton

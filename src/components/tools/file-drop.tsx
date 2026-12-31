@@ -7,7 +7,8 @@ import { ToolkitNotice } from '@/components/tools/toolkit-notice'
 import { decodeDropFragment, encodeDropFragment, newDropSecret, unwrapDropSecret, wrapDropSecret } from '@/lib/tools/drop-crypto'
 import { archiveFromFile, newSessionId, packDropArchive, startDropSession, unpackDropArchive, type DropHealth } from '@/lib/tools/drop-session'
 import { DEFAULT_NOSTR_RELAYS, DEFAULT_STUN } from '@/lib/tools/nostr-signal'
-import { decodeInboxCapability, decodeSeedCapability, encodeSeedCapability, newSeedSecret } from '@/lib/tools/seed-capability'
+import { decodeSeedCapability, encodeSeedCapability, newSeedSecret } from '@/lib/tools/seed-capability'
+import { configuredSeederInbox, resolveSeederInbox } from '@/lib/tools/seeder-inbox'
 
 function parseList(value: string): string[] {
   return value
@@ -132,7 +133,7 @@ export function FileDrop() {
           setDetail(swarm ? 'Complete. This browser can keep seeding because swarm mode is on.' : 'Complete. Default sessions burn after one receiver.')
         }
       })
-      const inbox = decodeInboxCapability(seederInvite)
+      const inbox = resolveSeederInbox(seederInvite)
       if (mode === 'send' && allowSeeder && inbox && archive && seedSecret) {
         startDropSession({
           sessionId: inbox.sessionId,
@@ -168,7 +169,7 @@ export function FileDrop() {
           <>
             <p>The file is split into chunks and sealed with XChaCha20-Poly1305 under a random 32-byte secret. An optional extra passphrase wraps that secret with Argon2id. The secret, or the wrapped secret, is placed in the URL fragment.</p>
             <p>Browsers find each other through public Nostr relays. Signaling messages are encrypted to the drop secret. The file itself moves over a WebRTC data channel. After the channel opens, the peers do a hybrid key exchange with ML-KEM-768 and X25519 before transfer starts. That handshake does not use ML-DSA signatures.</p>
-            <p>This site stores nothing. Relays see encrypted signaling. WebRTC shows each peer’s IP address to the other peer. STUN learns a public IP and never the file. There is no TURN server. An optional Leprechaun seeder can hold ciphertext until expiry. It gets a seed capability, not the decryption key.</p>
+            <p>This site stores nothing. Relays see encrypted signaling. WebRTC shows each peer’s IP address to the other peer. STUN learns a public IP and never the file. There is no TURN server. An optional Leprechaun seeder can hold ciphertext until expiry. It gets a seed capability, not the decryption key. When this deployment has a seeder inbox configured, allowing the seeder does not require pasting an invite. The seeder still receives ciphertext only.</p>
           </>
         }
       />
@@ -196,7 +197,7 @@ export function FileDrop() {
           Allow Leprechaun seeder to keep this available (off by default)
         </label>
         {seedCap ? <p className="break-all font-mono text-xs">Seed capability: {seedCap}</p> : null}
-        <input value={seederInvite} onChange={event => setSeederInvite(event.target.value)} placeholder="Seeder inbox invite, or a seed capability to seed for others" spellCheck={false} className="bg-body w-full rounded-xl border p-3 font-mono text-xs outline-none" />
+        <input value={seederInvite} onChange={event => setSeederInvite(event.target.value)} placeholder={configuredSeederInbox() ? 'Seed capability to seed for others' : 'Seeder inbox invite, or a seed capability to seed for others'} spellCheck={false} className="bg-body w-full rounded-xl border p-3 font-mono text-xs outline-none" />
         <div className="flex flex-wrap gap-2">
           <button type="button" className="bg-green-default rounded-full px-4 py-2 text-sm font-semibold text-black" onClick={() => void begin('send')}>
             Create drop
