@@ -1,7 +1,8 @@
 import { hkdf } from '@noble/hashes/hkdf'
 import { sha256 } from '@noble/hashes/sha2'
 import { schnorr, hashes } from '@noble/secp256k1'
-import { bytesToHex, concatBytes, fromUtf8, randomBytes, utf8, zeroize } from '@/lib/tools/bytes'
+import { bytesToHex, concatBytes, fromUtf8, hexToBytes, randomBytes, utf8, zeroize } from '@/lib/tools/bytes'
+import { decapsulateHybrid, encapsulateHybrid, generateHybridKem, type HybridKemPublic } from '@/lib/tools/pq'
 import {
   DROP_CHUNK,
   decryptDropChunk,
@@ -135,6 +136,9 @@ type PeerLink = {
   remote: string
   key: Uint8Array
   pendingIce: RTCIceCandidateInit[]
+  kem: ReturnType<typeof generateHybridKem>
+  session: Uint8Array | null
+  peerKem: HybridKemPublic | null
 }
 
 export function startDropSession(opts: SessionOpts) {
@@ -251,10 +255,8 @@ export function startDropSession(opts: SessionOpts) {
     let expect = 0
     let holdCapability = opts.capability
     let holdExpiry = opts.expiresAt
-    channel.onopen = () => {
-      health.peerConnected = true
-      health.nat = 'direct'
-      emit()
+    const beginTransfer = () => {
+      if (!link.session) return
       if (opts.role === 'upload' && archive) {
         channel.send(JSON.stringify({ type: 'hold', count: archive.chunks.length, capability: opts.capability, expiresAt: opts.expiresAt }))
         sendChunks(channel)
@@ -263,10 +265,56 @@ export function startDropSession(opts: SessionOpts) {
       if (asHolder && archive) sendChunks(channel)
       if (!asHolder) channel.send(JSON.stringify({ type: 'ready' }))
     }
+    channel.onopen = () => {
+      health.peerConnected = true
+      health.nat = 'direct'
+      emit()
+      channel.send(
+        JSON.stringify({
+          type: 'pq-hello',
+          pub: { x25519: bytesToHex(link.kem.publicKey.x25519), mlkem: bytesToHex(link.kem.publicKey.mlkem) }
+        })
+      )
+    }
     channel.onmessage = message => {
       if (typeof message.data === 'string') {
         try {
-          const control = JSON.parse(message.data) as { type?: string; index?: number; count?: number; capability?: string; expiresAt?: number }
+          const control = JSON.parse(message.data) as {
+            type?: string
+            index?: number
+            count?: number
+            capability?: string
+            expiresAt?: number
+            pub?: { x25519: string; mlkem: string }
+            cipher?: { x25519: string; mlkem: string }
+          }
+          if (control.type === 'pq-hello' && control.pub) {
+            const x = hexToBytes(control.pub.x25519)
+            const m = hexToBytes(control.pub.mlkem)
+            if (!x || !m) return
+            link.peerKem = { x25519: x, mlkem: m }
+            if (!asHolder && !link.session) {
+              const sealed = encapsulateHybrid(link.peerKem)
+              link.session = sealed.shared
+              channel.send(
+                JSON.stringify({
+                  type: 'pq-reply',
+                  cipher: { x25519: bytesToHex(sealed.cipher.x25519), mlkem: bytesToHex(sealed.cipher.mlkem) }
+                })
+              )
+              beginTransfer()
+            }
+            return
+          }
+          if (control.type === 'pq-reply' && control.cipher && !link.session) {
+            const x = hexToBytes(control.cipher.x25519)
+            const m = hexToBytes(control.cipher.mlkem)
+            if (!x || !m) return
+            link.session = decapsulateHybrid(link.kem.secretKey, link.kem.publicKey, { x25519: x, mlkem: m })
+            beginTransfer()
+            return
+          }
+          if (!link.session) return
           if (control.type === 'meta' && typeof control.count === 'number') expect = control.count
           if (control.type === 'want' && typeof control.index === 'number' && archive?.chunks[control.index]) {
             const packet = archive.chunks[control.index]!
@@ -338,7 +386,7 @@ export function startDropSession(opts: SessionOpts) {
     const existing = links.get(remote)
     if (existing) return existing
     const pc = new RTCPeerConnection({ iceServers })
-    const link: PeerLink = { pc, channel: null, remote, key, pendingIce: [] }
+    const link: PeerLink = { pc, channel: null, remote, key, pendingIce: [], kem: generateHybridKem(), session: null, peerKem: null }
     links.set(remote, link)
     pc.onicecandidate = event => {
       if (event.candidate) publish({ type: 'ice', to: remote, candidate: event.candidate.toJSON() }, key)

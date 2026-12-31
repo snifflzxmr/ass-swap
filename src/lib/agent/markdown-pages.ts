@@ -214,6 +214,7 @@ No-account Monero privacy tools. These pages never ask for a seed phrase or a pr
 - Photo metadata scrubber: ${canonicalUrl('/tools/photos')}
 - File locker: ${canonicalUrl('/tools/locker')}
 - Encrypted file drop: ${canonicalUrl('/tools/drop')}
+- Personal vault: ${canonicalUrl('/tools/safe')}
 - Vault dashboard: ${canonicalUrl('/tools/vault')}
 - Guides: ${canonicalUrl('/tools/guides')}
 - Threat model: ${canonicalUrl('/tools/threat-model')}
