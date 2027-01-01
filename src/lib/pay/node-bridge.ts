@@ -175,7 +175,7 @@ export function fallbackNodes(): string[] {
 }
 
 export function rpcLabel(kind: 'leprechaun' | 'configured' | 'fallback'): string {
-  if (kind === 'leprechaun') return 'Leprechaun Monero Node'
+  if (kind === 'leprechaun') return 'Ass Node'
   if (kind === 'fallback') return 'Mainnet RPC (clearnet fallback)'
   return 'configured node'
 }

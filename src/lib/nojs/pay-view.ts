@@ -24,7 +24,7 @@ ${themeLinks(theme, '/nojs/pay')}
 <p>You can also check a proof without creating a request. Paste the address, transaction id, and transaction key.</p>
 <code class="block">check_tx_key TXID TXKEY ADDRESS</code>
 <p class="fine">A matching key shows that the transaction paid that address. It does not prove the coins are still unspent. This page never asks for a seed phrase, a private spend key, or a view key.</p>
-<p class="fine"><a href="/pay">Open the pay link page</a> · <a href="/pay.md">Markdown</a> · <a href="/nojs/node?theme=${theme}">Leprechaun Monero Node</a></p>
+<p class="fine"><a href="/pay">Open the pay link page</a> · <a href="/pay.md">Markdown</a> · <a href="/nojs/node?theme=${theme}">Ass Node</a></p>
 <p class="fine">Monero and the Monero logo are trademarks of The Monero Project. ass-swap is not affiliated with The Monero Project.</p>
 </main>`
 

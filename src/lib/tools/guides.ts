@@ -48,7 +48,7 @@ export const TOOLKIT_GUIDES: readonly ToolkitGuide[] = [
         heading: 'A practical setup',
         paragraphs: [
           'Start Tor first, then the wallet. In the GUI, set the proxy and, if you use a remote node, use that node’s .onion address when it has one. A clearnet remote node over Tor still learns the wallet’s requests; it does not learn the IP behind Tor.',
-          'This site’s onion mirror, the Leprechaun Monero Node, and the owner’s explorer are onion services. A normal browser cannot open a .onion address. Use Tor Browser.'
+          'This site’s onion mirror, the Ass Node, and the owner’s explorer are onion services. A normal browser cannot open a .onion address. Use Tor Browser.'
         ]
       },
       {

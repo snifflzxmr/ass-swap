@@ -1,16 +1,16 @@
-// Leprechaun Monero Node. The onion address lives on this one line so a
+// Ass Node. The onion address lives on this one line so a
 // replacement is a one-line change. The page, the no-JavaScript page, and the
 // markdown twin all read it from here.
 
 export const MONERO_NODE_ONION = 't26mmhgdixsjxtsivsbyn2v67jdkh65dgfcbokquhco45rxudndv6myd.onion'
 
-export const MONERO_NODE_NAME = 'Leprechaun Monero Node'
+export const MONERO_NODE_NAME = 'Ass Node'
 
 export const MONERO_NODE_RPC_PORT = 18089
 
 export const MONERO_FAIL_HOME = 'https://monero.fail'
 
-// Logo slot for the mascot hugging a purple onion, wordmark LEPRECHAUN NODE.
+// Logo slot for the ass-swap donkey logo, wordmark ASS NODE.
 // Drop a 512px WebP and a PNG fallback at these public paths. The page shows
 // them when both files are present.
 export const MONERO_NODE_LOGO_WEBP = '/node/ass-swap-node.webp'

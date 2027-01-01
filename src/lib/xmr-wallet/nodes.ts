@@ -23,7 +23,7 @@ export const NODE_PRESETS: readonly NodePreset[] = [
   },
   {
     id: 'leprechaun-tor',
-    label: 'Leprechaun node (Tor)',
+    label: 'Ass Node (Tor)',
     uri: 'http://t26mmhgdixsjxtsivsbyn2v67jdkh65dgfcbokquhco45rxudndv6myd.onion:18089',
     network: 'mainnet',
     onion: true

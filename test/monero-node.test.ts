@@ -63,11 +63,11 @@ test('the onion address is one constant', () => {
   )
 })
 
-test('the public name is Leprechaun Monero Node', () => {
-  assert.equal(MONERO_NODE_NAME, 'Leprechaun Monero Node')
+test('the public name is Ass Node', () => {
+  assert.equal(MONERO_NODE_NAME, 'Ass Node')
   const messages = JSON.parse(readFileSync(new URL('./src/i18n/messages/en.json', ROOT), 'utf8'))
   assert.equal(messages.menu.moneroNode, MONERO_NODE_NAME)
-  assert.equal(messages.menu.node, 'Leprechaun Node')
+  assert.equal(messages.menu.node, 'Ass Node')
   assert.equal(messages.footer.moneroNode, MONERO_NODE_NAME)
   const menu = readFileSync(new URL('./src/components/global-menu/global-menu.tsx', ROOT), 'utf8')
   const footer = readFileSync(new URL('./src/components/footer/footer.tsx', ROOT), 'utf8')
