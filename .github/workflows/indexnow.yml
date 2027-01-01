@@ -30,9 +30,9 @@ jobs:
           import urllib.request
           import xml.etree.ElementTree as ET
 
-          SITEMAP_URL = "https://www.leprechaunswap.io/sitemap.xml"
+          SITEMAP_URL = "https://www.ass-swap.io/sitemap.xml"
           ENDPOINT = "https://api.indexnow.org/indexnow"
-          HOST = "www.leprechaunswap.io"
+          HOST = "www.ass-swap.io"
           KEY = "ab8ca27a67173c8f01a49966ed04c7eb"
           KEY_LOCATION = f"https://{HOST}/{KEY}.txt"
           # IndexNow accepts at most 10,000 URLs in one request.
