@@ -619,7 +619,8 @@ function ProgressPanel({
                 </span>
                 <div>
                   <p className="text-txt-high-contrast font-medium">
-                    {step.title} <span className="text-txt-med-contrast font-mono text-xs">{step.message}</span>
+                    {step.title}
+                    <span className="text-txt-med-contrast mt-0.5 block font-mono text-xs">{step.message}</span>
                   </p>
                   <p className="text-txt-med-contrast mt-1 text-sm leading-relaxed">{step.detail}</p>
                   {step.wait && state === 'current' ? (
