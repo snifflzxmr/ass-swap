@@ -75,7 +75,7 @@ function card(lines: { kicker: string; title: string; detail: string; accent: st
         {points && points.length > 1 ? bars(points) : <div style={{ display: 'flex', flex: 1 }} />}
         <div style={{ display: 'flex', flex: 1 }} />
         <div style={{ display: 'flex', fontSize: 22, color: '#f0c85a' }}>{lines.foot}</div>
-        <div style={{ display: 'flex', fontSize: 20, color: '#9fbfb0', marginTop: 8 }}>leprechaunswap.io/time-machine</div>
+        <div style={{ display: 'flex', fontSize: 20, color: '#9fbfb0', marginTop: 8 }}>ass-swap.io/time-machine</div>
       </div>
     ),
     {

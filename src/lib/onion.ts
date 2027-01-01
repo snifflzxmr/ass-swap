@@ -34,21 +34,21 @@ export function hostnameIsOnion(hostname: string): boolean {
 
 // The public clearnet names. Kept beside PRIMARY_HOST in src/config.ts.
 const SECTION_HOST_PATHS: Record<string, string> = {
-  'pay.leprechaunswap.io': '/pay',
-  'paper.leprechaunswap.io': '/paper-wallet',
-  'signals.leprechaunswap.io': '/signals',
-  'node.leprechaunswap.io': '/node',
-  'status.leprechaunswap.io': '/status',
-  'developers.leprechaunswap.io': '/developers',
-  'guides.leprechaunswap.io': '/guides',
-  'pools.leprechaunswap.io': '/pools',
-  'time-machine.leprechaunswap.io': '/time-machine',
-  'track.leprechaunswap.io': '/track',
-  'rescue.leprechaunswap.io': '/rescue',
-  'verify.leprechaunswap.io': '/verify'
+  'pay.ass-swap.io': '/pay',
+  'paper.ass-swap.io': '/paper-wallet',
+  'signals.ass-swap.io': '/signals',
+  'node.ass-swap.io': '/node',
+  'status.ass-swap.io': '/status',
+  'developers.ass-swap.io': '/developers',
+  'guides.ass-swap.io': '/guides',
+  'pools.ass-swap.io': '/pools',
+  'time-machine.ass-swap.io': '/time-machine',
+  'track.ass-swap.io': '/track',
+  'rescue.ass-swap.io': '/rescue',
+  'verify.ass-swap.io': '/verify'
 }
 
-const CLEARNET_SITE_HOSTS = new Set(['www.leprechaunswap.io', 'leprechaunswap.io', ...Object.keys(SECTION_HOST_PATHS)])
+const CLEARNET_SITE_HOSTS = new Set(['www.ass-swap.io', 'ass-swap.io', ...Object.keys(SECTION_HOST_PATHS)])
 
 export function requestHostname(hostHeader: string | null | undefined): string {
   const raw = (hostHeader ?? '').split(',')[0]?.trim().toLowerCase() ?? ''

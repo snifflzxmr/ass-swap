@@ -348,11 +348,11 @@ export function moneroOrigin(hostHeader: string | null, protoHeader: string | nu
   const name = host.split(':')[0] ?? ''
   const proto = (protoHeader ?? 'https').split(',')[0]?.trim()
   const allowed =
-    name === 'www.leprechaunswap.io' ||
-    name === 'leprechaunswap.io' ||
+    name === 'www.ass-swap.io' ||
+    name === 'ass-swap.io' ||
     name === 'localhost' ||
     name === '127.0.0.1' ||
-    name.endsWith('.leprechaunswap.io') ||
+    name.endsWith('.ass-swap.io') ||
     name.endsWith('.vercel.app')
   if (!allowed || !host) return AppConfig.baseUrl
   return `${proto === 'http' ? 'http' : 'https'}://${host}`
@@ -1177,7 +1177,7 @@ export function moneroCardModel(report: LaunchReport, theme: CardTheme): MoneroC
     note: report.live ? 'Trading is open on this site.' : XMR_PRIVATE_CARD_NOTE,
     pips: report.stages.map(stage => stage.state),
     pipLabels: PIP_LABELS,
-    foot: 'leprechaunswap.io/monero',
+    foot: 'ass-swap.io/monero',
     stamp: report.stamp
   }
 }

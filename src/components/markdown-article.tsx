@@ -15,7 +15,7 @@ function internalHref(href: string): string | null {
   try {
     const url = new URL(href)
     const host = url.hostname.replace(/\.$/, '').toLowerCase()
-    if (host !== 'www.leprechaunswap.io' && host !== 'leprechaunswap.io' && !host.endsWith('.leprechaunswap.io')) return null
+    if (host !== 'www.ass-swap.io' && host !== 'ass-swap.io' && !host.endsWith('.ass-swap.io')) return null
     const route = subdomainRouteByHost(host)
     const path = route ? internalPathFor(`${url.pathname}${url.search}${url.hash}`, route) : `${url.pathname}${url.search}${url.hash}`
     return path || '/'

@@ -37,7 +37,7 @@ test('node presets include the requested remotes and onion nodes stay blocked on
   )
   const onion = 'http://t26mmhgdixsjxtsivsbyn2v67jdkh65dgfcbokquhco45rxudndv6myd.onion:18089'
   assert.equal(isOnionNodeUri(onion), true)
-  assert.match(onionNodeBlockedReason(onion, 'https:', 'www.leprechaunswap.io') ?? '', /Tor/)
+  assert.match(onionNodeBlockedReason(onion, 'https:', 'www.ass-swap.io') ?? '', /Tor/)
   assert.equal(onionNodeBlockedReason(onion, 'http:', 'example.onion'), null)
 })
 

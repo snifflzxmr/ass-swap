@@ -44,8 +44,8 @@ test('scan grades and the checked date live in one constant', () => {
   assert.deepEqual(
     SECURITY_SCANS.grades.map(scan => [scan.label, scan.grade, scan.href]),
     [
-      ['Security Headers', 'A+', 'https://securityheaders.com/?q=https://www.leprechaunswap.io'],
-      ['SSL Labs', 'A+', 'https://www.ssllabs.com/ssltest/analyze.html?d=www.leprechaunswap.io']
+      ['Security Headers', 'A+', 'https://securityheaders.com/?q=https://www.ass-swap.io'],
+      ['SSL Labs', 'A+', 'https://www.ssllabs.com/ssltest/analyze.html?d=www.ass-swap.io']
     ]
   )
   assert.equal(securityScanCaption(), 'Independent scans · checked Dec 2026 · Observatory is a live security headers scan')
@@ -54,8 +54,8 @@ test('scan grades and the checked date live in one constant', () => {
 })
 
 test('the observatory badge is text, links out, and is not a stored letter', () => {
-  assert.equal(OBSERVATORY_HREF, 'https://developer.mozilla.org/en-US/observatory/analyze?host=www.leprechaunswap.io')
-  assert.equal(OBSERVATORY_API, 'https://observatory-api.mdn.mozilla.net/api/v2/analyze?host=www.leprechaunswap.io')
+  assert.equal(OBSERVATORY_HREF, 'https://developer.mozilla.org/en-US/observatory/analyze?host=www.ass-swap.io')
+  assert.equal(OBSERVATORY_API, 'https://observatory-api.mdn.mozilla.net/api/v2/analyze?host=www.ass-swap.io')
   const hidden = securityScanBadges(null)
   const live = securityScanBadges('A+')
   const observatory = live.find(scan => scan.id === 'mozilla-observatory')
@@ -76,14 +76,14 @@ test('the observatory badge is text, links out, and is not a stored letter', () 
 test('the analyze request is accepted only for the exact Mozilla API host', async () => {
   assert.equal(isObservatoryAnalyzeUrl(OBSERVATORY_API), true)
   const rejected = [
-    'https://observatory-api.mdn.mozilla.net.evil.example/api/v2/analyze?host=www.leprechaunswap.io',
-    'https://evil.example/observatory-api.mdn.mozilla.net/api/v2/analyze?host=www.leprechaunswap.io',
-    'https://evil.example/?next=https://observatory-api.mdn.mozilla.net/api/v2/analyze?host=www.leprechaunswap.io',
-    'http://observatory-api.mdn.mozilla.net/api/v2/analyze?host=www.leprechaunswap.io',
-    'https://user:pass@observatory-api.mdn.mozilla.net/api/v2/analyze?host=www.leprechaunswap.io',
+    'https://observatory-api.mdn.mozilla.net.evil.example/api/v2/analyze?host=www.ass-swap.io',
+    'https://evil.example/observatory-api.mdn.mozilla.net/api/v2/analyze?host=www.ass-swap.io',
+    'https://evil.example/?next=https://observatory-api.mdn.mozilla.net/api/v2/analyze?host=www.ass-swap.io',
+    'http://observatory-api.mdn.mozilla.net/api/v2/analyze?host=www.ass-swap.io',
+    'https://user:pass@observatory-api.mdn.mozilla.net/api/v2/analyze?host=www.ass-swap.io',
     'https://observatory-api.mdn.mozilla.net/api/v2/analyze?host=evil.example',
-    'https://observatory-api.mdn.mozilla.net:8443/api/v2/analyze?host=www.leprechaunswap.io',
-    'https://observatory-api.mdn.mozilla.net/api/v2/scan?host=www.leprechaunswap.io'
+    'https://observatory-api.mdn.mozilla.net:8443/api/v2/analyze?host=www.ass-swap.io',
+    'https://observatory-api.mdn.mozilla.net/api/v2/scan?host=www.ass-swap.io'
   ]
   for (const url of rejected) assert.equal(isObservatoryAnalyzeUrl(url), false, url)
 
@@ -96,7 +96,7 @@ test('the analyze request is accepted only for the exact Mozilla API host', asyn
         requested = String(input)
         return {
           ok: true,
-          url: 'https://observatory-api.mdn.mozilla.net.evil.example/api/v2/analyze?host=www.leprechaunswap.io',
+          url: 'https://observatory-api.mdn.mozilla.net.evil.example/api/v2/analyze?host=www.ass-swap.io',
           json: async () => ({ scan: { grade: 'A+' } })
         } as Response
       }

@@ -165,7 +165,7 @@ const trustManifest = (claims: string[]) => ({
   assurance: 'self-attested',
   identity: {
     name: 'ass-swap',
-    domain: 'www.leprechaunswap.io',
+    domain: 'www.ass-swap.io',
     canonicalUrl: AppConfig.baseUrl,
     verificationMethod: 'https-origin',
     verificationEvidence: [

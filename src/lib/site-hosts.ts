@@ -200,7 +200,7 @@ function withPreviewParam(pathAndQuery: string, routeName: string | null): strin
 
 export function siteHref(internalPath: string, ctx: HrefContext): string {
   // A caller may already hold a mapped URL. Prefixing "/" would turn
-  // https://paper.leprechaunswap.io/ into the relative path /https://paper...
+  // https://paper.ass-swap.io/ into the relative path /https://paper...
   if (internalPath.startsWith('https://') || internalPath.startsWith('http://')) return internalPath
   const raw = internalPath.startsWith('/') ? internalPath : `/${internalPath}`
   const { pathname, search, hash } = splitPath(raw)
@@ -262,7 +262,7 @@ function destinationFor(route: SubdomainRoute | null, mappedPath: string, search
   return `https://${host}${path}${search}`
 }
 
-const RETIRED_SOCIAL_HOST = 'social.leprechaunswap.io'
+const RETIRED_SOCIAL_HOST = 'social.ass-swap.io'
 
 export function retiredSocialTarget(input: {
   requestHost: string
@@ -287,7 +287,7 @@ export function retiredSocialTarget(input: {
   return `https://${PRIMARY_HOST}/`
 }
 
-const RETIRED_BAZAAR_HOST = 'market.leprechaunswap.io'
+const RETIRED_BAZAAR_HOST = 'market.ass-swap.io'
 
 export function retiredBazaarTarget(input: {
   requestHost: string

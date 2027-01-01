@@ -242,12 +242,12 @@ test('trezor connect is pinned to the connect.trezor.io popup', () => {
     lazyLoad: true,
     popup: false,
     coreMode: 'auto',
-    manifest: { email: 'support@leprechaunswap.io', appUrl: 'https://www.leprechaunswap.io', appName: 'ass-swap' }
+    manifest: { email: 'support@ass-swap.io', appUrl: 'https://www.ass-swap.io', appName: 'ass-swap' }
   })
   assert.equal(settings.popup, true)
   assert.equal(settings.coreMode, 'popup')
   assert.equal(settings.lazyLoad, true)
-  assert.equal(settings.manifest?.appUrl, 'https://www.leprechaunswap.io')
+  assert.equal(settings.manifest?.appUrl, 'https://www.ass-swap.io')
 
   const loader = read('../src/lib/hardware-wallets.ts')
   const connect = loader.slice(loader.indexOf('const connect: ConnectFn'))
@@ -282,7 +282,7 @@ test('visit trackers are gone and the privacy page says so', () => {
   assert.match(ignore, /^\.env\.local$/m)
   assert.match(ignore, /^\.env\*\.local$/m)
   assert.match(ignore, /^\.env\.production$/m)
-  assert.match(security, /mailto:snifflz@leprechaunswap\.io/)
+  assert.match(security, /mailto:snifflz@ass-swap\.io/)
 })
 
 test('inline JSON cannot close a script tag', () => {

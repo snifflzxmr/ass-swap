@@ -26,7 +26,7 @@ try{return decodeURIComponent(m[1])}catch(e){return m[1]}
 }
 function writeCookie(v){
 var host=(location.hostname||'').replace(/\\.$/,'').toLowerCase();
-var domain=(host==='leprechaunswap.io'||host.slice(-18)==='.leprechaunswap.io')?'; Domain=.leprechaunswap.io':'';
+var domain=(host==='ass-swap.io'||host.slice(-12)==='.ass-swap.io')?'; Domain=.ass-swap.io':'';
 var secure=location.protocol==='https:'?'; Secure':'';
 document.cookie='theme='+encodeURIComponent(v)+'; Path=/; Max-Age=31536000; SameSite=Lax'+domain+secure;
 }

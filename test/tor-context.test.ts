@@ -31,23 +31,23 @@ test('onion hostname sets both attributes', () => {
 })
 
 test('clearnet Chrome is not Tor', () => {
-  const attrs = run(torInitScript, { hostname: 'www.leprechaunswap.io', userAgent: chrome, rtc: true })
+  const attrs = run(torInitScript, { hostname: 'www.ass-swap.io', userAgent: chrome, rtc: true })
   assert.deepEqual(attrs, {})
 })
 
 test('Firefox with WebRTC is not Tor', () => {
-  const attrs = run(torInitScript, { hostname: 'www.leprechaunswap.io', userAgent: firefox, rtc: true })
+  const attrs = run(torInitScript, { hostname: 'www.ass-swap.io', userAgent: firefox, rtc: true })
   assert.deepEqual(attrs, {})
 })
 
 test('Firefox without WebRTC is treated as Tor Browser and does not claim the onion site', () => {
-  const attrs = run(torInitScript, { hostname: 'www.leprechaunswap.io', userAgent: firefox, rtc: false })
+  const attrs = run(torInitScript, { hostname: 'www.ass-swap.io', userAgent: firefox, rtc: false })
   assert.equal('data-onion' in attrs, false)
   assert.ok('data-tor' in attrs)
 })
 
 test('an announced Tor Browser token is enough', () => {
-  const attrs = run(torInitScript, { hostname: 'www.leprechaunswap.io', userAgent: 'Mozilla/5.0 Tor Browser', rtc: true })
+  const attrs = run(torInitScript, { hostname: 'www.ass-swap.io', userAgent: 'Mozilla/5.0 Tor Browser', rtc: true })
   assert.ok('data-tor' in attrs)
 })
 

@@ -44,17 +44,17 @@ test('a non-onion override is ignored', () => {
 })
 
 test('an onion Host or forwarded host identifies the Tor visitor', () => {
-  assert.equal(visitorHostname(ONION_HOST_DEFAULT, 'www.leprechaunswap.io'), ONION_HOST_DEFAULT)
-  assert.equal(visitorHostname('www.leprechaunswap.io', ONION_HOST_DEFAULT), ONION_HOST_DEFAULT)
-  assert.equal(visitorHostname('www.leprechaunswap.io', 'www.leprechaunswap.io'), 'www.leprechaunswap.io')
-  assert.equal(visitorHostname('www.leprechaunswap.io', 'www.leprechaunswap.io', '1'), ONION_HOST_DEFAULT)
-  assert.equal(browsingOrigin('www.leprechaunswap.io', 'https://www.leprechaunswap.io', '1'), `http://${ONION_HOST_DEFAULT}`)
+  assert.equal(visitorHostname(ONION_HOST_DEFAULT, 'www.ass-swap.io'), ONION_HOST_DEFAULT)
+  assert.equal(visitorHostname('www.ass-swap.io', ONION_HOST_DEFAULT), ONION_HOST_DEFAULT)
+  assert.equal(visitorHostname('www.ass-swap.io', 'www.ass-swap.io'), 'www.ass-swap.io')
+  assert.equal(visitorHostname('www.ass-swap.io', 'www.ass-swap.io', '1'), ONION_HOST_DEFAULT)
+  assert.equal(browsingOrigin('www.ass-swap.io', 'https://www.ass-swap.io', '1'), `http://${ONION_HOST_DEFAULT}`)
 })
 
 test('hostname check is the .onion suffix only', () => {
   assert.equal(hostnameIsOnion(`${ONION_HOST_DEFAULT}`), true)
   assert.equal(hostnameIsOnion('Example.ONION'), true)
-  assert.equal(hostnameIsOnion('www.leprechaunswap.io'), false)
+  assert.equal(hostnameIsOnion('www.ass-swap.io'), false)
   assert.equal(hostnameIsOnion('onion.example.com'), false)
   assert.equal(hostnameIsOnion(''), false)
 })
@@ -74,15 +74,15 @@ test('the logo link does not point at the clearnet domain when served on the oni
 })
 
 test('in-page and copied links stay on the onion host', () => {
-  const clearnet = 'https://www.leprechaunswap.io'
+  const clearnet = 'https://www.ass-swap.io'
   const mirror = browsingOrigin(ONION_HOST_DEFAULT, clearnet)
   assert.equal(mirror, `http://${ONION_HOST_DEFAULT}`)
   assert.equal(new URL(mirror).hostname, ONION_HOST_DEFAULT)
-  assert.equal(browsingOrigin(`${ONION_HOST_DEFAULT}, www.leprechaunswap.io`, clearnet), `http://${ONION_HOST_DEFAULT}`)
-  assert.equal(browsingOrigin('www.leprechaunswap.io', clearnet), clearnet)
+  assert.equal(browsingOrigin(`${ONION_HOST_DEFAULT}, www.ass-swap.io`, clearnet), `http://${ONION_HOST_DEFAULT}`)
+  assert.equal(browsingOrigin('www.ass-swap.io', clearnet), clearnet)
   assert.equal(browsingOrigin('not-this-mirror.onion', clearnet), clearnet)
   assert.equal(browsingOrigin('evil.example', clearnet), clearnet)
-  assert.equal(browsingOrigin('www.leprechaunswap.io.evil.example', clearnet), clearnet)
+  assert.equal(browsingOrigin('www.ass-swap.io.evil.example', clearnet), clearnet)
   const copied = new URL(`${mirror}/monero?s=live`)
   assert.equal(copied.protocol, 'http:')
   assert.equal(copied.hostname, ONION_HOST_DEFAULT)
@@ -94,9 +94,9 @@ test('in-page and copied links stay on the onion host', () => {
   assert.equal(inPagePath('https://thorchain.org'), null)
   assert.equal(inPagePath('/nojs'), '/nojs')
   assert.equal(inPagePath('https://preview.example/phish'), null)
-  assert.equal(inPagePath('https://www.leprechaunswap.io.evil.example/faq'), null)
-  assert.equal(inPagePath('https://notleprechaunswap.io/faq'), null)
-  assert.equal(inPagePath('https://user:pass@www.leprechaunswap.io/faq'), null)
+  assert.equal(inPagePath('https://www.ass-swap.io.evil.example/faq'), null)
+  assert.equal(inPagePath('https://notass-swap.io/faq'), null)
+  assert.equal(inPagePath('https://user:pass@www.ass-swap.io/faq'), null)
   assert.equal(inPagePath(`${clearnet}//evil.example`), null)
 })
 

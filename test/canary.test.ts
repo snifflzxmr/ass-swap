@@ -45,14 +45,14 @@ test('the public key and clearsigned canary are the published bytes', () => {
   assert.equal(canaryText, CANARY_STATEMENT)
   assert.equal(
     GPG_VERIFY_SNIPPET,
-    'curl -s https://www.leprechaunswap.io/.well-known/pgp-key.txt | gpg --import\ncurl -s https://www.leprechaunswap.io/canary.txt | gpg --verify'
+    'curl -s https://www.ass-swap.io/.well-known/pgp-key.txt | gpg --import\ncurl -s https://www.ass-swap.io/canary.txt | gpg --verify'
   )
 })
 
 test('security.txt names the encryption key', () => {
   const security = readFileSync(securityUrl, 'utf8')
-  assert.match(security, /^Encryption: https:\/\/www\.leprechaunswap\.io\/\.well-known\/pgp-key\.txt$/m)
-  assert.match(security, /^Contact: mailto:snifflz@leprechaunswap\.io$/m)
+  assert.match(security, /^Encryption: https:\/\/www\.ass-swap\.io\/\.well-known\/pgp-key\.txt$/m)
+  assert.match(security, /^Contact: mailto:snifflz@ass-swap\.io$/m)
   assert.match(security, /^Contact: https:\/\/t\.me\/leprechaunswap$/m)
 })
 
@@ -82,8 +82,8 @@ test('the proof pages show the fingerprint, the files, and the verification comm
   assert.ok(markdown.includes(CANARY_STATEMENT))
   assert.ok(markdown.includes(PGP_FINGERPRINT))
   assert.ok(markdown.includes(GPG_VERIFY_SNIPPET))
-  assert.match(markdown, /https:\/\/www\.leprechaunswap\.io\/canary\.txt/)
-  assert.match(markdown, /https:\/\/www\.leprechaunswap\.io\/\.well-known\/pgp-key\.txt/)
+  assert.match(markdown, /https:\/\/www\.ass-swap\.io\/canary\.txt/)
+  assert.match(markdown, /https:\/\/www\.ass-swap\.io\/\.well-known\/pgp-key\.txt/)
 
   const verify = verifyMarkdown({ commit: null, sourceDate: null, sourceUrl: null })
   assert.match(verify, /## Warrant canary/)

@@ -90,13 +90,13 @@ test('the service worker caches static files and skips api and quote responses',
   globalSelf.self = {
     addEventListener() {},
     skipWaiting() {},
-    location: { origin: 'https://www.leprechaunswap.io' },
+    location: { origin: 'https://www.ass-swap.io' },
     clients: { claim() {} }
   }
   const cacheable = new Function(`${source}\nreturn cacheable;`)() as (url: URL) => boolean
-  assert.equal(cacheable(new URL('https://www.leprechaunswap.io/api/v1/quote')), false)
-  assert.equal(cacheable(new URL('https://www.leprechaunswap.io/networks/xmr.svg')), true)
-  assert.equal(cacheable(new URL('https://www.leprechaunswap.io/_next/static/chunk.js')), true)
-  assert.equal(cacheable(new URL('https://www.leprechaunswap.io/')), false)
+  assert.equal(cacheable(new URL('https://www.ass-swap.io/api/v1/quote')), false)
+  assert.equal(cacheable(new URL('https://www.ass-swap.io/networks/xmr.svg')), true)
+  assert.equal(cacheable(new URL('https://www.ass-swap.io/_next/static/chunk.js')), true)
+  assert.equal(cacheable(new URL('https://www.ass-swap.io/')), false)
   assert.equal(cacheable(new URL('https://example.com/icon.png')), false)
 })

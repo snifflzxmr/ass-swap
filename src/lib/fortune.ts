@@ -16,7 +16,7 @@ export const FORTUNE_LINE_COUNT = 4
 export const FORTUNE_WIDTH = 900
 export const FORTUNE_HEIGHT = 1200
 export const FORTUNE_DPR = 2
-export const FORTUNE_HOST = 'leprechaunswap.io'
+export const FORTUNE_HOST = 'ass-swap.io'
 
 export type FortuneCardInput = {
   amountFrom: string

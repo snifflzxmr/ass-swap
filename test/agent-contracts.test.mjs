@@ -184,7 +184,7 @@ async function testTrustPagesAreLinkedAndCanonical() {
   }
 
   const contact = await request('/contact')
-  assert.ok(contact.body.includes('mailto:snifflz@leprechaunswap.io'), 'contact page should publish the official support email')
+  assert.ok(contact.body.includes('mailto:snifflz@ass-swap.io'), 'contact page should publish the official support email')
   assertSafeBlankLink(contact.body, 'https://t.me/leprechaunswap', 'contact page')
   assertSafeBlankLink(contact.body, 'https://x.com/Ass_Swap', 'contact page')
 
@@ -409,7 +409,7 @@ async function testArdCatalogEnumeratesTruthfulResources() {
   const assertTrustManifest = (manifest, label) => {
     assert.ok(manifest, `${label} needs a trustManifest`)
     assert.equal(manifest.assurance, 'self-attested', `${label} must label its assurance level`)
-    assert.equal(manifest.identity?.domain, 'www.leprechaunswap.io', `${label} trustManifest needs a domain identity`)
+    assert.equal(manifest.identity?.domain, 'www.ass-swap.io', `${label} trustManifest needs a domain identity`)
     assert.equal(manifest.identity?.canonicalUrl, CANONICAL_ORIGIN)
     assert.ok(Array.isArray(manifest.attestations) && manifest.attestations.length > 0, `${label} needs attestations`)
     for (const attestation of manifest.attestations) {

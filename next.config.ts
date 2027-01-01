@@ -131,9 +131,9 @@ const nextConfig: NextConfig = {
   // Predictable aliases for the developer resources, so a name-based guess
   // ("/docs", "/api-docs") lands on the documentation instead of a 404.
   async redirects() {
-    const apexHost = [{ type: 'host' as const, value: 'leprechaunswap.io' }]
-    const socialHost = [{ type: 'host' as const, value: 'social.leprechaunswap.io' }]
-    const marketHost = [{ type: 'host' as const, value: 'market.leprechaunswap.io' }]
+    const apexHost = [{ type: 'host' as const, value: 'ass-swap.io' }]
+    const socialHost = [{ type: 'host' as const, value: 'social.ass-swap.io' }]
+    const marketHost = [{ type: 'host' as const, value: 'market.ass-swap.io' }]
     return [
       // Retired Social and Bazaar hosts and paths go to the swap homepage.
       // Onion requests keep a relative / so the Tor mirror stays on its own homepage.

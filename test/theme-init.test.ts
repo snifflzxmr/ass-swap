@@ -16,7 +16,7 @@ const sync = readFileSync(new URL('../src/components/theme-cookie-sync.tsx', imp
 test('theme script defaults to forest and keeps a saved choice', () => {
   assert.match(themeInitScript, /localStorage\.getItem\('theme'\)/)
   assert.match(themeInitScript, /document\.cookie/)
-  assert.match(themeInitScript, /Domain=\.leprechaunswap\.io/)
+  assert.match(themeInitScript, /Domain=\.ass-swap\.io/)
   assert.match(themeInitScript, /SameSite=Lax/)
   assert.match(themeInitScript, /classList\.remove\('light','dark','plasma','tor','monero','cannabis','psilocybin'\)/)
   assert.match(themeInitScript, /'plasma'/)
@@ -68,15 +68,15 @@ test('theme cookie helpers keep only a theme name and the site domain', () => {
   assert.equal(parseThemePreference('cannabis'), 'cannabis')
   assert.equal(parseThemePreference('light'), 'dark')
   assert.equal(parseThemePreference('nope'), null)
-  assert.equal(themeCookieDomain('www.leprechaunswap.io'), '.leprechaunswap.io')
-  assert.equal(themeCookieDomain('pay.leprechaunswap.io'), '.leprechaunswap.io')
-  assert.equal(themeCookieDomain('leprechaunswap.io'), '.leprechaunswap.io')
+  assert.equal(themeCookieDomain('www.ass-swap.io'), '.ass-swap.io')
+  assert.equal(themeCookieDomain('pay.ass-swap.io'), '.ass-swap.io')
+  assert.equal(themeCookieDomain('ass-swap.io'), '.ass-swap.io')
   assert.equal(themeCookieDomain('localhost'), undefined)
   assert.equal(themeCookieDomain('example.onion'), undefined)
   assert.equal(readThemeCookie('theme=plasma; other=1'), 'plasma')
-  const header = themeCookieHeader('tor', 'track.leprechaunswap.io', 'https:')
+  const header = themeCookieHeader('tor', 'track.ass-swap.io', 'https:')
   assert.match(header, /^theme=tor;/)
-  assert.match(header, /Domain=\.leprechaunswap\.io/)
+  assert.match(header, /Domain=\.ass-swap\.io/)
   assert.match(header, /SameSite=Lax/)
   assert.match(header, /Secure/)
   assert.equal(themeCookieHeader('dark', 'localhost', 'http:').includes('Domain='), false)
@@ -159,30 +159,30 @@ test('an onion host with no saved theme starts on Tor and stores that choice', (
 })
 
 test('a saved forest theme wins on Tor Browser', () => {
-  const result = applyTheme({ hostname: 'www.leprechaunswap.io', userAgent: firefox, rtc: false, saved: 'dark' })
+  const result = applyTheme({ hostname: 'www.ass-swap.io', userAgent: firefox, rtc: false, saved: 'dark' })
   assert.deepEqual(result.classes, ['dark'])
   assert.equal(result.saved, 'dark')
 })
 
 test('clearnet with no choice uses the forest theme even when the OS is light', () => {
-  const result = applyTheme({ hostname: 'www.leprechaunswap.io', userAgent: chrome, rtc: true, dark: false })
+  const result = applyTheme({ hostname: 'www.ass-swap.io', userAgent: chrome, rtc: true, dark: false })
   assert.deepEqual(result.classes, ['dark'])
   assert.equal(result.saved, 'dark')
   assert.equal(result.colorScheme, 'dark')
 })
 
 test('a saved cannabis theme is kept', () => {
-  const result = applyTheme({ hostname: 'www.leprechaunswap.io', userAgent: chrome, rtc: true, saved: 'cannabis' })
+  const result = applyTheme({ hostname: 'www.ass-swap.io', userAgent: chrome, rtc: true, saved: 'cannabis' })
   assert.deepEqual(result.classes, ['cannabis'])
   assert.equal(result.saved, 'cannabis')
   assert.equal(result.colorScheme, 'dark')
-  assert.match(result.writes[0] ?? '', /Domain=\.leprechaunswap\.io/)
+  assert.match(result.writes[0] ?? '', /Domain=\.ass-swap\.io/)
   assert.match(result.writes[0] ?? '', /Secure/)
 })
 
 test('a cookie theme wins over a different localStorage theme on a section host', () => {
   const result = applyTheme({
-    hostname: 'pay.leprechaunswap.io',
+    hostname: 'pay.ass-swap.io',
     userAgent: chrome,
     rtc: true,
     saved: 'dark',
@@ -195,7 +195,7 @@ test('a cookie theme wins over a different localStorage theme on a section host'
 
 test('a cookie set on www is enough for track with empty localStorage', () => {
   const result = applyTheme({
-    hostname: 'track.leprechaunswap.io',
+    hostname: 'track.ass-swap.io',
     userAgent: chrome,
     rtc: true,
     cookie: 'cannabis'
@@ -206,7 +206,7 @@ test('a cookie set on www is enough for track with empty localStorage', () => {
 
 test('the widget path paints forest and leaves the parent theme key and cookie alone', () => {
   const result = applyTheme({
-    hostname: 'www.leprechaunswap.io',
+    hostname: 'www.ass-swap.io',
     userAgent: chrome,
     rtc: true,
     saved: 'cannabis',
@@ -247,14 +247,14 @@ test('the widget paint script does not change a saved site theme', () => {
 })
 
 test('a saved psilocybin theme is kept', () => {
-  const result = applyTheme({ hostname: 'www.leprechaunswap.io', userAgent: chrome, rtc: true, saved: 'psilocybin' })
+  const result = applyTheme({ hostname: 'www.ass-swap.io', userAgent: chrome, rtc: true, saved: 'psilocybin' })
   assert.deepEqual(result.classes, ['psilocybin'])
   assert.equal(result.saved, 'psilocybin')
   assert.equal(result.colorScheme, 'dark')
 })
 
 test('a saved light theme is rewritten to forest', () => {
-  const result = applyTheme({ hostname: 'www.leprechaunswap.io', userAgent: chrome, rtc: true, saved: 'light', dark: false })
+  const result = applyTheme({ hostname: 'www.ass-swap.io', userAgent: chrome, rtc: true, saved: 'light', dark: false })
   assert.deepEqual(result.classes, ['dark'])
   assert.equal(result.saved, 'dark')
   assert.equal(result.colorScheme, 'dark')

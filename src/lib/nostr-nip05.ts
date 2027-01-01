@@ -1,13 +1,13 @@
 import { PRIMARY_HOST } from '@/config'
 import { requestHostname } from '@/lib/onion'
 
-// NIP-05 maps internet identifiers such as snifflz@leprechaunswap.io to a
+// NIP-05 maps internet identifiers such as snifflz@ass-swap.io to a
 // hex public key. Clients fetch /.well-known/nostr.json and refuse to follow
 // redirects, so the apex host must answer this path with 200.
 // https://github.com/nostr-protocol/nips/blob/master/05.md
 
 export const NIP05_PATH = '/.well-known/nostr.json'
-export const APEX_HOST = 'leprechaunswap.io'
+export const APEX_HOST = 'ass-swap.io'
 export const NIP05_PUBKEY = 'ff71a1590724f3b691aaca27408fd05369d64e67c4aa6f533ca72537157b0f62'
 
 export const NIP05_NAMES: Readonly<Record<string, string>> = {

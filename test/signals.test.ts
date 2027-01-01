@@ -266,7 +266,7 @@ test('share text leaves holdings out', () => {
       timeframeLabel: 'Swing',
       stamp: 'HOLD-4-10000'
     },
-    'https://www.leprechaunswap.io/signals'
+    'https://www.ass-swap.io/signals'
   )
   const text = lines.join('\n')
   assert.match(text, /Not financial advice/)
@@ -274,7 +274,7 @@ test('share text leaves holdings out', () => {
   assert.equal(/holding|budget|leverage/i.test(text), false)
   const post = xPostText(
     { signal: 'SELL', score: -62, regime: 'Bear trend', priceLabel: '$338.50', change24h: '-3.80%' },
-    'https://www.leprechaunswap.io/signals'
+    'https://www.ass-swap.io/signals'
   )
   assert.match(post, /SELL/)
   assert.equal(/holding|budget/i.test(post), false)
@@ -291,20 +291,20 @@ test('the share card query is the reading, not the planner', () => {
   assert.equal(fixtureCard('hold', 'forest').signal, 'HOLD')
   assert.equal(cardStamp('SELL', -62.2, 338.54), 'SELL--62-33854')
   assert.equal(sparkBars([1, 2, 3, 4], 2).length, 2)
-  assert.equal(cardOrigin({ get: () => 'evil.example' }), 'https://www.leprechaunswap.io')
+  assert.equal(cardOrigin({ get: () => 'evil.example' }), 'https://www.ass-swap.io')
   assert.equal(
     cardOrigin({
       get: name => (name === 'x-forwarded-host' ? null : name === 'host' ? 'localhost:3000' : 'http')
     }),
     'http://localhost:3000'
   )
-  assert.match(cardPath('https://www.leprechaunswap.io', query, 'SELL--62-33854'), /signals\.leprechaunswap\.io\/card\?/)
-  assert.match(cardPath('https://www.leprechaunswap.io', query, 'SELL--62-33854', 'btc'), /signals\.leprechaunswap\.io\/btc\/card\?/)
-  assert.equal(cardPath('https://www.leprechaunswap.io', query, 'SELL--62-33854', 'btc').includes('/card?') && !cardPath('https://www.leprechaunswap.io', query, 'SELL--62-33854', 'btc').includes('/btc/card?'), false)
+  assert.match(cardPath('https://www.ass-swap.io', query, 'SELL--62-33854'), /signals\.ass-swap\.io\/card\?/)
+  assert.match(cardPath('https://www.ass-swap.io', query, 'SELL--62-33854', 'btc'), /signals\.ass-swap\.io\/btc\/card\?/)
+  assert.equal(cardPath('https://www.ass-swap.io', query, 'SELL--62-33854', 'btc').includes('/card?') && !cardPath('https://www.ass-swap.io', query, 'SELL--62-33854', 'btc').includes('/btc/card?'), false)
   for (const id of ['xmr', 'zano', 'btc', 'eth', 'ltc', 'bch', 'doge', 'avax', 'bnb', 'atom', 'rune', 'xrp', 'sol', 'trx', 'base']) {
-    const path = cardPath('https://www.leprechaunswap.io', query, 'HOLD-4-217', id)
+    const path = cardPath('https://www.ass-swap.io', query, 'HOLD-4-217', id)
     assert.match(path, /[?&]v=HOLD-4-217/)
-    assert.equal(path.startsWith('https://signals.leprechaunswap.io/'), true)
+    assert.equal(path.startsWith('https://signals.ass-swap.io/'), true)
   }
   const share = readFileSync(new URL('../src/components/signals/share-card.tsx', import.meta.url), 'utf8')
   const page = readFileSync(new URL('../src/components/signals/signals-screen.tsx', import.meta.url), 'utf8')
@@ -320,8 +320,8 @@ test('the share card query is the reading, not the planner', () => {
   assert.match(page, /height: 630/)
   assert.match(page, /sharePageUrl/)
   assert.match(share, /sharePageUrl/)
-  const shared = sharePageUrl('https://www.leprechaunswap.io', 'SELL--81-34788')
-  assert.equal(shared, 'https://signals.leprechaunswap.io/?c=SELL--81-34788')
+  const shared = sharePageUrl('https://www.ass-swap.io', 'SELL--81-34788')
+  assert.equal(shared, 'https://signals.ass-swap.io/?c=SELL--81-34788')
   assert.equal(shared.includes('?c='), true)
   assert.equal(shared.endsWith('/'), false)
   assert.equal(safeShareStamp('SELL--81-34788'), 'SELL--81-34788')
@@ -333,8 +333,8 @@ test('the share card query is the reading, not the planner', () => {
   assert.equal(corpForPath('/og-image.png', false), 'cross-origin')
   assert.equal(corpForPath('/signals', false), 'same-origin')
   assert.equal(corpForPath('/signals/btc', false), 'same-origin')
-  assert.equal(sharePageUrl('https://www.leprechaunswap.io', 'SELL--81-34788', 'btc'), 'https://signals.leprechaunswap.io/btc?c=SELL--81-34788')
-  assert.equal(sharePageUrl('https://www.leprechaunswap.io', 'SELL--81-34788', 'ltc'), 'https://signals.leprechaunswap.io/ltc?c=SELL--81-34788')
+  assert.equal(sharePageUrl('https://www.ass-swap.io', 'SELL--81-34788', 'btc'), 'https://signals.ass-swap.io/btc?c=SELL--81-34788')
+  assert.equal(sharePageUrl('https://www.ass-swap.io', 'SELL--81-34788', 'ltc'), 'https://signals.ass-swap.io/ltc?c=SELL--81-34788')
   const robots = readFileSync(new URL('../src/app/robots.ts', import.meta.url), 'utf8')
   assert.match(robots, /Twitterbot/)
   assert.match(robots, /\/signals\/card/)
@@ -494,7 +494,7 @@ test('the page stays on our origin and keeps the disclaimer and tip', () => {
       stamp: 'HOLD-4-9400000',
       asset: 'btc'
     },
-    'https://www.leprechaunswap.io/signals/btc?c=HOLD-4-9400000'
+    'https://www.ass-swap.io/signals/btc?c=HOLD-4-9400000'
   ).join('\n')
   assert.match(btcLines, /BTC signal: HOLD/)
   assert.match(btcLines, /Not financial advice/)
@@ -560,7 +560,7 @@ test('zano is a signal coin and zec stays out', () => {
       stamp: 'HOLD-4-217',
       asset: 'zano'
     },
-    'https://www.leprechaunswap.io/signals/zano?c=HOLD-4-217'
+    'https://www.ass-swap.io/signals/zano?c=HOLD-4-217'
   ).join('\n')
   assert.match(text, /ZANO signal: HOLD/)
   assert.match(text, /kyc\.rip/)

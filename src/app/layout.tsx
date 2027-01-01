@@ -165,7 +165,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const [locale, messages, headerList, cookieStore] = await Promise.all([getLocale(), getMessages(), headers(), cookies()])
   const nonce = headerList.get('x-nonce') ?? undefined
   // Cookie holds only the theme name. Used here so the first paint matches the
-  // choice made on another *.leprechaunswap.io host. Not logged.
+  // choice made on another *.ass-swap.io host. Not logged.
   const themeClass = parseThemePreference(cookieStore.get(THEME_COOKIE)?.value)
   const pathname = headerList.get('x-pathname') ?? ''
   const clientMessages = clientMessagesForPath(pathname, messages as Record<string, unknown>)

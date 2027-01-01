@@ -10,7 +10,7 @@ function isWidgetPath(pathname: string | null): boolean {
 }
 
 // next-themes writes localStorage, which is per hostname. Mirror a real choice
-// into the Domain=.leprechaunswap.io cookie so the next section host paints the
+// into the Domain=.ass-swap.io cookie so the next section host paints the
 // same theme. The widget forces forest for the embedder and must not overwrite
 // the visitor's site theme. A same-origin widget iframe shares localStorage, so
 // a storage event for `theme` is ignored and the cookie choice is put back.

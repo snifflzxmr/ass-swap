@@ -31,7 +31,7 @@ import { renderMoneroDocument } from '../src/lib/nojs/monero-view.ts'
 import { GET as moneroGet } from '../src/app/api/monero/route.ts'
 
 const NOW = Date.parse('2026-12-09T04:33:00.000Z')
-const ORIGIN = 'https://www.leprechaunswap.io'
+const ORIGIN = 'https://www.ass-swap.io'
 const LIVE_PHRASES = ['Monero swaps are live', 'Swaps are live', 'Trading is live', 'Swap XMR', 'Receive XMR']
 const OPEN = { XMR_SWAPS_ENABLED: 'true' }
 const SHUT = { XMR_SWAPS_ENABLED: 'false' }
@@ -420,7 +420,7 @@ test('stage 5 follows the existing swap gate and the page may offer a swap', () 
   assert.match(html, /href="\/sell-BTC-buy-XMR"/)
   assert.match(html, /class="plasma"/)
   const shared = launchShareUrl(ORIGIN, report.stamp)
-  assert.equal(shared, 'https://www.leprechaunswap.io/monero?s=live')
+  assert.equal(shared, 'https://www.ass-swap.io/monero?s=live')
   assert.match(launchShareText(report, shared), /Monero swaps are live/)
 })
 
@@ -511,7 +511,7 @@ test('the tracker API is cached on the CDN and a total miss is not', async () =>
     return json([])
   }) as typeof fetch
   try {
-    const res = await moneroGet(new NextRequest('https://www.leprechaunswap.io/api/monero', { headers: { 'x-vercel-forwarded-for': '203.0.113.40' } }))
+    const res = await moneroGet(new NextRequest('https://www.ass-swap.io/api/monero', { headers: { 'x-vercel-forwarded-for': '203.0.113.40' } }))
     const expected = publicCdnHeaders(CDN.moneroTracker)
     assert.equal(res.status, 200)
     assert.equal(res.headers.get('cache-control'), expected['Cache-Control'])
@@ -534,7 +534,7 @@ test('the tracker API is cached on the CDN and a total miss is not', async () =>
     throw new Error('down')
   }) as typeof fetch
   try {
-    const res = await moneroGet(new NextRequest('https://www.leprechaunswap.io/api/monero', { headers: { 'x-vercel-forwarded-for': '203.0.113.41' } }))
+    const res = await moneroGet(new NextRequest('https://www.ass-swap.io/api/monero', { headers: { 'x-vercel-forwarded-for': '203.0.113.41' } }))
     assert.equal(res.status, 200)
     assert.match(res.headers.get('cache-control') ?? '', /no-store/)
     assert.match(res.headers.get('vercel-cdn-cache-control') ?? '', /no-store/)

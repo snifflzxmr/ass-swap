@@ -1,4 +1,4 @@
-// Theme choice shared across www, the apex, and every *.leprechaunswap.io
+// Theme choice shared across www, the apex, and every *.ass-swap.io
 // section host. The cookie holds only the theme name. It is not an identifier,
 // and the server reads it only to put the matching class on <html> before paint.
 // localStorage stays in sync so next-themes keeps working. The onion is one
@@ -19,7 +19,7 @@ export function parseThemePreference(value: string | null | undefined): ThemeNam
 
 export function themeCookieDomain(hostname: string): string | undefined {
   const host = hostname.trim().toLowerCase().replace(/\.$/, '').split(':')[0] ?? ''
-  if (host === 'leprechaunswap.io' || host.endsWith('.leprechaunswap.io')) return '.leprechaunswap.io'
+  if (host === 'ass-swap.io' || host.endsWith('.ass-swap.io')) return '.ass-swap.io'
   return undefined
 }
 

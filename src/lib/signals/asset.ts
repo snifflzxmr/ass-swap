@@ -121,7 +121,7 @@ function listed(input: {
     shareCannot: 'This page does not place an order.',
     fileSlug: `${id}-signal`,
     cardKicker: `${ticker} SIGNALS`,
-    cardFoot: `leprechaunswap.io/signals/${id}`,
+    cardFoot: `ass-swap.io/signals/${id}`,
     nojsTrace: `Headlines and market stats only. This page does not trace ${name}.`,
     nojsLede: `A server-rendered reading of the public ${name} price. No script, no account, no holdings on this page.`,
     nojsDisclaimer: SPOT_DISCLAIMER,
@@ -168,7 +168,7 @@ export const SIGNAL_ASSETS: Record<SignalAssetId, SignalAsset> = {
     shareCannot: 'ass-swap cannot swap XMR.',
     fileSlug: 'xmr-signal',
     cardKicker: 'XMR SIGNALS',
-    cardFoot: 'leprechaunswap.io/signals',
+    cardFoot: 'ass-swap.io/signals',
     nojsTrace: 'Headlines and market stats only. This page does not trace Monero.',
     nojsLede: 'A server-rendered reading of the public Monero price. No script, no account, no holdings on this page.',
     nojsDisclaimer:
@@ -215,7 +215,7 @@ export const SIGNAL_ASSETS: Record<SignalAssetId, SignalAsset> = {
     shareCannot: 'This page does not place an order.',
     fileSlug: 'btc-signal',
     cardKicker: 'BTC SIGNALS',
-    cardFoot: 'leprechaunswap.io/signals/btc',
+    cardFoot: 'ass-swap.io/signals/btc',
     nojsTrace: 'Headlines and market stats only. This page does not trace Bitcoin.',
     nojsLede: 'A server-rendered reading of the public Bitcoin price. No script, no account, no holdings on this page.',
     nojsDisclaimer:

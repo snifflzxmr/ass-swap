@@ -26,6 +26,6 @@ export default function robots(): MetadataRoute.Robots {
         ]
       }
     ],
-    sitemap: 'https://www.leprechaunswap.io/sitemap.xml'
+    sitemap: 'https://www.ass-swap.io/sitemap.xml'
   }
 }

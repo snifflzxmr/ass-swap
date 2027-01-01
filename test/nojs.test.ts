@@ -181,7 +181,7 @@ test('form is server HTML with no script and posts to this site', () => {
   assert.match(html, /Powered by/)
   assert.match(html, /THORChain/)
   assert.match(html, /Mozilla Observatory/)
-  assert.match(html, /https:\/\/developer\.mozilla\.org\/en-US\/observatory\/analyze\?host=www\.leprechaunswap\.io/)
+  assert.match(html, /https:\/\/developer\.mozilla\.org\/en-US\/observatory\/analyze\?host=www\.ass-swap\.io/)
   assert.match(html, /rel="noopener noreferrer"/)
   assert.match(html, /target="_blank"/)
   assert.match(html, /security headers scan/)

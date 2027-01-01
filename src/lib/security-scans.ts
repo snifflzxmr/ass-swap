@@ -19,18 +19,18 @@ export const SECURITY_SCANS = {
       id: 'security-headers',
       label: 'Security Headers',
       grade: 'A+',
-      href: 'https://securityheaders.com/?q=https://www.leprechaunswap.io'
+      href: 'https://securityheaders.com/?q=https://www.ass-swap.io'
     },
     {
       id: 'ssl-labs',
       label: 'SSL Labs',
       grade: 'A+',
-      href: 'https://www.ssllabs.com/ssltest/analyze.html?d=www.leprechaunswap.io'
+      href: 'https://www.ssllabs.com/ssltest/analyze.html?d=www.ass-swap.io'
     }
   ]
 } as const
 
-export const OBSERVATORY_HOST = 'www.leprechaunswap.io'
+export const OBSERVATORY_HOST = 'www.ass-swap.io'
 export const OBSERVATORY_API_HOST = 'observatory-api.mdn.mozilla.net'
 export const OBSERVATORY_LABEL = 'Mozilla Observatory'
 export const OBSERVATORY_KIND = 'security headers scan'

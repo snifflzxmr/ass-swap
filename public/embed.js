@@ -1,7 +1,7 @@
 /**
  * ass-swap embed loader.
  *
- * <script src="https://www.leprechaunswap.io/embed.js"></script>
+ * <script src="https://www.ass-swap.io/embed.js"></script>
  * <script>
  *   LeprechaunEmbed.init({
  *     apiKey: "YOUR_API_KEY",       // required by the aggregator; this site does not issue it.

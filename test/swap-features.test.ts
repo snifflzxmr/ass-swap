@@ -71,7 +71,7 @@ test('THORChain and Maya quotes name the better output and the amount saved', ()
 
 test('a receipt caption has the pair and no address or hash', () => {
   const caption = receiptCaption({ amount: '0.1', from: 'BTC', to: 'LTC', minutes: '9 min', kyc: 'no KYC' })
-  assert.equal(caption, '0.1 BTC → LTC · 9 min · no KYC · leprechaunswap.io')
+  assert.equal(caption, '0.1 BTC → LTC · 9 min · no KYC · ass-swap.io')
   assert.equal(caption.includes('bc1'), false)
   assert.equal(caption.includes('0x'), false)
 })

@@ -1,7 +1,7 @@
 // Fortune card export stays in the browser. Blob URLs are same-origin and
 // already allowed by img-src; nothing here talks to another host.
 
-export const FORTUNE_SHARE_HOST = 'https://www.leprechaunswap.io'
+export const FORTUNE_SHARE_HOST = 'https://www.ass-swap.io'
 
 export function fortuneFileName(theme: string): string {
   return `leprechaun-fortune-${theme}.png`

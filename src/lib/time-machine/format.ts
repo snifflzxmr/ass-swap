@@ -79,7 +79,7 @@ export function timeSharePage(origin: string, query: string, stamp: string): str
 export function shareOrigin(host: string | null, proto: string | null): string {
   if (!host) return AppConfig.baseUrl
   const name = host.split(':')[0]?.toLowerCase() ?? ''
-  const allowed = name === 'localhost' || name === 'leprechaunswap.io' || name.endsWith('.leprechaunswap.io') || name.endsWith('.vercel.app')
+  const allowed = name === 'localhost' || name === 'ass-swap.io' || name.endsWith('.ass-swap.io') || name.endsWith('.vercel.app')
   if (!allowed) return AppConfig.baseUrl
   const scheme = proto === 'http' && (name === 'localhost' || name === '127.0.0.1') ? 'http' : 'https'
   return `${scheme}://${host}`

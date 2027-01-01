@@ -33,10 +33,10 @@ test('the mobile menu config lists every site section', () => {
 test('section hrefs stay absolute on clearnet and path-based on onion and localhost', () => {
   const onion = 'leprecha4x6re2nyn4vsdj6st6kontreavrrkrgxr3tgi2pzouteq6ad.onion'
   for (const section of SITE_NAV_SECTIONS) {
-    const clearnet = siteHref(section.path, { requestHost: 'www.leprechaunswap.io', routingHost: 'www.leprechaunswap.io', previewName: null })
+    const clearnet = siteHref(section.path, { requestHost: 'www.ass-swap.io', routingHost: 'www.ass-swap.io', previewName: null })
     if (section.path === '/') assert.equal(clearnet, '/')
     else if (section.path === '/wallet') assert.equal(clearnet, '/wallet')
-    else assert.match(clearnet, /^https:\/\/[a-z0-9-]+\.leprechaunswap\.io\//)
+    else assert.match(clearnet, /^https:\/\/[a-z0-9-]+\.ass-swap\.io\//)
 
     assert.equal(siteHref(section.path, { requestHost: onion, routingHost: onion, previewName: null }), section.path)
     assert.equal(siteHref(section.path, { requestHost: 'localhost', routingHost: 'localhost', previewName: null }), section.path)
@@ -44,11 +44,11 @@ test('section hrefs stay absolute on clearnet and path-based on onion and localh
 })
 
 test('the current section follows the host, preview, and path', () => {
-  assert.equal(currentSiteSection({ pathname: '/', routingHost: 'www.leprechaunswap.io', previewName: null }), 'swap')
-  assert.equal(currentSiteSection({ pathname: '/pay', routingHost: 'www.leprechaunswap.io', previewName: null }), 'pay')
-  assert.equal(currentSiteSection({ pathname: '/', routingHost: 'pay.leprechaunswap.io', previewName: null }), 'pay')
+  assert.equal(currentSiteSection({ pathname: '/', routingHost: 'www.ass-swap.io', previewName: null }), 'swap')
+  assert.equal(currentSiteSection({ pathname: '/pay', routingHost: 'www.ass-swap.io', previewName: null }), 'pay')
+  assert.equal(currentSiteSection({ pathname: '/', routingHost: 'pay.ass-swap.io', previewName: null }), 'pay')
   assert.equal(currentSiteSection({ pathname: '/', routingHost: 'localhost', previewName: 'guides' }), 'guides')
-  assert.equal(currentSiteSection({ pathname: '/status', routingHost: 'status.leprechaunswap.io', previewName: null }), 'status')
+  assert.equal(currentSiteSection({ pathname: '/status', routingHost: 'status.ass-swap.io', previewName: null }), 'status')
 })
 
 test('the header and drawer render every required section from the shared config', () => {

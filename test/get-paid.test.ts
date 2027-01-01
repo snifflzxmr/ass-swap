@@ -23,8 +23,8 @@ test('a payment request round-trips in the fragment and carries no secret', () =
   assert.equal(decoded.amount, '0.25')
   assert.equal(decoded.label, 'Invoice 12')
   assert.equal(getPaidReady(decoded), true)
-  const url = getPaidShareUrl('https://www.leprechaunswap.io', decoded)
-  assert.equal(url.startsWith('https://www.leprechaunswap.io/get-paid#'), true)
+  const url = getPaidShareUrl('https://www.ass-swap.io', decoded)
+  assert.equal(url.startsWith('https://www.ass-swap.io/get-paid#'), true)
   assert.equal(url.includes('?'), false)
   assert.equal(getPaidCarriesSecret(url), false)
   assert.equal(url.includes(STANDARD), true)
@@ -40,7 +40,7 @@ test('the get-paid pages stay stateless, linked, and free of request logs', asyn
   assert.equal(read('src/lib/get-paid/request.ts').includes('localStorage'), false)
   assert.match(read('src/hooks/use-url-params.ts'), /\/get-paid/)
   assert.match(read('src/components/swap/swap-recipient.tsx'), /usePaymentRequest/)
-  const html = renderGetPaidDocument({ theme: 'forest', origin: 'https://www.leprechaunswap.io' })
+  const html = renderGetPaidDocument({ theme: 'forest', origin: 'https://www.ass-swap.io' })
   assert.match(html, /Get paid in Monero/)
   assert.match(html, /method="post"/)
   const form = new FormData()
@@ -51,7 +51,7 @@ test('the get-paid pages stay stateless, linked, and free of request logs', asyn
   assert.equal(parsed.error, undefined)
   const created = renderGetPaidDocument({
     theme: 'forest',
-    origin: 'https://www.leprechaunswap.io',
+    origin: 'https://www.ass-swap.io',
     request: parsed.request
   })
   assert.match(created, /\/get-paid#/)

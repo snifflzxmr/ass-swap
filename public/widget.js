@@ -1,7 +1,7 @@
 /**
  * ass-swap Widget loader.
  *
- * <script src="https://www.leprechaunswap.io/widget.js"></script>
+ * <script src="https://www.ass-swap.io/widget.js"></script>
  * <script>
  *   ThorchainWidget.init({
  *     apiKey: "YOUR_API_KEY",       // required by the aggregator; this site does not issue it.

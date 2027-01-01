@@ -103,26 +103,26 @@ test('NIP-05 CORP override stays on this route and other routes keep same-origin
   assert.equal(discovery.headers.get('strict-transport-security'), 'max-age=63072000')
 })
 
-test('apex leprechaunswap.io serves NIP-05 without redirecting and canonicalizes every other path', async () => {
-  assert.equal(isApexHost('leprechaunswap.io'), true)
-  assert.equal(isApexHost('Leprechaunswap.IO:443'), true)
-  assert.equal(isApexHost('www.leprechaunswap.io'), false)
+test('apex ass-swap.io serves NIP-05 without redirecting and canonicalizes every other path', async () => {
+  assert.equal(isApexHost('ass-swap.io'), true)
+  assert.equal(isApexHost('Ass-swap.io:443'), true)
+  assert.equal(isApexHost('www.ass-swap.io'), false)
   assert.equal(isApexHost('localhost:3000'), false)
-  assert.equal(apexCanonicalUrl('/faq', '?x=1'), 'https://www.leprechaunswap.io/faq?x=1')
+  assert.equal(apexCanonicalUrl('/faq', '?x=1'), 'https://www.ass-swap.io/faq?x=1')
 
-  const nip05 = await proxy(request(`https://leprechaunswap.io${NIP05_PATH}?name=snifflz`, { headers: { host: 'Leprechaunswap.IO:443' } }))
+  const nip05 = await proxy(request(`https://ass-swap.io${NIP05_PATH}?name=snifflz`, { headers: { host: 'Ass-swap.io:443' } }))
   assert.equal(nip05.status, 200)
   assert.equal(nip05.headers.get('location'), null)
   assert.deepEqual(await jsonBody(nip05), { names: { snifflz: NIP05_PUBKEY } })
   assertNip05Headers(nip05)
 
-  const home = await proxy(request('https://leprechaunswap.io/?utm=1', { headers: { host: 'leprechaunswap.io' } }))
+  const home = await proxy(request('https://ass-swap.io/?utm=1', { headers: { host: 'ass-swap.io' } }))
   assert.equal(home.status, 308)
-  assert.equal(home.headers.get('location'), 'https://www.leprechaunswap.io/?utm=1')
+  assert.equal(home.headers.get('location'), 'https://www.ass-swap.io/?utm=1')
 
-  const page = await proxy(request('https://leprechaunswap.io/faq?x=1', { headers: { host: 'LEPRECHAUNSWAP.IO' } }))
+  const page = await proxy(request('https://ass-swap.io/faq?x=1', { headers: { host: 'ASS-SWAP.IO' } }))
   assert.equal(page.status, 308)
-  assert.equal(page.headers.get('location'), 'https://www.leprechaunswap.io/faq?x=1')
+  assert.equal(page.headers.get('location'), 'https://www.ass-swap.io/faq?x=1')
 })
 
 test('www, preview, and localhost hosts are not apex-redirected', async () => {
@@ -141,7 +141,7 @@ test('www, preview, and localhost hosts are not apex-redirected', async () => {
 
 test('next.config apex redirects skip /.well-known/nostr.json and keep www as the canonical host', () => {
   const config = readFileSync(new URL('../next.config.ts', import.meta.url), 'utf8')
-  assert.match(config, /value: 'leprechaunswap.io'/)
+  assert.match(config, /value: 'ass-swap.io'/)
   assert.match(config, /well-known\/nostr/)
   assert.match(config, /https:\/\/\$\{PRIMARY_HOST\}/)
 })

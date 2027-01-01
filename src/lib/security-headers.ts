@@ -13,7 +13,7 @@
 // apply to http://*.onion. Onion-Location is set in next.config, not here.
 //
 // HSTS does not set includeSubDomains. That flag would force HTTPS on every
-// name under leprechaunswap.io, and this repo cannot see whether each of those
+// name under ass-swap.io, and this repo cannot see whether each of those
 // names already serves HTTPS.
 
 const SCRIPT_HOSTS = ['https://connect.trezor.io']

@@ -12,7 +12,7 @@ export const AppConfig = {
   appName: 'ass-swap',
   title: 'ass-swap – Magical Native Swaps',
   description: 'Swap native BTC, ETH, SOL and more. No account. No KYC. Your keys.',
-  baseUrl: 'https://www.leprechaunswap.io',
+  baseUrl: 'https://www.ass-swap.io',
   providers: [ProviderName.THORCHAIN, ProviderName.MAYACHAIN],
   // Loaded by next.config, which cannot resolve the app path alias, so this stays a string here.
   privateProvider: 'KYCRIP' as ProviderName,
@@ -21,7 +21,7 @@ export const AppConfig = {
   affiliateLink: '',
   privacyPolicyLink: '/privacy',
   tosLink: '/terms',
-  supportEmail: 'snifflz@leprechaunswap.io',
+  supportEmail: 'snifflz@ass-swap.io',
   xHandle: '@Ass_Swap',
   xUrl: 'https://x.com/Ass_Swap',
   telegramLink: 'https://t.me/leprechaunswap'
@@ -33,22 +33,22 @@ export const officialChannels = [
   { name: 'Telegram', label: 'Telegram', href: AppConfig.telegramLink, text: AppConfig.telegramLink }
 ] as const
 
-export const PRIMARY_HOST = 'www.leprechaunswap.io'
+export const PRIMARY_HOST = 'www.ass-swap.io'
 
 // Standalone tools and products on their own production hosts. The swap UI,
 // pair pages, legal/about pages, /nojs, and /widget stay on PRIMARY_HOST.
 // Preview, localhost, and the onion mirror keep the path-based URLs.
 export const SUBDOMAIN_ROUTES = [
-  { name: 'pay', path: '/pay', host: 'pay.leprechaunswap.io' },
-  { name: 'paper', path: '/paper-wallet', host: 'paper.leprechaunswap.io' },
-  { name: 'signals', path: '/signals', host: 'signals.leprechaunswap.io' },
-  { name: 'node', path: '/node', host: 'node.leprechaunswap.io' },
-  { name: 'status', path: '/status', host: 'status.leprechaunswap.io' },
-  { name: 'developers', path: '/developers', host: 'developers.leprechaunswap.io' },
-  { name: 'guides', path: '/guides', host: 'guides.leprechaunswap.io' },
-  { name: 'pools', path: '/pools', host: 'pools.leprechaunswap.io' },
-  { name: 'time-machine', path: '/time-machine', host: 'time-machine.leprechaunswap.io' },
-  { name: 'track', path: '/track', host: 'track.leprechaunswap.io' },
-  { name: 'rescue', path: '/rescue', host: 'rescue.leprechaunswap.io' },
-  { name: 'verify', path: '/verify', host: 'verify.leprechaunswap.io' }
+  { name: 'pay', path: '/pay', host: 'pay.ass-swap.io' },
+  { name: 'paper', path: '/paper-wallet', host: 'paper.ass-swap.io' },
+  { name: 'signals', path: '/signals', host: 'signals.ass-swap.io' },
+  { name: 'node', path: '/node', host: 'node.ass-swap.io' },
+  { name: 'status', path: '/status', host: 'status.ass-swap.io' },
+  { name: 'developers', path: '/developers', host: 'developers.ass-swap.io' },
+  { name: 'guides', path: '/guides', host: 'guides.ass-swap.io' },
+  { name: 'pools', path: '/pools', host: 'pools.ass-swap.io' },
+  { name: 'time-machine', path: '/time-machine', host: 'time-machine.ass-swap.io' },
+  { name: 'track', path: '/track', host: 'track.ass-swap.io' },
+  { name: 'rescue', path: '/rescue', host: 'rescue.ass-swap.io' },
+  { name: 'verify', path: '/verify', host: 'verify.ass-swap.io' }
 ] as const

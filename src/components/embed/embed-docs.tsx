@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { Header } from '@/components/header/header'
 
 const IFRAME = `<iframe
-  src="https://www.leprechaunswap.io/embed?from=BTC.BTC&to=ETH.ETH"
+  src="https://www.ass-swap.io/embed?from=BTC.BTC&to=ETH.ETH"
   title="ass-swap"
   width="420"
   height="720"
@@ -12,7 +12,7 @@ const IFRAME = `<iframe
   allow="clipboard-write"
 ></iframe>`
 
-const SCRIPT = `<script src="https://www.leprechaunswap.io/embed.js"><\/script>
+const SCRIPT = `<script src="https://www.ass-swap.io/embed.js"><\/script>
 <div id="swap"></div>
 <script>
   LeprechaunEmbed.init({

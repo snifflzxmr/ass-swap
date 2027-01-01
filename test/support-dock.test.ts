@@ -3,10 +3,10 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { hidesSupportDock } from '../src/lib/support-dock.ts'
 
-const www = { requestHost: 'www.leprechaunswap.io', routingHost: 'www.leprechaunswap.io', previewName: null }
-const pay = { requestHost: 'pay.leprechaunswap.io', routingHost: 'pay.leprechaunswap.io', previewName: null }
-const track = { requestHost: 'track.leprechaunswap.io', routingHost: 'track.leprechaunswap.io', previewName: null }
-const developers = { requestHost: 'developers.leprechaunswap.io', routingHost: 'developers.leprechaunswap.io', previewName: null }
+const www = { requestHost: 'www.ass-swap.io', routingHost: 'www.ass-swap.io', previewName: null }
+const pay = { requestHost: 'pay.ass-swap.io', routingHost: 'pay.ass-swap.io', previewName: null }
+const track = { requestHost: 'track.ass-swap.io', routingHost: 'track.ass-swap.io', previewName: null }
+const developers = { requestHost: 'developers.ass-swap.io', routingHost: 'developers.ass-swap.io', previewName: null }
 const onion = {
   requestHost: 'leprecha4x6re2nyn4vsdj6st6kontreavrrkrgxr3tgi2pzouteq6ad.onion',
   routingHost: 'leprecha4x6re2nyn4vsdj6st6kontreavrrkrgxr3tgi2pzouteq6ad.onion',
@@ -24,7 +24,7 @@ test('the support dock decision is the same for the server path and the browser 
   assert.equal(hidesSupportDock('/', onion), true)
   assert.equal(hidesSupportDock('/widget', www), true)
   assert.equal(hidesSupportDock('/sell-btc-buy-eth', www), true)
-  assert.equal(hidesSupportDock('/', { requestHost: 'localhost', routingHost: 'pay.leprechaunswap.io', previewName: 'pay' }), false)
+  assert.equal(hidesSupportDock('/', { requestHost: 'localhost', routingHost: 'pay.ass-swap.io', previewName: 'pay' }), false)
 })
 
 test('the support dock reads the server host and never window during render', () => {

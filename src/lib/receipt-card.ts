@@ -10,7 +10,7 @@ export type ReceiptParts = {
   host?: string
 }
 
-const HOST = 'leprechaunswap.io'
+const HOST = 'ass-swap.io'
 
 export function receiptCaption(parts: ReceiptParts): string {
   const pair = `${parts.amount} ${parts.from} → ${parts.to}`

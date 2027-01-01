@@ -266,7 +266,7 @@ test('the offline bill renderer uses the steel-engraved plates and drops serial 
   assert.match(app, /PAPER_WALLET_ASSETS/)
   assert.match(app, /renderShadedNumeral/)
   assert.match(app, /255, 226, 120/)
-  assert.match(app, /LEPRECHAUNSWAP\.IO/)
+  assert.match(app, /ASS-SWAP\.IO/)
   assert.match(app, /SCRATCH TO REVEAL · TAMPER-EVIDENT FOIL/)
   assert.match(app, /destination-out/)
   assert.equal(app.includes('serial'), false)

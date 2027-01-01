@@ -22,9 +22,9 @@ import { cardStamp } from '../src/lib/signals/share.ts'
 const DAY = 86_400_000
 
 function request(path: string, ip: string) {
-  return new NextRequest(`https://www.leprechaunswap.io${path}`, {
+  return new NextRequest(`https://www.ass-swap.io${path}`, {
     headers: {
-      host: 'www.leprechaunswap.io',
+      host: 'www.ass-swap.io',
       'x-vercel-forwarded-for': ip
     }
   })
@@ -407,9 +407,9 @@ test('Zano BTC is converted from the same USD source as Zano USD', async () => {
 test('the on-page card renderer draws the posted reading', async () => {
   const { POST } = await import('../src/app/api/signals/card/route.ts')
   const res = await POST(
-    new NextRequest('https://www.leprechaunswap.io/api/signals/card', {
+    new NextRequest('https://www.ass-swap.io/api/signals/card', {
       method: 'POST',
-      headers: { host: 'www.leprechaunswap.io', 'x-vercel-forwarded-for': '203.0.113.77', 'content-type': 'application/json' },
+      headers: { host: 'www.ass-swap.io', 'x-vercel-forwarded-for': '203.0.113.77', 'content-type': 'application/json' },
       body: JSON.stringify({
         asset: 'zano',
         currency: 'usd',

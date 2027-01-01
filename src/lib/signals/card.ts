@@ -244,13 +244,13 @@ export function cardOrigin(headerStore: { get(name: string): string | null }): s
   const host = rawHost.split(',')[0]?.trim().toLowerCase() ?? ''
   const proto = (headerStore.get('x-forwarded-proto') ?? 'https').split(',')[0]?.trim()
   const allowed =
-    host === 'www.leprechaunswap.io' ||
-    host === 'leprechaunswap.io' ||
-    host === 'signals.leprechaunswap.io' ||
+    host === 'www.ass-swap.io' ||
+    host === 'ass-swap.io' ||
+    host === 'signals.ass-swap.io' ||
     host === 'localhost' ||
     host.startsWith('localhost:') ||
     host.startsWith('127.0.0.1') ||
     host.endsWith('.vercel.app')
-  if (!allowed || !host) return 'https://www.leprechaunswap.io'
+  if (!allowed || !host) return 'https://www.ass-swap.io'
   return `${proto === 'http' ? 'http' : 'https'}://${host}`
 }

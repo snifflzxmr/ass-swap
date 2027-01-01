@@ -470,7 +470,7 @@
     ctx.font = font('PaperCinzel', 700, 7)
     ctx.textAlign = 'left'
     ctx.textBaseline = 'middle'
-    const unit = 'THE MONERO CRYPTOGRAPHIC RESERVE · PRIVATE · UNTRACEABLE · FUNGIBLE · LEPRECHAUNSWAP.IO · '
+    const unit = 'THE MONERO CRYPTOGRAPHIC RESERVE · PRIVATE · UNTRACEABLE · FUNGIBLE · ASS-SWAP.IO · '
     let x = x0
     while (x < x1) {
       ctx.fillText(unit, x, y)

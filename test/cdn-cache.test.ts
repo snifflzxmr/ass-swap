@@ -36,12 +36,12 @@ let hop = 20
 function request(path: string, init?: { method?: string; body?: string; headers?: Record<string, string>; origin?: boolean }) {
   hop += 1
   const headers: Record<string, string> = {
-    host: 'www.leprechaunswap.io',
+    host: 'www.ass-swap.io',
     'x-vercel-forwarded-for': `203.0.113.${hop % 200}`,
     ...(init?.origin === false ? {} : { 'sec-fetch-site': 'same-origin' }),
     ...init?.headers
   }
-  return new NextRequest(`https://www.leprechaunswap.io${path}`, {
+  return new NextRequest(`https://www.ass-swap.io${path}`, {
     method: init?.method ?? 'GET',
     headers,
     body: init?.body

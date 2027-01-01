@@ -44,7 +44,7 @@ export function signalFeedPaths(id: SignalAssetId | 'all'): { rss: string; atom:
 /** Stable tag URI. The date is the bar where the call changed, so a repeat of the same call is not a new item. */
 export function signalGuid(asset: string, at: number, signal: string): string {
   const day = new Date(at).toISOString().slice(0, 10)
-  return `tag:leprechaunswap.io,2026:signal:${asset}:${day}:${signal}`
+  return `tag:ass-swap.io,2026:signal:${asset}:${day}:${signal}`
 }
 
 function summaryFor(stamp: SignalStamp, name: string, ticker: string): string {

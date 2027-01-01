@@ -4,7 +4,7 @@ import { readFileSync, rmSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { assertManifestSafe, compareManifests } from './lib/build-manifest.mjs'
 
-const DEFAULT_URL = 'https://www.leprechaunswap.io'
+const DEFAULT_URL = 'https://www.ass-swap.io'
 const STRIP = /SECRET|TOKEN|PASSWORD|CREDENTIAL|PRIVATE_KEY|API_KEY|_KEY$/i
 
 function help() {

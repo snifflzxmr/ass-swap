@@ -117,7 +117,7 @@ export async function proxy(req: NextRequest) {
   const pathname = req.nextUrl.pathname
 
   // NIP-05 fetchers refuse redirects, so this path is answered on every host,
-  // including apex leprechaunswap.io.
+  // including apex ass-swap.io.
   if (isNip05Path(pathname) && (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS')) {
     return nip05Response(req, nonce)
   }
