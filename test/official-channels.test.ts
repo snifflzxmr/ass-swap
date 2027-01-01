@@ -5,7 +5,7 @@ import { AppConfig, officialChannels } from '../src/config.ts'
 import { contactMarkdown } from '../src/lib/agent/trust-pages.ts'
 
 const TELEGRAM = 'https://t.me/leprechaunswap'
-const X = 'https://x.com/LeprechaunSwap'
+const X = 'https://x.com/Ass_Swap'
 
 function read(path: string): string {
   return readFileSync(new URL(path, import.meta.url), 'utf8')
@@ -81,7 +81,7 @@ test('telegram sits beside X in the footer, menu, structured data, and channel p
   assertBlankAnchor(read('../src/app/contact/page.tsx'), 'channel.href', 'contact page')
 
   assert.match(contactMarkdown, /https:\/\/t\.me\/leprechaunswap/)
-  assert.match(contactMarkdown, /https:\/\/x\.com\/LeprechaunSwap/)
+  assert.match(contactMarkdown, /https:\/\/x\.com\/Ass_Swap/)
 
   for (const file of ['../src/lib/agent/discovery.ts']) {
     const source = read(file)

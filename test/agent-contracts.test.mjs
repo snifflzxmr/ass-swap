@@ -150,10 +150,10 @@ async function testHomepageMetadataAndStructure() {
   assert.ok(application, 'homepage needs WebApplication JSON-LD')
   assert.deepEqual(application.isPartOf, { '@id': `${CANONICAL_ORIGIN}/#website` })
   assert.deepEqual(application.publisher, { '@id': `${CANONICAL_ORIGIN}/#organization` })
-  assert.ok(listsProfile(application.sameAs, 'https://x.com/LeprechaunSwap'))
+  assert.ok(listsProfile(application.sameAs, 'https://x.com/Ass_Swap'))
   assert.ok(listsProfile(application.sameAs, 'https://t.me/leprechaunswap'), 'WebApplication sameAs should list the official Telegram channel')
   const organization = graphs.find(node => node['@type'] === 'Organization')
-  assert.ok(listsProfile(organization?.sameAs, 'https://x.com/LeprechaunSwap'))
+  assert.ok(listsProfile(organization?.sameAs, 'https://x.com/Ass_Swap'))
   assert.ok(listsProfile(organization?.sameAs, 'https://t.me/leprechaunswap'), 'Organization sameAs should list the official Telegram channel')
   assert.deepEqual(application.subjectOf, { '@id': `${CANONICAL_ORIGIN}/developers#webpage` })
   assert.ok(body.includes('rel="ai-catalog"'), 'homepage should advertise the ARD catalog in HTML discovery')
@@ -186,7 +186,7 @@ async function testTrustPagesAreLinkedAndCanonical() {
   const contact = await request('/contact')
   assert.ok(contact.body.includes('mailto:snifflz@leprechaunswap.io'), 'contact page should publish the official support email')
   assertSafeBlankLink(contact.body, 'https://t.me/leprechaunswap', 'contact page')
-  assertSafeBlankLink(contact.body, 'https://x.com/LeprechaunSwap', 'contact page')
+  assertSafeBlankLink(contact.body, 'https://x.com/Ass_Swap', 'contact page')
 
   const home = await request('/')
   assert.ok(home.body.includes('href="/about"'), 'homepage should link to About')
@@ -246,7 +246,7 @@ async function testTrustPagesHaveMarkdownTwins() {
   for (const path of ['/contact.md', '/llms.txt', '/llms-full.md', '/AGENTS.md']) {
     const { body } = await request(path)
     assert.ok(documentListsProfile(body, 'https://t.me/leprechaunswap'), `${path} should list the official Telegram channel`)
-    assert.ok(documentListsProfile(body, 'https://x.com/LeprechaunSwap'), `${path} should keep the official X account`)
+    assert.ok(documentListsProfile(body, 'https://x.com/Ass_Swap'), `${path} should keep the official X account`)
   }
 }
 

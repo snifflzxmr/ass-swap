@@ -22,8 +22,8 @@ export const AppConfig = {
   privacyPolicyLink: '/privacy',
   tosLink: '/terms',
   supportEmail: 'snifflz@leprechaunswap.io',
-  xHandle: '@LeprechaunSwap',
-  xUrl: 'https://x.com/LeprechaunSwap',
+  xHandle: '@Ass_Swap',
+  xUrl: 'https://x.com/Ass_Swap',
   telegramLink: 'https://t.me/leprechaunswap'
 }
 
