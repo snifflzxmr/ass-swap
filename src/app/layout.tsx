@@ -58,7 +58,7 @@ export const metadata: Metadata = {
     siteName: AppConfig.appName,
     images: [
       {
-        url: `${AppConfig.baseUrl}/og-image.png`,
+        url: `${AppConfig.baseUrl}/og-ass-swap.png`,
         width: 1200,
         height: 630,
         alt: AppConfig.appName,
@@ -76,7 +76,7 @@ export const metadata: Metadata = {
     creator: AppConfig.xHandle,
     images: [
       {
-        url: `${AppConfig.baseUrl}/og-image.png`,
+        url: `${AppConfig.baseUrl}/og-ass-swap.png`,
         width: 1200,
         height: 630,
         alt: AppConfig.appName,
@@ -123,7 +123,7 @@ const structuredData = {
       applicationCategory: 'FinanceApplication',
       operatingSystem: 'Any',
       browserRequirements: 'Requires JavaScript',
-      image: `${AppConfig.baseUrl}/og-image.png`,
+      image: `${AppConfig.baseUrl}/og-ass-swap.png`,
       isPartOf: { '@id': `${AppConfig.baseUrl}/#website` },
       sameAs: officialChannels.map(channel => channel.href),
       subjectOf: { '@id': `${canonicalUrl('/developers')}#webpage` },

@@ -17,7 +17,7 @@ export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
   const logo = moneroNodeLogo()
-  const image = logo ? `${AppConfig.baseUrl}${logo.png}` : `${AppConfig.baseUrl}/og-image.png`
+  const image = logo ? `${AppConfig.baseUrl}${logo.png}` : `${AppConfig.baseUrl}/og-ass-swap.png`
   return {
     title: MONERO_NODE_NAME,
     description,

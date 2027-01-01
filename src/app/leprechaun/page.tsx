@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: `${AppConfig.baseUrl}/og-image.png`,
+        url: `${AppConfig.baseUrl}/og-ass-swap.png`,
         width: 1200,
         height: 630,
         alt: title,
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     description,
     images: [
       {
-        url: `${AppConfig.baseUrl}/og-image.png`,
+        url: `${AppConfig.baseUrl}/og-ass-swap.png`,
         width: 1200,
         height: 630,
         alt: title,

@@ -32,7 +32,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const { canonical: origin } = await originsFromHeaders()
   let pageTitle = title
   let pageDescription = description
-  let image = `${AppConfig.baseUrl}/og-image.png`
+  let image = `${AppConfig.baseUrl}/og-ass-swap.png`
   let url = publicAbsoluteUrl('/time-machine', origin)
   if (raw) {
     const query = new URLSearchParams({ amount: raw.amount, from: raw.from, to: raw.to, date: raw.date }).toString()

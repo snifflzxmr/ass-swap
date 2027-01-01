@@ -9,7 +9,7 @@ function pngSize(bytes: Buffer): { width: number; height: number } {
 }
 
 test('ass-swap share card is a 1200x630 PNG', () => {
-  const swap = readFileSync(new URL('../public/og-image.png', import.meta.url))
+  const swap = readFileSync(new URL('../public/og-ass-swap.png', import.meta.url))
   assert.deepEqual(pngSize(swap), { width: 1200, height: 630 })
 })
 
@@ -19,7 +19,7 @@ test('Swap metadata keeps the cannabis-leaf card', () => {
   const signals = readFileSync(new URL('../src/lib/signals/card-image.tsx', import.meta.url), 'utf8')
   const monero = readFileSync(new URL('../src/lib/monero-card.tsx', import.meta.url), 'utf8')
   const timeMachine = readFileSync(new URL('../src/app/time-machine/card/route.tsx', import.meta.url), 'utf8')
-  assert.match(layout, /\/og-image\.png/)
+  assert.match(layout, /\/og-ass-swap\.png/)
   assert.match(layout, /width: 1200/)
   assert.match(layout, /height: 630/)
   assert.match(page, /width: 1200/)
@@ -35,5 +35,5 @@ test('share-card images are readable cross-origin and allowed for Twitterbot', (
   assert.equal(corpForPath('/og-image.png', false), 'cross-origin')
   assert.equal(corpForPath('/faq', false), 'same-origin')
   const robots = readFileSync(new URL('../src/app/robots.ts', import.meta.url), 'utf8')
-  assert.match(robots, /\/og-image\.png/)
+  assert.match(robots, /\/og-ass-swap\.png/)
 })

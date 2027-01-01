@@ -236,6 +236,8 @@ export function cardPath(origin: string, query: CardQuery, stamp: string | null,
     theme: query.theme
   })
   if (stamp) params.set('v', stamp)
+  // Bump when the card artwork changes so X and other unfurlers refetch it.
+  params.set('b', '2')
   return publicAbsoluteUrl(`${signalAsset(asset).cardPath}?${params.toString()}`, origin)
 }
 

@@ -13,9 +13,9 @@ export const MONERO_FAIL_HOME = 'https://monero.fail'
 // Logo slot for the mascot hugging a purple onion, wordmark LEPRECHAUN NODE.
 // Drop a 512px WebP and a PNG fallback at these public paths. The page shows
 // them when both files are present.
-export const MONERO_NODE_LOGO_WEBP = '/node/leprechaun-node.webp'
-export const MONERO_NODE_LOGO_PNG = '/node/leprechaun-node.png'
-export const MONERO_NODE_LOGO_ALT = 'Leprechaun mascot hugging a purple onion. Wordmark: LEPRECHAUN NODE.'
+export const MONERO_NODE_LOGO_WEBP = '/node/ass-swap-node.webp'
+export const MONERO_NODE_LOGO_PNG = '/node/ass-swap-node.png'
+export const MONERO_NODE_LOGO_ALT = 'Donkey smoking a joint on an orange Monero badge. Wordmark: ass-swap.io.'
 
 const MONERO_FAIL_NODES = 'https://monero.fail/api/v1/nodes/'
 

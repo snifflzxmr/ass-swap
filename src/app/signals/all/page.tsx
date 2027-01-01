@@ -29,13 +29,13 @@ export const metadata: Metadata = {
     url: `${canonicalUrl('/signals/all')}`,
     siteName: AppConfig.appName,
     type: 'website',
-    images: [{ url: `${AppConfig.baseUrl}/og-image.png`, width: 1200, height: 630, alt: 'ass-swap', type: 'image/png' }]
+    images: [{ url: `${AppConfig.baseUrl}/og-ass-swap.png`, width: 1200, height: 630, alt: 'ass-swap', type: 'image/png' }]
   },
   twitter: {
     card: 'summary_large_image',
     title: 'All signals — educational, not advice',
     description,
-    images: [`${AppConfig.baseUrl}/og-image.png`]
+    images: [`${AppConfig.baseUrl}/og-ass-swap.png`]
   }
 }
 

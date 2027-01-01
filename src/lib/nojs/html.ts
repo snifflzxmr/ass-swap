@@ -217,7 +217,7 @@ export function documentPage(input: {
   const robots = input.noindex ? '<meta name="robots" content="noindex">' : ''
   const description = input.description ?? ''
   const canonical = input.canonical ?? ''
-  const image = input.image ?? `${AppConfig.baseUrl}/og-image.png`
+  const image = input.image ?? `${AppConfig.baseUrl}/og-ass-swap.png`
   const social =
     description && canonical && !input.noindex
       ? `<meta name="description" content="${escapeHtml(description)}">

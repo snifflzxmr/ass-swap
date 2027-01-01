@@ -5,7 +5,7 @@ import { AppConfig } from '@/config'
 // deep-merge `openGraph`/`twitter` from the root layout, so any page that sets
 // its own must re-declare the image or it would be dropped from the card.
 const ogImage = {
-  url: `${AppConfig.baseUrl}/og-image.png`,
+  url: `${AppConfig.baseUrl}/og-ass-swap.png`,
   width: 1200,
   height: 630,
   alt: 'ass-swap',
