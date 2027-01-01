@@ -1,6 +1,6 @@
 # ass-swap
 
-Magical Monero & native cross-chain swaps   Privacy-first • No KYC • Best rates • Non-custodial Wallet-to-wallet. Your keys.
+Monero & native cross-chain swaps   Privacy-first • No KYC • Best rates • Non-custodial Wallet-to-wallet. Your keys.
 
 powered by [THORChain](https://www.thorchain.org) and Maya Protocol — live at
 [leprechaunswap.io](https://leprechaunswap.io).
