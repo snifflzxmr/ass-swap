@@ -3,7 +3,7 @@
 Monero & native cross-chain swaps   Privacy-first • No KYC • Best rates • Non-custodial Wallet-to-wallet. Your keys.
 
 powered by [THORChain](https://www.thorchain.org) and Maya Protocol — live at
-[leprechaunswap.io](https://leprechaunswap.io).
+[ass-swap.io](https://ass-swap.io).
 
 Trade Bitcoin, Ethereum, stablecoins, and other layer-1 assets directly between chains: no bridges, no wrapped tokens, no order books, and no user
 accounts. Users connect their own wallet and sign transactions locally, or swap without connecting a wallet at all via memoless ("instant") swaps.
