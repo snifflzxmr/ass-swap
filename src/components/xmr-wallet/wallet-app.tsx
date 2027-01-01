@@ -284,6 +284,11 @@ export function XmrWalletApp() {
 
   async function onShowSeed() {
     if (!open) return
+    if (showSeed) {
+      setShowSeed(false)
+      setLiveSeed('')
+      return
+    }
     await run(async () => {
       setLiveSeed(await readSeed(open))
       setShowSeed(true)
@@ -543,8 +548,8 @@ export function XmrWalletApp() {
                   {syncPercent !== null ? `Syncing ${Math.round(syncPercent * 100)}%` : 'Sync'}
                 </button>
                 {!open.viewOnly ? (
-                  <button className={ghostBtn} type="button" onClick={() => void onShowSeed()}>
-                    Show seed
+                  <button className={ghostBtn} type="button" onClick={() => void onShowSeed()} aria-pressed={showSeed}>
+                    {showSeed ? 'Hide seed' : 'Show seed'}
                   </button>
                 ) : null}
               </div>

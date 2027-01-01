@@ -63,6 +63,8 @@ test('the wallet page is part of this app and uses the approved leaf', () => {
   assert.match(page, /<Header \/>/)
   assert.match(page, /<Footer \/>/)
   assert.match(ui, /cannabis-leaf-emboss\.png/)
+  assert.match(ui, /Hide seed/)
+  assert.match(ui, /Show seed/)
   assert.equal(ui.includes('cannabis-leaf.png'), false)
   assert.match(header, /\/wallet/)
   assert.match(readFileSync(new URL('../src/components/footer/footer.tsx', import.meta.url), 'utf8'), /Powered by/)
