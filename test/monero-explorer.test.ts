@@ -37,7 +37,7 @@ test('the menu tile, footer, and no-JavaScript pages link the explorer', () => {
 
   assert.equal(messages.menu.explorer, 'Ass Explorer')
   assert.equal(messages.menu.explorerDetail, 'Monero block explorer on our own node (Tor)')
-  assert.equal(messages.footer.explorer, 'Explorer')
+  assert.equal(messages.footer.explorer, 'Ass Explorer')
   assert.equal(messages.onion.open, 'Open in Tor Browser')
 
   assert.match(menu, /MONERO_EXPLORER_URL/)
