@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<title>Developers</title>
+<defs>
+<linearGradient id="menu-developers-terminal-green" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#b9ffe0"/><stop offset="0.5" stop-color="#8ef6c9"/><stop offset="1" stop-color="#4fd8a0"/></linearGradient>
+<linearGradient id="menu-developers-terminal-orange" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb066"/><stop offset="1" stop-color="#ff6600"/></linearGradient>
+
+</defs>
+<g fill="none" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+<rect x="34" y="44" width="188" height="168" rx="18" stroke="url(#menu-developers-terminal-green)" />
+<path d="M76 92l36 36-36 36" stroke="url(#menu-developers-terminal-orange)" stroke-width="16"/>
+<path d="M134 166h44" stroke="url(#menu-developers-terminal-green)" />
+</g>
+</svg>

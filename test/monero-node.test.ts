@@ -74,7 +74,7 @@ test('the public name is Ass Node', () => {
   const sitemap = readFileSync(new URL('./src/app/sitemap.ts', ROOT), 'utf8')
   assert.match(menu, /t\('node'\)[\s\S]{0,160}href: hrefFor\('\/node'\)/)
   assert.match(menu, /imageSrc: MONERO_NODE_LOGO_WEBP, imageFallback: MONERO_NODE_LOGO_PNG, href: hrefFor\('\/node'\)/)
-  assert.match(menu, /imageSrc: '\/monero-symbol\.svg', framed: true, href: hrefFor\('\/monero'\)/)
+  assert.match(menu, /imageSrc: '\/menu-monero-mark\.svg', framed: true, href: hrefFor\('\/monero'\)/)
   assert.match(footer, /href: href\.node, label: t\('moneroNode'\)/)
   assert.match(sitemap, /\/node/)
   const page = readFileSync(new URL('./src/app/node/page.tsx', ROOT), 'utf8')

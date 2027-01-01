@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<title>Stuck swap rescue</title>
+<defs>
+<linearGradient id="menu-rescue-lifebuoy-green" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#b9ffe0"/><stop offset="0.5" stop-color="#8ef6c9"/><stop offset="1" stop-color="#4fd8a0"/></linearGradient>
+<linearGradient id="menu-rescue-lifebuoy-orange" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb066"/><stop offset="1" stop-color="#ff6600"/></linearGradient>
+
+</defs>
+<g fill="none" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+<path d="M164.3 144.9 L209.6 166.0 A90 90 0 0 1 166.0 209.6 L144.9 164.3 A40 40 0 0 0 164.3 144.9z" stroke="url(#menu-rescue-lifebuoy-orange)" stroke-width="12"/>
+<path d="M166.0 209.6 A90 90 0 0 1 90.0 209.6" stroke="url(#menu-rescue-lifebuoy-green)" />
+<path d="M144.9 164.3 A40 40 0 0 1 111.1 164.3" stroke="url(#menu-rescue-lifebuoy-green)" />
+<path d="M111.1 164.3 L90.0 209.6 A90 90 0 0 1 46.4 166.0 L91.7 144.9 A40 40 0 0 0 111.1 164.3z" stroke="url(#menu-rescue-lifebuoy-orange)" stroke-width="12"/>
+<path d="M46.4 166.0 A90 90 0 0 1 46.4 90.0" stroke="url(#menu-rescue-lifebuoy-green)" />
+<path d="M91.7 144.9 A40 40 0 0 1 91.7 111.1" stroke="url(#menu-rescue-lifebuoy-green)" />
+<path d="M91.7 111.1 L46.4 90.0 A90 90 0 0 1 90.0 46.4 L111.1 91.7 A40 40 0 0 0 91.7 111.1z" stroke="url(#menu-rescue-lifebuoy-orange)" stroke-width="12"/>
+<path d="M90.0 46.4 A90 90 0 0 1 166.0 46.4" stroke="url(#menu-rescue-lifebuoy-green)" />
+<path d="M111.1 91.7 A40 40 0 0 1 144.9 91.7" stroke="url(#menu-rescue-lifebuoy-green)" />
+<path d="M144.9 91.7 L166.0 46.4 A90 90 0 0 1 209.6 90.0 L164.3 111.1 A40 40 0 0 0 144.9 91.7z" stroke="url(#menu-rescue-lifebuoy-orange)" stroke-width="12"/>
+<path d="M209.6 90.0 A90 90 0 0 1 209.6 166.0" stroke="url(#menu-rescue-lifebuoy-green)" />
+<path d="M164.3 111.1 A40 40 0 0 1 164.3 144.9" stroke="url(#menu-rescue-lifebuoy-green)" />
+</g>
+</svg>

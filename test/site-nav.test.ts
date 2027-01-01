@@ -72,7 +72,7 @@ test('the header and drawer render every required section from the shared config
   assert.equal(menu.includes('privacyToolkit'), false)
   assert.equal(menu.includes('/tools/check'), false)
   assert.equal(menu.includes('/tools/safe'), false)
-  assert.match(menu, /menu-toolkit\.svg/)
+  assert.match(menu, /menu-privacy-toolbox\.svg/)
   assert.match(menu, /header\('history'\)/)
   assert.match(menu, /header\('wallet'\)/)
   assert.match(menu, /OnionSiteButton/)

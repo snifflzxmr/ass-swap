@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<title>Paper wallet</title>
+<defs>
+<linearGradient id="menu-paper-wallet-qr-green" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#b9ffe0"/><stop offset="0.5" stop-color="#8ef6c9"/><stop offset="1" stop-color="#4fd8a0"/></linearGradient>
+<linearGradient id="menu-paper-wallet-qr-orange" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb066"/><stop offset="1" stop-color="#ff6600"/></linearGradient>
+
+</defs>
+<g fill="none" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+<path d="M62 34h88l46 46v142H62c-6 0-8-4-8-10V44c0-6 2-10 8-10z" stroke="url(#menu-paper-wallet-qr-green)" />
+<path d="M148 34v48h48" stroke="url(#menu-paper-wallet-qr-green)" />
+<rect x="78" y="106" width="34" height="34" rx="5" stroke="url(#menu-paper-wallet-qr-orange)" stroke-width="12"/>
+<rect x="78" y="164" width="34" height="34" rx="5" stroke="url(#menu-paper-wallet-qr-orange)" stroke-width="12"/>
+<rect x="138" y="164" width="34" height="34" rx="5" stroke="url(#menu-paper-wallet-qr-orange)" stroke-width="12"/>
+<path d="M140 108h0.1M170 108h0.1M170 136h0.1M140 136h0.1" stroke="url(#menu-paper-wallet-qr-orange)" stroke-width="16"/>
+</g>
+</svg>

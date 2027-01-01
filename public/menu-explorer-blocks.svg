@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<title>Ass Explorer</title>
+<defs>
+<linearGradient id="menu-explorer-blocks-green" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#b9ffe0"/><stop offset="0.5" stop-color="#8ef6c9"/><stop offset="1" stop-color="#4fd8a0"/></linearGradient>
+<linearGradient id="menu-explorer-blocks-orange" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb066"/><stop offset="1" stop-color="#ff6600"/></linearGradient>
+
+</defs>
+<g fill="none" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+<path d="M30 64l44-24 44 24v50l-44 24-44-24z" stroke="url(#menu-explorer-blocks-green)" />
+<path d="M30 64l44 24 44-24M74 88v50" stroke="url(#menu-explorer-blocks-green)" />
+<path d="M138 142l44-24 44 24v50l-44 24-44-24z" stroke="url(#menu-explorer-blocks-orange)" />
+<path d="M138 142l44 24 44-24M182 166v50" stroke="url(#menu-explorer-blocks-orange)" />
+<path d="M118 90h48c10 0 16 6 16 16v12" stroke="url(#menu-explorer-blocks-green)" />
+<path d="M74 138v30c0 10 6 16 16 16h48" stroke="url(#menu-explorer-blocks-orange)" />
+</g>
+</svg>

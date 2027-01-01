@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<title>Pools</title>
+<defs>
+<linearGradient id="menu-pools-droplet-green" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#b9ffe0"/><stop offset="0.5" stop-color="#8ef6c9"/><stop offset="1" stop-color="#4fd8a0"/></linearGradient>
+<linearGradient id="menu-pools-droplet-orange" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb066"/><stop offset="1" stop-color="#ff6600"/></linearGradient>
+
+</defs>
+<g fill="none" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+<path d="M128 34c-14 22-44 48-44 74a44 44 0 0 0 88 0c0-26-30-52-44-74z" stroke="url(#menu-pools-droplet-green)" />
+<path d="M108 112c0 12 8 20 20 20" stroke="url(#menu-pools-droplet-orange)" stroke-width="12"/>
+<path d="M62 158c-20 6-30 14-30 22 0 14 43 24 96 24s96-10 96-24c0-8-10-16-30-22" stroke="url(#menu-pools-droplet-orange)" />
+<path d="M68 214c18 6 38 8 60 8s42-2 60-8" stroke="url(#menu-pools-droplet-green)" />
+</g>
+</svg>

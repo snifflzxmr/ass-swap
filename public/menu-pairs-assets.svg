@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<title>Pairs</title>
+<defs>
+<linearGradient id="menu-pairs-assets-green" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#b9ffe0"/><stop offset="0.5" stop-color="#8ef6c9"/><stop offset="1" stop-color="#4fd8a0"/></linearGradient>
+<linearGradient id="menu-pairs-assets-orange" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb066"/><stop offset="1" stop-color="#ff6600"/></linearGradient>
+<mask id="menu-pairs-assets-mask1" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><rect width="256" height="256" fill="white"/><g fill="none" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"><circle cx="166" cy="158" r="68" fill="black" stroke="black" stroke-width="2"/></g></mask>
+</defs>
+<g fill="none" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+<g mask="url(#menu-pairs-assets-mask1)"><circle cx="92" cy="96" r="56" stroke="url(#menu-pairs-assets-green)" /><path d="M80 70v54h18c12 0 18-6 18-14s-6-13-18-13H80m18 0c10 0 16-5 16-14s-6-13-16-13H80" stroke="url(#menu-pairs-assets-green)" stroke-width="11"/></g>
+<circle cx="166" cy="158" r="54" stroke="url(#menu-pairs-assets-orange)" /><path d="M144 178v-40l22 22 22-22v40" stroke="url(#menu-pairs-assets-orange)" stroke-width="12"/>
+</g>
+</svg>

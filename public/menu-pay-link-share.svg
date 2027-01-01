@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<title>Monero pay link</title>
+<defs>
+<linearGradient id="menu-pay-link-share-green" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#b9ffe0"/><stop offset="0.5" stop-color="#8ef6c9"/><stop offset="1" stop-color="#4fd8a0"/></linearGradient>
+<linearGradient id="menu-pay-link-share-orange" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb066"/><stop offset="1" stop-color="#ff6600"/></linearGradient>
+
+</defs>
+<g fill="none" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+<path d="M142 82l18-18a30 30 0 0 1 42 42l-32 32a30 30 0 0 1-42 0" stroke="url(#menu-pay-link-share-green)" />
+<path d="M114 174l-18 18a30 30 0 0 1-42-42l32-32a30 30 0 0 1 42 0" stroke="url(#menu-pay-link-share-orange)" />
+<path d="M98 158l60-60" stroke="url(#menu-pay-link-share-green)" />
+</g>
+</svg>
