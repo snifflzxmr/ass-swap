@@ -13,6 +13,7 @@ const REQUIRED = [
   'guides',
   'pools',
   'paper',
+  'wallet',
   'signals',
   'time-machine',
   'rescue',
@@ -24,7 +25,7 @@ test('the mobile menu config lists every site section', () => {
   assert.deepEqual([...REQUIRED_MOBILE_MENU_IDS], REQUIRED)
   assert.deepEqual(
     SITE_NAV_SECTIONS.map(section => section.path),
-    ['/', '/pay', '/track', '/node', '/status', '/guides', '/pools', '/paper-wallet', '/signals', '/time-machine', '/rescue', '/verify', '/developers']
+    ['/', '/pay', '/track', '/node', '/status', '/guides', '/pools', '/paper-wallet', '/wallet', '/signals', '/time-machine', '/rescue', '/verify', '/developers']
   )
   assert.deepEqual([...PRIMARY_NAV_IDS], ['swap', 'track'])
 })
@@ -34,6 +35,7 @@ test('section hrefs stay absolute on clearnet and path-based on onion and localh
   for (const section of SITE_NAV_SECTIONS) {
     const clearnet = siteHref(section.path, { requestHost: 'www.leprechaunswap.io', routingHost: 'www.leprechaunswap.io', previewName: null })
     if (section.path === '/') assert.equal(clearnet, '/')
+    else if (section.path === '/wallet') assert.equal(clearnet, '/wallet')
     else assert.match(clearnet, /^https:\/\/[a-z0-9-]+\.leprechaunswap\.io\//)
 
     assert.equal(siteHref(section.path, { requestHost: onion, routingHost: onion, previewName: null }), section.path)
@@ -64,7 +66,7 @@ test('the header and drawer render every required section from the shared config
   assert.match(css, /\.site-nav-onion,\n\.site-nav-theme \{\n  display: inline-flex;/)
   assert.equal(header.includes('/social'), false)
   assert.equal(header.includes('/bazaar'), false)
-  for (const path of ['/', '/pay', '/get-paid', '/track', '/node', '/status', '/guides', '/pools', '/paper-wallet', '/tools', '/signals', '/time-machine', '/rescue', '/verify', '/developers']) {
+  for (const path of ['/', '/pay', '/get-paid', '/track', '/node', '/status', '/guides', '/pools', '/paper-wallet', '/wallet', '/tools', '/signals', '/time-machine', '/rescue', '/verify', '/developers']) {
     assert.match(menu, new RegExp(`hrefFor\\('${path}'\\)`), path)
   }
   assert.equal(menu.includes('privacyToolkit'), false)

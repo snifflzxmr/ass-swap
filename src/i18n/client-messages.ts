@@ -60,6 +60,7 @@ function extraNamespaces(pathname: string): readonly string[] | 'all' {
     pathname === '/verify' ||
     pathname === '/node' ||
     pathname === '/paper-wallet' ||
+    pathname === '/wallet' ||
     pathname === '/tools' ||
     pathname.startsWith('/tools/') ||
     pathname === '/pools' ||

@@ -19,6 +19,7 @@ export const SITE_NAV_SECTIONS: readonly SiteNavSection[] = [
   { id: 'guides', path: '/guides', labelNs: 'menu', labelKey: 'guides' },
   { id: 'pools', path: '/pools', labelNs: 'menu', labelKey: 'pools' },
   { id: 'paper', path: '/paper-wallet', labelNs: 'menu', labelKey: 'paperWallet' },
+  { id: 'wallet', path: '/wallet', labelNs: 'menu', labelKey: 'xmrWallet' },
   { id: 'signals', path: '/signals', labelNs: 'menu', labelKey: 'signals' },
   { id: 'time-machine', path: '/time-machine', labelNs: 'menu', labelKey: 'timeMachine' },
   { id: 'rescue', path: '/rescue', labelNs: 'menu', labelKey: 'rescue' },

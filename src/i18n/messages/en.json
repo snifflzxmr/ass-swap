@@ -12,6 +12,7 @@
     "pay": "Monero pay link",
     "getPaid": "Get paid in Monero",
     "paperWallet": "Paper wallet",
+    "xmrWallet": "XMR wallet",
     "privacyTools": "Privacy tools",
     "signals": "Signals",
     "pools": "Pools",
@@ -38,6 +39,7 @@
     "menu": "Menu",
     "sections": "Sections",
     "track": "Track",
+    "xmrWallet": "XMR wallet",
     "colorTheme": "Switch color theme",
     "switchToDark": "Switch to dark theme",
     "themeMenu": "Color theme",
@@ -87,6 +89,7 @@
     "pay": "Monero pay link",
     "getPaid": "Get paid in Monero",
     "paperWallet": "Paper wallet",
+    "xmrWallet": "XMR wallet",
     "privacyTools": "Privacy tools",
     "explorer": "Explorer"
   },

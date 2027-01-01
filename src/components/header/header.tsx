@@ -26,6 +26,7 @@ export function Header() {
   const current = currentSiteSection({ pathname, routingHost: site.routingHost, previewName: site.previewName })
   const homeHref = useSiteHref('/')
   const trackHref = useSiteHref('/track')
+  const walletHref = useSiteHref('/wallet')
   const swap = current === 'swap'
 
   return (
@@ -59,6 +60,9 @@ export function Header() {
             <nav className="site-masthead-pages" aria-label={t('swap')}>
               <a href={homeHref} className="site-masthead-tab" aria-current={swap ? 'page' : undefined}>
                 {t('swap')}
+              </a>
+              <a href={walletHref} className="site-masthead-tab" aria-current={current === 'wallet' ? 'page' : undefined}>
+                {t('xmrWallet')}
               </a>
             </nav>
 
@@ -100,6 +104,9 @@ export function Header() {
           </a>
           <a href={trackHref} className="site-masthead-tab" aria-current={current === 'track' ? 'page' : undefined}>
             {t('track')}
+          </a>
+          <a href={walletHref} className="site-masthead-tab" aria-current={current === 'wallet' ? 'page' : undefined}>
+            {t('xmrWallet')}
           </a>
         </nav>
       </header>

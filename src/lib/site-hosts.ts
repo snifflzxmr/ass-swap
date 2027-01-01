@@ -45,6 +45,7 @@ const PRIMARY_PREFIXES = [
   '/terms',
   '/widget',
   '/get-paid',
+  '/wallet',
   '/embed',
   '/tcy',
   '/thorname',
