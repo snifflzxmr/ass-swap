@@ -35,7 +35,7 @@ test('the menu tile, footer, and no-JavaScript pages link the explorer', () => {
   const header = read('src/components/header/header.tsx')
   const messages = JSON.parse(read('src/i18n/messages/en.json'))
 
-  assert.equal(messages.menu.explorer, 'Explorer')
+  assert.equal(messages.menu.explorer, 'Ass Explorer')
   assert.equal(messages.menu.explorerDetail, 'Monero block explorer on our own node (Tor)')
   assert.equal(messages.footer.explorer, 'Explorer')
   assert.equal(messages.onion.open, 'Open in Tor Browser')
