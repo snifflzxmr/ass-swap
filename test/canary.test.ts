@@ -22,7 +22,7 @@ const canaryUrl = new URL('../public/canary.txt', import.meta.url)
 const securityUrl = new URL('../public/.well-known/security.txt', import.meta.url)
 
 const KEY_SHA256 = 'ded27a799bf1701e46fff0f75c064c0dc951d7c08ffb0f6cd91f93ae3aa5d888'
-const CANARY_SHA256 = '77989a1c0ebc2470982b090da580d4bb30281cb8a661fb4552ebcf0172e61d75'
+const CANARY_SHA256 = '4e3d1216acfb54db9b6788fce4d03e72025e13042cddd99d93edc7256e6c41a5'
 
 function sha256(bytes: Buffer): string {
   return createHash('sha256').update(bytes).digest('hex')
