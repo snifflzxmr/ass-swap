@@ -19,7 +19,7 @@ type VerifyInput = {
 function commands(input: VerifyInput): string {
   const checkout = input.commit ? `git checkout ${input.commit}` : 'git checkout <commit from the footer>'
   const clone = input.sourceUrl
-    ? `git clone ${input.sourceUrl}.git\ncd leprechaun-swap\n${checkout}`
+    ? `git clone ${input.sourceUrl}.git\ncd ass-swap\n${checkout}`
     : `# The repository link is omitted until GitHub confirms it is public.\n# From a copy of the source you already have:\n${checkout}`
   return `${clone}
 # Node ${PINNED_NODE_VERSION} (see .nvmrc) and npm ${PINNED_NPM_VERSION}
