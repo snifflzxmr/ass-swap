@@ -165,6 +165,7 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
 
   const tiles: TileProps[] = [
     { label: t('swap'), imageSrc: '/menu-swap.svg', framed: true, href: hrefFor('/'), current: current === 'swap', onClick: closeMenu, delay: 40 },
+    { label: 'Atomic POC', imageSrc: '/cannabis-leaf.png', href: hrefFor('/atomic'), current: pathname === '/atomic', onClick: closeMenu, delay: 46 },
     { label: t('pay'), imageSrc: '/menu-pay.svg', href: hrefFor('/pay'), current: current === 'pay', onClick: closeMenu, delay: 52 },
     { label: t('getPaid'), imageSrc: '/monero-symbol.svg', framed: true, href: hrefFor('/get-paid'), current: current === 'get-paid', onClick: closeMenu, delay: 54 },
     { label: t('track'), imageSrc: '/menu-track.svg', href: hrefFor('/track'), current: current === 'track', onClick: closeMenu, delay: 56 },

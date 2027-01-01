@@ -9,6 +9,7 @@ import { guideBySlug, guideMarkdown, guidesIndexMarkdown } from '@/lib/guides'
 import { PAIR_PAGES, pairBySlug, pairMarkdown } from '@/lib/pair-pages'
 import { warrantCanaryMarkdown } from '@/lib/warrant-canary'
 import { aboutMarkdown, contactMarkdown } from '@/lib/agent/trust-pages'
+import { atomicMarkdown } from '@/lib/atomic/markdown'
 import { deploymentBuild, publicSourceRepo, shortCommit } from '@/lib/deployment'
 import { verifyMarkdown } from '@/lib/verify-copy'
 import { hasHitRate } from '@/lib/signals/calibration'
@@ -420,6 +421,7 @@ export async function markdownForPage(pathname: string): Promise<string | null> 
   if (pathname === '/' || pathname === '') return homeMarkdown
   if (pathname === '/developers') return developersMarkdown
   if (pathname === '/about') return aboutMarkdown
+  if (pathname === '/atomic') return atomicMarkdown
   if (pathname === '/contact') return contactMarkdown
   if (pathname === '/faq') return faqMarkdown
   if (pathname === '/status') return statusMarkdown

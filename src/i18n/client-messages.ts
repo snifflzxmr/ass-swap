@@ -65,7 +65,8 @@ function extraNamespaces(pathname: string): readonly string[] | 'all' {
     pathname === '/pools' ||
     pathname === '/pool' ||
     pathname === '/time-machine' ||
-    pathname === '/swap'
+    pathname === '/swap' ||
+    pathname === '/atomic'
   ) {
     return []
   }
