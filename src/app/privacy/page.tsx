@@ -12,10 +12,10 @@ export default async function PrivacyPage() {
     <>
       <PlainSiteHeader />
       <div className="max-w-2xl mx-auto px-6 pt-6 pb-28 prose">
-        <h1>Privacy Policy – Leprechaun Swap</h1>
+        <h1>Privacy Policy – ass-swap</h1>
         <p>Last updated: December 16, 2026</p>
         <p>
-          Leprechaun Swap is a website for native cross-chain swaps. It does not hold your funds or your private keys, and it does not ask you to create
+          ass-swap is a website for native cross-chain swaps. It does not hold your funds or your private keys, and it does not ask you to create
           an account.
         </p>
 

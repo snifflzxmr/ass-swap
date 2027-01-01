@@ -29,7 +29,7 @@
     "button": "Onionサイト",
     "buttonLabel": "Onionサイト。Torでこのサイトを開く。",
     "badge": "Onionサイトを表示中です",
-    "title": "TorでLeprechaun Swapを開く",
+    "title": "Torでass-swapを開く",
     "body": "同じサイトをTorのOnionサービスとしても開けます。",
     "copy": "コピー",
     "copied": "コピーしました",
@@ -51,10 +51,10 @@
     "developers": "開発者",
     "liveChat": "ライブチャット",
     "support": "サポート",
-    "torTrademark": "Tor および Tor のオニオンロゴは The Tor Project, Inc. の商標です。Leprechaun Swap は The Tor Project とは関係ありません。",
+    "torTrademark": "Tor および Tor のオニオンロゴは The Tor Project, Inc. の商標です。ass-swap は The Tor Project とは関係ありません。",
     "privacyProof": "プライバシーの証明",
     "installApp": "アプリをインストール",
-    "moneroNote": "Monero と Monero のロゴは The Monero Project の商標です。Leprechaun Swap は The Monero Project とは関係ありません。"
+    "moneroNote": "Monero と Monero のロゴは The Monero Project の商標です。ass-swap は The Monero Project とは関係ありません。"
   },
   "swap": {
     "tab": {
@@ -712,7 +712,7 @@
     "heroAccent": "クロスチェーン",
     "heroTail": "スワップ",
     "heroSub": "Bitcoin、Ethereum、その他のネイティブ資産を取引。鍵はあなたが保管します。",
-    "whyLabel": "Leprechaun Swap を選ぶ理由",
+    "whyLabel": "ass-swap を選ぶ理由",
     "trustEyebrow": "ここで行う理由",
     "why": {
       "account": "アカウント不要",
@@ -912,7 +912,7 @@
     "download": "ダウンロード",
     "share": "共有",
     "hint": "金額とチェーンだけです。カードにアドレスも取引IDもありません。",
-    "brand": "Leprechaun Swap",
+    "brand": "ass-swap",
     "line1": "金は壺の中にはなかった。あなたが持っていたウォレットの中にあった。",
     "line2": "静かな交換は、派手な交換より足跡が小さい。",
     "line3": "次のホップが平凡で、私的で、時間どおりでありますように。",
@@ -928,7 +928,7 @@
     "dismiss": "閉じる"
   },
   "install": {
-    "prompt": "この端末に Leprechaun Swap をインストールします。専用のウィンドウで開き、アカウントは作りません。",
+    "prompt": "この端末に ass-swap をインストールします。専用のウィンドウで開き、アカウントは作りません。",
     "action": "インストール",
     "later": "今はしない",
     "unavailable": "このブラウザはまだインストールの案内を出していません。出たら、このボタンで開きます。ブラウザのメニューからもインストールできます。"

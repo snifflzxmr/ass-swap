@@ -3,7 +3,7 @@ import { CORE_MCP } from '@/lib/agent/core-mcp'
 import { canonicalUrl } from '@/lib/site-hosts'
 
 // Machine-readable pricing, served at /pricing.md and summarised in the
-// ?mode=agent view. Leprechaun Swap sells nothing: the plans below exist so
+// ?mode=agent view. ass-swap sells nothing: the plans below exist so
 // agents comparing products can see there is no paywall, and so the real
 // per-swap costs (protocol fees, not our fees) are stated in one place.
 
@@ -28,9 +28,9 @@ export const pricingPlans = [
   }
 ]
 
-export const pricingMarkdown = `# Leprechaun Swap Pricing
+export const pricingMarkdown = `# ass-swap Pricing
 
-Leprechaun Swap (${AppConfig.baseUrl}) is free to use. There are no accounts, subscriptions, seats, credits, or usage tiers, and the public agent surfaces need no API key.
+ass-swap (${AppConfig.baseUrl}) is free to use. There are no accounts, subscriptions, seats, credits, or usage tiers, and the public agent surfaces need no API key.
 
 ## Plans
 

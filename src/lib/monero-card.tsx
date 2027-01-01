@@ -8,7 +8,7 @@ export const CARD_WIDTH = 1200
 export const CARD_HEIGHT = 630
 
 const LOGO_W = 168
-const LOGO_H = Math.round((LOGO_W * 1712) / 1152)
+const LOGO_H = LOGO_W
 const MONERO_SIZE = 152
 
 type Palette = {

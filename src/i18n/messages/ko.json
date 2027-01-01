@@ -29,7 +29,7 @@
     "button": "Onion 사이트",
     "buttonLabel": "Onion 사이트. Tor로 이 사이트를 봅니다.",
     "badge": "Onion 사이트에 있습니다",
-    "title": "Tor로 Leprechaun Swap 보기",
+    "title": "Tor로 ass-swap 보기",
     "body": "같은 사이트를 Tor Onion 서비스로도 열 수 있습니다.",
     "copy": "복사",
     "copied": "복사됨",
@@ -51,10 +51,10 @@
     "developers": "개발자",
     "liveChat": "실시간 채팅",
     "support": "지원",
-    "torTrademark": "Tor와 Tor 양파 로고는 The Tor Project, Inc.의 상표입니다. Leprechaun Swap은 The Tor Project와 관련이 없습니다.",
+    "torTrademark": "Tor와 Tor 양파 로고는 The Tor Project, Inc.의 상표입니다. ass-swap은 The Tor Project와 관련이 없습니다.",
     "privacyProof": "프라이버시 증명",
     "installApp": "앱 설치",
-    "moneroNote": "Monero와 Monero 로고는 The Monero Project의 상표입니다. Leprechaun Swap은 The Monero Project와 제휴하지 않았습니다."
+    "moneroNote": "Monero와 Monero 로고는 The Monero Project의 상표입니다. ass-swap은 The Monero Project와 제휴하지 않았습니다."
   },
   "swap": {
     "tab": {
@@ -712,7 +712,7 @@
     "heroAccent": "크로스체인",
     "heroTail": "스왑",
     "heroSub": "Bitcoin, Ethereum 및 다른 네이티브 자산을 거래하세요. 키는 직접 보관합니다.",
-    "whyLabel": "Leprechaun Swap을 쓰는 이유",
+    "whyLabel": "ass-swap을 쓰는 이유",
     "trustEyebrow": "여기서 하는 이유",
     "why": {
       "account": "계정 없음",
@@ -912,7 +912,7 @@
     "download": "다운로드",
     "share": "공유",
     "hint": "금액과 체인만 있습니다. 카드에는 주소도 거래 번호도 없습니다.",
-    "brand": "Leprechaun Swap",
+    "brand": "ass-swap",
     "line1": "금은 항아리에 있지 않았습니다. 당신이 지킨 지갑에 있었습니다.",
     "line2": "조용한 교환은 시끄러운 교환보다 발자국이 작습니다.",
     "line3": "다음 홉이 평범하고, 사적이고, 제시간에 이루어지기를.",
@@ -928,7 +928,7 @@
     "dismiss": "닫기"
   },
   "install": {
-    "prompt": "이 기기에 Leprechaun Swap을 설치합니다. 자체 창에서 열리며 계정을 만들지 않습니다.",
+    "prompt": "이 기기에 ass-swap을 설치합니다. 자체 창에서 열리며 계정을 만들지 않습니다.",
     "action": "설치",
     "later": "나중에",
     "unavailable": "이 브라우저는 아직 설치 안내를 내지 않았습니다. 안내가 나오면 이 버튼이 엽니다. 브라우저 메뉴에서도 설치할 수 있습니다."

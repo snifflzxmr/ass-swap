@@ -13,18 +13,18 @@ export function buildOpenApiDocument() {
   const openapi = {
     openapi: '3.1.0',
     info: {
-      title: 'Leprechaun Swap Public API',
+      title: 'ass-swap Public API',
       version: '1.0.0',
       description:
-        'Public support endpoints exposed by the Leprechaun Swap web interface. All error responses are JSON objects with a machine-readable code, a human-readable message, and a resolution hint.\n\nVersioning: the API is versioned in the URL path (/api/v1/). The unversioned /api/* paths are stable aliases of the newest major version. Breaking changes ship as a new /api/vN prefix with at least six months of overlap; deprecated endpoints signal retirement with Deprecation and Sunset response headers and are documented on the developer portal.',
+        'Public support endpoints exposed by the ass-swap web interface. All error responses are JSON objects with a machine-readable code, a human-readable message, and a resolution hint.\n\nVersioning: the API is versioned in the URL path (/api/v1/). The unversioned /api/* paths are stable aliases of the newest major version. Breaking changes ship as a new /api/vN prefix with at least six months of overlap; deprecated endpoints signal retirement with Deprecation and Sunset response headers and are documented on the developer portal.',
       contact: {
-        name: 'Leprechaun Swap',
+        name: 'ass-swap',
         url: `${canonicalUrl('/developers')}`,
         email: AppConfig.supportEmail
       }
     },
     externalDocs: {
-      description: 'Leprechaun Swap developer portal',
+      description: 'ass-swap developer portal',
       url: `${canonicalUrl('/developers')}`
     },
     servers: [{ url: AppConfig.baseUrl }],

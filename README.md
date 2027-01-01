@@ -1,4 +1,4 @@
-# Leprechaun Swap
+# ass-swap
 
 Magical Monero & native cross-chain swaps   Privacy-first • No KYC • Best rates • Non-custodial Wallet-to-wallet. Your keys.
 

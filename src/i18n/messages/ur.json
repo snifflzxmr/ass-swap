@@ -29,7 +29,7 @@
     "button": "Onion سائٹ",
     "buttonLabel": "Onion سائٹ. اس سائٹ کو Tor سے کھولیں۔",
     "badge": "آپ Onion سائٹ پر ہیں",
-    "title": "Leprechaun Swap کو Tor سے کھولیں",
+    "title": "ass-swap کو Tor سے کھولیں",
     "body": "یہی سائٹ Tor Onion سروس کے طور پر بھی موجود ہے۔",
     "copy": "کاپی",
     "copied": "کاپی ہو گئی",
@@ -51,10 +51,10 @@
     "developers": "ڈیولپرز",
     "liveChat": "لائیو چیٹ",
     "support": "سپورٹ",
-    "torTrademark": "Tor اور Tor پیاز کا لوگو The Tor Project, Inc. کے ٹریڈ مارک ہیں۔ Leprechaun Swap کا The Tor Project سے تعلق نہیں۔",
+    "torTrademark": "Tor اور Tor پیاز کا لوگو The Tor Project, Inc. کے ٹریڈ مارک ہیں۔ ass-swap کا The Tor Project سے تعلق نہیں۔",
     "privacyProof": "رازداری کا ثبوت",
     "installApp": "ایپ نصب کریں",
-    "moneroNote": "Monero اور Monero لوگو The Monero Project کے ٹریڈ مارک ہیں۔ Leprechaun Swap، The Monero Project سے وابستہ نہیں۔"
+    "moneroNote": "Monero اور Monero لوگو The Monero Project کے ٹریڈ مارک ہیں۔ ass-swap، The Monero Project سے وابستہ نہیں۔"
   },
   "swap": {
     "tab": {
@@ -712,7 +712,7 @@
     "heroAccent": "کراس چین",
     "heroTail": "تبادلے",
     "heroSub": "Bitcoin، Ethereum اور دیگر نیٹو اثاثوں کی تجارت کریں۔ چابیاں آپ کے پاس رہتی ہیں۔",
-    "whyLabel": "Leprechaun Swap کیوں",
+    "whyLabel": "ass-swap کیوں",
     "trustEyebrow": "یہاں کیوں",
     "why": {
       "account": "کوئی اکاؤنٹ نہیں",
@@ -912,7 +912,7 @@
     "download": "ڈاؤن لوڈ",
     "share": "شیئر",
     "hint": "صرف رقمیں اور زنجیریں۔ کارڈ پر پتہ یا لین دین کی شناخت نہیں۔",
-    "brand": "Leprechaun Swap",
+    "brand": "ass-swap",
     "line1": "سونا کبھی ہانڈی میں نہیں تھا۔ وہ اس بٹوے میں تھا جسے آپ نے رکھا۔",
     "line2": "خاموش تبادلہ شور والے سے چھوٹا نشان چھوڑتا ہے۔",
     "line3": "اگلی چھلانگ سادی، نجی اور وقت پر ہو۔",
@@ -928,7 +928,7 @@
     "dismiss": "بند کریں"
   },
   "install": {
-    "prompt": "اس ڈیوائس پر Leprechaun Swap نصب کریں۔ یہ اپنی ونڈو میں کھلتا ہے اور اکاؤنٹ نہیں بناتا۔",
+    "prompt": "اس ڈیوائس پر ass-swap نصب کریں۔ یہ اپنی ونڈو میں کھلتا ہے اور اکاؤنٹ نہیں بناتا۔",
     "action": "نصب",
     "later": "ابھی نہیں",
     "unavailable": "اس براؤزر نے ابھی تنصیب کی پیشکش نہیں کی۔ جب کرے گا تو یہ بٹن اسے کھولے گا۔ براؤزر کے مینو سے بھی نصب کر سکتے ہیں۔"

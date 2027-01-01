@@ -70,7 +70,7 @@ const notSupported = [
 
 const agentModeValue = {
   mode: 'agent',
-  name: 'Leprechaun Swap',
+  name: 'ass-swap',
   description:
     'Public web interface for native cross-chain swaps (BTC, ETH, stablecoins, and more). No accounts, no bridges, no wrapped assets.',
   url: AppConfig.baseUrl,
@@ -139,7 +139,7 @@ const agentModeValue = {
 
 export const agentModeJson = JSON.stringify(agentModeValue, null, 2)
 
-export const agentModeMarkdown = `# Leprechaun Swap — Agent View
+export const agentModeMarkdown = `# ass-swap — Agent View
 
 ${agentModeValue.description}
 

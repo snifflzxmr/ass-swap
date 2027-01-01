@@ -5,7 +5,7 @@ import { Header } from '@/components/header/header'
 
 const IFRAME = `<iframe
   src="https://www.leprechaunswap.io/embed?from=BTC.BTC&to=ETH.ETH"
-  title="Leprechaun Swap"
+  title="ass-swap"
   width="420"
   height="720"
   style="border:0;max-width:100%"
@@ -53,7 +53,7 @@ export function EmbedDocs() {
       <div className="mx-auto w-full max-w-3xl px-4 py-8 pb-28">
         <h1 className="text-txt-high-contrast text-3xl font-bold">Embed the swap</h1>
         <p className="text-txt-med-contrast mt-3 text-sm leading-relaxed">
-          Put a compact Leprechaun Swap on another site. The framed page is only <span className="font-mono">/embed</span>. Embedded swaps use the
+          Put a compact ass-swap on another site. The framed page is only <span className="font-mono">/embed</span>. Embedded swaps use the
           site affiliate names <span className="font-mono">lep</span> on THORChain and <span className="font-mono">lps</span> on Maya, each at 5 bps.
           No account. No KYC.
         </p>

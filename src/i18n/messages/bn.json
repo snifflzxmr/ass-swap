@@ -29,7 +29,7 @@
     "button": "Onion সাইট",
     "buttonLabel": "Onion সাইট। Tor দিয়ে এই সাইট খুলুন।",
     "badge": "আপনি Onion সাইটে আছেন",
-    "title": "Tor দিয়ে Leprechaun Swap খুলুন",
+    "title": "Tor দিয়ে ass-swap খুলুন",
     "body": "একই সাইট Tor Onion সেবা হিসেবেও আছে।",
     "copy": "কপি",
     "copied": "কপি হয়েছে",
@@ -51,10 +51,10 @@
     "developers": "ডেভেলপার",
     "liveChat": "লাইভ চ্যাট",
     "support": "সহায়তা",
-    "torTrademark": "Tor এবং Tor পেঁয়াজ লোগো The Tor Project, Inc.-এর ট্রেডমার্ক। Leprechaun Swap, The Tor Project-এর সঙ্গে যুক্ত নয়।",
+    "torTrademark": "Tor এবং Tor পেঁয়াজ লোগো The Tor Project, Inc.-এর ট্রেডমার্ক। ass-swap, The Tor Project-এর সঙ্গে যুক্ত নয়।",
     "privacyProof": "গোপনীয়তার প্রমাণ",
     "installApp": "অ্যাপ ইনস্টল করুন",
-    "moneroNote": "Monero এবং Monero লোগো The Monero Project-এর ট্রেডমার্ক। Leprechaun Swap, The Monero Project-এর সঙ্গে যুক্ত নয়।"
+    "moneroNote": "Monero এবং Monero লোগো The Monero Project-এর ট্রেডমার্ক। ass-swap, The Monero Project-এর সঙ্গে যুক্ত নয়।"
   },
   "swap": {
     "tab": {
@@ -712,7 +712,7 @@
     "heroAccent": "ক্রস-চেইন",
     "heroTail": "সোয়াপ",
     "heroSub": "Bitcoin, Ethereum ও অন্য নেটিভ সম্পদ ট্রেড করুন। চাবি আপনার কাছেই থাকে।",
-    "whyLabel": "কেন Leprechaun Swap",
+    "whyLabel": "কেন ass-swap",
     "trustEyebrow": "এখানে কেন",
     "why": {
       "account": "কোনো অ্যাকাউন্ট নেই",
@@ -912,7 +912,7 @@
     "download": "ডাউনলোড",
     "share": "শেয়ার",
     "hint": "শুধু পরিমাণ ও চেইন। কার্ডে ঠিকানা বা লেনদেনের নম্বর নেই।",
-    "brand": "Leprechaun Swap",
+    "brand": "ass-swap",
     "line1": "সোনা কখনো হাঁড়িতে ছিল না। সেটি আপনার রাখা মানিব্যাগে ছিল।",
     "line2": "শান্ত বদল কোলাহলপূর্ণ বদলের চেয়ে ছোট চিহ্ন রাখে।",
     "line3": "পরের ধাপ সাদামাটা, ব্যক্তিগত ও সময়মতো হোক।",
@@ -928,7 +928,7 @@
     "dismiss": "বন্ধ"
   },
   "install": {
-    "prompt": "এই ডিভাইসে Leprechaun Swap ইনস্টল করুন। নিজের উইন্ডোতে খোলে এবং অ্যাকাউন্ট তৈরি করে না।",
+    "prompt": "এই ডিভাইসে ass-swap ইনস্টল করুন। নিজের উইন্ডোতে খোলে এবং অ্যাকাউন্ট তৈরি করে না।",
     "action": "ইনস্টল",
     "later": "এখন নয়",
     "unavailable": "এই ব্রাউজার এখনো ইনস্টলের প্রস্তাব দেয়নি। দিলে এই বোতাম সেটি খুলবে। ব্রাউজারের মেনু থেকেও ইনস্টল করা যায়।"

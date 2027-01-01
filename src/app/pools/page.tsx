@@ -82,7 +82,7 @@ export default async function PoolsPage({ searchParams }: { searchParams: Promis
         )}
         {xmr ? (
           <aside className="mt-4 rounded-2xl border border-[var(--gold-edge)] bg-[color-mix(in_oklab,var(--eyebrow)_10%,transparent)] px-4 py-3 text-sm leading-relaxed text-[var(--leah)]">
-            <strong>XMR.</strong> THORChain published an XMR pool, so it is listed here. Leprechaun Swap does not swap XMR on THORChain.{' '}
+            <strong>XMR.</strong> THORChain published an XMR pool, so it is listed here. ass-swap does not swap XMR on THORChain.{' '}
             <a href={href.privateXmr}>XMR · Private swaps</a> are a separate route through kyc.rip.
           </aside>
         ) : null}

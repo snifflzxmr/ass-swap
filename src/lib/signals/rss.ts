@@ -52,7 +52,7 @@ function summaryFor(stamp: SignalStamp, name: string, ticker: string): string {
   const score = Math.round(stamp.score)
   const extra =
     stamp.asset === 'xmr'
-      ? ' Leprechaun Swap cannot swap XMR.'
+      ? ' ass-swap cannot swap XMR.'
       : stamp.asset === 'zano'
         ? ' ZANO on the swap form is a third-party route via kyc.rip, not a THORChain swap.'
         : ''
@@ -117,18 +117,18 @@ export function feedChannel(id: SignalAssetId | 'all', entries: FeedEntry[], kin
   const self = canonicalUrl(kind === 'atom' ? paths.atom : paths.rss)
   if (id === 'all') {
     return {
-      title: 'Leprechaun Swap signals',
+      title: 'ass-swap signals',
       link: canonicalUrl('/signals/all'),
       self,
       description:
-        'Educational buy, sell, and hold readings for the coins on Leprechaun Swap. Not financial advice. Leprechaun Swap cannot swap XMR. ZANO on the swap form is a third-party route via kyc.rip, not a THORChain swap.',
+        'Educational buy, sell, and hold readings for the coins on ass-swap. Not financial advice. ass-swap cannot swap XMR. ZANO on the swap form is a third-party route via kyc.rip, not a THORChain swap.',
       updated: entries[0]?.at ?? now,
       entries
     }
   }
   const asset = signalAsset(id)
   return {
-    title: `${asset.pageTitle} — Leprechaun Swap`,
+    title: `${asset.pageTitle} — ass-swap`,
     link: canonicalUrl(asset.pagePath),
     self,
     description: `${asset.pageDescription} Items appear when the swing call changes.`,

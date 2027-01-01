@@ -73,7 +73,7 @@ export function renderTimeMachineDocument(input: {
     const swap = loaded.swapHref
       ? `<p><a class="btn" href="${escapeHtml(loaded.swapHref)}">Try this swap now</a></p><p class="fine">Opens the swap form with this pair. That quote includes fees. This page does not.</p>`
       : loaded.from.ticker === 'XMR' || loaded.to.ticker === 'XMR'
-        ? '<p class="fine">Leprechaun Swap cannot swap XMR. This is a price comparison only.</p>'
+        ? '<p class="fine">ass-swap cannot swap XMR. This is a price comparison only.</p>'
         : ''
     result = `<h2>Result</h2>
 <p>${escapeHtml(loaded.sentence)}</p>
@@ -99,11 +99,11 @@ ${swap}
   }
 
   const body = `<header class="top">
-<a class="brand" href="${path}?theme=${input.theme}"><small>Leprechaun Swap</small><strong>Time machine</strong></a>
+<a class="brand" href="${path}?theme=${input.theme}"><small>ass-swap</small><strong>Time machine</strong></a>
 ${themeLinks(input.theme, path)}
 </header>
 <main class="card">
-<div class="alert warn"><strong>Not financial advice.</strong> ${escapeHtml(DISCLAIMER)} Leprechaun Swap cannot swap XMR.</div>
+<div class="alert warn"><strong>Not financial advice.</strong> ${escapeHtml(DISCLAIMER)} ass-swap cannot swap XMR.</div>
 <h1>Swap time machine</h1>
 <p class="lede">Server-rendered. No script. Pick a dollar amount, two assets, and a past UTC date.</p>
 ${failure}
@@ -131,7 +131,7 @@ ${result}
 </main>`
 
   return documentPage({
-    title: 'Swap time machine — Leprechaun Swap',
+    title: 'Swap time machine — ass-swap',
     description: 'Hypothetical past swap versus holding. Fees ignored. Not financial advice. No JavaScript.',
     canonical: `${canonicalUrl('/time-machine')}`,
     theme: input.theme,

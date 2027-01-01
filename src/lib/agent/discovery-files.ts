@@ -20,7 +20,7 @@ const json = (value: unknown) => JSON.stringify(value, null, 2)
 const openApiBody = json(buildOpenApiDocument())
 
 const agentsJson = json({
-  name: 'Leprechaun Swap',
+  name: 'ass-swap',
   description: 'Public web interface for native cross-chain swaps.',
   url: AppConfig.baseUrl,
   documentation: `${AppConfig.baseUrl}/AGENTS.md`,
@@ -66,8 +66,8 @@ const agentsJson = json({
 })
 
 const agentCard = json({
-  name: 'Leprechaun Swap',
-  description: 'Public discovery card for the Leprechaun Swap web interface.',
+  name: 'ass-swap',
+  description: 'Public discovery card for the ass-swap web interface.',
   version: '0.1.0',
   capabilities: {
     streaming: false,
@@ -92,7 +92,7 @@ const agentCard = json({
     {
       id: 'inspect-public-discovery',
       name: 'Inspect Public Discovery',
-      description: 'Read public discovery documents for the Leprechaun Swap interface.',
+      description: 'Read public discovery documents for the ass-swap interface.',
       tags: ['discovery', 'thorchain', 'swap'],
       inputModes: ['text/plain', 'application/json'],
       outputModes: ['text/plain', 'application/json']
@@ -121,12 +121,12 @@ const apiCatalog = json({
         {
           href: `${canonicalUrl('/developers.md')}`,
           type: 'text/markdown',
-          title: 'Leprechaun Swap developer portal'
+          title: 'ass-swap developer portal'
         },
         {
           href: `${AppConfig.baseUrl}/auth.md`,
           type: 'text/markdown',
-          title: 'Leprechaun Swap authentication model'
+          title: 'ass-swap authentication model'
         },
         ...DEVELOPER_DOCS.map(doc => ({
           href: canonicalUrl(`/developers/${doc.slug}.md`),
@@ -164,7 +164,7 @@ const agentSkillsIndex = json({
 const trustManifest = (claims: string[]) => ({
   assurance: 'self-attested',
   identity: {
-    name: 'Leprechaun Swap',
+    name: 'ass-swap',
     domain: 'www.leprechaunswap.io',
     canonicalUrl: AppConfig.baseUrl,
     verificationMethod: 'https-origin',
@@ -206,7 +206,7 @@ const DISCOVERY_CLAIMS = [
 const aiCatalog = json({
   specVersion: '1.0',
   host: {
-    displayName: 'Leprechaun Swap',
+    displayName: 'ass-swap',
     documentationUrl: `${canonicalUrl('/developers')}`,
     logoUrl: `${AppConfig.baseUrl}/logo.png`,
     trustManifest: trustManifest(CUSTODY_CLAIMS)
@@ -226,7 +226,7 @@ const aiCatalog = json({
     },
     {
       identifier: 'urn:air:swap.thorchain.org:api:openapi',
-      displayName: 'Leprechaun Swap OpenAPI description',
+      displayName: 'ass-swap OpenAPI description',
       type: 'application/vnd.oai.openapi+json',
       url: `${AppConfig.baseUrl}/.well-known/openapi.json`,
       description: 'OpenAPI 3.1 description for the public support endpoints.',
@@ -235,7 +235,7 @@ const aiCatalog = json({
     },
     {
       identifier: 'urn:air:swap.thorchain.org:api:catalog',
-      displayName: 'Leprechaun Swap API catalog',
+      displayName: 'ass-swap API catalog',
       type: 'application/linkset+json',
       url: `${AppConfig.baseUrl}/.well-known/api-catalog`,
       description: 'RFC 9727 catalog for the public API and its documentation.',
@@ -244,16 +244,16 @@ const aiCatalog = json({
     },
     {
       identifier: 'urn:air:swap.thorchain.org:a2a:agent-card',
-      displayName: 'Leprechaun Swap A2A agent card',
+      displayName: 'ass-swap A2A agent card',
       type: 'application/a2a-agent-card+json',
       url: `${AppConfig.baseUrl}/.well-known/agent-card.json`,
-      description: 'A2A discovery card for the public Leprechaun Swap interfaces.',
+      description: 'A2A discovery card for the public ass-swap interfaces.',
       tags: ['a2a', 'discovery', 'thorchain'],
       trustManifest: trustManifest(DISCOVERY_CLAIMS)
     },
     {
       identifier: 'urn:air:swap.thorchain.org:skills:index',
-      displayName: 'Leprechaun Swap Agent Skills index',
+      displayName: 'ass-swap Agent Skills index',
       type: 'application/json',
       url: `${AppConfig.baseUrl}/.well-known/agent-skills/index.json`,
       description: 'Agent Skills v0.2 index for public swap, quote, pool, and network guidance.',
@@ -269,9 +269,9 @@ const status = json({
   url: AppConfig.baseUrl
 })
 
-const developerLlmsTxt = `# Leprechaun Swap Developer Resources
+const developerLlmsTxt = `# ass-swap Developer Resources
 
-> Focused index for integrating with Leprechaun Swap. The canonical THORChain MCP service is anonymous; the separate aggregator API requires an affiliate API key.
+> Focused index for integrating with ass-swap. The canonical THORChain MCP service is anonymous; the separate aggregator API requires an affiliate API key.
 
 ## Guides
 
@@ -287,23 +287,23 @@ ${DEVELOPER_DOCS.map(doc => `- [${doc.navTitle}](${canonicalUrl(`/developers/${d
 `
 
 // Homepage markdown variant, served when a client Accepts text/markdown on /.
-export const homeMarkdown = `# Leprechaun Swap
+export const homeMarkdown = `# ass-swap
 
-Leprechaun Swap is the public swap interface for native cross-chain swaps.
+ass-swap is the public swap interface for native cross-chain swaps.
 
 ## Public Pages
 
 - [Swap interface](${AppConfig.baseUrl}/)
 - [Pool stats](${canonicalUrl('/pools')})
 - [Signal feeds](${canonicalUrl('/signals/feed.xml')})
-- [About Leprechaun Swap](${AppConfig.baseUrl}/about)
+- [About ass-swap](${AppConfig.baseUrl}/about)
 - [Contact and support](${AppConfig.baseUrl}/contact)
 
 ## Developer Resources
 
 - [Developer portal](${canonicalUrl('/developers')})
 - [Developer portal (markdown)](${canonicalUrl('/developers.md')})
-${DEVELOPER_DOCS.map(doc => `- [Leprechaun Swap ${doc.navTitle}](${canonicalUrl(`/developers/${doc.slug}`)})`).join('\n')}
+${DEVELOPER_DOCS.map(doc => `- [ass-swap ${doc.navTitle}](${canonicalUrl(`/developers/${doc.slug}`)})`).join('\n')}
 - [Pricing](${AppConfig.baseUrl}/pricing.md)
 - [Source code](https://github.com/snifflzxmr/leprechaun-swap)
 

@@ -243,19 +243,19 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
               <a
                 href={logoHref()}
                 className="flex items-center gap-2.5 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--menu-gold)]"
-                aria-label="Leprechaun Swap"
+                aria-label="ass-swap"
               >
                 <Image
                   src={AppConfig.logo}
                   alt=""
                   width={1152}
-                  height={1712}
+                  height={1152}
                   sizes="(min-width: 62rem) 88px, 56px"
                   priority
                   className="w-menu-logo"
                 />
                 <span className="hidden text-base leading-none font-semibold tracking-[0.06em] text-white md:inline-flex min-[62rem]:text-xl">
-                  Leprechaun Swap
+                  ass-swap
                 </span>
               </a>
 

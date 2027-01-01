@@ -29,7 +29,7 @@
     "button": "Onion साइट",
     "buttonLabel": "Onion साइट. इस साइट को Tor से खोलें.",
     "badge": "आप Onion साइट पर हैं",
-    "title": "Leprechaun Swap को Tor से खोलें",
+    "title": "ass-swap को Tor से खोलें",
     "body": "यही साइट Tor Onion सेवा के रूप में भी उपलब्ध है।",
     "copy": "कॉपी करें",
     "copied": "कॉपी हो गया",
@@ -51,10 +51,10 @@
     "developers": "डेवलपर",
     "liveChat": "लाइव चैट",
     "support": "सहायता",
-    "torTrademark": "Tor और Tor प्याज लोगो The Tor Project, Inc. के ट्रेडमार्क हैं। Leprechaun Swap का The Tor Project से कोई संबंध नहीं है।",
+    "torTrademark": "Tor और Tor प्याज लोगो The Tor Project, Inc. के ट्रेडमार्क हैं। ass-swap का The Tor Project से कोई संबंध नहीं है।",
     "privacyProof": "गोपनीयता का प्रमाण",
     "installApp": "ऐप इंस्टॉल करें",
-    "moneroNote": "Monero और Monero लोगो The Monero Project के ट्रेडमार्क हैं। Leprechaun Swap, The Monero Project से संबद्ध नहीं है।"
+    "moneroNote": "Monero और Monero लोगो The Monero Project के ट्रेडमार्क हैं। ass-swap, The Monero Project से संबद्ध नहीं है।"
   },
   "swap": {
     "tab": {
@@ -712,7 +712,7 @@
     "heroAccent": "क्रॉस-चेन",
     "heroTail": "स्वैप",
     "heroSub": "Bitcoin, Ethereum और अन्य नेटिव संपत्तियाँ ट्रेड करें। कुंजियाँ आपके पास रहती हैं।",
-    "whyLabel": "Leprechaun Swap क्यों",
+    "whyLabel": "ass-swap क्यों",
     "trustEyebrow": "यहाँ क्यों",
     "why": {
       "account": "कोई खाता नहीं",
@@ -912,7 +912,7 @@
     "download": "डाउनलोड",
     "share": "साझा करें",
     "hint": "केवल राशियाँ और श्रृंखलाएँ। कार्ड पर पता या लेन-देन पहचान नहीं है।",
-    "brand": "Leprechaun Swap",
+    "brand": "ass-swap",
     "line1": "सोना कभी घड़े में नहीं था। वह उस बटुए में था जिसे आपने रखा।",
     "line2": "शांत अदला-बदली शोर वाली से छोटा निशान छोड़ती है।",
     "line3": "अगली छलांग सादी, निजी और समय पर हो।",
@@ -928,7 +928,7 @@
     "dismiss": "बंद करें"
   },
   "install": {
-    "prompt": "इस डिवाइस पर Leprechaun Swap इंस्टॉल करें। यह अपनी विंडो में खुलता है और खाता नहीं बनाता।",
+    "prompt": "इस डिवाइस पर ass-swap इंस्टॉल करें। यह अपनी विंडो में खुलता है और खाता नहीं बनाता।",
     "action": "इंस्टॉल",
     "later": "अभी नहीं",
     "unavailable": "इस ब्राउज़र ने अभी इंस्टॉल का संकेत नहीं दिया। जब देगा, यह बटन उसे खोलेगा। ब्राउज़र मेनू से भी इंस्टॉल कर सकते हैं।"

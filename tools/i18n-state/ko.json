@@ -100,8 +100,8 @@
     "Onion 사이트에 있습니다"
   ],
   "onion.title": [
-    "Browse Leprechaun Swap over Tor",
-    "Tor로 Leprechaun Swap 보기"
+    "Browse ass-swap over Tor",
+    "Tor로 ass-swap 보기"
   ],
   "onion.body": [
     "The same site is available as a Tor onion service.",
@@ -172,8 +172,8 @@
     "지원"
   ],
   "footer.torTrademark": [
-    "Tor and the Tor onion logo are trademarks of The Tor Project, Inc. Leprechaun Swap is not affiliated with The Tor Project.",
-    "Tor와 Tor 양파 로고는 The Tor Project, Inc.의 상표입니다. Leprechaun Swap은 The Tor Project와 관련이 없습니다."
+    "Tor and the Tor onion logo are trademarks of The Tor Project, Inc. ass-swap is not affiliated with The Tor Project.",
+    "Tor와 Tor 양파 로고는 The Tor Project, Inc.의 상표입니다. ass-swap은 The Tor Project와 관련이 없습니다."
   ],
   "footer.privacyProof": [
     "Proof of privacy",
@@ -184,8 +184,8 @@
     "앱 설치"
   ],
   "footer.moneroNote": [
-    "Monero and the Monero logo are trademarks of The Monero Project. Leprechaun Swap is not affiliated with the Monero Project.",
-    "Monero와 Monero 로고는 The Monero Project의 상표입니다. Leprechaun Swap은 The Monero Project와 제휴하지 않았습니다."
+    "Monero and the Monero logo are trademarks of The Monero Project. ass-swap is not affiliated with the Monero Project.",
+    "Monero와 Monero 로고는 The Monero Project의 상표입니다. ass-swap은 The Monero Project와 제휴하지 않았습니다."
   ],
   "swap.tab.swap": [
     "Swap",
@@ -2357,8 +2357,8 @@
     "Bitcoin, Ethereum 및 다른 네이티브 자산을 거래하세요. 키는 직접 보관합니다."
   ],
   "home.whyLabel": [
-    "Why Leprechaun Swap",
-    "Leprechaun Swap을 쓰는 이유"
+    "Why ass-swap",
+    "ass-swap을 쓰는 이유"
   ],
   "home.trustEyebrow": [
     "Why here",
@@ -3021,8 +3021,8 @@
     "금액과 체인만 있습니다. 카드에는 주소도 거래 번호도 없습니다."
   ],
   "fortune.brand": [
-    "Leprechaun Swap",
-    "Leprechaun Swap"
+    "ass-swap",
+    "ass-swap"
   ],
   "fortune.line1": [
     "The gold was never in the pot. It was in the wallet you kept.",
@@ -3069,8 +3069,8 @@
     "닫기"
   ],
   "install.prompt": [
-    "Install Leprechaun Swap on this device. It opens in its own window and does not add an account.",
-    "이 기기에 Leprechaun Swap을 설치합니다. 자체 창에서 열리며 계정을 만들지 않습니다."
+    "Install ass-swap on this device. It opens in its own window and does not add an account.",
+    "이 기기에 ass-swap을 설치합니다. 자체 창에서 열리며 계정을 만들지 않습니다."
   ],
   "install.action": [
     "Install",

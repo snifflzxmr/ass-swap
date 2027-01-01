@@ -6,7 +6,7 @@ import { Thorname } from '@/components/send-memo/thorname/thorname'
 import { buildPageMetadata } from '@/lib/page-metadata'
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'THORName: Register Your Address | Leprechaun Swap',
+  title: 'THORName: Register Your Address | ass-swap',
   description:
     "Replace long wallet addresses with a simple THORName that's easier to remember and share. You can also manage addresses and receive affiliate payouts."
 })

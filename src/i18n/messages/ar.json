@@ -29,7 +29,7 @@
     "button": "موقع Onion",
     "buttonLabel": "موقع Onion. تصفح هذا الموقع عبر Tor.",
     "badge": "أنت على موقع Onion",
-    "title": "تصفح Leprechaun Swap عبر Tor",
+    "title": "تصفح ass-swap عبر Tor",
     "body": "الموقع نفسه متاح كخدمة Onion على Tor.",
     "copy": "نسخ",
     "copied": "تم النسخ",
@@ -51,10 +51,10 @@
     "developers": "المطورون",
     "liveChat": "الدردشة المباشرة",
     "support": "الدعم",
-    "torTrademark": "Tor وشعار بصلة Tor علامتان تجاريتان لـ The Tor Project, Inc. وLeprechaun Swap غير تابع لـ The Tor Project.",
+    "torTrademark": "Tor وشعار بصلة Tor علامتان تجاريتان لـ The Tor Project, Inc. وass-swap غير تابع لـ The Tor Project.",
     "privacyProof": "إثبات الخصوصية",
     "installApp": "ثبّت التطبيق",
-    "moneroNote": "Monero وشعار Monero علامتان تجاريتان لمشروع Monero. Leprechaun Swap غير تابع لمشروع Monero."
+    "moneroNote": "Monero وشعار Monero علامتان تجاريتان لمشروع Monero. ass-swap غير تابع لمشروع Monero."
   },
   "swap": {
     "tab": {
@@ -712,7 +712,7 @@
     "heroAccent": "عابرة للسلاسل",
     "heroTail": "أصلية",
     "heroSub": "تداول Bitcoin وEthereum وأصولًا أصلية أخرى. المفاتيح تبقى معك.",
-    "whyLabel": "لماذا Leprechaun Swap",
+    "whyLabel": "لماذا ass-swap",
     "trustEyebrow": "لماذا هنا",
     "why": {
       "account": "بلا حساب",
@@ -912,7 +912,7 @@
     "download": "تنزيل",
     "share": "مشاركة",
     "hint": "المبالغ والسلاسل فقط. البطاقة بلا عنوان وبلا معرّف معاملة.",
-    "brand": "Leprechaun Swap",
+    "brand": "ass-swap",
     "line1": "الذهب لم يكن في القدر. كان في المحفظة التي أبقيتها.",
     "line2": "المبادلة الهادئة تترك أثرًا أصغر من الصاخبة.",
     "line3": "لتكن القفزة التالية مملة وخاصة وفي وقتها.",
@@ -928,7 +928,7 @@
     "dismiss": "إغلاق"
   },
   "install": {
-    "prompt": "ثبّت Leprechaun Swap على هذا الجهاز. يفتح في نافذته ولا ينشئ حسابًا.",
+    "prompt": "ثبّت ass-swap على هذا الجهاز. يفتح في نافذته ولا ينشئ حسابًا.",
     "action": "تثبيت",
     "later": "ليس الآن",
     "unavailable": "هذا المتصفح لم يعرض التثبيت بعد. عندما يعرضه، يفتحه هذا الزر. يمكنك أيضًا التثبيت من قائمة المتصفح."

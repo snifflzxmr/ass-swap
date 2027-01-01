@@ -27,7 +27,7 @@ export function renderPoolsPage(input: { theme: NojsTheme; board: PoolBoard; sor
     ? `<div class="alert warn"><strong>Chain pause.</strong> ${escapeHtml(paused.map(chain => `${chain.chain} ${chain.trading === 'paused' ? 'trading paused' : 'trading'}, ${chain.signing === 'paused' ? 'signing paused' : 'signing'}`).join('; '))}. <a href="/nojs/rescue?theme=${theme}">Open rescue</a>.</div>`
     : `<p class="fine">${board.pausesKnown ? 'No listed chain is paused for trading or signing.' : 'Chain pause status was not available.'}</p>`
   const xmr = rows.some(row => row.xmr)
-    ? '<div class="alert warn"><strong>XMR.</strong> THORChain published an XMR pool, so it is listed here. Leprechaun Swap does not swap XMR on THORChain. <a href="/sell-XMR-buy-BTC?private=true">XMR · Private swaps</a> are a separate route through kyc.rip.</div>'
+    ? '<div class="alert warn"><strong>XMR.</strong> THORChain published an XMR pool, so it is listed here. ass-swap does not swap XMR on THORChain. <a href="/sell-XMR-buy-BTC?private=true">XMR · Private swaps</a> are a separate route through kyc.rip.</div>'
     : ''
   const bodyRows = rows
     .map(row => {
@@ -45,7 +45,7 @@ export function renderPoolsPage(input: { theme: NojsTheme; board: PoolBoard; sor
 <tbody>${bodyRows}</tbody>
 </table></div>`
   const body = `<header class="top">
-<a class="brand" href="/nojs/pools?theme=${theme}"><small>Leprechaun Swap</small><strong>Pool stats</strong></a>
+<a class="brand" href="/nojs/pools?theme=${theme}"><small>ass-swap</small><strong>Pool stats</strong></a>
 ${themeLinks(theme, '/nojs/pools')}
 </header>
 <div class="card">
@@ -63,7 +63,7 @@ ${table}
 <p class="fine"><a href="/pools">Open the full page</a> · <a href="/pools.md">Markdown</a> · <a href="/nojs/status?theme=${theme}">Network status</a></p>
 </div>`
   return documentPage({
-    title: 'THORChain pool stats — Leprechaun Swap',
+    title: 'THORChain pool stats — ass-swap',
     theme,
     body,
     description,

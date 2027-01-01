@@ -12,9 +12,9 @@ import { canonicalUrl } from '@/lib/site-hosts'
 
 const base = AppConfig.baseUrl
 
-const quickstart = `# Leprechaun Swap API Quickstart
+const quickstart = `# ass-swap API Quickstart
 
-Fetch a live THORChain quote for a Leprechaun Swap (${base}) integration in one request — no account, no API key, no registration.
+Fetch a live THORChain quote for a ass-swap (${base}) integration in one request — no account, no API key, no registration.
 
 ## 1. Call the MCP server
 
@@ -45,7 +45,7 @@ ${base}/sell-BTC-buy-ETH
 ${base}/sell-BTC.BTC-buy-ETH.USDC
 \`\`\`
 
-The user completes and signs the swap themselves, in their own wallet or through the wallet-free memoless flow. Leprechaun Swap holds no keys and submits nothing on a user's behalf.
+The user completes and signs the swap themselves, in their own wallet or through the wallet-free memoless flow. ass-swap holds no keys and submits nothing on a user's behalf.
 
 ## Conventions
 
@@ -62,9 +62,9 @@ The user completes and signs the swap themselves, in their own wallet or through
 - [Developer portal](${canonicalUrl('/developers')}) — the full index
 `
 
-const api = `# Leprechaun Swap REST API Reference
+const api = `# ass-swap REST API Reference
 
-The public REST API of Leprechaun Swap (${base}). Described by an OpenAPI 3.1 document at [${base}/openapi.json](${base}/openapi.json) (canonical alias: [${base}/.well-known/openapi.json](${base}/.well-known/openapi.json)), catalogued per RFC 9727 at [${base}/.well-known/api-catalog](${base}/.well-known/api-catalog).
+The public REST API of ass-swap (${base}). Described by an OpenAPI 3.1 document at [${base}/openapi.json](${base}/openapi.json) (canonical alias: [${base}/.well-known/openapi.json](${base}/.well-known/openapi.json)), catalogued per RFC 9727 at [${base}/.well-known/api-catalog](${base}/.well-known/api-catalog).
 
 These are the site's own support endpoints. **Swap quotes are not served here** — use the [MCP server](${canonicalUrl('/developers/mcp')}) or the aggregator backend described in the [developer portal](${canonicalUrl('/developers')}).
 
@@ -114,14 +114,14 @@ The hosted canonical core MCP endpoint uses mainnet. Test stagenet integrations 
 - [SDKs](${canonicalUrl('/developers/sdks')})
 `
 
-const mcp = `# Leprechaun Swap MCP Server
+const mcp = `# ass-swap MCP Server
 
 Use the canonical [${CORE_MCP.title}](${CORE_MCP.documentation}) server for live THORChain data. Its official registry identity is [\`${CORE_MCP.registryName}\`](${CORE_MCP.registryUrl}).
 
 - **Endpoint:** ${CORE_MCP.endpoint}
 - **Transport:** Streamable HTTP, stateless; send JSON-RPC over POST and parse SSE responses
 - **Server card:** [live core card](${CORE_MCP.serverCard}) — current version, supported protocol revisions, capabilities, and tool schemas
-- **Local mirror:** [Leprechaun Swap server card](${base}/.well-known/mcp/server-card.json) — the live core card
+- **Local mirror:** [ass-swap server card](${base}/.well-known/mcp/server-card.json) — the live core card
 - **Authentication:** none — no key, token, or OAuth
 - **Source and deployment ownership:** ${CORE_MCP.repository}
 
@@ -218,9 +218,9 @@ The server never holds keys, signs, or submits transactions.
 - [AGENTS.md](${base}/AGENTS.md)
 `
 
-const auth = `# Leprechaun Swap API Authentication
+const auth = `# ass-swap API Authentication
 
-How agents authenticate against Leprechaun Swap (${base}): they do not.
+How agents authenticate against ass-swap (${base}): they do not.
 
 ## Which credential do I need?
 
@@ -254,9 +254,9 @@ The swap aggregator that powers this interface — \`https://api.thorchain.org/v
 - [auth.md](${base}/auth.md)
 `
 
-const sdks = `# Leprechaun Swap SDKs
+const sdks = `# ass-swap SDKs
 
-Official client libraries for Leprechaun Swap (${base}). Two kinds, because there are two kinds of integration:
+Official client libraries for ass-swap (${base}). Two kinds, because there are two kinds of integration:
 
 - **Building swaps** — \`@tcswap/sdk\` on npm: quotes and routing across THORChain and Maya, wallet connection, and transaction building. It is the SDK this interface is itself built on.
 - **Reading public data** — the Python and Go clients here: thin, dependency-free wrappers over the canonical core [MCP tools](${canonicalUrl('/developers/mcp')}) and this site's [support endpoints](${canonicalUrl('/developers/api')}). No credential of any kind.
@@ -289,9 +289,9 @@ None of them hold keys, sign transactions, or submit swaps on a user's behalf: t
 - [Authentication](${canonicalUrl('/developers/auth')})
 `
 
-const webhooks = `# Leprechaun Swap Webhooks and Event Polling
+const webhooks = `# ass-swap Webhooks and Event Polling
 
-**Leprechaun Swap does not emit webhooks.** The site holds no accounts and no server-side user state, so there is no subscription to register a callback URL against. Swap state lives on the chains themselves, and that is where an agent should watch for it.
+**ass-swap does not emit webhooks.** The site holds no accounts and no server-side user state, so there is no subscription to register a callback URL against. Swap state lives on the chains themselves, and that is where an agent should watch for it.
 
 ## Watch a swap instead
 

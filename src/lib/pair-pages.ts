@@ -348,10 +348,10 @@ export const PAIR_PAGES: readonly PairPage[] = [
     buy: eth,
     title: 'Swap BTC to ETH',
     description:
-      'Swap native Bitcoin for native Ether on Leprechaun Swap. No account, no KYC, and you keep the wallet. The form opens with BTC and ETH already selected.',
+      'Swap native Bitcoin for native Ether on ass-swap. No account, no KYC, and you keep the wallet. The form opens with BTC and ETH already selected.',
     intro: [
       'Bitcoin and ether are the native coins of two separate networks. A bitcoin address starts with bc1, 1, or 3. An Ethereum address starts with 0x. One cannot be pasted in where the other belongs, and neither coin is a wrapped stand-in for the other.',
-      'A BTC to ETH swap on Leprechaun Swap sells bitcoin and pays ether to an Ethereum address you choose. You do not open an account or pass an identity check. Connect a wallet and sign the send yourself, or copy the deposit details into a wallet you already control. The form is where the current output for your amount is shown. This page does not publish a rate.'
+      'A BTC to ETH swap on ass-swap sells bitcoin and pays ether to an Ethereum address you choose. You do not open an account or pass an identity check. Connect a wallet and sign the send yourself, or copy the deposit details into a wallet you already control. The form is where the current output for your amount is shown. This page does not publish a rate.'
     ],
     faqs: [
       {
@@ -379,10 +379,10 @@ export const PAIR_PAGES: readonly PairPage[] = [
     buy: btc,
     title: 'Swap ETH to BTC',
     description:
-      'Swap native Ether for native Bitcoin on Leprechaun Swap. No account and no KYC. Open the form with ETH and BTC already selected and read the quote there.',
+      'Swap native Ether for native Bitcoin on ass-swap. No account and no KYC. Open the form with ETH and BTC already selected and read the quote there.',
     intro: [
       'Selling ether for bitcoin runs the route in the other direction. You send ether from an Ethereum address, and the bitcoin is paid to a Bitcoin address. Those addresses are not interchangeable: ether uses a 0x address, and bitcoin uses a bc1, 1, or 3 address.',
-      'Leprechaun Swap does not take custody and does not ask you to create an account. Sign the Ethereum transaction in your own wallet, or send the deposit from a wallet you already use. If the bitcoin address belongs to an exchange, that exchange decides whether it credits the deposit. An address you control avoids that extra step. The live output is on the swap form, not on this page.'
+      'ass-swap does not take custody and does not ask you to create an account. Sign the Ethereum transaction in your own wallet, or send the deposit from a wallet you already use. If the bitcoin address belongs to an exchange, that exchange decides whether it credits the deposit. An address you control avoids that extra step. The live output is on the swap form, not on this page.'
     ],
     faqs: [
       {
@@ -410,10 +410,10 @@ export const PAIR_PAGES: readonly PairPage[] = [
     buy: sol,
     title: 'Swap BTC to SOL',
     description:
-      'Swap native Bitcoin for native SOL on Leprechaun Swap. No account, no KYC, your own wallet. The form opens with BTC and SOL selected.',
+      'Swap native Bitcoin for native SOL on ass-swap. No account, no KYC, your own wallet. The form opens with BTC and SOL selected.',
     intro: [
       'SOL is the native coin of Solana, a different network from Bitcoin. A Solana address is a long base58 string, not a bc1 address and not a 0x address. Sending bitcoin to a Solana address, or SOL to a Bitcoin address, does not complete a swap by itself.',
-      'On this page the route is one way: you sell bitcoin and receive SOL. Leprechaun Swap shows the quote, including the output for the amount you type, on the swap form. You can connect a wallet and sign, or send the deposit from any wallet you control. There is no account to open and no identity check.'
+      'On this page the route is one way: you sell bitcoin and receive SOL. ass-swap shows the quote, including the output for the amount you type, on the swap form. You can connect a wallet and sign, or send the deposit from any wallet you control. There is no account to open and no identity check.'
     ],
     faqs: [
       {
@@ -441,10 +441,10 @@ export const PAIR_PAGES: readonly PairPage[] = [
     buy: btc,
     title: 'Swap SOL to BTC',
     description:
-      'Swap native SOL for native Bitcoin on Leprechaun Swap. No account and no KYC. Open the form with SOL and BTC already selected.',
+      'Swap native SOL for native Bitcoin on ass-swap. No account and no KYC. Open the form with SOL and BTC already selected.',
     intro: [
       'This route starts on Solana and finishes on Bitcoin. You send native SOL from a Solana address, and the bitcoin is paid to a Bitcoin address that starts with bc1, 1, or 3. The two chains do not share an address format, so the destination has to be a bitcoin address.',
-      'You keep the wallet. Connect one that can sign on Solana, or send the deposit yourself from a wallet you already use. Leprechaun Swap does not ask for an account or an identity document. Read the quote on the form before you send anything. Nothing on this page is a live price.'
+      'You keep the wallet. Connect one that can sign on Solana, or send the deposit yourself from a wallet you already use. ass-swap does not ask for an account or an identity document. Read the quote on the form before you send anything. Nothing on this page is a live price.'
     ],
     faqs: [
       {
@@ -472,10 +472,10 @@ export const PAIR_PAGES: readonly PairPage[] = [
     buy: usdc,
     title: 'Swap BTC to USDC',
     description:
-      'Swap native Bitcoin for USDC on Ethereum with Leprechaun Swap. No account, no KYC, your own wallet. The form opens with BTC and Ethereum USDC selected.',
+      'Swap native Bitcoin for USDC on Ethereum with ass-swap. No account, no KYC, your own wallet. The form opens with BTC and Ethereum USDC selected.',
     intro: [
       'The USDC in this pair is the token on Ethereum, not USDC on another network. You sell native bitcoin. The USDC is paid to an Ethereum address, the kind that starts with 0x. USDC on a different chain is a different asset, and this link does not select it.',
-      'Leprechaun Swap is an interface, not an account. You sign with your own wallet or send the deposit from one you already use. There is no identity check. The form quotes the output for the amount you enter. This page does not state a price for USDC or a fee for the route.'
+      'ass-swap is an interface, not an account. You sign with your own wallet or send the deposit from one you already use. There is no identity check. The form quotes the output for the amount you enter. This page does not state a price for USDC or a fee for the route.'
     ],
     faqs: [
       {
@@ -503,7 +503,7 @@ export const PAIR_PAGES: readonly PairPage[] = [
     buy: usdc,
     title: 'Swap ETH to USDC',
     description:
-      'Swap native Ether for USDC on Ethereum with Leprechaun Swap. No account and no KYC. The form opens with ETH and Ethereum USDC selected.',
+      'Swap native Ether for USDC on Ethereum with ass-swap. No account and no KYC. The form opens with ETH and Ethereum USDC selected.',
     intro: [
       'Both assets in this pair live on Ethereum, and they are still different assets. Ether is the native coin. USDC is a separate token. The address you receive at is an Ethereum address, and the ether you send comes from an Ethereum address. The form is what distinguishes the token from the coin.',
       'You do not open an account to swap ETH for USDC here. Connect a wallet and sign, or use the deposit details with a wallet you already control. No identity check is required. The current output is on the quote, which updates when you enter an amount. This page leaves that number on the form.'
@@ -534,10 +534,10 @@ export const PAIR_PAGES: readonly PairPage[] = [
     buy: eth,
     title: 'Swap USDC to ETH',
     description:
-      'Swap USDC on Ethereum for native Ether on Leprechaun Swap. No account, no KYC, your own wallet. The form opens with Ethereum USDC and ETH selected.',
+      'Swap USDC on Ethereum for native Ether on ass-swap. No account, no KYC, your own wallet. The form opens with Ethereum USDC and ETH selected.',
     intro: [
       'This is the reverse of an ether-to-USDC swap. You send the USDC token on Ethereum and receive native ether. Both use Ethereum addresses, but the thing you send is the token, not ether itself. Sending ether when the quote asks for USDC will not match the deposit.',
-      'Leprechaun Swap does not custody the funds and does not ask you to sign up. A connected wallet signs the token transfer locally. You can also send the deposit from a wallet you already use. The quote on the form is the place to read the output. This page does not publish one.'
+      'ass-swap does not custody the funds and does not ask you to sign up. A connected wallet signs the token transfer locally. You can also send the deposit from a wallet you already use. The quote on the form is the place to read the output. This page does not publish one.'
     ],
     faqs: [
       {
@@ -565,10 +565,10 @@ export const PAIR_PAGES: readonly PairPage[] = [
     buy: usdt,
     title: 'Swap BTC to USDT',
     description:
-      'Swap native Bitcoin for USDT on Ethereum with Leprechaun Swap. No account and no KYC. The form opens with BTC and Ethereum USDT selected.',
+      'Swap native Bitcoin for USDT on Ethereum with ass-swap. No account and no KYC. The form opens with BTC and Ethereum USDT selected.',
     intro: [
       'USDT on this page is the token on Ethereum. It is not the Tron token and not USDT on any other chain. You sell native bitcoin, and the USDT is paid to an Ethereum address that starts with 0x. If you wanted a different USDT, this link is the wrong one.',
-      'The swap still needs no account and no identity check. You sign from a wallet you control, or you send the quoted deposit from one. Leprechaun Swap shows the output on the form after you enter an amount. This page describes the pair and does not quote a dollar price for USDT.'
+      'The swap still needs no account and no identity check. You sign from a wallet you control, or you send the quoted deposit from one. ass-swap shows the output on the form after you enter an amount. This page describes the pair and does not quote a dollar price for USDT.'
     ],
     faqs: [
       {
@@ -596,7 +596,7 @@ export const PAIR_PAGES: readonly PairPage[] = [
     buy: usdt,
     title: 'Swap ETH to USDT',
     description:
-      'Swap native Ether for USDT on Ethereum with Leprechaun Swap. No account, no KYC, your own wallet. The form opens with ETH and Ethereum USDT selected.',
+      'Swap native Ether for USDT on Ethereum with ass-swap. No account, no KYC, your own wallet. The form opens with ETH and Ethereum USDT selected.',
     intro: [
       'Ether and Ethereum USDT share a network and still are not the same asset. You send the native coin and receive the USDT token. Both the source and the destination are Ethereum addresses. The form is what marks the payout as USDT rather than as ether.',
       'There is nothing to register. Connect a wallet and approve the send, or pay the deposit from a wallet you already use. No identity document is required. Whatever the route currently returns is on the quote you request from the form. This page does not repeat that number, because it would be stale the moment it was written down.'
@@ -610,7 +610,7 @@ export const PAIR_PAGES: readonly PairPage[] = [
       {
         question: 'Can I swap without making an account?',
         answer:
-          'Yes. Leprechaun Swap has no sign-up and no identity check. You use a wallet you control, and you can send the deposit without connecting if you prefer.'
+          'Yes. ass-swap has no sign-up and no identity check. You use a wallet you control, and you can send the deposit without connecting if you prefer.'
       },
       {
         question: 'Where do I see the output?',
@@ -627,7 +627,7 @@ export const PAIR_PAGES: readonly PairPage[] = [
     buy: ltc,
     title: 'Swap BTC to LTC',
     description:
-      'Swap native Bitcoin for native Litecoin on Leprechaun Swap. No account and no KYC. The form opens with BTC and LTC already selected.',
+      'Swap native Bitcoin for native Litecoin on ass-swap. No account and no KYC. The form opens with BTC and LTC already selected.',
     intro: [
       'Litecoin is its own chain, with its own coin. A Litecoin address often starts with ltc1, L, or M. It is not a Bitcoin address, even though the two networks look similar in a wallet. Sending bitcoin straight to a Litecoin address is not this swap.',
       'The swap sells bitcoin and pays litecoin to the Litecoin address you enter. You do it from a wallet you control, with no account and no identity check. The form collects the destination and shows the quote for your amount. This page does not publish a rate or a delivery time.'
@@ -658,10 +658,10 @@ export const PAIR_PAGES: readonly PairPage[] = [
     buy: btc,
     title: 'Swap LTC to BTC',
     description:
-      'Swap native Litecoin for native Bitcoin on Leprechaun Swap. No account, no KYC, your own wallet. The form opens with LTC and BTC selected.',
+      'Swap native Litecoin for native Bitcoin on ass-swap. No account, no KYC, your own wallet. The form opens with LTC and BTC selected.',
     intro: [
       'This route starts with litecoin and ends with bitcoin. You send native LTC from a Litecoin address, and the bitcoin is paid to a Bitcoin address. Keep the prefixes straight: litecoin often uses ltc1, L, or M, and bitcoin uses bc1, 1, or 3.',
-      'Leprechaun Swap does not hold the coins and does not ask you to register. Connect a wallet that can send litecoin, or copy the deposit into a wallet you already use. The quote you see after entering an amount is the current output. It lives on the form, not in the text of this page.'
+      'ass-swap does not hold the coins and does not ask you to register. Connect a wallet that can send litecoin, or copy the deposit into a wallet you already use. The quote you see after entering an amount is the current output. It lives on the form, not in the text of this page.'
     ],
     faqs: [
       {
@@ -689,10 +689,10 @@ export const PAIR_PAGES: readonly PairPage[] = [
     buy: eth,
     title: 'Swap LTC to ETH',
     description:
-      'Swap native Litecoin for native Ether on Leprechaun Swap. No account and no KYC. The form opens with LTC and ETH already selected.',
+      'Swap native Litecoin for native Ether on ass-swap. No account and no KYC. The form opens with LTC and ETH already selected.',
     intro: [
       'Litecoin and ether have nothing in common as addresses. Litecoin addresses usually start with ltc1, L, or M. Ether is paid to an Ethereum address that starts with 0x. This swap is how litecoin on its own chain becomes ether on Ethereum, rather than a token that merely uses one of those names.',
-      'You stay in control of the wallet. There is no Leprechaun Swap account and no identity check. Sign the litecoin send yourself, or pay the deposit the form shows. Read the quote there before you commit. This page will not tell you how much ether a given amount of litecoin returns.'
+      'You stay in control of the wallet. There is no ass-swap account and no identity check. Sign the litecoin send yourself, or pay the deposit the form shows. Read the quote there before you commit. This page will not tell you how much ether a given amount of litecoin returns.'
     ],
     faqs: [
       {
@@ -720,7 +720,7 @@ export const PAIR_PAGES: readonly PairPage[] = [
     buy: doge,
     title: 'Swap BTC to DOGE',
     description:
-      'Swap native Bitcoin for native Dogecoin on Leprechaun Swap. No account, no KYC, your own wallet. The form opens with BTC and DOGE selected.',
+      'Swap native Bitcoin for native Dogecoin on ass-swap. No account, no KYC, your own wallet. The form opens with BTC and DOGE selected.',
     intro: [
       'Dogecoin is a separate network with its own coin. Dogecoin addresses commonly start with D. They are not Bitcoin addresses, and dogecoin is not a balance inside a bitcoin wallet unless that wallet happens to support both chains. This swap sells bitcoin and pays dogecoin on the Dogecoin network.',
       'You do not create an account or pass a KYC check. Use your own wallet to sign, or send the deposit from a wallet you already control. The amount of DOGE the route currently offers is on the swap form once you enter how much bitcoin you want to sell. This page does not print that figure.'
@@ -751,10 +751,10 @@ export const PAIR_PAGES: readonly PairPage[] = [
     buy: ltc,
     title: 'Swap DOGE to LTC',
     description:
-      'Swap native Dogecoin for native Litecoin on Leprechaun Swap. No account and no KYC. The form opens with DOGE and LTC already selected.',
+      'Swap native Dogecoin for native Litecoin on ass-swap. No account and no KYC. The form opens with DOGE and LTC already selected.',
     intro: [
       'Dogecoin and litecoin are easy to mix up in a list of coins and hard to mix up as addresses. Dogecoin addresses commonly start with D. Litecoin addresses commonly start with ltc1, L, or M. This swap sends native DOGE and pays native LTC. It does not turn one address into the other.',
-      'Leprechaun Swap lets you do that without an account or an identity check. Connect a wallet that holds the dogecoin, or send the deposit the form quotes from a wallet you already use. You keep the keys. The form, not this page, shows the output for the amount you enter.'
+      'ass-swap lets you do that without an account or an identity check. Connect a wallet that holds the dogecoin, or send the deposit the form quotes from a wallet you already use. You keep the keys. The form, not this page, shows the output for the amount you enter.'
     ],
     faqs: [
       {
@@ -782,7 +782,7 @@ export const PAIR_PAGES: readonly PairPage[] = [
     buy: bch,
     title: 'Swap BTC to BCH',
     description:
-      'Swap native Bitcoin for native Bitcoin Cash on Leprechaun Swap. No account, no KYC, your own wallet. The form opens with BTC and BCH selected.',
+      'Swap native Bitcoin for native Bitcoin Cash on ass-swap. No account, no KYC, your own wallet. The form opens with BTC and BCH selected.',
     intro: [
       'Bitcoin and Bitcoin Cash are different coins on different chains, despite the shared history of the name. Bitcoin Cash addresses often use the bitcoincash: prefix or start with q. A bc1 address is not a Bitcoin Cash address. Sending one coin to an address of the other is not a swap.',
       'This page is the BTC to BCH direction: native bitcoin in, native Bitcoin Cash out. You use your own wallet, with no account and no identity check. Open the form to see the quote for your amount. The text here stays away from numbers that would go stale.'
@@ -813,10 +813,10 @@ export const PAIR_PAGES: readonly PairPage[] = [
     buy: eth,
     title: 'Swap BCH to ETH',
     description:
-      'Swap native Bitcoin Cash for native Ether on Leprechaun Swap. No account and no KYC. The form opens with BCH and ETH already selected.',
+      'Swap native Bitcoin Cash for native Ether on ass-swap. No account and no KYC. The form opens with BCH and ETH already selected.',
     intro: [
       'Bitcoin Cash stays on its own network until you swap it. This route pays native ether to an Ethereum address. A Bitcoin Cash address, often bitcoincash: or q, cannot stand in for the 0x address that receives the ether, and ether cannot be sent back onto a Bitcoin Cash address by pasting it into a wallet.',
-      'You do not register with Leprechaun Swap. Connect a wallet that can send Bitcoin Cash, or use the deposit details with a wallet you already have. There is no identity check and no request for a seed phrase. Enter an amount on the form to see the current output. This page does not carry a rate.'
+      'You do not register with ass-swap. Connect a wallet that can send Bitcoin Cash, or use the deposit details with a wallet you already have. There is no identity check and no request for a seed phrase. Enter an amount on the form to see the current output. This page does not carry a rate.'
     ],
     faqs: [
       {
@@ -844,7 +844,7 @@ export const PAIR_PAGES: readonly PairPage[] = [
     buy: rune,
     title: 'Swap BTC to RUNE',
     description:
-      'Swap native Bitcoin for RUNE on Leprechaun Swap. No account, no KYC, your own wallet. The form opens with BTC and RUNE already selected.',
+      'Swap native Bitcoin for RUNE on ass-swap. No account, no KYC, your own wallet. The form opens with BTC and RUNE already selected.',
     intro: [
       'RUNE is the asset on the common side of the pools this interface routes through. It is not bitcoin, and a RUNE address starts with thor1. A Bitcoin address cannot receive it. This swap sells native bitcoin and pays RUNE to a thor1 address you choose.',
       'You keep your own wallet. There is no account to open and no identity check to pass. Connect a wallet and sign the bitcoin send, or pay the deposit from a wallet you already use. The form shows the current output once you enter an amount. This page does not state a RUNE price.'
@@ -875,10 +875,10 @@ export const PAIR_PAGES: readonly PairPage[] = [
     buy: btc,
     title: 'Swap RUNE to BTC',
     description:
-      'Swap RUNE for native Bitcoin on Leprechaun Swap. No account and no KYC. The form opens with RUNE and BTC already selected.',
+      'Swap RUNE for native Bitcoin on ass-swap. No account and no KYC. The form opens with RUNE and BTC already selected.',
     intro: [
       'This route sells RUNE and buys bitcoin. RUNE leaves a thor1 address. Bitcoin arrives at a Bitcoin address that starts with bc1, 1, or 3. The two addresses belong to different networks, so the destination has to be the bitcoin one.',
-      'Leprechaun Swap does not custody either asset and does not ask you to create an account. Sign with a wallet that holds the RUNE, or send the quoted deposit yourself. There is no identity check. The quote on the form is the current output for the amount you type. It is not repeated here.'
+      'ass-swap does not custody either asset and does not ask you to create an account. Sign with a wallet that holds the RUNE, or send the quoted deposit yourself. There is no identity check. The quote on the form is the current output for the amount you type. It is not repeated here.'
     ],
     faqs: [
       {
@@ -906,7 +906,7 @@ export const PAIR_PAGES: readonly PairPage[] = [
     buy: usdc,
     title: 'Swap SOL to USDC',
     description:
-      'Swap native SOL for USDC on Ethereum with Leprechaun Swap. No account, no KYC, your own wallet. The form opens with SOL and Ethereum USDC selected.',
+      'Swap native SOL for USDC on Ethereum with ass-swap. No account, no KYC, your own wallet. The form opens with SOL and Ethereum USDC selected.',
     intro: [
       'SOL starts on Solana. The USDC in this pair is the Ethereum token, so the payout is an Ethereum address starting with 0x, not a Solana address. Native SOL and Ethereum USDC are different assets on different networks. A Solana address will not receive this USDC.',
       'You swap without an account and without an identity check. Connect a wallet that can send SOL, or send the deposit from a wallet you already control. The keys stay with you. Enter the amount on the form to see what the route currently returns. This page does not quote a price for SOL or for USDC.'

@@ -66,7 +66,7 @@ function card(lines: { kicker: string; title: string; detail: string; accent: st
             // eslint-disable-next-line @next/next/no-img-element
             <img src={mark} alt="" width={72} height={72} style={{ width: 72, height: 72, borderRadius: 16, objectFit: 'contain' }} />
           ) : null}
-          <div style={{ display: 'flex', marginLeft: mark ? 16 : 0, color: '#f0c85a', fontSize: 22, letterSpacing: 2 }}>LEPRECHAUN SWAP</div>
+          <div style={{ display: 'flex', marginLeft: mark ? 16 : 0, color: '#f0c85a', fontSize: 22, letterSpacing: 2 }}>ASS-SWAP</div>
         </div>
         <div style={{ display: 'flex', fontSize: 26, color: '#9fbfb0', marginTop: 22 }}>{lines.kicker}</div>
         <div style={{ display: 'flex', fontSize: 60, fontWeight: 700, marginTop: 4 }}>{lines.title}</div>

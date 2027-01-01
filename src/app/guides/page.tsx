@@ -9,7 +9,7 @@ import { requestSiteHref } from '@/lib/site-href'
 
 const title = 'Guides'
 const description =
-  'How private XMR and ZANO swaps work on Leprechaun Swap: the Private tab, kyc.rip A/A routes, and how this site differs from a custodial exchange. Not THORChain pools.'
+  'How private XMR and ZANO swaps work on ass-swap: the Private tab, kyc.rip A/A routes, and how this site differs from a custodial exchange. Not THORChain pools.'
 const canonical = `${canonicalUrl('/guides')}`
 const indexMetadata = buildPageMetadata({ title, description })
 

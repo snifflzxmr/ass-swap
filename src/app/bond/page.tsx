@@ -6,7 +6,7 @@ import { SendMemoBond } from '@/components/send-memo/send-memo-bond'
 import { buildPageMetadata } from '@/lib/page-metadata'
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Bond RUNE to a Node | Leprechaun Swap',
+  title: 'Bond RUNE to a Node | ass-swap',
   description:
     'Bond RUNE to a THORChain node. Connect your wallet to add, top up, withdraw, and manage your bond position on-chain.'
 })

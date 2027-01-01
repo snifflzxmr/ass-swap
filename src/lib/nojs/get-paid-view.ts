@@ -36,7 +36,7 @@ ${request.label ? `<dt>Label</dt><dd>${escapeHtml(request.label)}</dd>` : ''}
     : ''
 
   const body = `<header class="top">
-<a class="brand" href="/nojs/get-paid?theme=${theme}"><small>Leprechaun Swap</small><strong>Get paid in Monero</strong></a>
+<a class="brand" href="/nojs/get-paid?theme=${theme}"><small>ass-swap</small><strong>Get paid in Monero</strong></a>
 ${themeLinks(theme, '/nojs/get-paid')}
 </header>
 <main class="card">
@@ -59,11 +59,11 @@ ${created}
 <h2>Pay a request</h2>
 <p>Open the shareable link with JavaScript on. The swap is pre-filled to settle in Monero to the payee address. You send BTC, ETH, or another supported asset. The destination is locked to the address in the link.</p>
 <p class="fine"><a href="/get-paid">Open the JavaScript page</a> · <a href="/get-paid.md">Markdown</a> · <a href="/nojs/pay?theme=${theme}">Monero pay link</a></p>
-<p class="fine">Monero and the Monero logo are trademarks of The Monero Project. Leprechaun Swap is not affiliated with The Monero Project.</p>
+<p class="fine">Monero and the Monero logo are trademarks of The Monero Project. ass-swap is not affiliated with The Monero Project.</p>
 </main>`
 
   return documentPage({
-    title: 'Get paid in Monero — Leprechaun Swap',
+    title: 'Get paid in Monero — ass-swap',
     description,
     canonical: `${AppConfig.baseUrl}/nojs/get-paid`,
     theme,

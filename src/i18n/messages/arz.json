@@ -29,7 +29,7 @@
     "button": "موقع Onion",
     "buttonLabel": "موقع Onion. افتح الموقع ده عن طريق Tor.",
     "badge": "أنت على موقع Onion",
-    "title": "افتح Leprechaun Swap عن طريق Tor",
+    "title": "افتح ass-swap عن طريق Tor",
     "body": "نفس الموقع متاح كخدمة Onion على Tor.",
     "copy": "انسخ",
     "copied": "اتنسخ",
@@ -51,10 +51,10 @@
     "developers": "المطورين",
     "liveChat": "شات مباشر",
     "support": "الدعم",
-    "torTrademark": "Tor وشعار البصلة بتاع Tor علامات تجارية لـ The Tor Project, Inc. وLeprechaun Swap مش تابع لـ The Tor Project.",
+    "torTrademark": "Tor وشعار البصلة بتاع Tor علامات تجارية لـ The Tor Project, Inc. وass-swap مش تابع لـ The Tor Project.",
     "privacyProof": "إثبات الخصوصية",
     "installApp": "نزل التطبيق",
-    "moneroNote": "Monero وشعار Monero علامات تجارية لمشروع Monero. Leprechaun Swap مش تابع لمشروع Monero."
+    "moneroNote": "Monero وشعار Monero علامات تجارية لمشروع Monero. ass-swap مش تابع لمشروع Monero."
   },
   "swap": {
     "tab": {
@@ -712,7 +712,7 @@
     "heroAccent": "بين السلاسل",
     "heroTail": "أصلية",
     "heroSub": "تداول Bitcoin وEthereum وأصول أصلية تانية. المفاتيح تفضل معاك.",
-    "whyLabel": "ليه Leprechaun Swap",
+    "whyLabel": "ليه ass-swap",
     "trustEyebrow": "ليه هنا",
     "why": {
       "account": "من غير حساب",
@@ -912,7 +912,7 @@
     "download": "نزّل",
     "share": "شارك",
     "hint": "المبالغ والسلاسل بس. الكارت من غير عنوان ومن غير رقم معاملة.",
-    "brand": "Leprechaun Swap",
+    "brand": "ass-swap",
     "line1": "الدهب عمره ما كان في الحلة. كان في المحفظة اللي حافظت عليها.",
     "line2": "المبادلة الهادية بتسيب أثر أصغر من اللي صوتها عالي.",
     "line3": "القفزة الجاية تبقى عادية وخاصة وفي معادها.",
@@ -928,7 +928,7 @@
     "dismiss": "اقفل"
   },
   "install": {
-    "prompt": "نزل Leprechaun Swap على الجهاز ده. بيفتح في نافذته ومش بيعمل حساب.",
+    "prompt": "نزل ass-swap على الجهاز ده. بيفتح في نافذته ومش بيعمل حساب.",
     "action": "نزل",
     "later": "مش دلوقتي",
     "unavailable": "المتصفح ده لسه ما عرضش التثبيت. لما يعرضه، الزرار ده هيفتحه. تقدر كمان تنزله من قايمة المتصفح."

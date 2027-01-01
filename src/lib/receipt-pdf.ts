@@ -23,7 +23,7 @@ function escapePdf(text: string) {
 
 export function buildReceiptPdf(input: ReceiptPdfInput): Uint8Array {
   const lines = [
-    'Leprechaun Swap receipt',
+    'ass-swap receipt',
     'Generated on this device. Not stored.',
     '',
     `When: ${input.when}`,

@@ -29,7 +29,7 @@
     "button": "Site Onion",
     "buttonLabel": "Site Onion. Voir ce site via Tor.",
     "badge": "Vous êtes sur le site Onion",
-    "title": "Ouvrir Leprechaun Swap via Tor",
+    "title": "Ouvrir ass-swap via Tor",
     "body": "Le même site est disponible comme service Onion Tor.",
     "copy": "Copier",
     "copied": "Copié",
@@ -51,10 +51,10 @@
     "developers": "Développeurs",
     "liveChat": "Chat en direct",
     "support": "Assistance",
-    "torTrademark": "Tor et le logo oignon de Tor sont des marques de The Tor Project, Inc. Leprechaun Swap n’est pas affilié à The Tor Project.",
+    "torTrademark": "Tor et le logo oignon de Tor sont des marques de The Tor Project, Inc. ass-swap n’est pas affilié à The Tor Project.",
     "privacyProof": "Preuve de confidentialité",
     "installApp": "Installer l'application",
-    "moneroNote": "Monero et le logo Monero sont des marques du Monero Project. Leprechaun Swap n’est pas affilié au Monero Project."
+    "moneroNote": "Monero et le logo Monero sont des marques du Monero Project. ass-swap n’est pas affilié au Monero Project."
   },
   "swap": {
     "tab": {
@@ -712,7 +712,7 @@
     "heroAccent": "inter-chaînes",
     "heroTail": "natifs",
     "heroSub": "Échangez Bitcoin, Ethereum et d'autres actifs natifs. Vous gardez les clés.",
-    "whyLabel": "Pourquoi Leprechaun Swap",
+    "whyLabel": "Pourquoi ass-swap",
     "trustEyebrow": "Pourquoi ici",
     "why": {
       "account": "pas de compte",
@@ -912,7 +912,7 @@
     "download": "Télécharger",
     "share": "Partager",
     "hint": "Montants et chaînes seulement. La carte n’a ni adresse ni identifiant de transaction.",
-    "brand": "Leprechaun Swap",
+    "brand": "ass-swap",
     "line1": "L’or n’était jamais dans le pot. Il était dans le portefeuille que vous avez gardé.",
     "line2": "Un échange discret laisse moins de traces qu’un échange bruyant.",
     "line3": "Que la prochaine étape soit banale, privée et à l’heure.",
@@ -928,7 +928,7 @@
     "dismiss": "Fermer"
   },
   "install": {
-    "prompt": "Installez Leprechaun Swap sur cet appareil. Il s'ouvre dans sa propre fenêtre et ne crée pas de compte.",
+    "prompt": "Installez ass-swap sur cet appareil. Il s'ouvre dans sa propre fenêtre et ne crée pas de compte.",
     "action": "Installer",
     "later": "Plus tard",
     "unavailable": "Ce navigateur n'a pas encore proposé l'installation. Quand il le fera, ce bouton l'ouvrira. Vous pouvez aussi l'installer depuis le menu du navigateur."

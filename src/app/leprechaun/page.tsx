@@ -6,7 +6,7 @@ import { GenericButton } from '@/components/generic-button'
 import { Header } from '@/components/header/header'
 import { AppConfig } from '@/config'
 
-const title = 'Leprechaun Swap'
+const title = 'ass-swap'
 const description = 'Native cross-chain swaps. No account, no KYC, your keys.'
 
 export const metadata: Metadata = {
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     title,
     description,
     url: `${AppConfig.baseUrl}/leprechaun`,
-    siteName: 'Leprechaun Swap',
+    siteName: 'ass-swap',
     type: 'website',
     images: [
       {
@@ -88,7 +88,7 @@ export default function LeprechaunPage() {
             priority
             className="size-[120px] object-cover md:size-[168px]"
           />
-          <h1 className="text-txt-high-contrast mt-6 text-4xl font-bold tracking-tight sm:text-5xl">Leprechaun Swap</h1>
+          <h1 className="text-txt-high-contrast mt-6 text-4xl font-bold tracking-tight sm:text-5xl">ass-swap</h1>
           <p className="text-txt-med-contrast mx-auto mt-4 max-w-xl text-base leading-relaxed sm:text-lg">
             native cross-chain swaps. no account, no kyc, your keys.
           </p>

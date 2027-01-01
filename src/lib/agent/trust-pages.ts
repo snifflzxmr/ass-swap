@@ -1,13 +1,13 @@
 import { AppConfig, officialChannels } from '@/config'
 import { canonicalUrl } from '@/lib/site-hosts'
 
-export const aboutMarkdown = `# About Leprechaun Swap
+export const aboutMarkdown = `# About ass-swap
 
-Leprechaun Swap is a public web interface for exchanging native crypto assets across blockchains. It does not require wrapped assets, a centralized exchange account, or custody by this website.
+ass-swap is a public web interface for exchanging native crypto assets across blockchains. It does not require wrapped assets, a centralized exchange account, or custody by this website.
 
 ## Self-Custody
 
-Connected-wallet transactions are signed locally by the user. Memoless swaps let a user send funds from a self-custody wallet to a time-limited deposit address. Leprechaun Swap does not hold private keys, sign transactions for users, or custody funds.
+Connected-wallet transactions are signed locally by the user. Memoless swaps let a user send funds from a self-custody wallet to a time-limited deposit address. ass-swap does not hold private keys, sign transactions for users, or custody funds.
 
 ## Open Integrations
 
@@ -17,7 +17,7 @@ Connected-wallet transactions are signed locally by the user. Memoless swaps let
 - Contact and support: ${AppConfig.baseUrl}/contact
 `
 
-export const contactMarkdown = `# Contact Leprechaun Swap
+export const contactMarkdown = `# Contact ass-swap
 
 ## Support
 

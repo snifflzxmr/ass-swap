@@ -30,7 +30,7 @@ export function quoteErrorText(error: string): string {
 
 function header(theme: NojsTheme, path: string): string {
   return `<header class="top">
-<a class="brand" href="/nojs?theme=${theme}"><small>Leprechaun Swap</small><strong>No JavaScript</strong></a>
+<a class="brand" href="/nojs?theme=${theme}"><small>ass-swap</small><strong>No JavaScript</strong></a>
 ${themeLinks(theme, path)}
 </header>`
 }
@@ -106,7 +106,7 @@ ${error}
 <p class="fine">The same fields are accepted as a GET query on <a href="/nojs/quote">/nojs/quote</a>. The form uses POST so the addresses stay out of the address bar. A stuck swap can be read at <a href="/nojs/rescue?theme=${input.theme}">/nojs/rescue</a>.</p>
 </main>`
   return documentPage({
-    title: 'No-JavaScript swap — Leprechaun Swap',
+    title: 'No-JavaScript swap — ass-swap',
     description: 'Swap native assets with JavaScript off. The quote, deposit address, memo, and QR code are server-rendered. No scripts. No cookies. No account.',
     canonical: `${AppConfig.baseUrl}/nojs`,
     theme: input.theme,
@@ -127,7 +127,7 @@ export function renderQuote(input: { theme: NojsTheme; quote?: NojsQuoteView; er
 <div class="alert bad" role="alert">${escapeHtml(quoteErrorText(input.error || 'The quote service did not return a route.'))}</div>
 <p><a class="btn" href="/nojs?theme=${theme}">Back to the form</a></p>
 </main>`
-    return documentPage({ title: 'Quote — Leprechaun Swap', theme, body, noindex: true })
+    return documentPage({ title: 'Quote — ass-swap', theme, body, noindex: true })
   }
 
   const quote = input.quote
@@ -191,7 +191,7 @@ ${deposit}
 <p><a class="btn" href="/nojs?theme=${theme}">New quote</a></p>
 <p class="fine">After the transaction is sent, <a href="/nojs/status?theme=${theme}">track it by its hash</a>. This page does not refresh the quote — a new visit asks for a new deposit address.</p>
 </main>`
-  return documentPage({ title: 'Quote — Leprechaun Swap', theme, body, noindex: true })
+  return documentPage({ title: 'Quote — ass-swap', theme, body, noindex: true })
 }
 
 const STATE_LABEL: Record<string, string> = {
@@ -290,7 +290,7 @@ ${
 <p class="fine">A transaction hash is read from Midgard and THORNode. A private order id is read from kyc.rip. Paste the tracking secret with it when you have one.</p>
 </main>`
   return documentPage({
-    title: 'Track a swap — Leprechaun Swap',
+    title: 'Track a swap — ass-swap',
     theme,
     body,
     refreshSeconds: input.refresh ? 20 : undefined,

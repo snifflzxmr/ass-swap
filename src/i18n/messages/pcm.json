@@ -29,7 +29,7 @@
     "button": "Onion site",
     "buttonLabel": "Onion site. Open dis site with Tor.",
     "badge": "You dey for the Onion site",
-    "title": "Open Leprechaun Swap with Tor",
+    "title": "Open ass-swap with Tor",
     "body": "Na the same site. E dey as Tor Onion service.",
     "copy": "Copy",
     "copied": "E don copy",
@@ -51,10 +51,10 @@
     "developers": "Developers",
     "liveChat": "Live Chat",
     "support": "Help",
-    "torTrademark": "Tor and the Tor onion logo na trademark of The Tor Project, Inc. Leprechaun Swap no dey with The Tor Project.",
+    "torTrademark": "Tor and the Tor onion logo na trademark of The Tor Project, Inc. ass-swap no dey with The Tor Project.",
     "privacyProof": "Proof of privacy",
     "installApp": "Install the app",
-    "moneroNote": "Monero and di Monero logo na trademark of The Monero Project. Leprechaun Swap no dey affiliated with The Monero Project."
+    "moneroNote": "Monero and di Monero logo na trademark of The Monero Project. ass-swap no dey affiliated with The Monero Project."
   },
   "swap": {
     "tab": {
@@ -712,7 +712,7 @@
     "heroAccent": "cross-chain",
     "heroTail": "swaps",
     "heroSub": "Trade Bitcoin, Ethereum, and other native assets. You go still hold di keys.",
-    "whyLabel": "Why Leprechaun Swap",
+    "whyLabel": "Why ass-swap",
     "trustEyebrow": "Why here",
     "why": {
       "account": "no account",
@@ -912,7 +912,7 @@
     "download": "Download",
     "share": "Share",
     "hint": "Na amounts and chains only. The card no get address and no get transaction id.",
-    "brand": "Leprechaun Swap",
+    "brand": "ass-swap",
     "line1": "The gold never dey inside the pot. E dey inside the wallet wey you keep.",
     "line2": "Quiet swap leave smaller footprint pass loud one.",
     "line3": "Make the next hop dull, private, and on time.",
@@ -928,7 +928,7 @@
     "dismiss": "Close"
   },
   "install": {
-    "prompt": "Install Leprechaun Swap for this device. E go open for im own window and e no go create account.",
+    "prompt": "Install ass-swap for this device. E go open for im own window and e no go create account.",
     "action": "Install",
     "later": "Not now",
     "unavailable": "This browser never offer install yet. When e offer, this button go open am. You fit also install from the browser menu."

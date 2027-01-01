@@ -38,8 +38,8 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const page = launchShareUrl(canonical, requested ?? '')
   const image = launchCardPath(canonical, stamp, 'forest')
   const title = 'Monero'
-  const description = 'Live THORChain status for native Monero on Leprechaun Swap. No launch date is promised.'
-  const alt = 'Monero status on Leprechaun Swap.'
+  const description = 'Live THORChain status for native Monero on ass-swap. No launch date is promised.'
+  const alt = 'Monero status on ass-swap.'
   return {
     title,
     description,

@@ -40,7 +40,7 @@ export function NodePanel({ status, trademark }: { status: MoneroNodeStatus | nu
         </div>
       </div>
       <p className="mt-3 text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">
-        A full, unpruned Monero node, published as a Tor onion service. Leprechaun Swap does not swap Monero on this node.
+        A full, unpruned Monero node, published as a Tor onion service. ass-swap does not swap Monero on this node.
       </p>
 
       <div className="mt-5 rounded-2xl border border-[var(--hairline)] bg-[color-mix(in_oklab,var(--inset)_70%,transparent)] p-3 sm:p-4">

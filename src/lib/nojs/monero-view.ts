@@ -66,7 +66,7 @@ export function renderMoneroDocument(input: {
     ? `<p class="xmr-actions"><a class="btn primary" href="${escapeHtml(offer.href)}">${escapeHtml(offer.label)}</a></p><p class="fine">${escapeHtml(offer.note)} The no-JavaScript quote form does not open this route.</p>`
     : ''
   const body = `<header class="top">
-<a class="brand" href="/nojs/monero?theme=${theme}"><small>Leprechaun Swap</small><strong>Monero status</strong></a>
+<a class="brand" href="/nojs/monero?theme=${theme}"><small>ass-swap</small><strong>Monero status</strong></a>
 ${themeLinks(theme, '/nojs/monero')}
 </header>
 <main class="card">
@@ -88,10 +88,10 @@ ${ctaBlock}
 <p><a href="${escapeHtml(input.intentUrl)}" rel="noreferrer">Share on X</a></p>
 <p class="fine anywhere"><a href="${escapeHtml(input.shareUrl)}">${escapeHtml(input.shareUrl)}</a></p>
 <p class="fine">No account. No email. No identity check. <a href="/monero">Open the main status page</a> · <a href="/monero.md">Markdown</a></p>
-<p class="fine">Monero and the Monero logo are trademarks of The Monero Project. Leprechaun Swap is not affiliated with The Monero Project.</p>
+<p class="fine">Monero and the Monero logo are trademarks of The Monero Project. ass-swap is not affiliated with The Monero Project.</p>
 </main>`
   return documentPage({
-    title: `${report.headline} — Leprechaun Swap`,
+    title: `${report.headline} — ass-swap`,
     description: lede,
     canonical: `${AppConfig.baseUrl}/nojs/monero`,
     image: input.cardUrl,

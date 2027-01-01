@@ -171,8 +171,8 @@ async function testHomepageMetadataAndStructure() {
 
 async function testTrustPagesAreLinkedAndCanonical() {
   const pages = new Map([
-    ['/about', 'About Leprechaun Swap'],
-    ['/contact', 'Contact Leprechaun Swap']
+    ['/about', 'About ass-swap'],
+    ['/contact', 'Contact ass-swap']
   ])
   for (const [path, heading] of pages) {
     const { response, body } = await request(path)
@@ -335,19 +335,19 @@ async function testNoAuthorizationSurfaceBlocksConnectors() {
 
 async function testDeveloperResourcesArePublishedByName() {
   const topics = new Map([
-    ['quickstart', 'Leprechaun Swap API Quickstart'],
-    ['api', 'Leprechaun Swap REST API Reference'],
-    ['mcp', 'Leprechaun Swap MCP Server'],
-    ['auth', 'Leprechaun Swap API Authentication'],
-    ['sdks', 'Leprechaun Swap SDKs'],
-    ['webhooks', 'Leprechaun Swap Webhooks and Event Polling']
+    ['quickstart', 'ass-swap API Quickstart'],
+    ['api', 'ass-swap REST API Reference'],
+    ['mcp', 'ass-swap MCP Server'],
+    ['auth', 'ass-swap API Authentication'],
+    ['sdks', 'ass-swap SDKs'],
+    ['webhooks', 'ass-swap Webhooks and Event Polling']
   ])
 
   for (const [slug, heading] of topics) {
     const page = await request(`/developers/${slug}`)
     assert.equal(page.response.status, 200, `/developers/${slug} should return HTTP 200`)
     assertCanonical(page.body, `/developers/${slug}`)
-    assert.ok(page.body.includes('Leprechaun Swap'), `/developers/${slug} should carry the product name`)
+    assert.ok(page.body.includes('ass-swap'), `/developers/${slug} should carry the product name`)
     assert.ok(page.body.includes(heading), `/developers/${slug} should render its heading`)
     assert.ok(page.body.includes('<title>'), `/developers/${slug} needs a title`)
 
@@ -395,7 +395,7 @@ async function testArdCatalogEnumeratesTruthfulResources() {
   assert.equal(catalog.specVersion, '1.0')
   const canonical = await json('/.well-known/ard.json')
   assert.deepEqual(canonical.value, catalog, 'canonical ARD and legacy AI Catalog must describe the same resources')
-  assert.equal(catalog.host?.displayName, 'Leprechaun Swap')
+  assert.equal(catalog.host?.displayName, 'ass-swap')
   assert.ok(Array.isArray(catalog.entries) && catalog.entries.length >= 5, 'ARD catalog should enumerate the primary agent resources')
 
   const expectedMediaTypes = new Map([

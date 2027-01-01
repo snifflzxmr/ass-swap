@@ -7,7 +7,7 @@ const description =
 export function renderPayDocument(input: { theme: NojsTheme }): string {
   const { theme } = input
   const body = `<header class="top">
-<a class="brand" href="/nojs/pay?theme=${theme}"><small>Leprechaun Swap</small><strong>Monero pay link</strong></a>
+<a class="brand" href="/nojs/pay?theme=${theme}"><small>ass-swap</small><strong>Monero pay link</strong></a>
 ${themeLinks(theme, '/nojs/pay')}
 </header>
 <main class="card">
@@ -25,11 +25,11 @@ ${themeLinks(theme, '/nojs/pay')}
 <code class="block">check_tx_key TXID TXKEY ADDRESS</code>
 <p class="fine">A matching key shows that the transaction paid that address. It does not prove the coins are still unspent. This page never asks for a seed phrase, a private spend key, or a view key.</p>
 <p class="fine"><a href="/pay">Open the pay link page</a> · <a href="/pay.md">Markdown</a> · <a href="/nojs/node?theme=${theme}">Leprechaun Monero Node</a></p>
-<p class="fine">Monero and the Monero logo are trademarks of The Monero Project. Leprechaun Swap is not affiliated with The Monero Project.</p>
+<p class="fine">Monero and the Monero logo are trademarks of The Monero Project. ass-swap is not affiliated with The Monero Project.</p>
 </main>`
 
   return documentPage({
-    title: 'Monero pay link — Leprechaun Swap',
+    title: 'Monero pay link — ass-swap',
     description,
     canonical: `${AppConfig.baseUrl}/nojs/pay`,
     theme,

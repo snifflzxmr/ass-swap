@@ -29,7 +29,7 @@
     "button": "Site Onion",
     "buttonLabel": "Site Onion. Ver este site pelo Tor.",
     "badge": "Você está no site Onion",
-    "title": "Abra a Leprechaun Swap pelo Tor",
+    "title": "Abra a ass-swap pelo Tor",
     "body": "O mesmo site está disponível como um serviço Onion do Tor.",
     "copy": "Copiar",
     "copied": "Copiado",
@@ -51,10 +51,10 @@
     "developers": "Programadores",
     "liveChat": "Chat ao Vivo",
     "support": "Suporte",
-    "torTrademark": "Tor e o logotipo da cebola Tor são marcas de The Tor Project, Inc. Leprechaun Swap não é afiliado ao The Tor Project.",
+    "torTrademark": "Tor e o logotipo da cebola Tor são marcas de The Tor Project, Inc. ass-swap não é afiliado ao The Tor Project.",
     "privacyProof": "Prova de privacidade",
     "installApp": "Instalar o app",
-    "moneroNote": "Monero e o logótipo Monero são marcas do Monero Project. O Leprechaun Swap não é afiliado ao Monero Project."
+    "moneroNote": "Monero e o logótipo Monero são marcas do Monero Project. O ass-swap não é afiliado ao Monero Project."
   },
   "swap": {
     "tab": {
@@ -712,7 +712,7 @@
     "heroAccent": "entre cadeias",
     "heroTail": "nativos",
     "heroSub": "Negocie Bitcoin, Ethereum e outros ativos nativos. Você fica com as chaves.",
-    "whyLabel": "Por que Leprechaun Swap",
+    "whyLabel": "Por que ass-swap",
     "trustEyebrow": "Por que aqui",
     "why": {
       "account": "sem conta",
@@ -912,7 +912,7 @@
     "download": "Descarregar",
     "share": "Partilhar",
     "hint": "Só quantias e cadeias. O cartão não tem endereço nem identificador de transação.",
-    "brand": "Leprechaun Swap",
+    "brand": "ass-swap",
     "line1": "O ouro nunca esteve no pote. Estava na carteira que ficou consigo.",
     "line2": "Uma troca quieta deixa menos rasto do que uma barulhenta.",
     "line3": "Que o próximo trecho seja banal, privado e a horas.",
@@ -928,7 +928,7 @@
     "dismiss": "Fechar"
   },
   "install": {
-    "prompt": "Instale o Leprechaun Swap neste dispositivo. Ele abre na própria janela e não cria uma conta.",
+    "prompt": "Instale o ass-swap neste dispositivo. Ele abre na própria janela e não cria uma conta.",
     "action": "Instalar",
     "later": "Agora não",
     "unavailable": "Este navegador ainda não ofereceu a instalação. Quando oferecer, este botão abre o pedido. Você também pode instalar pelo menu do navegador."

@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: { params: Promise<{ topic: st
       title: doc.title,
       description: doc.description,
       url,
-      siteName: 'Leprechaun Swap',
+      siteName: 'ass-swap',
       type: 'article'
     }
   }
@@ -68,7 +68,7 @@ export default async function DeveloperDocPage({ params }: { params: Promise<{ t
     breadcrumb: {
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Leprechaun Swap', item: AppConfig.baseUrl },
+        { '@type': 'ListItem', position: 1, name: 'ass-swap', item: AppConfig.baseUrl },
         { '@type': 'ListItem', position: 2, name: 'Developer Resources', item: `${canonicalUrl('/developers')}` },
         { '@type': 'ListItem', position: 3, name: doc.navTitle, item: url }
       ]
@@ -89,7 +89,7 @@ export default async function DeveloperDocPage({ params }: { params: Promise<{ t
       <article className="developers-doc container mx-auto max-w-3xl px-4 pt-10 pb-28" lang="en">
         <nav className="text-txt-med-contrast text-xs">
           <Link className="underline" href={developersHref}>
-            Leprechaun Swap developer resources
+            ass-swap developer resources
           </Link>{' '}
           / {doc.navTitle}
         </nav>
@@ -104,7 +104,7 @@ export default async function DeveloperDocPage({ params }: { params: Promise<{ t
         </p>
 
         <nav className="mt-6 border-t pt-6">
-          <h2 className="text-txt-high-contrast text-sm font-semibold">More Leprechaun Swap developer resources</h2>
+          <h2 className="text-txt-high-contrast text-sm font-semibold">More ass-swap developer resources</h2>
           <ul className="text-txt-med-contrast mt-3 list-disc space-y-1 pl-5 text-sm">
             {DEVELOPER_DOCS.filter(other => other.slug !== doc.slug).map(other => (
               <li key={other.slug}>

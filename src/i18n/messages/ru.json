@@ -29,7 +29,7 @@
     "button": "Сайт Onion",
     "buttonLabel": "Сайт Onion. Открыть этот сайт через Tor.",
     "badge": "Вы на сайте Onion",
-    "title": "Откройте Leprechaun Swap через Tor",
+    "title": "Откройте ass-swap через Tor",
     "body": "Тот же сайт доступен как Onion-сервис Tor.",
     "copy": "Копировать",
     "copied": "Скопировано",
@@ -51,10 +51,10 @@
     "developers": "Разработчикам",
     "liveChat": "Онлайн-чат",
     "support": "Поддержка",
-    "torTrademark": "Tor и логотип луковицы Tor — товарные знаки The Tor Project, Inc. Leprechaun Swap не связан с The Tor Project.",
+    "torTrademark": "Tor и логотип луковицы Tor — товарные знаки The Tor Project, Inc. ass-swap не связан с The Tor Project.",
     "privacyProof": "Доказательство приватности",
     "installApp": "Установить приложение",
-    "moneroNote": "Monero и логотип Monero — товарные знаки The Monero Project. Leprechaun Swap не связан с The Monero Project."
+    "moneroNote": "Monero и логотип Monero — товарные знаки The Monero Project. ass-swap не связан с The Monero Project."
   },
   "swap": {
     "tab": {
@@ -712,7 +712,7 @@
     "heroAccent": "кроссчейн",
     "heroTail": "обмены",
     "heroSub": "Меняйте Bitcoin, Ethereum и другие нативные активы. Ключи остаются у вас.",
-    "whyLabel": "Почему Leprechaun Swap",
+    "whyLabel": "Почему ass-swap",
     "trustEyebrow": "Почему здесь",
     "why": {
       "account": "без аккаунта",
@@ -912,7 +912,7 @@
     "download": "Скачать",
     "share": "Поделиться",
     "hint": "Только суммы и сети. На карточке нет адреса и идентификатора транзакции.",
-    "brand": "Leprechaun Swap",
+    "brand": "ass-swap",
     "line1": "Золото никогда не было в котле. Оно было в кошельке, который вы сохранили.",
     "line2": "Тихий обмен оставляет меньше следов, чем громкий.",
     "line3": "Пусть следующий участок будет скучным, частным и вовремя.",
@@ -928,7 +928,7 @@
     "dismiss": "Закрыть"
   },
   "install": {
-    "prompt": "Установите Leprechaun Swap на это устройство. Он откроется в своём окне и не создаст учётную запись.",
+    "prompt": "Установите ass-swap на это устройство. Он откроется в своём окне и не создаст учётную запись.",
     "action": "Установить",
     "later": "Не сейчас",
     "unavailable": "Этот браузер ещё не предложил установку. Когда предложит, эта кнопка откроет запрос. Установить можно и из меню браузера."

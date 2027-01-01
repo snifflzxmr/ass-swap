@@ -29,7 +29,7 @@
     "button": "Situs Onion",
     "buttonLabel": "Situs Onion. Buka situs ini lewat Tor.",
     "badge": "Anda berada di situs Onion",
-    "title": "Buka Leprechaun Swap lewat Tor",
+    "title": "Buka ass-swap lewat Tor",
     "body": "Situs yang sama tersedia sebagai layanan Onion Tor.",
     "copy": "Salin",
     "copied": "Tersalin",
@@ -51,10 +51,10 @@
     "developers": "Pengembang",
     "liveChat": "Obrolan Langsung",
     "support": "Dukungan",
-    "torTrademark": "Tor dan logo bawang Tor adalah merek dagang The Tor Project, Inc. Leprechaun Swap tidak berafiliasi dengan The Tor Project.",
+    "torTrademark": "Tor dan logo bawang Tor adalah merek dagang The Tor Project, Inc. ass-swap tidak berafiliasi dengan The Tor Project.",
     "privacyProof": "Bukti privasi",
     "installApp": "Pasang aplikasi",
-    "moneroNote": "Monero dan logo Monero adalah merek dagang The Monero Project. Leprechaun Swap tidak berafiliasi dengan The Monero Project."
+    "moneroNote": "Monero dan logo Monero adalah merek dagang The Monero Project. ass-swap tidak berafiliasi dengan The Monero Project."
   },
   "swap": {
     "tab": {
@@ -712,7 +712,7 @@
     "heroAccent": "lintas rantai",
     "heroTail": "asli",
     "heroSub": "Perdagangkan Bitcoin, Ethereum, dan aset asli lainnya. Kunci tetap di tangan Anda.",
-    "whyLabel": "Mengapa Leprechaun Swap",
+    "whyLabel": "Mengapa ass-swap",
     "trustEyebrow": "Mengapa di sini",
     "why": {
       "account": "tanpa akun",
@@ -912,7 +912,7 @@
     "download": "Unduh",
     "share": "Bagikan",
     "hint": "Hanya jumlah dan rantai. Kartu tidak memuat alamat atau identitas transaksi.",
-    "brand": "Leprechaun Swap",
+    "brand": "ass-swap",
     "line1": "Emas tidak pernah ada di kuali. Emas ada di dompet yang Anda simpan.",
     "line2": "Penukaran yang sunyi meninggalkan jejak lebih kecil daripada yang ramai.",
     "line3": "Semoga lompatan berikutnya biasa, pribadi, dan tepat waktu.",
@@ -928,7 +928,7 @@
     "dismiss": "Tutup"
   },
   "install": {
-    "prompt": "Pasang Leprechaun Swap di perangkat ini. Ia terbuka di jendelanya sendiri dan tidak membuat akun.",
+    "prompt": "Pasang ass-swap di perangkat ini. Ia terbuka di jendelanya sendiri dan tidak membuat akun.",
     "action": "Pasang",
     "later": "Nanti saja",
     "unavailable": "Peramban ini belum menawarkan pemasangan. Saat menawarkannya, tombol ini membukanya. Anda juga bisa memasang dari menu peramban."

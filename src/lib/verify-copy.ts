@@ -168,7 +168,7 @@ export function verifySections(input: VerifyInput): VerifySection[] {
 }
 
 export function verifyMarkdown(input: VerifyInput): string {
-  const lines = ['# Verify this build — Leprechaun Swap', '']
+  const lines = ['# Verify this build — ass-swap', '']
   lines.push('How to check the client files this site serves, and what that check cannot prove.')
   lines.push('')
   for (const section of verifySections(input)) {

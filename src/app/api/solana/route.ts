@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
       403,
       'forbidden',
       'Cross-origin requests are not allowed',
-      'This proxy only serves the Leprechaun Swap frontend. Use your own Solana RPC endpoint instead.'
+      'This proxy only serves the ass-swap frontend. Use your own Solana RPC endpoint instead.'
     )
   }
 

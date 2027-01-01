@@ -8,14 +8,14 @@ import { jsonForInlineScript } from '@/lib/json-script'
 import { requestSiteHref } from '@/lib/site-href'
 
 export const metadata: Metadata = {
-  title: 'Contact Leprechaun Swap',
-  description: 'Official support and community channels for Leprechaun Swap.',
+  title: 'Contact ass-swap',
+  description: 'Official support and community channels for ass-swap.',
   alternates: { canonical: `${AppConfig.baseUrl}/contact` },
   openGraph: {
-    title: 'Contact Leprechaun Swap',
-    description: 'Support and community channels for Leprechaun Swap.',
+    title: 'Contact ass-swap',
+    description: 'Support and community channels for ass-swap.',
     url: `${AppConfig.baseUrl}/contact`,
-    siteName: 'Leprechaun Swap',
+    siteName: 'ass-swap',
     type: 'website'
   }
 }
@@ -24,7 +24,7 @@ const contactJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ContactPage',
   '@id': `${AppConfig.baseUrl}/contact#webpage`,
-  name: 'Contact Leprechaun Swap',
+  name: 'Contact ass-swap',
   url: `${AppConfig.baseUrl}/contact`,
   isPartOf: { '@id': `${AppConfig.baseUrl}/#website` },
   mainEntity: { '@id': `${AppConfig.baseUrl}/#organization` }
@@ -37,7 +37,7 @@ export default async function ContactPage() {
       <PlainSiteHeader />
       <NonceScript type="application/ld+json" html={jsonForInlineScript(contactJsonLd)} />
       <article className="container mx-auto max-w-3xl px-4 pt-10 pb-28">
-        <h1 className="text-txt-high-contrast text-3xl font-bold">Contact Leprechaun Swap</h1>
+        <h1 className="text-txt-high-contrast text-3xl font-bold">Contact ass-swap</h1>
         <div className="text-txt-med-contrast mt-6 space-y-8 text-sm leading-relaxed">
           <section>
             <h2 className="text-txt-high-contrast text-xl font-semibold">Support</h2>

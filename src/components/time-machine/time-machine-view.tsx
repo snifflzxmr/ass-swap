@@ -168,7 +168,7 @@ export function TimeMachineView({
               <span className="text-txt-med-contrast"> · opens the form with this pair. The quote there includes fees. This page does not.</span>
             </p>
           ) : involvesXmr ? (
-            <p className="text-txt-med-contrast mt-4 text-sm leading-relaxed">Leprechaun Swap cannot swap XMR. This is a price comparison only.</p>
+            <p className="text-txt-med-contrast mt-4 text-sm leading-relaxed">ass-swap cannot swap XMR. This is a price comparison only.</p>
           ) : null}
           <div className="mt-6 border-t border-[var(--hairline)] pt-4">
             <h2 className="text-txt-high-contrast text-lg font-semibold">Share this look back</h2>

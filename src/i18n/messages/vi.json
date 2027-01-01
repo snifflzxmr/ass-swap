@@ -29,7 +29,7 @@
     "button": "Trang Onion",
     "buttonLabel": "Trang Onion. Mở trang này bằng Tor.",
     "badge": "Bạn đang ở trang Onion",
-    "title": "Mở Leprechaun Swap bằng Tor",
+    "title": "Mở ass-swap bằng Tor",
     "body": "Cùng một trang cũng có dưới dạng dịch vụ Onion của Tor.",
     "copy": "Sao chép",
     "copied": "Đã sao chép",
@@ -51,10 +51,10 @@
     "developers": "Nhà phát triển",
     "liveChat": "Trò chuyện trực tiếp",
     "support": "Hỗ trợ",
-    "torTrademark": "Tor và logo củ hành Tor là nhãn hiệu của The Tor Project, Inc. Leprechaun Swap không liên kết với The Tor Project.",
+    "torTrademark": "Tor và logo củ hành Tor là nhãn hiệu của The Tor Project, Inc. ass-swap không liên kết với The Tor Project.",
     "privacyProof": "Bằng chứng về quyền riêng tư",
     "installApp": "Cài ứng dụng",
-    "moneroNote": "Monero và logo Monero là nhãn hiệu của The Monero Project. Leprechaun Swap không liên kết với The Monero Project."
+    "moneroNote": "Monero và logo Monero là nhãn hiệu của The Monero Project. ass-swap không liên kết với The Monero Project."
   },
   "swap": {
     "tab": {
@@ -712,7 +712,7 @@
     "heroAccent": "xuyên chuỗi",
     "heroTail": "gốc",
     "heroSub": "Giao dịch Bitcoin, Ethereum và các tài sản gốc khác. Khóa vẫn ở chỗ bạn.",
-    "whyLabel": "Vì sao Leprechaun Swap",
+    "whyLabel": "Vì sao ass-swap",
     "trustEyebrow": "Vì sao ở đây",
     "why": {
       "account": "không tài khoản",
@@ -912,7 +912,7 @@
     "download": "Tải xuống",
     "share": "Chia sẻ",
     "hint": "Chỉ số tiền và chuỗi. Thẻ không có địa chỉ hay mã giao dịch.",
-    "brand": "Leprechaun Swap",
+    "brand": "ass-swap",
     "line1": "Vàng chưa từng ở trong vạc. Nó ở trong ví bạn giữ.",
     "line2": "Một đổi yên lặng để lại dấu nhỏ hơn một đổi ồn ào.",
     "line3": "Chặng sau hãy nhàm, riêng và đúng giờ.",
@@ -928,7 +928,7 @@
     "dismiss": "Đóng"
   },
   "install": {
-    "prompt": "Cài Leprechaun Swap trên thiết bị này. Ứng dụng mở trong cửa sổ riêng và không tạo tài khoản.",
+    "prompt": "Cài ass-swap trên thiết bị này. Ứng dụng mở trong cửa sổ riêng và không tạo tài khoản.",
     "action": "Cài đặt",
     "later": "Để sau",
     "unavailable": "Trình duyệt này chưa đề nghị cài đặt. Khi có, nút này sẽ mở lời đề nghị. Bạn cũng có thể cài từ menu trình duyệt."

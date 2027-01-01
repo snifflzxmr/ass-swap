@@ -26,7 +26,7 @@ export const developerEndpoints = [
 // markdown twin at /developers/<slug>.md.
 export const developerTopicLinks = DEVELOPER_TOPICS.map(topic => ({
   path: `/developers/${topic.slug}`,
-  title: `Leprechaun Swap ${topic.navTitle}`,
+  title: `ass-swap ${topic.navTitle}`,
   navTitle: topic.navTitle,
   description: topic.description
 }))
@@ -89,11 +89,11 @@ export const errorExample = `{
   "documentation": "${canonicalUrl('/developers')}"
 }`
 
-export const developersMarkdown = `# Leprechaun Swap Developer Resources
+export const developersMarkdown = `# ass-swap Developer Resources
 
 Looking to swap rather than build? Open the swap at ${canonicalUrl('/')}.
 
-Developer resources for the swap interface — API docs, OpenAPI spec, auth docs, and MCP server — for Leprechaun Swap (${AppConfig.baseUrl}), the public web interface for native cross-chain swaps.
+Developer resources for the swap interface — API docs, OpenAPI spec, auth docs, and MCP server — for ass-swap (${AppConfig.baseUrl}), the public web interface for native cross-chain swaps.
 
 - HTML version: ${canonicalUrl('/developers')}
 - Markdown version: ${canonicalUrl('/developers.md')}
@@ -106,7 +106,7 @@ ${developerTopicLinks.map(link => `- [${link.title}](${AppConfig.baseUrl}${link.
 
 ## Architecture
 
-Leprechaun Swap consists of two components:
+ass-swap consists of two components:
 
 - **UI** — this web app. Users connect their own wallet and sign transactions locally, or swap without connecting a wallet via memoless ("instant") swaps.
 - **Backend API** — the THORChain/Maya Protocol swap aggregator:

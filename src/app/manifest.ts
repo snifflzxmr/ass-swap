@@ -8,8 +8,8 @@ const icons = [72, 96, 128, 144, 152, 180, 192, 384, 512].map(size => ({
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Leprechaun Swap',
-    short_name: 'Leprechaun',
+    name: 'ass-swap',
+    short_name: 'ass-swap',
     description: 'Native cross-chain swaps. No account, no KYC, your keys.',
     id: '/',
     start_url: '/',

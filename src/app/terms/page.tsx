@@ -6,7 +6,7 @@ export default function TermsPage() {
     <>
       <PlainSiteHeader />
       <div className="max-w-2xl mx-auto px-6 pt-6 pb-28 prose">
-        <h1>Terms of Use – Leprechaun Swap</h1>
+        <h1>Terms of Use – ass-swap</h1>
         <p>By using this site you agree that:</p>
         <ol>
           <li>You are responsible for your own wallet and private keys.</li>

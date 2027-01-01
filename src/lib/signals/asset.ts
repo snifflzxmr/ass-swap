@@ -125,7 +125,7 @@ function listed(input: {
     nojsTrace: `Headlines and market stats only. This page does not trace ${name}.`,
     nojsLede: `A server-rendered reading of the public ${name} price. No script, no account, no holdings on this page.`,
     nojsDisclaimer: SPOT_DISCLAIMER,
-    nojsTitle: `${ticker} signals — Leprechaun Swap`,
+    nojsTitle: `${ticker} signals — ass-swap`,
     nojsDescription: `Educational ${name} signal snapshot. Not financial advice. This page does not place an order.`,
     pageTitle: `${ticker} signals`,
     pageDescription: `An educational ${name} reading from public prices. Not financial advice. This page does not place an order.`,
@@ -160,23 +160,23 @@ export const SIGNAL_ASSETS: Record<SignalAssetId, SignalAsset> = {
     loading: 'Loading the public XMR market…',
     quoteLabel: quote => `XMR / ${quote}`,
     planner:
-      'Spot only. No leverage and no borrowed funds. Amounts stay on this device and are not sent with the price request. Leprechaun Swap cannot buy or sell XMR for you.',
+      'Spot only. No leverage and no borrowed funds. Amounts stay on this device and are not sent with the price request. ass-swap cannot buy or sell XMR for you.',
     heldLabel: 'XMR already held',
     heldDetail: amount => `${amount} XMR at the last price.`,
     threat: 'This does not trace coins. Monero transfers are not traced here, and this watch does not claim they are.',
     newsHeading: 'Monero news',
-    shareCannot: 'Leprechaun Swap cannot swap XMR.',
+    shareCannot: 'ass-swap cannot swap XMR.',
     fileSlug: 'xmr-signal',
     cardKicker: 'XMR SIGNALS',
     cardFoot: 'leprechaunswap.io/signals',
     nojsTrace: 'Headlines and market stats only. This page does not trace Monero.',
     nojsLede: 'A server-rendered reading of the public Monero price. No script, no account, no holdings on this page.',
     nojsDisclaimer:
-      'Educational only. This is not financial advice, not a recommendation, and not a promise that a price will rise or fall. The snapshot uses the normal risk profile. Leprechaun Swap cannot swap XMR.',
-    nojsTitle: 'XMR signals — Leprechaun Swap',
-    nojsDescription: 'Educational Monero signal snapshot. Not financial advice. Leprechaun Swap cannot swap XMR.',
+      'Educational only. This is not financial advice, not a recommendation, and not a promise that a price will rise or fall. The snapshot uses the normal risk profile. ass-swap cannot swap XMR.',
+    nojsTitle: 'XMR signals — ass-swap',
+    nojsDescription: 'Educational Monero signal snapshot. Not financial advice. ass-swap cannot swap XMR.',
     pageTitle: 'XMR signals',
-    pageDescription: 'An educational Monero reading from public prices. Not financial advice, and Leprechaun Swap cannot swap XMR.',
+    pageDescription: 'An educational Monero reading from public prices. Not financial advice, and ass-swap cannot swap XMR.',
     ogTitle: 'XMR signals — educational, not advice',
     switchHref: '/signals/btc',
     switchLabel: 'Bitcoin signals',
@@ -220,7 +220,7 @@ export const SIGNAL_ASSETS: Record<SignalAssetId, SignalAsset> = {
     nojsLede: 'A server-rendered reading of the public Bitcoin price. No script, no account, no holdings on this page.',
     nojsDisclaimer:
       'Educational only. This is not financial advice, not a recommendation, and not a promise that a price will rise or fall. The snapshot uses the normal risk profile. This page does not place an order.',
-    nojsTitle: 'BTC signals — Leprechaun Swap',
+    nojsTitle: 'BTC signals — ass-swap',
     nojsDescription: 'Educational Bitcoin signal snapshot. Not financial advice. This page does not place an order.',
     pageTitle: 'BTC signals',
     pageDescription: 'An educational Bitcoin reading from public prices. Not financial advice. This page does not place an order.',
@@ -373,7 +373,7 @@ base.heldDetail = amount => `${amount} ETH at the last price.`
 base.pageDescription = 'An educational reading of the Ether price, which is the gas coin of Base. Not financial advice. This page does not place an order.'
 base.nojsDescription = 'Educational Ether-on-Base signal snapshot. Not financial advice. This page does not place an order.'
 base.ogTitle = 'Base ETH signals — educational, not advice'
-base.nojsTitle = 'Base ETH signals — Leprechaun Swap'
+base.nojsTitle = 'Base ETH signals — ass-swap'
 base.nojsLede = 'A server-rendered reading of the public Ether price. Base gas is Ether. No script, no account, no holdings on this page.'
 
 const ZANO_PRIVATE = 'ZANO on the swap form is a third-party route via kyc.rip, not a THORChain swap.'

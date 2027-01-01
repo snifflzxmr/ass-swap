@@ -11,7 +11,7 @@ import { MONERO_NODE_LOGO_ALT, MONERO_NODE_NAME, loadMoneroNodeStatus } from '@/
 import { requestCanonicalUrl } from '@/lib/site-href'
 
 const description =
-  'A full, unpruned Monero node over Tor, with restricted RPC on port 18089. Leprechaun Swap does not swap Monero on this node.'
+  'A full, unpruned Monero node over Tor, with restricted RPC on port 18089. ass-swap does not swap Monero on this node.'
 
 export const dynamic = 'force-dynamic'
 

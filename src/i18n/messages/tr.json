@@ -29,7 +29,7 @@
     "button": "Onion sitesi",
     "buttonLabel": "Onion sitesi. Bu siteyi Tor ile aç.",
     "badge": "Onion sitesindesiniz",
-    "title": "Leprechaun Swap’i Tor ile açın",
+    "title": "ass-swap’i Tor ile açın",
     "body": "Aynı site bir Tor Onion hizmeti olarak da açık.",
     "copy": "Kopyala",
     "copied": "Kopyalandı",
@@ -51,10 +51,10 @@
     "developers": "Geliştiriciler",
     "liveChat": "Canlı Sohbet",
     "support": "Destek",
-    "torTrademark": "Tor ve Tor soğan logosu, The Tor Project, Inc. ticari markalarıdır. Leprechaun Swap, The Tor Project ile bağlantılı değildir.",
+    "torTrademark": "Tor ve Tor soğan logosu, The Tor Project, Inc. ticari markalarıdır. ass-swap, The Tor Project ile bağlantılı değildir.",
     "privacyProof": "Gizlilik kanıtı",
     "installApp": "Uygulamayı yükle",
-    "moneroNote": "Monero ve Monero logosu The Monero Project’in ticari markalarıdır. Leprechaun Swap, The Monero Project ile bağlantılı değildir."
+    "moneroNote": "Monero ve Monero logosu The Monero Project’in ticari markalarıdır. ass-swap, The Monero Project ile bağlantılı değildir."
   },
   "swap": {
     "tab": {
@@ -712,7 +712,7 @@
     "heroAccent": "zincirler arası",
     "heroTail": "takaslar",
     "heroSub": "Bitcoin, Ethereum ve diğer yerel varlıkları takas edin. Anahtarlar sizde kalır.",
-    "whyLabel": "Neden Leprechaun Swap",
+    "whyLabel": "Neden ass-swap",
     "trustEyebrow": "Neden burada",
     "why": {
       "account": "hesap yok",
@@ -912,7 +912,7 @@
     "download": "İndir",
     "share": "Paylaş",
     "hint": "Yalnızca tutarlar ve zincirler. Kartta adres ya da işlem kimliği yok.",
-    "brand": "Leprechaun Swap",
+    "brand": "ass-swap",
     "line1": "Altın hiç kazanda değildi. Sakladığın cüzdandaydı.",
     "line2": "Sessiz bir takas, gürültülü olandan daha küçük iz bırakır.",
     "line3": "Sonraki adım sıkıcı, özel ve zamanında olsun.",
@@ -928,7 +928,7 @@
     "dismiss": "Kapat"
   },
   "install": {
-    "prompt": "Leprechaun Swap’ı bu cihaza yükleyin. Kendi penceresinde açılır ve hesap oluşturmaz.",
+    "prompt": "ass-swap’ı bu cihaza yükleyin. Kendi penceresinde açılır ve hesap oluşturmaz.",
     "action": "Yükle",
     "later": "Şimdi değil",
     "unavailable": "Bu tarayıcı henüz yükleme istemedi. İstediğinde bu düğme onu açar. Tarayıcı menüsünden de yükleyebilirsiniz."

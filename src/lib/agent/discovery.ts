@@ -33,9 +33,9 @@ ${mcpResponseExample}
 The live core card and initialization response own the protocol revisions, tool inventory, capabilities, and limits. This site's old \`/mcp\` URL permanently redirects to the canonical endpoint without translating legacy tool names or parameters. Configure new clients with the canonical URL directly. The server never holds keys, signs, or submits transactions.
 `
 
-export const agentsMarkdown = `# AGENTS.md — Leprechaun Swap
+export const agentsMarkdown = `# AGENTS.md — ass-swap
 
-Guidance for AI agents interacting with the public Leprechaun Swap web interface.
+Guidance for AI agents interacting with the public ass-swap web interface.
 
 ## When To Use This Site
 
@@ -47,7 +47,7 @@ Not a fit for: fiat on/off-ramps, NFTs, derivatives, or custodial accounts.
 
 ## What This Site Does
 
-Leprechaun Swap (${AppConfig.baseUrl}) is a public web interface for native cross-chain swaps.
+ass-swap (${AppConfig.baseUrl}) is a public web interface for native cross-chain swaps.
 There are no user accounts. Users either connect their own wallet in the browser and sign transactions locally, or swap without connecting a wallet at all via memoless ("instant") swaps — sending funds directly to a deposit address.
 
 ## Architecture and Data Sources
@@ -116,9 +116,9 @@ Reference: ${canonicalUrl('/developers/sdks')}
 - Source code (with AGENTS.md for coding agents): https://github.com/snifflzxmr/leprechaun-swap
 `
 
-export const llmsTxt = `# Leprechaun Swap
+export const llmsTxt = `# ass-swap
 
-> Leprechaun Swap is the public web interface for native cross-chain swaps (BTC, ETH, and more). No accounts, no bridges, no wrapping; users sign transactions in their own wallets, or swap without connecting a wallet via memoless (instant) swaps.
+> ass-swap is the public web interface for native cross-chain swaps (BTC, ETH, and more). No accounts, no bridges, no wrapping; users sign transactions in their own wallets, or swap without connecting a wallet via memoless (instant) swaps.
 
 ## Architecture
 
@@ -127,7 +127,7 @@ export const llmsTxt = `# Leprechaun Swap
 - Protocol metadata (pools, network, names, balances): public THORNode and Midgard APIs
 - Keyless agent access to quotes, pools, and network data: MCP server at ${CORE_MCP.endpoint}
 
-## When To Use Leprechaun Swap
+## When To Use ass-swap
 
 Reach for this site (or the canonical core MCP server) when a user wants to:
 
@@ -141,12 +141,12 @@ Do not use this site for fiat on/off-ramps, NFTs, derivatives, or custodial acco
 
 ## Developer Resources
 
-- [Developer portal](${canonicalUrl('/developers')}): Leprechaun Swap API docs, quickstart, MCP server, auth scopes, and sandbox
+- [Developer portal](${canonicalUrl('/developers')}): ass-swap API docs, quickstart, MCP server, auth scopes, and sandbox
 - [Developer portal (markdown)](${canonicalUrl('/developers.md')}): the same documentation as markdown
 - [Developer section index](${canonicalUrl('/developers/llms.txt')}): focused index of API, MCP, authentication, and SDK guides
-${DEVELOPER_DOCS.map(doc => `- [Leprechaun Swap ${doc.navTitle}](${canonicalUrl(`/developers/${doc.slug}`)}): ${doc.description}`).join('\n')}
+${DEVELOPER_DOCS.map(doc => `- [ass-swap ${doc.navTitle}](${canonicalUrl(`/developers/${doc.slug}`)}): ${doc.description}`).join('\n')}
 - [SDK packages](${canonicalUrl('/developers/sdks')}): ${SDK_PACKAGES.map(pkg => `${pkg.language} (\`${pkg.name}\`)`).join(', ')}
-- [Pricing](${AppConfig.baseUrl}/pricing.md): what Leprechaun Swap costs to use (free) and how per-swap protocol fees work
+- [Pricing](${AppConfig.baseUrl}/pricing.md): what ass-swap costs to use (free) and how per-swap protocol fees work
 - [About](${AppConfig.baseUrl}/about): product identity, architecture, and self-custody model
 - [Contact](${AppConfig.baseUrl}/contact): official support and community channels (${AppConfig.xUrl}, ${AppConfig.telegramLink})
 - [Source code](https://github.com/snifflzxmr/leprechaun-swap): public repository, with AGENTS.md instructions for AI coding agents
@@ -174,13 +174,13 @@ ${DEVELOPER_DOCS.map(doc => `- [Leprechaun Swap ${doc.navTitle}](${canonicalUrl(
 - [Signal feeds](${canonicalUrl('/signals/feed.xml')}): RSS 2.0 for every signal coin, plus one feed per coin such as ${canonicalUrl('/signals/btc/feed.xml')} (Atom at ${canonicalUrl('/signals/feed.atom')})
 `
 
-export const authMarkdown = `# auth.md — Leprechaun Swap
+export const authMarkdown = `# auth.md — ass-swap
 
-How agents authenticate against Leprechaun Swap (${AppConfig.baseUrl}): anonymously, always. This site issues no credential of any kind and accepts none; calls are rate limited per client.
+How agents authenticate against ass-swap (${AppConfig.baseUrl}): anonymously, always. This site issues no credential of any kind and accepts none; calls are rate limited per client.
 
 ## Audience
 
-Agents and developers using the public Leprechaun Swap web interface, the canonical core MCP server, and the site's public support APIs.
+Agents and developers using the public ass-swap web interface, the canonical core MCP server, and the site's public support APIs.
 
 ## Current Authentication Model
 
@@ -227,13 +227,13 @@ Full documentation: ${canonicalUrl('/developers/auth')} (markdown: ${canonicalUr
 
 // Complete single-file agent reference (llmstxt.org convention), served at
 // /llms-full.md and /llms-full.txt.
-export const llmsFullMarkdown = `# Leprechaun Swap — Agent Library
+export const llmsFullMarkdown = `# ass-swap — Agent Library
 
-The complete reference for AI agents using Leprechaun Swap (${AppConfig.baseUrl}), the public web interface for native cross-chain swaps. Everything here is public; nothing requires authentication.
+The complete reference for AI agents using ass-swap (${AppConfig.baseUrl}), the public web interface for native cross-chain swaps. Everything here is public; nothing requires authentication.
 
 ## What This Site Does
 
-Leprechaun Swap swaps native layer-1 assets (BTC, ETH, stablecoins, and more) directly between chains — no bridges, no wrapped tokens, no order books, and no user accounts. Swaps settle in native assets on their own chains. Users either connect their own wallet and sign locally, or swap without connecting a wallet at all via memoless ("instant") swaps: they send funds to a deposit address and receive the swapped asset at their destination address.
+ass-swap swaps native layer-1 assets (BTC, ETH, stablecoins, and more) directly between chains — no bridges, no wrapped tokens, no order books, and no user accounts. Swaps settle in native assets on their own chains. Users either connect their own wallet and sign locally, or swap without connecting a wallet at all via memoless ("instant") swaps: they send funds to a deposit address and receive the swapped asset at their destination address.
 
 ## When To Use
 

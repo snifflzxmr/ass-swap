@@ -11,7 +11,7 @@ import { requestSiteHref } from '@/lib/site-href'
 export const runtime = 'nodejs'
 
 const title = 'All signals'
-const description = 'Educational buy, sell, or hold readings for the coins on this page. Not financial advice. Leprechaun Swap cannot swap XMR. ZANO on the swap form is a third-party route via kyc.rip, not a THORChain swap.'
+const description = 'Educational buy, sell, or hold readings for the coins on this page. Not financial advice. ass-swap cannot swap XMR. ZANO on the swap form is a third-party route via kyc.rip, not a THORChain swap.'
 
 export const metadata: Metadata = {
   title,
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     url: `${canonicalUrl('/signals/all')}`,
     siteName: AppConfig.appName,
     type: 'website',
-    images: [{ url: `${AppConfig.baseUrl}/og-image.png`, width: 1200, height: 630, alt: 'Leprechaun Swap', type: 'image/png' }]
+    images: [{ url: `${AppConfig.baseUrl}/og-image.png`, width: 1200, height: 630, alt: 'ass-swap', type: 'image/png' }]
   },
   twitter: {
     card: 'summary_large_image',
@@ -51,7 +51,7 @@ export default async function AllSignalsPage() {
           The current swing reading for each coin, in USD, at the normal setting. Confidence is the counted 2019–2024 hit rate where that fit exists, and an agreement gauge where it does not. ZANO on the swap form is a third-party route via kyc.rip, not a THORChain swap.
         </p>
         <aside className="mt-4 rounded-2xl border border-[var(--gold-edge)] bg-[color-mix(in_oklab,var(--eyebrow)_10%,transparent)] px-4 py-3 text-sm leading-relaxed text-[var(--leah)]">
-          <strong>Educational only.</strong> This is not financial advice, not a recommendation to buy or sell, and not a promise that a price will rise or fall. This page does not place an order. Leprechaun Swap cannot swap XMR. ZANO on the swap form is a third-party route via kyc.rip, not a THORChain swap.
+          <strong>Educational only.</strong> This is not financial advice, not a recommendation to buy or sell, and not a promise that a price will rise or fall. This page does not place an order. ass-swap cannot swap XMR. ZANO on the swap form is a third-party route via kyc.rip, not a THORChain swap.
         </aside>
         <CoinPicker current="all" />
         <div className="mt-6 overflow-x-auto rounded-3xl border border-[var(--hairline)] bg-[var(--lawrence)]">

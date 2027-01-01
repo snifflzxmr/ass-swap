@@ -8,14 +8,14 @@ import { jsonForInlineScript } from '@/lib/json-script'
 import { requestSiteHref } from '@/lib/site-href'
 
 export const metadata: Metadata = {
-  title: 'About Leprechaun Swap',
-  description: 'How Leprechaun Swap provides native, self-custodial cross-chain swaps.',
+  title: 'About ass-swap',
+  description: 'How ass-swap provides native, self-custodial cross-chain swaps.',
   alternates: { canonical: `${AppConfig.baseUrl}/about` },
   openGraph: {
-    title: 'About Leprechaun Swap',
+    title: 'About ass-swap',
     description: 'Native, self-custodial cross-chain swaps.',
     url: `${AppConfig.baseUrl}/about`,
-    siteName: 'Leprechaun Swap',
+    siteName: 'ass-swap',
     type: 'website'
   }
 }
@@ -24,7 +24,7 @@ const aboutJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'AboutPage',
   '@id': `${AppConfig.baseUrl}/about#webpage`,
-  name: 'About Leprechaun Swap',
+  name: 'About ass-swap',
   url: `${AppConfig.baseUrl}/about`,
   isPartOf: { '@id': `${AppConfig.baseUrl}/#website` },
   about: { '@id': `${AppConfig.baseUrl}/#webapplication` }
@@ -37,12 +37,12 @@ export default async function AboutPage() {
       <PlainSiteHeader />
       <NonceScript type="application/ld+json" html={jsonForInlineScript(aboutJsonLd)} />
       <article className="container mx-auto max-w-3xl px-4 pt-10 pb-28">
-        <h1 className="text-txt-high-contrast text-3xl font-bold">About Leprechaun Swap</h1>
+        <h1 className="text-txt-high-contrast text-3xl font-bold">About ass-swap</h1>
         <div className="text-txt-med-contrast mt-6 space-y-8 text-sm leading-relaxed">
           <section>
             <h2 className="text-txt-high-contrast text-xl font-semibold">Native cross-chain swaps</h2>
             <p className="mt-3">
-              Leprechaun Swap is a public web interface for exchanging native crypto assets across blockchains. It
+              ass-swap is a public web interface for exchanging native crypto assets across blockchains. It
               does not require wrapped assets, a centralized exchange account, or custody by this website.
             </p>
           </section>
@@ -50,7 +50,7 @@ export default async function AboutPage() {
             <h2 className="text-txt-high-contrast text-xl font-semibold">Self-custody</h2>
             <p className="mt-3">
               Connected-wallet transactions are signed locally by the user. External Wallet Mode lets a user send funds from a self-custody wallet to a
-              time-limited deposit address. Leprechaun Swap does not hold private keys, sign transactions for users, or custody funds.
+              time-limited deposit address. ass-swap does not hold private keys, sign transactions for users, or custody funds.
             </p>
           </section>
           <section>

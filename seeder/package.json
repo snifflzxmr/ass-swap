@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Headless ciphertext seeder for Leprechaun Swap file drops. Holds no decryption keys.",
+  "description": "Headless ciphertext seeder for ass-swap file drops. Holds no decryption keys.",
   "bin": {
     "leprechaun-seeder": "./src/cli.mjs"
   },

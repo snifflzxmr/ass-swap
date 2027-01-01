@@ -4,7 +4,7 @@ import { Widget } from './widget'
 import { parseWidgetTheme, widgetThemeScript } from './theme'
 
 export const metadata: Metadata = {
-  title: 'Swap Widget | Leprechaun Swap',
+  title: 'Swap Widget | ass-swap',
   robots: { index: false }
 }
 

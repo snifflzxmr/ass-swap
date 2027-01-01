@@ -33,14 +33,14 @@ export interface GuidePage {
 }
 
 const NOTICE =
-  'XMR and ZANO on Leprechaun Swap are on the Private tab. Each swap is sent to a third-party instant exchange that kyc.rip rates no-KYC and no-logs (A/A). That exchange holds the coins while the swap is open. The rating is not a guarantee. This is not a THORChain swap. Native THORChain Monero swaps are not live.'
+  'XMR and ZANO on ass-swap are on the Private tab. Each swap is sent to a third-party instant exchange that kyc.rip rates no-KYC and no-logs (A/A). That exchange holds the coins while the swap is open. The rating is not a guarantee. This is not a THORChain swap. Native THORChain Monero swaps are not live.'
 
 export const GUIDES: readonly GuidePage[] = [
   {
     slug: 'private-xmr',
     title: 'How private XMR swaps work',
     description:
-      'How a Monero swap on Leprechaun Swap is routed: the Private tab, a third-party exchange kyc.rip rates no-KYC and no-logs, and no account on this site. Not a THORChain Monero swap.',
+      'How a Monero swap on ass-swap is routed: the Private tab, a third-party exchange kyc.rip rates no-KYC and no-logs, and no account on this site. Not a THORChain Monero swap.',
     notice: NOTICE,
     intro: [
       'A private XMR swap on this site does not open an account and does not ask for an identity document. You pick the pair on the Private tab, read the quote, and send the deposit to the address the order returns. The coins move through a third-party instant exchange for the few minutes of that swap.',
@@ -58,7 +58,7 @@ export const GUIDES: readonly GuidePage[] = [
       {
         heading: 'What this site does not do',
         paragraphs: [
-          'There is no account, no balance left on the site, and no identity check run by Leprechaun Swap. The tracking secret for the order stays in the browser. The server does not store the address, the trade id, or that secret.',
+          'There is no account, no balance left on the site, and no identity check run by ass-swap. The tracking secret for the order stays in the browser. The server does not store the address, the trade id, or that secret.',
           'Native THORChain Monero swaps are not live. The page at /monero reads the public steps toward an XMR pool and does not open one. A quote on the Private tab does not mean that pool is open.'
         ]
       }
@@ -67,7 +67,7 @@ export const GUIDES: readonly GuidePage[] = [
       {
         question: 'Do I create an account or pass KYC?',
         answer:
-          'Not on Leprechaun Swap. The Private tab only uses exchanges kyc.rip rates as no-KYC and no-logs. That rating is kyc.rip’s, and it is not a guarantee. This site does not ask for your name or an identity document.'
+          'Not on ass-swap. The Private tab only uses exchanges kyc.rip rates as no-KYC and no-logs. That rating is kyc.rip’s, and it is not a guarantee. This site does not ask for your name or an identity document.'
       },
       {
         question: 'Is this a THORChain Monero swap?',
@@ -77,7 +77,7 @@ export const GUIDES: readonly GuidePage[] = [
       {
         question: 'Who holds the coins?',
         answer:
-          'The instant exchange named on the quote holds them while the swap is open. Leprechaun Swap does not hold a balance for you. You do not leave coins in an account here.'
+          'The instant exchange named on the quote holds them while the swap is open. ass-swap does not hold a balance for you. You do not leave coins in an account here.'
       }
     ],
     actions: [
@@ -95,7 +95,7 @@ export const GUIDES: readonly GuidePage[] = [
     notice: NOTICE,
     intro: [
       'Bitcoin and Monero are different networks. A bitcoin address starts with bc1, 1, or 3. A Monero address is a long string starting with 4 or 8, or an integrated address. Sending one coin to the other coin’s address does not complete a swap.',
-      'On Leprechaun Swap this pair is a Private-tab route. You sell native bitcoin and receive XMR, or you sell XMR and receive native bitcoin. The form opens with the assets selected when you use the links below. The quote for your amount is on the form. This page does not publish a rate.'
+      'On ass-swap this pair is a Private-tab route. You sell native bitcoin and receive XMR, or you sell XMR and receive native bitcoin. The form opens with the assets selected when you use the links below. The quote for your amount is on the form. This page does not publish a rate.'
     ],
     sections: [
       {
@@ -190,7 +190,7 @@ export const GUIDES: readonly GuidePage[] = [
       'Swap BTC to ZANO, or ZANO to XMR, on the Private tab. Native Zano through exchanges kyc.rip rates no-KYC and no-logs. Not a THORChain swap.',
     notice: NOTICE,
     intro: [
-      'ZANO on Leprechaun Swap is native Zano, the coin kyc.rip lists as ticker zano on Mainnet. It is only on the Private tab. THORChain does not list ZANO, so it is not on the Swap or Limit tabs, and a ZANO quote is not a THORChain swap.',
+      'ZANO on ass-swap is native Zano, the coin kyc.rip lists as ticker zano on Mainnet. It is only on the Private tab. THORChain does not list ZANO, so it is not on the Swap or Limit tabs, and a ZANO quote is not a THORChain swap.',
       'The route is the same kind as private XMR: a third-party instant exchange that kyc.rip rates no-KYC and no-logs. The provider is the one on the quote. A pair with no A/A route fails with that message. Pairs are not hidden.'
     ],
     sections: [
@@ -235,7 +235,7 @@ export const GUIDES: readonly GuidePage[] = [
     slug: 'kyc-rip-ratings',
     title: 'What kyc.rip A/A means',
     description:
-      'How Leprechaun Swap uses kyc.rip ratings: only providers graded A for no KYC and A for no logs. The browser never calls kyc.rip. The rating is not a guarantee.',
+      'How ass-swap uses kyc.rip ratings: only providers graded A for no KYC and A for no logs. The browser never calls kyc.rip. The rating is not a guarantee.',
     notice: NOTICE,
     intro: [
       'kyc.rip grades instant exchanges on KYC and on logs. Grade A for KYC means that provider is listed as no-KYC. Grade A for logs means it is listed as no-logs. The letters are kyc.rip’s. This site does not invent a second grade.',
@@ -252,7 +252,7 @@ export const GUIDES: readonly GuidePage[] = [
       {
         heading: 'What the rating is not',
         paragraphs: [
-          'An A/A rating is not a promise that an exchange has never asked for identity, never kept a record, or will complete your swap. It is not a review by Leprechaun Swap, and it is not a THORChain property. If you want the written grades, they are kyc.rip’s.',
+          'An A/A rating is not a promise that an exchange has never asked for identity, never kept a record, or will complete your swap. It is not a review by ass-swap, and it is not a THORChain property. If you want the written grades, they are kyc.rip’s.',
           'XMR and ZANO use this filter the same way as the other private pairs. Neither asset is a live THORChain pool on this site.'
         ]
       }
@@ -285,10 +285,10 @@ export const GUIDES: readonly GuidePage[] = [
     slug: 'not-a-custodian',
     title: 'How this differs from a custodial exchange',
     description:
-      'Leprechaun Swap does not open an account or hold a balance. Native swaps are THORChain and Maya. A private swap is one trade with a third-party exchange, not an account you log into.',
+      'ass-swap does not open an account or hold a balance. Native swaps are THORChain and Maya. A private swap is one trade with a third-party exchange, not an account you log into.',
     notice: NOTICE,
     intro: [
-      'A custodial exchange asks you to open an account, pass a check, and leave a balance in their books. Leprechaun Swap does not. There is no sign-up, no identity document, and no balance stored for you on this site.',
+      'A custodial exchange asks you to open an account, pass a check, and leave a balance in their books. ass-swap does not. There is no sign-up, no identity document, and no balance stored for you on this site.',
       'Native swaps are priced and settled by THORChain or Maya Protocol. You sign from a wallet you control, or you send a deposit yourself for that one swap. The interface is powered by THORChain. The coins are not sitting in an account here between swaps.'
     ],
     sections: [
@@ -310,7 +310,7 @@ export const GUIDES: readonly GuidePage[] = [
       {
         question: 'Do you hold my coins?',
         answer:
-          'Leprechaun Swap does not hold a balance for you. On a native swap, you sign or you send the deposit for that swap. On a private swap, the third-party exchange named on the quote holds the coins while that order is open.'
+          'ass-swap does not hold a balance for you. On a native swap, you sign or you send the deposit for that swap. On a private swap, the third-party exchange named on the quote holds the coins while that order is open.'
       },
       {
         question: 'Can I withdraw a balance later?',
@@ -384,7 +384,7 @@ ${related}
 
 export function guidesIndexMarkdown(baseUrl = AppConfig.baseUrl): string {
   const lines = GUIDES.map(page => `- [${page.title}](${canonicalUrl(guidePath(page))}) — ${page.blurb}`).join('\n')
-  return `# Guides — Leprechaun Swap
+  return `# Guides — ass-swap
 
 Private-tab guides for Monero and Zano, the kyc.rip A/A filter, and how this site differs from a custodial exchange.
 

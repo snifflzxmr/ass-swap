@@ -91,7 +91,7 @@ export const TOOLKIT_GUIDES: readonly ToolkitGuide[] = [
     description: 'How a no-KYC swap differs from an exchange account, and what this site’s Private tab actually does.',
     intro: [
       'A KYC exchange ties a withdrawal to an identity document. A swap with no account does not create that account record on this site. That is not the same as a promise that every hop is invisible to every party.',
-      'On Leprechaun Swap, XMR is on the Private tab. The route is a third-party instant exchange that kyc.rip rates no-KYC and no-logs. The browser does not call kyc.rip. This site’s server does. The rating is not a guarantee. Native THORChain Monero swaps are not live.'
+      'On ass-swap, XMR is on the Private tab. The route is a third-party instant exchange that kyc.rip rates no-KYC and no-logs. The browser does not call kyc.rip. This site’s server does. The rating is not a guarantee. Native THORChain Monero swaps are not live.'
     ],
     sections: [
       {
@@ -140,7 +140,7 @@ export const TOOLKIT_GUIDES: readonly ToolkitGuide[] = [
     blurb: 'Support needs a description of the problem. It does not need the seed.',
     description: 'What is safe to share with support, and which secrets never belong in Telegram, email, or a screenshot.',
     intro: [
-      'Leprechaun Swap support is the Telegram pill on this site, or the contact page. No helper from this site will ask for a seed phrase, a private spend key, or a remote-desktop session that opens your wallet.',
+      'ass-swap support is the Telegram pill on this site, or the contact page. No helper from this site will ask for a seed phrase, a private spend key, or a remote-desktop session that opens your wallet.',
       'A transaction id is public chain data. A transaction key proves a payment. A view key lets someone see incoming funds. A seed spends them. Those are different secrets.'
     ],
     sections: [

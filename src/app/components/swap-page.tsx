@@ -63,13 +63,13 @@ export async function SwapPage() {
       <section id="about" aria-labelledby="about-title" className="mx-auto w-full max-w-3xl scroll-mt-20 px-4 py-10 md:py-16">
         <p className="eyebrow">{t('aboutEyebrow')}</p>
         <h2 id="about-title" className="text-txt-high-contrast mt-2 text-2xl font-semibold">
-          Leprechaun Swap — Native Cross-Chain Crypto Swaps
+          ass-swap — Native Cross-Chain Crypto Swaps
         </h2>
         <div className="mt-6 space-y-8 text-sm leading-relaxed text-[var(--ink-muted)]">
           <div>
             <h3 className="text-txt-high-contrast text-lg font-semibold">How native cross-chain swaps work</h3>
             <p className="mt-2">
-              Leprechaun Swap is the official web interface for swapping native crypto assets across blockchains. Trade Bitcoin, Ethereum,
+              ass-swap is the official web interface for swapping native crypto assets across blockchains. Trade Bitcoin, Ethereum,
               stablecoins, and other layer-1 assets directly — no bridges, no wrapped tokens, no order books, and no user accounts. Swaps settle in
               native assets on their own chains.
             </p>
@@ -87,7 +87,7 @@ export async function SwapPage() {
             <p className="mt-2">
               Developers and AI agents: see the{' '}
               <a className="text-[var(--eyebrow)] underline underline-offset-2" href={await requestSiteHref('/developers')}>
-                Leprechaun Swap developer portal
+                ass-swap developer portal
               </a>{' '}
               for API documentation, the public MCP server with swap-quote, pool, and network tools, and{' '}
               <a className="text-[var(--eyebrow)] underline underline-offset-2" href="/AGENTS.md">
@@ -103,7 +103,7 @@ export async function SwapPage() {
               </a>
               , with repository-level AGENTS.md instructions for AI coding agents. Read{' '}
               <a className="text-[var(--eyebrow)] underline underline-offset-2" href="/about">
-                about Leprechaun Swap
+                about ass-swap
               </a>{' '}
               or use the{' '}
               <a className="text-[var(--eyebrow)] underline underline-offset-2" href="/contact">

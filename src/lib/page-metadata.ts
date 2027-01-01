@@ -8,7 +8,7 @@ const ogImage = {
   url: `${AppConfig.baseUrl}/og-image.png`,
   width: 1200,
   height: 630,
-  alt: 'Leprechaun Swap',
+  alt: 'ass-swap',
   type: 'image/png'
 }
 
@@ -23,7 +23,7 @@ export function buildPageMetadata({ title, description }: { title: string; descr
     openGraph: {
       title,
       description,
-      siteName: 'Leprechaun Swap',
+      siteName: 'ass-swap',
       images: [ogImage],
       type: 'website',
       locale: 'en_US'

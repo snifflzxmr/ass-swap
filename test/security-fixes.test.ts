@@ -242,7 +242,7 @@ test('trezor connect is pinned to the connect.trezor.io popup', () => {
     lazyLoad: true,
     popup: false,
     coreMode: 'auto',
-    manifest: { email: 'support@leprechaunswap.io', appUrl: 'https://www.leprechaunswap.io', appName: 'Leprechaun Swap' }
+    manifest: { email: 'support@leprechaunswap.io', appUrl: 'https://www.leprechaunswap.io', appName: 'ass-swap' }
   })
   assert.equal(settings.popup, true)
   assert.equal(settings.coreMode, 'popup')

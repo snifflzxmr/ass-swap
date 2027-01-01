@@ -55,7 +55,7 @@ export function WebMcpTools() {
       {
         name: 'get-thorchain-swap-page',
         description:
-          'Return public metadata for the current Leprechaun Swap page: its identity, and where this site publishes agent discovery documents.',
+          'Return public metadata for the current ass-swap page: its identity, and where this site publishes agent discovery documents.',
         inputSchema: {
           type: 'object',
           additionalProperties: false,
@@ -88,7 +88,7 @@ export function WebMcpTools() {
       },
       {
         name: 'open-thorchain-swap-route',
-        description: 'Navigate to a stable public Leprechaun Swap route.',
+        description: 'Navigate to a stable public ass-swap route.',
         inputSchema: {
           type: 'object',
           additionalProperties: false,

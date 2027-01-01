@@ -41,7 +41,7 @@ export function Header() {
                 the control size. The name sits beside it as text. */}
             <Image
               src="/logo-mark.png"
-              alt="Leprechaun Swap"
+              alt="ass-swap"
               width={256}
               height={256}
               sizes="52px"
@@ -49,7 +49,7 @@ export function Header() {
               priority
               className="site-brand-mark"
             />
-            <span className="site-brand-name footer-name">Leprechaun Swap</span>
+            <span className="site-brand-name footer-name">ass-swap</span>
           </a>
 
           <div className="site-masthead-price">

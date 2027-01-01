@@ -1,5 +1,5 @@
 /**
- * Leprechaun Swap embed loader.
+ * ass-swap embed loader.
  *
  * <script src="https://www.leprechaunswap.io/embed.js"></script>
  * <script>
@@ -99,7 +99,7 @@
   function createIframe(options, theme) {
     var iframe = document.createElement('iframe')
     iframe.src = widgetUrl(options, theme)
-    iframe.title = 'Leprechaun Swap'
+    iframe.title = 'ass-swap'
     iframe.allow = 'clipboard-write'
     iframe.style.cssText = 'border:0;width:100%;height:100%;color-scheme:' + theme + ';'
     return iframe

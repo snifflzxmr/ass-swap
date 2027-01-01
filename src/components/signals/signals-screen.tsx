@@ -87,7 +87,7 @@ async function leadCopy(assetId: SignalAssetId): Promise<ReactNode> {
       </p>
       <aside className="mt-4 rounded-2xl border border-[var(--gold-edge)] bg-[color-mix(in_oklab,var(--eyebrow)_10%,transparent)] px-4 py-3 text-sm leading-relaxed text-[var(--leah)]">
         <strong>Educational only.</strong> This is not financial advice, not a recommendation to buy or sell, and not a promise that a price will rise or fall. The planner is spot only.{' '}
-        {assetId === 'xmr' ? 'Leprechaun Swap cannot swap XMR.' : asset.shareCannot}
+        {assetId === 'xmr' ? 'ass-swap cannot swap XMR.' : asset.shareCannot}
       </aside>
       <CoinPicker current={assetId} />
       <p className="mt-3 text-sm">

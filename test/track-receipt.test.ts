@@ -64,7 +64,7 @@ test('a receipt is a small PDF and health marks a halted chain', () => {
   })
   const text = new TextDecoder().decode(pdf)
   assert.match(text, /^%PDF-1.4/)
-  assert.match(text, /Leprechaun Swap receipt/)
+  assert.match(text, /ass-swap receipt/)
   assert.ok(pdf.byteLength < 5000)
 
   const health = buildNetworkHealth({

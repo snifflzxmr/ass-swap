@@ -100,7 +100,7 @@ export default async function TimeMachinePage({ searchParams }: { searchParams: 
           Pick a dollar amount, two assets, and a past date. The page shows what swapping would be worth against simply holding the first asset. XMR is included. Fees and slippage are left out of the math.
         </p>
         <aside className="mt-4 rounded-2xl border border-[var(--gold-edge)] bg-[color-mix(in_oklab,var(--eyebrow)_10%,transparent)] px-4 py-3 text-sm leading-relaxed text-[var(--leah)]">
-          <strong>Not financial advice.</strong> {DISCLAIMER} Leprechaun Swap cannot swap XMR. A “try this swap” link appears only for pairs this site can open today.
+          <strong>Not financial advice.</strong> {DISCLAIMER} ass-swap cannot swap XMR. A “try this swap” link appears only for pairs this site can open today.
         </aside>
         <p className="mt-3 text-sm">
           <a className="text-[var(--eyebrow)] underline underline-offset-2" href="/nojs/time-machine">

@@ -29,7 +29,7 @@
     "button": "Onion سائٹ",
     "buttonLabel": "Onion سائٹ. ایہ سائٹ Tor نال کھولو.",
     "badge": "تسی Onion سائٹ تے او",
-    "title": "Leprechaun Swap نوں Tor نال کھولو",
+    "title": "ass-swap نوں Tor نال کھولو",
     "body": "ایہی سائٹ Tor Onion سروس وج وی اے۔",
     "copy": "کاپی",
     "copied": "کاپی ہو گیا",
@@ -51,10 +51,10 @@
     "developers": "ڈیویلپرز",
     "liveChat": "لائیو چیٹ",
     "support": "سہارا",
-    "torTrademark": "Tor تے Tor پیاز دا نشان The Tor Project, Inc. دے ٹریڈ مارک نیں۔ Leprechaun Swap دا The Tor Project نال جوڑ نہیں۔",
+    "torTrademark": "Tor تے Tor پیاز دا نشان The Tor Project, Inc. دے ٹریڈ مارک نیں۔ ass-swap دا The Tor Project نال جوڑ نہیں۔",
     "privacyProof": "رازداری دا ثبوت",
     "installApp": "ایپ لاؤ",
-    "moneroNote": "Monero تے Monero لوگو The Monero Project دے ٹریڈ مارک نیں۔ Leprechaun Swap، The Monero Project نال جڑیا ہویا نئیں۔"
+    "moneroNote": "Monero تے Monero لوگو The Monero Project دے ٹریڈ مارک نیں۔ ass-swap، The Monero Project نال جڑیا ہویا نئیں۔"
   },
   "swap": {
     "tab": {
@@ -712,7 +712,7 @@
     "heroAccent": "کراس چین",
     "heroTail": "تبادلے",
     "heroSub": "Bitcoin، Ethereum تے ہور نیٹو اثاثے ونجاؤ۔ چابیاں تہاڈے کول رہندیاں نیں۔",
-    "whyLabel": "Leprechaun Swap کیوں",
+    "whyLabel": "ass-swap کیوں",
     "trustEyebrow": "ایتھے کیوں",
     "why": {
       "account": "کوئی کھاتہ نئیں",
@@ -912,7 +912,7 @@
     "download": "ڈاؤن لوڈ",
     "share": "سانجھا کرو",
     "hint": "صرف رقماں تے زنجیراں۔ کارڈ تے پتا یا لین دین دی پچھان نہیں۔",
-    "brand": "Leprechaun Swap",
+    "brand": "ass-swap",
     "line1": "سونا کدے ہانڈی وچ نہیں سی۔ اوہ اوس بٹوے وچ سی جیہڑا تسی رکھیا۔",
     "line2": "خاموش تبادلہ شور والے توں چھوٹا نشان چھڈدا اے۔",
     "line3": "اگلی چھال سادی، نجی تے ویلے تے ہووے۔",
@@ -928,7 +928,7 @@
     "dismiss": "بند کرو"
   },
   "install": {
-    "prompt": "اس ڈیوائس تے Leprechaun Swap لاؤ۔ ایہ اپنی ونڈو وچ کھلدا اے تے کھاتہ نہیں بناندا۔",
+    "prompt": "اس ڈیوائس تے ass-swap لاؤ۔ ایہ اپنی ونڈو وچ کھلدا اے تے کھاتہ نہیں بناندا۔",
     "action": "لاؤ",
     "later": "ہنے نہیں",
     "unavailable": "ایس براؤزر نے ہلے تنصیب دی پیشکش نہیں کیتی۔ جدوں کرے گا ایہ بٹن اسنوں کھولے گا۔ براؤزر دے مینو توں وی لا سکو۔"

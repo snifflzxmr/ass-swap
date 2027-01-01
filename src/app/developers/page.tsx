@@ -20,19 +20,19 @@ import { canonicalUrl } from '@/lib/site-hosts'
 import { requestSiteHref } from '@/lib/site-href'
 
 export const metadata: Metadata = {
-  title: 'Leprechaun Swap Developer Resources | Swap API Docs, MCP Server & Agent Tools',
+  title: 'ass-swap Developer Resources | Swap API Docs, MCP Server & Agent Tools',
   description:
     'Developer resources for the swap interface: public REST API with OpenAPI description, MCP server for AI agents, JSON error format, rate limits, and stagenet sandbox.',
-  keywords: ['Developer resources', 'THORChain API', 'Leprechaun Swap API', 'THORChain MCP server', 'cross-chain swap API'],
+  keywords: ['Developer resources', 'THORChain API', 'ass-swap API', 'THORChain MCP server', 'cross-chain swap API'],
   alternates: {
     canonical: `${canonicalUrl('/developers')}`,
     types: { 'text/markdown': `${canonicalUrl('/developers.md')}` }
   },
   openGraph: {
-    title: 'Leprechaun Swap Developer Resources | Swap API Docs & MCP Server',
+    title: 'ass-swap Developer Resources | Swap API Docs & MCP Server',
     description: 'Developer resources: API docs, MCP server, agent tools, and sandbox for the swap interface.',
     url: `${canonicalUrl('/developers')}`,
-    siteName: 'Leprechaun Swap',
+    siteName: 'ass-swap',
     type: 'website'
   }
 }
@@ -43,7 +43,7 @@ const developersJsonLd = {
     {
       '@type': 'WebPage',
       '@id': `${canonicalUrl('/developers')}#webpage`,
-      name: 'Leprechaun Swap Developer Resources',
+      name: 'ass-swap Developer Resources',
       url: `${canonicalUrl('/developers')}`,
       description:
         'Developer resources for the swap interface: REST API, OpenAPI description, MCP server for AI agents, anonymous access, and sandbox.',
@@ -51,7 +51,7 @@ const developersJsonLd = {
       breadcrumb: {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Leprechaun Swap', item: AppConfig.baseUrl },
+          { '@type': 'ListItem', position: 1, name: 'ass-swap', item: AppConfig.baseUrl },
           { '@type': 'ListItem', position: 2, name: 'Developer Resources', item: `${canonicalUrl('/developers')}` }
         ]
       }
@@ -59,7 +59,7 @@ const developersJsonLd = {
     {
       '@type': 'WebAPI',
       '@id': `${canonicalUrl('/developers')}#webapi`,
-      name: 'Leprechaun Swap Public API',
+      name: 'ass-swap Public API',
       url: `${canonicalUrl('/developers')}`,
       documentation: `${AppConfig.baseUrl}/.well-known/openapi.json`,
       termsOfService: AppConfig.tosLink,
@@ -105,7 +105,7 @@ export default async function DevelopersPage() {
 
       <NonceScript type="application/ld+json" html={jsonForInlineScript(developersJsonLd)} />
       <article className="developers-doc container mx-auto max-w-3xl px-4 pt-10 pb-28">
-        <h1 className="text-txt-high-contrast text-3xl font-bold">Leprechaun Swap Developer Resources</h1>
+        <h1 className="text-txt-high-contrast text-3xl font-bold">ass-swap Developer Resources</h1>
         <p className="text-txt-med-contrast mt-4 text-sm leading-relaxed">
           Looking to swap rather than build?{' '}
           <a className="underline" href={swapHref}>
@@ -114,7 +114,7 @@ export default async function DevelopersPage() {
           .
         </p>
         <p className="text-txt-med-contrast mt-4 text-sm leading-relaxed">
-          Developer resources for the swap interface — API docs, OpenAPI spec, auth docs, and MCP server — for Leprechaun Swap, the public
+          Developer resources for the swap interface — API docs, OpenAPI spec, auth docs, and MCP server — for ass-swap, the public
           web interface for native cross-chain swaps. Everything on this page is also available as markdown at{' '}
           <a className="underline" href={href.markdown}>
             {href.markdown}
@@ -139,7 +139,7 @@ export default async function DevelopersPage() {
         </Section>
 
         <Section id="architecture" title="Architecture">
-          <p>Leprechaun Swap consists of two components:</p>
+          <p>ass-swap consists of two components:</p>
           <ul className="list-disc space-y-1 pl-5">
             <li>
               <strong>UI</strong> — this web app. Users connect their own wallet and sign transactions locally, or swap without connecting a wallet

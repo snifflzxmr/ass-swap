@@ -9,7 +9,7 @@ import { requestSiteHref } from '@/lib/site-href'
 
 const title = 'Swap pairs'
 const description =
-  'Popular swaps on Leprechaun Swap, including Bitcoin, Ether, SOL, Litecoin, and Private-tab Monero pairs. No account. No KYC. Your wallet.'
+  'Popular swaps on ass-swap, including Bitcoin, Ether, SOL, Litecoin, and Private-tab Monero pairs. No account. No KYC. Your wallet.'
 const canonical = `${AppConfig.baseUrl}/swap`
 const pairIndexMetadata = buildPageMetadata({ title, description })
 

@@ -10,10 +10,10 @@ import { jsonForInlineScript } from '@/lib/json-script'
 
 export const metadata: Metadata = {
   title: 'FAQ',
-  description: 'How a swap works, fees, timing, refunds, and wallets on Leprechaun Swap. No account. No KYC. Your keys.',
+  description: 'How a swap works, fees, timing, refunds, and wallets on ass-swap. No account. No KYC. Your keys.',
   alternates: { canonical: `${AppConfig.baseUrl}/faq` },
   openGraph: {
-    title: 'FAQ — Leprechaun Swap',
+    title: 'FAQ — ass-swap',
     description: 'How a swap works, fees, timing, refunds, and wallets. No account. No KYC. Your keys.',
     url: `${AppConfig.baseUrl}/faq`,
     siteName: AppConfig.appName,

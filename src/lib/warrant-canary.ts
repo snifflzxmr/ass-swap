@@ -13,7 +13,7 @@ export const WARRANT_CANARY_TITLE = 'Warrant canary'
 
 export const PGP_FINGERPRINT = 'E4A3 2E4C 015E 1735 F98A 1EA9 139B 7760 5AB2 4D13'
 export const PGP_FINGERPRINT_COMPACT = 'E4A32E4C015E1735F98A1EA9139B77605AB24D13'
-export const PGP_UID = 'Leprechaun Swap <snifflz@leprechaunswap.io>'
+export const PGP_UID = 'ass-swap <snifflz@leprechaunswap.io>'
 export const PGP_KEY_EXPIRES = '2028-12-16'
 export const CANARY_PATH = '/canary.txt'
 export const PGP_KEY_PATH = '/.well-known/pgp-key.txt'

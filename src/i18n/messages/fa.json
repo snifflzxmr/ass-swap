@@ -29,7 +29,7 @@
     "button": "سایت Onion",
     "buttonLabel": "سایت Onion. این سایت را با Tor ببینید.",
     "badge": "شما در سایت Onion هستید",
-    "title": "Leprechaun Swap را با Tor ببینید",
+    "title": "ass-swap را با Tor ببینید",
     "body": "همین سایت به‌صورت سرویس Onion تور هم در دسترس است.",
     "copy": "کپی",
     "copied": "کپی شد",
@@ -51,10 +51,10 @@
     "developers": "توسعه‌دهندگان",
     "liveChat": "گفتگوی زنده",
     "support": "پشتیبانی",
-    "torTrademark": "Tor و نشان پیاز Tor علائم تجاری The Tor Project, Inc. هستند. Leprechaun Swap وابسته به The Tor Project نیست.",
+    "torTrademark": "Tor و نشان پیاز Tor علائم تجاری The Tor Project, Inc. هستند. ass-swap وابسته به The Tor Project نیست.",
     "privacyProof": "اثبات حریم خصوصی",
     "installApp": "نصب برنامه",
-    "moneroNote": "Monero و نشان Monero علائم تجاری The Monero Project هستند. Leprechaun Swap با The Monero Project وابسته نیست."
+    "moneroNote": "Monero و نشان Monero علائم تجاری The Monero Project هستند. ass-swap با The Monero Project وابسته نیست."
   },
   "swap": {
     "tab": {
@@ -712,7 +712,7 @@
     "heroAccent": "میان‌زنجیره‌ای",
     "heroTail": "بومی",
     "heroSub": "Bitcoin، Ethereum و دارایی‌های بومی دیگر را معامله کنید. کلیدها پیش شما می‌ماند.",
-    "whyLabel": "چرا Leprechaun Swap",
+    "whyLabel": "چرا ass-swap",
     "trustEyebrow": "چرا اینجا",
     "why": {
       "account": "بدون حساب",
@@ -912,7 +912,7 @@
     "download": "دانلود",
     "share": "هم‌رسانی",
     "hint": "فقط مبلغ‌ها و زنجیره‌ها. کارت نه نشانی دارد نه شناسه تراکنش.",
-    "brand": "Leprechaun Swap",
+    "brand": "ass-swap",
     "line1": "طلا هرگز در دیگ نبود. در کیفی بود که نگه داشتی.",
     "line2": "تعویض آرام رد کوچک‌تری از تعویض پرسر و صدا می‌گذارد.",
     "line3": "پرش بعدی کسل، خصوصی و به‌موقع باشد.",
@@ -928,7 +928,7 @@
     "dismiss": "بستن"
   },
   "install": {
-    "prompt": "Leprechaun Swap را روی این دستگاه نصب کنید. در پنجرهٔ خودش باز می‌شود و حساب نمی‌سازد.",
+    "prompt": "ass-swap را روی این دستگاه نصب کنید. در پنجرهٔ خودش باز می‌شود و حساب نمی‌سازد.",
     "action": "نصب",
     "later": "حالا نه",
     "unavailable": "این مرورگر هنوز نصب را پیشنهاد نکرده است. وقتی پیشنهاد کند، این دکمه آن را باز می‌کند. از منوی مرورگر هم می‌توانید نصب کنید."

@@ -37,7 +37,7 @@ function parsePair(slug: string) {
   return { sell, buy }
 }
 
-const moneroMarkdown = `# Monero launch status — Leprechaun Swap
+const moneroMarkdown = `# Monero launch status — ass-swap
 
 A live reading of public THORNode data for native XMR. There is no launch date. The page does not invent one.
 
@@ -58,7 +58,7 @@ No account, no email signup, and no identity check. The reading is cached for ab
 
 const nodeMarkdown = `# ${MONERO_NODE_NAME}
 
-A full, unpruned Monero node published as a Tor onion service. Leprechaun Swap does not swap Monero on this node. Native THORChain Monero swaps are not live. XMR on the swap form's Private tab is a separate route through kyc.rip, not this node and not a THORChain pool.
+A full, unpruned Monero node published as a Tor onion service. ass-swap does not swap Monero on this node. Native THORChain Monero swaps are not live. XMR on the swap form's Private tab is a separate route through kyc.rip, not this node and not a THORChain pool.
 
 - Restricted RPC: \`${MONERO_NODE_ONION}:${MONERO_NODE_RPC_PORT}\`
 - Status page: ${moneroNodeStatusUrl()}
@@ -80,11 +80,11 @@ This is restricted RPC. A remote node cannot spend your funds. Running your own 
 Live status is read on the server from monero.fail when that list includes this node. Otherwise the node's onion page has the status. No account and no email.
 `
 
-const signalsMarkdown = `# XMR signals — Leprechaun Swap
+const signalsMarkdown = `# XMR signals — ass-swap
 
 Educational reading of the public Monero price. Not financial advice, and not a promise that a price will rise or fall.
 
-Leprechaun Swap cannot swap XMR. This page does not place an order.
+ass-swap cannot swap XMR. This page does not place an order.
 
 - Page: ${canonicalUrl('/signals')}
 - No-JavaScript snapshot: ${AppConfig.baseUrl}/nojs/signals
@@ -102,7 +102,7 @@ The threat watch reads headlines and market statistics. It does not trace Monero
 A tip address for the operator is on the HTML page. It is not a swap deposit address.
 `
 
-const bitcoinSignalsMarkdown = `# BTC signals — Leprechaun Swap
+const bitcoinSignalsMarkdown = `# BTC signals — ass-swap
 
 Educational reading of the public Bitcoin price. Not financial advice, and not a promise that a price will rise or fall.
 
@@ -125,11 +125,11 @@ The threat watch reads headlines and market statistics. It does not trace Bitcoi
 A tip address for the operator is on the HTML page. It is a Monero address, not a swap deposit address.
 `
 
-const allSignalsMarkdown = `# All signals — Leprechaun Swap
+const allSignalsMarkdown = `# All signals — ass-swap
 
 Educational swing readings for the coins on this page. Not financial advice, and not a promise that a price will rise or fall.
 
-Leprechaun Swap cannot swap XMR. This page does not place an order. ZANO on the swap form is a third-party route via kyc.rip, not a THORChain swap.
+ass-swap cannot swap XMR. This page does not place an order. ZANO on the swap form is a third-party route via kyc.rip, not a THORChain swap.
 
 - Page: ${canonicalUrl('/signals/all')}
 - No-JavaScript snapshot: ${AppConfig.baseUrl}/nojs/signals/all
@@ -148,10 +148,10 @@ function listedSignalMarkdown(id: SignalAssetId): string {
     : 'Confidence on this coin is an agreement gauge. There were not enough past calls in 2019 through 2024 to fit a hit rate.'
   const order =
     id === 'zano'
-      ? 'This page does not place an order. ZANO on the swap form is a third-party route via kyc.rip, not a THORChain swap. Leprechaun Swap cannot swap XMR.'
-      : 'This page does not place an order. Leprechaun Swap cannot swap XMR.'
+      ? 'This page does not place an order. ZANO on the swap form is a third-party route via kyc.rip, not a THORChain swap. ass-swap cannot swap XMR.'
+      : 'This page does not place an order. ass-swap cannot swap XMR.'
   const swap = asset.swapHref ? `\n- Private swap: ${AppConfig.baseUrl}${asset.swapHref}` : ''
-  return `# ${asset.pageTitle} — Leprechaun Swap
+  return `# ${asset.pageTitle} — ass-swap
 
 Educational reading of the public ${asset.name} price. Not financial advice, and not a promise that a price will rise or fall.
 
@@ -175,7 +175,7 @@ A tip address for the operator is on the HTML page. It is a Monero address, not 
 `
 }
 
-const payMarkdown = `# Monero pay link — Leprechaun Swap
+const payMarkdown = `# Monero pay link — ass-swap
 
 Create a payment request for a mainnet Monero address, share the link, and later check a transaction key. No account. The address, amount, note, and proof stay in the URL fragment after #, so this server does not receive them.
 
@@ -191,7 +191,7 @@ A matching proof shows paid or not paid, the amount received, and the confirmati
 This page never asks for a seed phrase, a private spend key, or a view key.
 `
 
-const getPaidMarkdown = `# Get paid in Monero — Leprechaun Swap
+const getPaidMarkdown = `# Get paid in Monero — ass-swap
 
 Create a payment request for a mainnet Monero address. Share the link or the QR code. The payer opens the link and lands on a swap pre-filled to settle in Monero to that address. No account. The address, amount, and label stay in the URL fragment after #, so this server does not receive them. The link carries no secret.
 
@@ -203,7 +203,7 @@ The payee enters a standard address (4…) or a subaddress (8…), an amount in 
 This page never asks for a seed phrase, a private spend key, or a view key.
 `
 
-const toolsMarkdown = `# Privacy tools — Leprechaun Swap
+const toolsMarkdown = `# Privacy tools — ass-swap
 
 PGP tools, privacy guides, and the threat model. These pages never ask for a seed phrase or a private spend key.
 
@@ -213,7 +213,7 @@ PGP tools, privacy guides, and the threat model. These pages never ask for a see
 - Threat model: ${canonicalUrl('/tools/threat-model')}
 `
 
-const threatModelMarkdown = `# Threat model — Leprechaun Swap
+const threatModelMarkdown = `# Threat model — ass-swap
 
 PGP runs in the tab. Private keys, passphrases, and messages stay in the browser. The privacy guides are reading pages. None of these pages ask for a seed phrase or a private spend key.
 
@@ -222,7 +222,7 @@ PGP runs in the tab. Private keys, passphrases, and messages stay in the browser
 
 function toolkitGuidesIndexMarkdown(): string {
   const lines = TOOLKIT_GUIDES.map(guide => `- [${guide.title}](${canonicalUrl('/tools/guides/' + guide.slug)}): ${guide.blurb}`)
-  return `# Privacy guides — Leprechaun Swap\n\n${lines.join('\n')}\n`
+  return `# Privacy guides — ass-swap\n\n${lines.join('\n')}\n`
 }
 
 function toolkitGuideMarkdown(guide: ToolkitGuide): string {
@@ -235,14 +235,14 @@ ${sections}
 `
 }
 
-const pgpMarkdown = `# PGP tools — Leprechaun Swap
+const pgpMarkdown = `# PGP tools — ass-swap
 
 Generate, import, encrypt, decrypt, sign, and verify OpenPGP keys in the browser. New keys use curve25519. Private keys, passphrases, and messages stay in the tab. Nothing is uploaded.
 
 - Page: ${canonicalUrl('/tools/pgp')}
 `
 
-const walletMarkdown = `# Monero wallet — Leprechaun Swap
+const walletMarkdown = `# Monero wallet — ass-swap
 
 A non-custodial Monero wallet that runs in the browser. Create a wallet, restore from a 25-word seed, or restore a view-only wallet. The seed, keys, and password stay in this browser. The encrypted wallet is stored locally. Nothing is uploaded.
 
@@ -252,7 +252,7 @@ The wallet talks to a remote node you choose. HTTPS presets include Cake Wallet 
 
 `
 
-const paperWalletMarkdown = `# Monero paper wallet — Leprechaun Swap
+const paperWalletMarkdown = `# Monero paper wallet — ass-swap
 
 Generate a real Monero mainnet paper wallet in the browser and mint a printable double-sided Treasury-style bill. The front is the public deposit side. The back is the vault side with the 25-word seed and private keys.
 
@@ -263,7 +263,7 @@ Keys are created with the browser CSPRNG and optional local entropy. The page do
 Anyone who sees the vault side can spend the coins. A view-only export shares the address, view key, and restore date without the spend key.
 `
 
-const rescueMarkdown = `# Stuck swap rescue — Leprechaun Swap
+const rescueMarkdown = `# Stuck swap rescue — ass-swap
 
 Paste an inbound transaction hash, or the deposit address, memo, and amount. The page reads the public THORChain record and explains the usual reasons a swap sits still.
 
@@ -277,11 +277,11 @@ If the record is not enough, the page says so and lists what to check. It does n
 The lookup is a POST. The hash is not placed in the page address, and this site's code does not write the hash or the address to a log.
 `
 
-const timeMachineMarkdown = `# Swap time machine — Leprechaun Swap
+const timeMachineMarkdown = `# Swap time machine — ass-swap
 
 Hypothetical comparison of a past swap against holding the original asset. Fees and slippage are ignored. Not financial advice.
 
-Leprechaun Swap cannot swap XMR. A link to the swap form is shown only for pairs the site can open today.
+ass-swap cannot swap XMR. A link to the swap form is shown only for pairs the site can open today.
 
 - Page: ${canonicalUrl('/time-machine')}
 - No-JavaScript version: ${AppConfig.baseUrl}/nojs/time-machine
@@ -292,7 +292,7 @@ The result is the query string. Nothing about the comparison is written to an ap
 Prices are daily USD prints from public market data, fetched on the server. CoinGecko's public API returns about 365 days and Kraken's public candles about 720 days. Older dates use Bitfinex or Coinbase Exchange public daily closes. A day with no print is left blank.
 `
 
-const poolsMarkdown = `# THORChain pool stats — Leprechaun Swap
+const poolsMarkdown = `# THORChain pool stats — ass-swap
 
 Depth, 24 hour volume, APR, APY, earnings, saver deposits, and synth supply for the pools public Midgard or THORNode published.
 
@@ -304,14 +304,14 @@ Depth, 24 hour volume, APR, APY, earnings, saver deposits, and synth supply for 
 
 The page is cached for about a minute. Midgard supplies 24 hour volume, APR, APY, and earnings. When Midgard does not answer, depth, status, savers, and synth supply still come from THORNode, and the missing columns stay blank. Nothing is invented.
 
-ZEC is omitted because this site does not list it. An XMR pool is shown only when THORChain publishes one, and the page says Leprechaun Swap does not swap XMR on THORChain. The Private tab is a separate kyc.rip route.
+ZEC is omitted because this site does not list it. An XMR pool is shown only when THORChain publishes one, and the page says ass-swap does not swap XMR on THORChain. The Private tab is a separate kyc.rip route.
 
 Chain trading and signing pauses use the same inbound-address and mimir reading as the network panel on /status.
 
 No account, no email, and no API key.
 `
 
-const statusMarkdown = `# Track a swap — Leprechaun Swap
+const statusMarkdown = `# Track a swap — ass-swap
 
 Look up a swap by the transaction hash from your wallet or a block explorer.
 
@@ -324,7 +324,7 @@ The page reports pending, confirming, completed, refunded, or failed, with the a
 Very new transactions can take until the first confirmation to appear. A private order is checked with kyc.rip. The tracking secret from the swap stays on the device and is sent only for that lookup.
 `
 
-const swapIndexMarkdown = `# Swap pairs — Leprechaun Swap
+const swapIndexMarkdown = `# Swap pairs — ass-swap
 
 Curated pages for pairs the swap form can open with the assets already selected. USDC and USDT on these pages are the Ethereum tokens. Each page includes the form and does not publish a rate, a fee, or a settlement time.
 
@@ -339,9 +339,9 @@ function swapPairMarkdown(slug: string, pair: { sell: string; buy: string }) {
   const fromAsset = sell.includes('.') ? sell : `<CHAIN>.${sell}`
   const toAsset = buy.includes('.') ? buy : `<CHAIN>.${buy}`
 
-  return `# Swap ${sell} to ${buy} — Leprechaun Swap
+  return `# Swap ${sell} to ${buy} — ass-swap
 
-Markdown view of ${AppConfig.baseUrl}/${slug}, the Leprechaun Swap page for swapping ${sell} to ${buy}.
+Markdown view of ${AppConfig.baseUrl}/${slug}, the ass-swap page for swapping ${sell} to ${buy}.
 
 This page is an interface to a native cross-chain swap: no bridge, no wrapped token, no account. A user either connects their own wallet and signs locally, or sends funds to a deposit address via a memoless ("instant") swap.
 
@@ -393,7 +393,7 @@ function privacyProofMarkdown(): string {
   const build = deploymentBuild()
   const commit = build.commit ? `${shortCommit(build.commit)} (${build.commit})` : 'Not set in this build (VERCEL_GIT_COMMIT_SHA).'
   const built = build.builtAt ?? 'Not set in this build.'
-  return `# Proof of privacy — Leprechaun Swap
+  return `# Proof of privacy — ass-swap
 
 This page describes what the website handles and which build is deployed. It is a description of the software, not a legal opinion.
 

@@ -1,7 +1,7 @@
 -----BEGIN PGP SIGNED MESSAGE-----
 Hash: SHA512
 
-LEPRECHAUN SWAP WARRANT CANARY
+ASS-SWAP WARRANT CANARY
 
 Date: December 16, 2026 (2026-12-16)
 Next scheduled update: On or before January 16, 2027 (2027-01-16)
@@ -12,7 +12,7 @@ Freshness proof (recent blockchain block headers):
 - - Bitcoin block 980502: 00000000000000000000924385fad0fb113bcfdeed6d3acf09fd5859e9916256
 - - Monero block 3829569: 5350e4879582f5e80d9f837b05a3aebf5e37bdd530118056a43899f816197cb5
 
-As of the date above, Leprechaun Swap states that:
+As of the date above, ass-swap states that:
 1. We have never received a subpoena, search warrant, national security letter, court order, gag order, or any other government or third-party demand for user data.
 2. We have never been forced to weaken, backdoor, or log traffic on our clearnet site or Tor onion mirror.
 3. We maintain no user accounts, no KYC records, and no swap or IP logs to turn over.

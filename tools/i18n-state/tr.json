@@ -100,8 +100,8 @@
     "Onion sitesindesiniz"
   ],
   "onion.title": [
-    "Browse Leprechaun Swap over Tor",
-    "Leprechaun Swap’i Tor ile açın"
+    "Browse ass-swap over Tor",
+    "ass-swap’i Tor ile açın"
   ],
   "onion.body": [
     "The same site is available as a Tor onion service.",
@@ -172,8 +172,8 @@
     "Destek"
   ],
   "footer.torTrademark": [
-    "Tor and the Tor onion logo are trademarks of The Tor Project, Inc. Leprechaun Swap is not affiliated with The Tor Project.",
-    "Tor ve Tor soğan logosu, The Tor Project, Inc. ticari markalarıdır. Leprechaun Swap, The Tor Project ile bağlantılı değildir."
+    "Tor and the Tor onion logo are trademarks of The Tor Project, Inc. ass-swap is not affiliated with The Tor Project.",
+    "Tor ve Tor soğan logosu, The Tor Project, Inc. ticari markalarıdır. ass-swap, The Tor Project ile bağlantılı değildir."
   ],
   "footer.privacyProof": [
     "Proof of privacy",
@@ -184,8 +184,8 @@
     "Uygulamayı yükle"
   ],
   "footer.moneroNote": [
-    "Monero and the Monero logo are trademarks of The Monero Project. Leprechaun Swap is not affiliated with the Monero Project.",
-    "Monero ve Monero logosu The Monero Project’in ticari markalarıdır. Leprechaun Swap, The Monero Project ile bağlantılı değildir."
+    "Monero and the Monero logo are trademarks of The Monero Project. ass-swap is not affiliated with the Monero Project.",
+    "Monero ve Monero logosu The Monero Project’in ticari markalarıdır. ass-swap, The Monero Project ile bağlantılı değildir."
   ],
   "swap.tab.swap": [
     "Swap",
@@ -2357,8 +2357,8 @@
     "Bitcoin, Ethereum ve diğer yerel varlıkları takas edin. Anahtarlar sizde kalır."
   ],
   "home.whyLabel": [
-    "Why Leprechaun Swap",
-    "Neden Leprechaun Swap"
+    "Why ass-swap",
+    "Neden ass-swap"
   ],
   "home.trustEyebrow": [
     "Why here",
@@ -3021,8 +3021,8 @@
     "Yalnızca tutarlar ve zincirler. Kartta adres ya da işlem kimliği yok."
   ],
   "fortune.brand": [
-    "Leprechaun Swap",
-    "Leprechaun Swap"
+    "ass-swap",
+    "ass-swap"
   ],
   "fortune.line1": [
     "The gold was never in the pot. It was in the wallet you kept.",
@@ -3069,8 +3069,8 @@
     "Kapat"
   ],
   "install.prompt": [
-    "Install Leprechaun Swap on this device. It opens in its own window and does not add an account.",
-    "Leprechaun Swap’ı bu cihaza yükleyin. Kendi penceresinde açılır ve hesap oluşturmaz."
+    "Install ass-swap on this device. It opens in its own window and does not add an account.",
+    "ass-swap’ı bu cihaza yükleyin. Kendi penceresinde açılır ve hesap oluşturmaz."
   ],
   "install.action": [
     "Install",

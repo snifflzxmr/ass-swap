@@ -1129,7 +1129,7 @@ export function assessMoneroLaunch(input: {
   const lede = !ok
     ? 'THORNode did not answer, so this page does not fill in the gaps. Nothing here is a guess, and there is no launch date.'
     : live
-      ? 'The XMR pool is Available, inbound is not halted, and Leprechaun Swap has enabled Monero swaps.'
+      ? 'The XMR pool is Available, inbound is not halted, and ass-swap has enabled Monero swaps.'
       : joinSentences([
           nodeSummary.state === 'ready' && nodeSummary.ready != null && nodeSummary.active != null
             ? `${formatCount(nodeSummary.ready)} of ${formatCount(nodeSummary.active)} active nodes report v${NODE_VERSION_FLOOR} or newer.`

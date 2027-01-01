@@ -73,7 +73,7 @@ export function FooterContent({ className, createdOn = 'Created on' }: { classNa
   return (
     <div className={className}>
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className="shrink-0 whitespace-nowrap">© Leprechaun Swap</span>
+        <span className="shrink-0 whitespace-nowrap">© ass-swap</span>
         <FooterCredit createdOn={createdOn} />
         <BuildStamp />
         <ScanGrades />
@@ -182,11 +182,11 @@ export async function Footer() {
           src={AppConfig.logo}
           alt=""
           width={1152}
-          height={1712}
+          height={1152}
           priority
           className="size-14 shrink-0 rounded-2xl object-cover object-top shadow-[0_12px_28px_-16px_rgba(0,0,0,0.55)]"
         />
-        <p className="footer-name text-txt-high-contrast text-2xl leading-none">Leprechaun Swap</p>
+        <p className="footer-name text-txt-high-contrast text-2xl leading-none">ass-swap</p>
       </div>
       <div className="footer-columns mx-auto grid w-full max-w-[1240px] grid-cols-2 gap-8 px-4 py-10 sm:grid-cols-2 md:py-12 lg:grid-cols-4">
         {columns.map(column => (
@@ -217,7 +217,7 @@ export async function Footer() {
         ))}
       </div>
       <div className="support-clear footer-credit mx-auto flex w-full max-w-[1240px] flex-col gap-3 border-t border-[var(--hairline)] px-4 py-4 pr-16 text-xs sm:flex-row sm:items-center sm:justify-between md:pr-4">
-        <span className="shrink-0 whitespace-nowrap">© Leprechaun Swap</span>
+        <span className="shrink-0 whitespace-nowrap">© ass-swap</span>
         <div className="flex min-w-0 flex-col items-start gap-2 sm:items-end">
           <div className="flex flex-wrap items-center gap-3">
             <OnionSiteButton tone="footer" />

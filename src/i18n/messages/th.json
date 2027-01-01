@@ -29,7 +29,7 @@
     "button": "ไซต์ Onion",
     "buttonLabel": "ไซต์ Onion เปิดไซต์นี้ผ่าน Tor",
     "badge": "คุณอยู่บนไซต์ Onion",
-    "title": "เปิด Leprechaun Swap ผ่าน Tor",
+    "title": "เปิด ass-swap ผ่าน Tor",
     "body": "ไซต์เดียวกันนี้มีให้ใช้เป็นบริการ Onion ของ Tor",
     "copy": "คัดลอก",
     "copied": "คัดลอกแล้ว",
@@ -51,10 +51,10 @@
     "developers": "นักพัฒนา",
     "liveChat": "แชทสด",
     "support": "ฝ่ายสนับสนุน",
-    "torTrademark": "Tor และโลโก้หัวหอม Tor เป็นเครื่องหมายการค้าของ The Tor Project, Inc. Leprechaun Swap ไม่ได้เกี่ยวข้องกับ The Tor Project",
+    "torTrademark": "Tor และโลโก้หัวหอม Tor เป็นเครื่องหมายการค้าของ The Tor Project, Inc. ass-swap ไม่ได้เกี่ยวข้องกับ The Tor Project",
     "privacyProof": "หลักฐานความเป็นส่วนตัว",
     "installApp": "ติดตั้งแอป",
-    "moneroNote": "Monero และโลโก้ Monero เป็นเครื่องหมายการค้าของ The Monero Project Leprechaun Swap ไม่มีส่วนเกี่ยวข้องกับ The Monero Project"
+    "moneroNote": "Monero และโลโก้ Monero เป็นเครื่องหมายการค้าของ The Monero Project ass-swap ไม่มีส่วนเกี่ยวข้องกับ The Monero Project"
   },
   "swap": {
     "tab": {
@@ -712,7 +712,7 @@
     "heroAccent": "ข้ามเชน",
     "heroTail": "แบบเนทีฟ",
     "heroSub": "เทรด Bitcoin, Ethereum และสินทรัพย์เนทีฟอื่น คีย์อยู่กับคุณ",
-    "whyLabel": "ทำไมต้อง Leprechaun Swap",
+    "whyLabel": "ทำไมต้อง ass-swap",
     "trustEyebrow": "ทำไมที่นี่",
     "why": {
       "account": "ไม่มีบัญชี",
@@ -912,7 +912,7 @@
     "download": "ดาวน์โหลด",
     "share": "แชร์",
     "hint": "มีเพียงจำนวนและเชน การ์ดไม่มีที่อยู่หรือรหัสธุรกรรม",
-    "brand": "Leprechaun Swap",
+    "brand": "ass-swap",
     "line1": "ทองไม่เคยอยู่ในหม้อ มันอยู่ในกระเป๋าที่คุณเก็บไว้",
     "line2": "การสลับที่เงียบทิ้งรอยเล็กกว่าการสลับที่ดัง",
     "line3": "ขอให้ช่วงถัดไปเรียบง่าย เป็นส่วนตัว และตรงเวลา",
@@ -928,7 +928,7 @@
     "dismiss": "ปิด"
   },
   "install": {
-    "prompt": "ติดตั้ง Leprechaun Swap บนอุปกรณ์นี้ เปิดในหน้าต่างของตัวเองและไม่สร้างบัญชี",
+    "prompt": "ติดตั้ง ass-swap บนอุปกรณ์นี้ เปิดในหน้าต่างของตัวเองและไม่สร้างบัญชี",
     "action": "ติดตั้ง",
     "later": "ไว้ทีหลัง",
     "unavailable": "เบราว์เซอร์นี้ยังไม่เสนอให้ติดตั้ง เมื่อเสนอ ปุ่มนี้จะเปิดข้อเสนอนั้น ติดตั้งจากเมนูเบราว์เซอร์ก็ได้"

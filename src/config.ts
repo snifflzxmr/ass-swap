@@ -1,6 +1,6 @@
 import { ProviderName } from '@tcswap/helpers'
 
-// Fixed brand config for the Leprechaun Swap fork of swap.thorchain.
+// Fixed brand config for the ass-swap fork of swap.thorchain.
 // baseUrl is the canonical public origin for crawlers, Open Graph, and
 // schema. The logo is a relative home link (see logoHref) so a click stays
 // on the host that served the page, including the Tor onion mirror.
@@ -9,8 +9,8 @@ import { ProviderName } from '@tcswap/helpers'
 
 export const AppConfig = {
   id: 'leprechaun',
-  appName: 'Leprechaun Swap',
-  title: 'Leprechaun Swap – Magical Native Swaps',
+  appName: 'ass-swap',
+  title: 'ass-swap – Magical Native Swaps',
   description: 'Swap native BTC, ETH, SOL and more. No account. No KYC. Your keys.',
   baseUrl: 'https://www.leprechaunswap.io',
   providers: [ProviderName.THORCHAIN, ProviderName.MAYACHAIN],

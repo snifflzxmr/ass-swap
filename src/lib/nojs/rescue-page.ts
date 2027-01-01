@@ -4,7 +4,7 @@ import { canonicalUrl } from '@/lib/site-hosts'
 
 function header(theme: NojsTheme): string {
   return `<header class="top">
-<a class="brand" href="/nojs/rescue?theme=${theme}"><small>Leprechaun Swap</small><strong>No JavaScript</strong></a>
+<a class="brand" href="/nojs/rescue?theme=${theme}"><small>ass-swap</small><strong>No JavaScript</strong></a>
 ${themeLinks(theme, '/nojs/rescue')}
 </header>`
 }
@@ -63,7 +63,7 @@ ${error}
 <p class="fine">Nothing you type is written to a log by this site. <a href="/nojs/status?theme=${input.theme}">Track a hash</a> shows the stages without this reading.</p>
 </main>`
   return documentPage({
-    title: 'Stuck swap rescue — Leprechaun Swap',
+    title: 'Stuck swap rescue — ass-swap',
     description: 'Read a THORChain inbound hash and see why a swap is stuck. No account, no keys, no fee. Server-rendered, no scripts.',
     canonical: `${canonicalUrl('/rescue')}`,
     theme: input.theme,
@@ -101,7 +101,7 @@ ${checks}
 <p><a class="btn" href="/nojs/rescue?theme=${input.theme}">Look up another</a></p>
 </main>`
   return documentPage({
-    title: `${view.title} — Leprechaun Swap`,
+    title: `${view.title} — ass-swap`,
     theme: input.theme,
     body,
     noindex: true

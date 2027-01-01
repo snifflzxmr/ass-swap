@@ -29,7 +29,7 @@
     "button": "Onion 站點",
     "buttonLabel": "Onion 站點。透過 Tor 瀏覽本站。",
     "badge": "你正在 Onion 站點上",
-    "title": "透過 Tor 瀏覽 Leprechaun Swap",
+    "title": "透過 Tor 瀏覽 ass-swap",
     "body": "同一個網站也可以 Tor Onion 服務開啟。",
     "copy": "複製",
     "copied": "已複製",
@@ -51,10 +51,10 @@
     "developers": "開發者",
     "liveChat": "線上客服",
     "support": "支援",
-    "torTrademark": "Tor 與 Tor 洋蔥標誌是 The Tor Project, Inc. 的商標。Leprechaun Swap 與 The Tor Project 沒有從屬關係。",
+    "torTrademark": "Tor 與 Tor 洋蔥標誌是 The Tor Project, Inc. 的商標。ass-swap 與 The Tor Project 沒有從屬關係。",
     "privacyProof": "隱私證明",
     "installApp": "安裝應用程式",
-    "moneroNote": "Monero 與 Monero 標誌是 The Monero Project 的商標。Leprechaun Swap 與 The Monero Project 沒有關聯。"
+    "moneroNote": "Monero 與 Monero 標誌是 The Monero Project 的商標。ass-swap 與 The Monero Project 沒有關聯。"
   },
   "swap": {
     "tab": {
@@ -712,7 +712,7 @@
     "heroAccent": "跨鏈",
     "heroTail": "兌換",
     "heroSub": "交易 Bitcoin、Ethereum 和其他原生資產。金鑰由你自己保管。",
-    "whyLabel": "為什麼選擇 Leprechaun Swap",
+    "whyLabel": "為什麼選擇 ass-swap",
     "trustEyebrow": "為什麼在這裡",
     "why": {
       "account": "無需帳戶",
@@ -912,7 +912,7 @@
     "download": "下載",
     "share": "分享",
     "hint": "只有金額和鏈。卡片上沒有地址，也沒有交易編號。",
-    "brand": "Leprechaun Swap",
+    "brand": "ass-swap",
     "line1": "金子從來不在罐子裡。它在你自己保管的錢包裡。",
     "line2": "安靜的兌換比喧鬧的留下更少痕跡。",
     "line3": "願下一跳平淡、私密並且準時。",
@@ -928,7 +928,7 @@
     "dismiss": "關閉"
   },
   "install": {
-    "prompt": "在此裝置上安裝 Leprechaun Swap。它會在自己的視窗中開啟，不會建立帳戶。",
+    "prompt": "在此裝置上安裝 ass-swap。它會在自己的視窗中開啟，不會建立帳戶。",
     "action": "安裝",
     "later": "稍後再說",
     "unavailable": "此瀏覽器尚未提供安裝提示。提供之後，這個按鈕會開啟它。你也可以從瀏覽器選單安裝。"

@@ -5,7 +5,7 @@ import { parseWidgetTheme, widgetThemeScript } from '@/app/widget/theme'
 import { EmbedDocs } from '@/components/embed/embed-docs'
 
 export const metadata: Metadata = {
-  title: 'Embed | Leprechaun Swap',
+  title: 'Embed | ass-swap',
   robots: { index: false }
 }
 

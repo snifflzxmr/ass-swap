@@ -8,7 +8,7 @@ function pngSize(bytes: Buffer): { width: number; height: number } {
   return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) }
 }
 
-test('Leprechaun Swap share card is a 1200x630 PNG', () => {
+test('ass-swap share card is a 1200x630 PNG', () => {
   const swap = readFileSync(new URL('../public/og-image.png', import.meta.url))
   assert.deepEqual(pngSize(swap), { width: 1200, height: 630 })
 })

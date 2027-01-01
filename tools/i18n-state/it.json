@@ -101,8 +101,8 @@
     "Sei sul sito Onion"
   ],
   "onion.title": [
-    "Browse Leprechaun Swap over Tor",
-    "Apri Leprechaun Swap con Tor"
+    "Browse ass-swap over Tor",
+    "Apri ass-swap con Tor"
   ],
   "onion.body": [
     "The same site is available as a Tor onion service.",
@@ -174,8 +174,8 @@
     "Supporto"
   ],
   "footer.torTrademark": [
-    "Tor and the Tor onion logo are trademarks of The Tor Project, Inc. Leprechaun Swap is not affiliated with The Tor Project.",
-    "Tor e il logo della cipolla Tor sono marchi di The Tor Project, Inc. Leprechaun Swap non è affiliato a The Tor Project."
+    "Tor and the Tor onion logo are trademarks of The Tor Project, Inc. ass-swap is not affiliated with The Tor Project.",
+    "Tor e il logo della cipolla Tor sono marchi di The Tor Project, Inc. ass-swap non è affiliato a The Tor Project."
   ],
   "footer.privacyProof": [
     "Proof of privacy",
@@ -186,8 +186,8 @@
     "Installa l'app"
   ],
   "footer.moneroNote": [
-    "Monero and the Monero logo are trademarks of The Monero Project. Leprechaun Swap is not affiliated with the Monero Project.",
-    "Monero e il logo Monero sono marchi del Monero Project. Leprechaun Swap non è affiliato al Monero Project."
+    "Monero and the Monero logo are trademarks of The Monero Project. ass-swap is not affiliated with the Monero Project.",
+    "Monero e il logo Monero sono marchi del Monero Project. ass-swap non è affiliato al Monero Project."
   ],
   "swap.tab.swap": [
     "Swap",
@@ -2433,8 +2433,8 @@
     "Scambia Bitcoin, Ethereum e altri asset nativi. Le chiavi restano a te."
   ],
   "home.whyLabel": [
-    "Why Leprechaun Swap",
-    "Perché Leprechaun Swap"
+    "Why ass-swap",
+    "Perché ass-swap"
   ],
   "home.trustEyebrow": [
     "Why here",
@@ -3099,8 +3099,8 @@
     "Solo importi e catene. La carta non ha un indirizzo né un identificativo di transazione."
   ],
   "fortune.brand": [
-    "Leprechaun Swap",
-    "Leprechaun Swap"
+    "ass-swap",
+    "ass-swap"
   ],
   "fortune.line1": [
     "The gold was never in the pot. It was in the wallet you kept.",
@@ -3147,8 +3147,8 @@
     "Chiudi"
   ],
   "install.prompt": [
-    "Install Leprechaun Swap on this device. It opens in its own window and does not add an account.",
-    "Installa Leprechaun Swap su questo dispositivo. Si apre in una finestra propria e non crea un account."
+    "Install ass-swap on this device. It opens in its own window and does not add an account.",
+    "Installa ass-swap su questo dispositivo. Si apre in una finestra propria e non crea un account."
   ],
   "install.action": [
     "Install",

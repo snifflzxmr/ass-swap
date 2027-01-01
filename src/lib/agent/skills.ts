@@ -29,13 +29,13 @@ const SAFETY = `## Safety Rules
 
 const MCP_NOTE = `The canonical ${CORE_MCP.title} server at ${CORE_MCP.endpoint}, registered as [${CORE_MCP.registryName}](${CORE_MCP.registryUrl}), needs no API key, token, or OAuth client. Send \`Content-Type: application/json\` and \`Accept: application/json, text/event-stream\`; parse SSE \`data:\` events as JSON-RPC. Read \`result.structuredContent.data\` for the payload and \`_metadata\` for source/freshness. Get the complete live schemas from \`tools/list\` and ${CORE_MCP.serverCard}. It never holds keys, signs, or submits transactions.`
 
-const overview = `# Leprechaun Swap Agent Skill
+const overview = `# ass-swap Agent Skill
 
-Use this skill when an agent needs to understand or navigate the public Leprechaun Swap interface.
+Use this skill when an agent needs to understand or navigate the public ass-swap interface.
 
 ## What This Site Does
 
-Leprechaun Swap is a public web interface for native cross-chain swaps.
+ass-swap is a public web interface for native cross-chain swaps.
 Users either connect their own wallet and sign locally, or swap without connecting a wallet via memoless ("instant") swaps.
 There are no accounts, no bridges, and no wrapped assets.
 
@@ -66,7 +66,7 @@ ${SAFETY}
 - ${CORE_MCP.serverCard}
 `
 
-const quotes = `# Leprechaun Swap Quotes
+const quotes = `# ass-swap Quotes
 
 Use this skill to fetch and interpret a live cross-chain swap quote from THORChain.
 
@@ -193,7 +193,7 @@ interface AgentSkill {
 const SKILL_SOURCES: AgentSkill[] = [
   {
     name: 'thorchain-swap',
-    description: 'Navigate and inspect the public Leprechaun Swap interface safely.',
+    description: 'Navigate and inspect the public ass-swap interface safely.',
     tags: ['thorchain', 'swap', 'discovery', 'defi'],
     body: overview
   },

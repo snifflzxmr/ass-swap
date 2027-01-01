@@ -130,7 +130,7 @@ ${input.news.items
   const qr = qrSvg(TIP_URI, 'Monero QR code for the tip address')
 
   const body = `<header class="top">
-<a class="brand" href="${link(asset.id, theme, currency, timeframe)}"><small>Leprechaun Swap</small><strong>${escapeHtml(asset.pageTitle)}</strong></a>
+<a class="brand" href="${link(asset.id, theme, currency, timeframe)}"><small>ass-swap</small><strong>${escapeHtml(asset.pageTitle)}</strong></a>
 ${themeLinks(theme, path)}
 </header>
 <div class="card">
@@ -167,11 +167,11 @@ ${newsBlock}
 export function renderSignalsBoard(input: { theme: NojsTheme; rows: BoardRow[] }): string {
   const { theme } = input
   const body = `<header class="top">
-<a class="brand" href="/nojs/signals/all?theme=${theme}"><small>Leprechaun Swap</small><strong>All signals</strong></a>
+<a class="brand" href="/nojs/signals/all?theme=${theme}"><small>ass-swap</small><strong>All signals</strong></a>
 ${themeLinks(theme, '/nojs/signals/all')}
 </header>
 <div class="card">
-<div class="alert warn"><strong>Educational only.</strong> This is not financial advice, not a recommendation, and not a promise that a price will rise or fall. The snapshot uses the normal swing setting in USD. This page does not place an order. Leprechaun Swap cannot swap XMR. ZANO on the swap form is a third-party route via kyc.rip, not a THORChain swap.</div>
+<div class="alert warn"><strong>Educational only.</strong> This is not financial advice, not a recommendation, and not a promise that a price will rise or fall. The snapshot uses the normal swing setting in USD. This page does not place an order. ass-swap cannot swap XMR. ZANO on the swap form is a third-party route via kyc.rip, not a THORChain swap.</div>
 <h1>All signals</h1>
 <p class="lede">A server-rendered reading of each coin on this page. No script, no account, no holdings on this page. ZANO on the swap form is a third-party route via kyc.rip, not a THORChain swap.</p>
 ${coinPicker('all', theme, 'usd', 'swing')}
@@ -190,10 +190,10 @@ ${input.rows
 <p class="fine"><a href="/signals/all">Open the full page</a> · <a href="/signals/feed.xml">RSS</a> · <a href="/signals/feed.atom">Atom</a></p>
 </div>`
   return documentPage({
-    title: 'All signals — Leprechaun Swap',
+    title: 'All signals — ass-swap',
     theme,
     body,
-    description: 'Educational signal snapshot for every coin on this page. Not financial advice. Leprechaun Swap cannot swap XMR. ZANO on the swap form is a third-party route via kyc.rip, not a THORChain swap.',
+    description: 'Educational signal snapshot for every coin on this page. Not financial advice. ass-swap cannot swap XMR. ZANO on the swap form is a third-party route via kyc.rip, not a THORChain swap.',
     canonical: `${AppConfig.baseUrl}/nojs/signals/all`,
     head: `<link rel="alternate" type="application/rss+xml" title="All signals" href="${canonicalUrl('/signals/feed.xml')}">
 <link rel="alternate" type="application/atom+xml" title="All signals" href="${canonicalUrl('/signals/feed.atom')}">`
