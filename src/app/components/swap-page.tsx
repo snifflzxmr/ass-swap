@@ -98,8 +98,8 @@ export async function SwapPage() {
                 llms.txt
               </a>
               . The interface is open source at{' '}
-              <a className="text-[var(--eyebrow)] underline underline-offset-2" href="https://github.com/snifflzxmr/leprechaun-swap">
-                github.com/snifflzxmr/leprechaun-swap
+              <a className="text-[var(--eyebrow)] underline underline-offset-2" href="https://github.com/snifflzxmr/ass-swap">
+                github.com/snifflzxmr/ass-swap
               </a>
               , with repository-level AGENTS.md instructions for AI coding agents. Read{' '}
               <a className="text-[var(--eyebrow)] underline underline-offset-2" href="/about">

@@ -113,7 +113,7 @@ Reference: ${canonicalUrl('/developers/sdks')}
 - ${AppConfig.baseUrl}/.well-known/agent-card.json
 - ${AppConfig.baseUrl}/pricing.md — pricing and per-swap fee model
 - ${AppConfig.baseUrl}/?mode=agent — structured agent view of the homepage (JSON with \`Accept: application/json\`)
-- Source code (with AGENTS.md for coding agents): https://github.com/snifflzxmr/leprechaun-swap
+- Source code (with AGENTS.md for coding agents): https://github.com/snifflzxmr/ass-swap
 `
 
 export const llmsTxt = `# ass-swap
@@ -149,7 +149,7 @@ ${DEVELOPER_DOCS.map(doc => `- [ass-swap ${doc.navTitle}](${canonicalUrl(`/devel
 - [Pricing](${AppConfig.baseUrl}/pricing.md): what ass-swap costs to use (free) and how per-swap protocol fees work
 - [About](${AppConfig.baseUrl}/about): product identity, architecture, and self-custody model
 - [Contact](${AppConfig.baseUrl}/contact): official support and community channels (${AppConfig.xUrl}, ${AppConfig.telegramLink})
-- [Source code](https://github.com/snifflzxmr/leprechaun-swap): public repository, with AGENTS.md instructions for AI coding agents
+- [Source code](https://github.com/snifflzxmr/ass-swap): public repository, with AGENTS.md instructions for AI coding agents
 
 ## Agent Resources
 
@@ -316,7 +316,7 @@ ${DEVELOPER_DOCS.map(doc => `- ${canonicalUrl(`/developers/${doc.slug}`)} — ${
 - ${AppConfig.baseUrl}/.well-known/agent-card.json — A2A agent card
 - ${AppConfig.baseUrl}/.well-known/agent-skills/index.json — agent skills index
 - ${AppConfig.baseUrl}/auth.md — authentication model
-- Source code (with AGENTS.md for coding agents): https://github.com/snifflzxmr/leprechaun-swap
+- Source code (with AGENTS.md for coding agents): https://github.com/snifflzxmr/ass-swap
 
 ## Safety Rules
 

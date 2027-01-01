@@ -2,8 +2,8 @@ import { AppConfig } from '@/config'
 
 // The git repository for this interface. Shown on the proof page only after a
 // live check confirms it is public. A private repository, or a failed check, leaves the link out.
-export const SOURCE_REPO_URL = 'https://github.com/snifflzxmr/leprechaun-swap'
-const SOURCE_REPO_API = 'https://api.github.com/repos/snifflzxmr/leprechaun-swap'
+export const SOURCE_REPO_URL = 'https://github.com/snifflzxmr/ass-swap'
+const SOURCE_REPO_API = 'https://api.github.com/repos/snifflzxmr/ass-swap'
 
 export type DeploymentBuild = {
   commit: string | null

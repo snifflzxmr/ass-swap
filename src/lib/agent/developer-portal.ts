@@ -201,7 +201,7 @@ This site is an interface to the THORChain protocol. Protocol-level development 
 - THORChain developer docs: https://dev.thorchain.org
 - THORNode API: https://thornode.ninerealms.com/thorchain/doc
 - Midgard API: https://midgard.ninerealms.com/v2/doc
-- This interface's source code (with AGENTS.md instructions for AI coding agents): https://github.com/snifflzxmr/leprechaun-swap
+- This interface's source code (with AGENTS.md instructions for AI coding agents): https://github.com/snifflzxmr/ass-swap
 
 ## Discovery Resources
 

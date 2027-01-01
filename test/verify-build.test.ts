@@ -9,7 +9,7 @@ import { PINNED_NODE_VERSION, resolveBuildIdentity, serverActionKey, sourceCommi
 import { assertManifestSafe, collectAssets, compareManifests, npmVersion } from '../scripts/lib/build-manifest.mjs'
 import { verifyMarkdown, verifySections } from '../src/lib/verify-copy.ts'
 
-const REPO = 'https://github.com/snifflzxmr/leprechaun-swap'
+const REPO = 'https://github.com/snifflzxmr/ass-swap'
 const COMMIT = 'a'.repeat(40)
 
 test('npm version is the npm that launched the build, not a nested shim', () => {

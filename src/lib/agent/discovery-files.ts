@@ -172,7 +172,7 @@ const trustManifest = (claims: string[]) => ({
       `${AppConfig.baseUrl}/.well-known/ai-catalog.json`,
       `${AppConfig.baseUrl}/about.md`,
       `${AppConfig.baseUrl}/contact.md`,
-      'https://github.com/snifflzxmr/leprechaun-swap'
+      'https://github.com/snifflzxmr/ass-swap'
     ]
   },
   attestations: claims.map(claim => ({ type: 'self-attested', claim, evidence: `${AppConfig.baseUrl}/AGENTS.md` })),
@@ -305,7 +305,7 @@ ass-swap is the public swap interface for native cross-chain swaps.
 - [Developer portal (markdown)](${canonicalUrl('/developers.md')})
 ${DEVELOPER_DOCS.map(doc => `- [ass-swap ${doc.navTitle}](${canonicalUrl(`/developers/${doc.slug}`)})`).join('\n')}
 - [Pricing](${AppConfig.baseUrl}/pricing.md)
-- [Source code](https://github.com/snifflzxmr/leprechaun-swap)
+- [Source code](https://github.com/snifflzxmr/ass-swap)
 
 ## Machine-Readable Discovery
 

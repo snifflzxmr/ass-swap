@@ -66,7 +66,7 @@ export default async function AboutPage() {
                 </Link>
               </li>
               <li>
-                <a className="underline" href="https://github.com/snifflzxmr/leprechaun-swap" rel="noopener noreferrer" target="_blank">
+                <a className="underline" href="https://github.com/snifflzxmr/ass-swap" rel="noopener noreferrer" target="_blank">
                   Source code
                 </a>
               </li>

@@ -347,7 +347,7 @@ export default async function DevelopersPage() {
               </a>
             </li>
             <li>
-              <a className="underline" href="https://github.com/snifflzxmr/leprechaun-swap" rel="noopener noreferrer" target="_blank">
+              <a className="underline" href="https://github.com/snifflzxmr/ass-swap" rel="noopener noreferrer" target="_blank">
                 This interface&apos;s source code
               </a>{' '}
               (with AGENTS.md instructions for AI coding agents)

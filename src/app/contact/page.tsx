@@ -71,7 +71,7 @@ export default async function ContactPage() {
             </p>
             <ul className="mt-3 list-disc space-y-1 pl-5">
               <li>
-                <a className="underline" href="https://github.com/snifflzxmr/leprechaun-swap/issues" rel="noopener noreferrer" target="_blank">
+                <a className="underline" href="https://github.com/snifflzxmr/ass-swap/issues" rel="noopener noreferrer" target="_blank">
                   GitHub issues
                 </a>
               </li>

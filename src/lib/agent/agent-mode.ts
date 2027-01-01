@@ -133,7 +133,7 @@ const agentModeValue = {
     agent_card: `${AppConfig.baseUrl}/.well-known/agent-card.json`,
     agent_skills: `${AppConfig.baseUrl}/.well-known/agent-skills/index.json`,
     developer_docs: DEVELOPER_TOPICS.map(topic => canonicalUrl(`/developers/${topic.slug}`)).join(', '),
-    source: 'https://github.com/snifflzxmr/leprechaun-swap'
+    source: 'https://github.com/snifflzxmr/ass-swap'
   }
 }
 

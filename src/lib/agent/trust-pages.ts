@@ -13,7 +13,7 @@ Connected-wallet transactions are signed locally by the user. Memoless swaps let
 
 - Developer resources: ${canonicalUrl('/developers')}
 - Agent guidance: ${AppConfig.baseUrl}/AGENTS.md
-- Source code: https://github.com/snifflzxmr/leprechaun-swap
+- Source code: https://github.com/snifflzxmr/ass-swap
 - Contact and support: ${AppConfig.baseUrl}/contact
 `
 
@@ -22,7 +22,7 @@ export const contactMarkdown = `# Contact ass-swap
 ## Support
 
 - Email: ${AppConfig.supportEmail}
-- GitHub issues: https://github.com/snifflzxmr/leprechaun-swap/issues
+- GitHub issues: https://github.com/snifflzxmr/ass-swap/issues
 - Developer resources: ${canonicalUrl('/developers')}
 
 ## Community
