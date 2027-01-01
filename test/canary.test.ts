@@ -21,8 +21,8 @@ const keyUrl = new URL('../public/.well-known/pgp-key.txt', import.meta.url)
 const canaryUrl = new URL('../public/canary.txt', import.meta.url)
 const securityUrl = new URL('../public/.well-known/security.txt', import.meta.url)
 
-const KEY_SHA256 = '498384784e3373c6200e96696d619af85b02ed1f0f48c017f6af0d45b5ffe08c'
-const CANARY_SHA256 = '1e3ab259430dd58357da43265cdfb2a91d41f273808afd7661f9d731abbc120e'
+const KEY_SHA256 = 'ded27a799bf1701e46fff0f75c064c0dc951d7c08ffb0f6cd91f93ae3aa5d888'
+const CANARY_SHA256 = '77989a1c0ebc2470982b090da580d4bb30281cb8a661fb4552ebcf0172e61d75'
 
 function sha256(bytes: Buffer): string {
   return createHash('sha256').update(bytes).digest('hex')

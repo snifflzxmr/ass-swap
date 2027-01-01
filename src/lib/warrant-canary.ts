@@ -5,16 +5,16 @@ import { join } from 'node:path'
 // the signature covers. Read them here; do not retype them, reformat them, or
 // send them through a translator. The date moves only when a new statement is signed.
 
-export const WARRANT_CANARY_DATE = '2026-12-16'
-export const WARRANT_CANARY_DATE_LABEL = 'December 16, 2026'
-export const WARRANT_CANARY_NEXT_UPDATE = '2027-01-16'
-export const WARRANT_CANARY_NEXT_UPDATE_LABEL = 'January 16, 2027'
+export const WARRANT_CANARY_DATE = '2027-01-01'
+export const WARRANT_CANARY_DATE_LABEL = 'January 1, 2027'
+export const WARRANT_CANARY_NEXT_UPDATE = '2027-02-01'
+export const WARRANT_CANARY_NEXT_UPDATE_LABEL = 'February 1, 2027'
 export const WARRANT_CANARY_TITLE = 'Warrant canary'
 
-export const PGP_FINGERPRINT = 'E4A3 2E4C 015E 1735 F98A 1EA9 139B 7760 5AB2 4D13'
-export const PGP_FINGERPRINT_COMPACT = 'E4A32E4C015E1735F98A1EA9139B77605AB24D13'
+export const PGP_FINGERPRINT = 'D05F 1746 9166 FFAD FD56 CEA2 1500 CF3D B9E7 0C18'
+export const PGP_FINGERPRINT_COMPACT = 'D05F17469166FFADFD56CEA21500CF3DB9E70C18'
 export const PGP_UID = 'ass-swap <snifflz@ass-swap.io>'
-export const PGP_KEY_EXPIRES = '2028-12-16'
+export const PGP_KEY_EXPIRES = '2029-01-01'
 export const CANARY_PATH = '/canary.txt'
 export const PGP_KEY_PATH = '/.well-known/pgp-key.txt'
 

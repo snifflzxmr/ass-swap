@@ -3,14 +3,14 @@ Hash: SHA512
 
 ASS-SWAP WARRANT CANARY
 
-Date: December 16, 2026 (2026-12-16)
-Next scheduled update: On or before January 16, 2027 (2027-01-16)
+Date: January 1, 2027 (2027-01-01)
+Next scheduled update: On or before February 1, 2027 (2027-02-01)
 Domain: https://www.ass-swap.io
 Onion: http://leprecha4x6re2nyn4vsdj6st6kontreavrrkrgxr3tgi2pzouteq6ad.onion
 
 Freshness proof (recent blockchain block headers):
-- - Bitcoin block 980502: 00000000000000000000924385fad0fb113bcfdeed6d3acf09fd5859e9916256
-- - Monero block 3829569: 5350e4879582f5e80d9f837b05a3aebf5e37bdd530118056a43899f816197cb5
+- - Bitcoin block 982649: 000000000000000000000a5f9c17d47b4c9fa4fe75ea353d08a9444bd1f6e69a
+- - Monero block 3840912: a3f0ddb1031d599e758203cc1f7a03dd6ddbd2d5f21b7ea332ca42b188a13b99
 
 As of the date above, ass-swap states that:
 1. We have never received a subpoena, search warrant, national security letter, court order, gag order, or any other government or third-party demand for user data.
@@ -21,8 +21,8 @@ As of the date above, ass-swap states that:
 This canary is re-signed monthly. If this message is missing, fails PGP signature verification, or is not updated past the next scheduled update date, assume the statements above may no longer hold.
 -----BEGIN PGP SIGNATURE-----
 
-iHUEARYKAB0WIQTkoy5MAV4XNfmKHqkTm3dgWrJNEwUCayNONAAKCRATm3dgWrJN
-ExL5AP4+SqxPtuoHDWjTNS8l2cK8ZwcmHKq4ityI4iaJ96lKCQEAhPrZzdMy88fe
-6XhrlPZrE7xsXSdpAbfel9aeYrweIw8=
-=XFbK
+iHUEARYKAB0WIQTQXxdGkWb/rf1WzqIVAM89uecMGAUCazf3UAAKCRAVAM89uecM
+GEbuAQDcfw5qewhxxVFayPK55ytc45v8JXyjpnBz7JgY1f2UCQEA2AU8dgWju9ww
+x30/4wKvX7u3htbV3cCMt0cDl+UvNw4=
+=DgBw
 -----END PGP SIGNATURE-----
