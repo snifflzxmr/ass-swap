@@ -50,7 +50,8 @@ const PRIMARY_PREFIXES = [
   '/thorname',
   '/memo',
   '/pool',
-  '/bond'
+  '/bond',
+  '/atomic'
 ]
 
 export function subdomainRouteByHost(host: string): SubdomainRoute | undefined {
