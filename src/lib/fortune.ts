@@ -237,9 +237,9 @@ export function paintFortuneCard(canvas: HTMLCanvasElement, input: FortuneCardIn
   const cannabis = input.theme === 'cannabis'
   if (input.logo) {
     if (cannabis) {
-      drawLogo(ctx, input.logo, width / 2, 198, 188)
+      drawLogo(ctx, input.logo, width / 2, 204, 270)
     } else {
-      drawLogo(ctx, input.logo, width / 2 - 108, 214, 148)
+      drawLogo(ctx, input.logo, width / 2 - 118, 214, 222)
       drawEmblem(ctx, input, width / 2 + 118, 214, 118, true)
     }
   } else if (cannabis) {

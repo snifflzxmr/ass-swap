@@ -38,13 +38,13 @@ export function drawReceipt(ctx: CanvasRenderingContext2D, parts: ReceiptParts, 
   ctx.fillStyle = '#e2b657'
   ctx.fillRect(0, 0, RECEIPT_WIDTH, 8)
 
-  if (mascot) ctx.drawImage(mascot, 56, 36, 96, 96)
+  if (mascot) ctx.drawImage(mascot, 56, 24, 144, 144)
 
   ctx.fillStyle = '#f4efe4'
   ctx.textAlign = 'left'
   ctx.textBaseline = 'middle'
   ctx.font = '600 28px sans-serif'
-  ctx.fillText(parts.host ?? HOST, mascot ? 172 : 72, 84)
+  ctx.fillText(parts.host ?? HOST, mascot ? 220 : 72, 96)
 
   ctx.font = '600 64px sans-serif'
   ctx.fillText(`${parts.amount} ${parts.from}`, 72, 240)

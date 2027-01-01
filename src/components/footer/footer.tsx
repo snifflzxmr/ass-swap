@@ -142,7 +142,7 @@ export async function Footer() {
         { href: href.how, label: 'How it works' },
         { href: href.guides, label: 'Guides' },
         { href: href.about, label: 'About' },
-        { href: href.leprechaun, label: 'The leprechaun' },
+        { href: href.leprechaun, label: 'The Ass' },
         { href: href.faq, label: 'FAQ' }
       ]
     },
@@ -184,7 +184,7 @@ export async function Footer() {
           width={1152}
           height={1152}
           priority
-          className="size-14 shrink-0 rounded-2xl object-cover object-top shadow-[0_12px_28px_-16px_rgba(0,0,0,0.55)]"
+          className="size-[5.25rem] shrink-0 rounded-[12px] object-contain shadow-[0_12px_28px_-16px_rgba(0,0,0,0.55)]"
         />
         <p className="footer-name text-txt-high-contrast text-2xl leading-none">ass-swap</p>
       </div>

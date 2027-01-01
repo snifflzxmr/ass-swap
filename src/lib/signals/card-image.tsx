@@ -9,7 +9,7 @@ import { cardPalette, type CardModel } from '@/lib/signals/card'
 export const CARD_WIDTH = 1200
 export const CARD_HEIGHT = 630
 
-const LOGO_W = 168
+const LOGO_W = 252
 const LOGO_H = LOGO_W
 const MONERO_SIZE = 152
 
@@ -119,7 +119,7 @@ export async function renderSignalCard(model: CardModel, policy: CdnPolicy, asse
             alt=""
             width={LOGO_W}
             height={LOGO_H}
-            style={{ width: LOGO_W, height: LOGO_H, borderRadius: 28, objectFit: 'cover', objectPosition: 'top' }}
+            style={{ width: LOGO_W, height: LOGO_H, borderRadius: 24, objectFit: 'contain' }}
           />
           <div style={{ display: 'flex', flexDirection: 'column', marginLeft: 36, width: 700 }}>
             <div style={{ display: 'flex', fontFamily: 'Fraunces', fontSize: 108, fontWeight: 700, color: palette.call, lineHeight: 1 }}>{call}</div>

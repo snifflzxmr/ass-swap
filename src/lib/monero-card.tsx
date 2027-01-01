@@ -7,7 +7,7 @@ import type { MoneroCardModel, StageState } from '@/lib/monero-launch'
 export const CARD_WIDTH = 1200
 export const CARD_HEIGHT = 630
 
-const LOGO_W = 168
+const LOGO_W = 252
 const LOGO_H = LOGO_W
 const MONERO_SIZE = 152
 
@@ -98,7 +98,7 @@ export async function renderMoneroCard(model: MoneroCardModel, policy: CdnPolicy
         <div style={{ display: 'flex', marginTop: 28, alignItems: 'center' }}>
           {/* The header logo, scaled. next/image does not run inside ImageResponse. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={logo} alt="" width={LOGO_W} height={LOGO_H} style={{ width: LOGO_W, height: LOGO_H, borderRadius: 28, objectFit: 'cover', objectPosition: 'top' }} />
+          <img src={logo} alt="" width={LOGO_W} height={LOGO_H} style={{ width: LOGO_W, height: LOGO_H, borderRadius: 24, objectFit: 'contain' }} />
           <div style={{ display: 'flex', flexDirection: 'column', marginLeft: 36, width: 700 }}>
             <div style={{ display: 'flex', fontFamily: 'Fraunces', fontSize: headlineSize, fontWeight: 700, color: palette.call, lineHeight: 1 }}>{model.headline}</div>
             <div style={{ display: 'flex', marginTop: 14, fontSize: 28, color: palette.ink }}>{model.detail}</div>

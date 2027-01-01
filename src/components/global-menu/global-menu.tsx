@@ -250,7 +250,7 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
                   alt=""
                   width={1152}
                   height={1152}
-                  sizes="(min-width: 62rem) 88px, 56px"
+                  sizes="(min-width: 62rem) 132px, 84px"
                   priority
                   className="w-menu-logo"
                 />
@@ -299,7 +299,7 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
               </div>
             </div>
 
-            <div className="flex flex-1 flex-col pt-24 md:pt-32">
+            <div className="flex flex-1 flex-col pt-28 min-[62rem]:pt-[186px]">
             <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-6 px-4 py-6 md:px-8 lg:flex-row lg:items-center">
               <nav aria-label="Navigation Menu" className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {tiles.map(tile => (

@@ -665,14 +665,14 @@
 }
 
 @utility w-menu-logo {
-  width: 56px;
-  height: 56px;
-  object-fit: cover;
-  object-position: top center;
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+  border-radius: 12px;
 
   @media (min-width: 62rem) {
-    width: 88px;
-    height: 88px;
+    width: 132px;
+    height: 132px;
   }
 }
 

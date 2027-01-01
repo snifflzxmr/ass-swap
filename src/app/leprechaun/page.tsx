@@ -84,9 +84,9 @@ export default function LeprechaunPage() {
             alt=""
             width={256}
             height={256}
-            sizes="(min-width: 768px) 168px, 120px"
+            sizes="(min-width: 768px) 252px, 180px"
             priority
-            className="size-[120px] object-cover md:size-[168px]"
+            className="size-[180px] rounded-[12px] object-contain md:size-[252px]"
           />
           <h1 className="text-txt-high-contrast mt-6 text-4xl font-bold tracking-tight sm:text-5xl">ass-swap</h1>
           <p className="text-txt-med-contrast mx-auto mt-4 max-w-xl text-base leading-relaxed sm:text-lg">

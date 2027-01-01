@@ -64,7 +64,7 @@ function card(lines: { kicker: string; title: string; detail: string; accent: st
           {mark ? (
             // Satori renders this card. next/image does not run inside ImageResponse.
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={mark} alt="" width={72} height={72} style={{ width: 72, height: 72, borderRadius: 16, objectFit: 'contain' }} />
+            <img src={mark} alt="" width={108} height={108} style={{ width: 108, height: 108, borderRadius: 18, objectFit: 'contain' }} />
           ) : null}
           <div style={{ display: 'flex', marginLeft: mark ? 16 : 0, color: '#f0c85a', fontSize: 22, letterSpacing: 2 }}>ASS-SWAP</div>
         </div>
