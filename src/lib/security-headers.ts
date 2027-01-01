@@ -66,7 +66,10 @@ export function contentSecurityPolicy(allowFraming: boolean, nonce?: string, str
     ...(strict ? [] : hosts),
     ...(strict ? [] : ["'unsafe-inline'"]),
     ...(nonce && !strict ? ['https:'] : []),
-    ...(dev && !strict ? ["'unsafe-eval'"] : [])
+    ...(dev && !strict ? ["'unsafe-eval'"] : []),
+    // monero-ts compiles wallet2 to WebAssembly. This token allows WASM
+    // without restoring 'unsafe-eval' on production pages.
+    "'wasm-unsafe-eval'"
   ])
   const frame = unique(["'self'", ...FRAME_HOSTS, ...CHAT_HOSTS, ...chat])
 
@@ -77,7 +80,7 @@ export function contentSecurityPolicy(allowFraming: boolean, nonce?: string, str
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
-    "connect-src 'self' https: wss:",
+    "connect-src 'self' https: wss: https://xmr-node.cakewallet.com:18081 https://node.sethforprivacy.com https://xmr.nodely.dev:38089",
     `frame-src ${frame.join(' ')}`,
     "worker-src 'self' blob:",
     "media-src 'self' data: blob:",

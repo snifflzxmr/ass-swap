@@ -242,6 +242,16 @@ Generate, import, encrypt, decrypt, sign, and verify OpenPGP keys in the browser
 - Page: ${canonicalUrl('/tools/pgp')}
 `
 
+const walletMarkdown = `# Monero wallet — Leprechaun Swap
+
+A non-custodial Monero wallet that runs in the browser. Create a wallet, restore from a 25-word seed, or restore a view-only wallet. The seed, keys, and password stay in this browser. The encrypted wallet is stored locally. Nothing is uploaded.
+
+- Page: ${canonicalUrl('/wallet')}
+
+The wallet talks to a remote node you choose. HTTPS presets include Cake Wallet and Seth for Privacy. Onion nodes work only from a Tor-capable browser.
+
+`
+
 const paperWalletMarkdown = `# Monero paper wallet — Leprechaun Swap
 
 Generate a real Monero mainnet paper wallet in the browser and mint a printable double-sided Treasury-style bill. The front is the public deposit side. The back is the vault side with the 25-word seed and private keys.
@@ -428,6 +438,7 @@ export async function markdownForPage(pathname: string): Promise<string | null> 
   if (pathname === '/pay') return payMarkdown
   if (pathname === '/get-paid') return getPaidMarkdown
   if (pathname === '/paper-wallet') return paperWalletMarkdown
+  if (pathname === '/wallet') return walletMarkdown
   if (pathname === '/tools') return toolsMarkdown
   if (pathname === '/tools/pgp') return pgpMarkdown
   if (pathname.startsWith('/tools/guides/')) {

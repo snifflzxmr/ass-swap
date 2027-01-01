@@ -36,6 +36,27 @@ const nextConfig: NextConfig = {
   },
   poweredByHeader: false,
   serverExternalPackages: ['sharp'],
+  transpilePackages: ['monero-ts'],
+  // monero-ts still require()s Node builtins. The browser wallet never uses
+  // them: keys stay in IndexedDB. Turbopack needs an explicit browser alias.
+  turbopack: {
+    resolveAlias: {
+      fs: { browser: './src/lib/xmr-wallet/empty-node.ts' },
+      path: { browser: './src/lib/xmr-wallet/empty-node.ts' },
+      child_process: { browser: './src/lib/xmr-wallet/empty-node.ts' }
+    }
+  },
+  webpack: (config, { isServer }) => {
+    if (!isServer) {
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        fs: false,
+        path: false,
+        child_process: false
+      }
+    }
+    return config
+  },
   // Next blocks dev assets when the browser host is not localhost. Local checks use 127.0.0.1.
   allowedDevOrigins: ['127.0.0.1'],
   // Stable path under /_next/static. A random id would change every build.
