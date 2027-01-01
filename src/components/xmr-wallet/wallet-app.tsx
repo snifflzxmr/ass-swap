@@ -354,19 +354,19 @@ export function XmrWalletApp() {
 
   return (
     <div className="xmr-wallet mx-auto w-full max-w-5xl">
-      <section className="xmr-wallet-hero overflow-hidden rounded-[2rem] border border-[var(--hairline)] bg-[#050505] px-5 py-8 text-center sm:px-10">
-        {/* The approved hero mark is a JPEG saved under this public filename. */}
+      <section className="xmr-wallet-hero bg-transparent px-5 py-8 text-center sm:px-10">
+        {/* Transparent PNG: the leaf and glow sit directly on the page background. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/cannabis-leaf-emboss.png"
           alt="Embossed cannabis leaf"
           width={1024}
           height={1024}
-          className="mx-auto h-40 w-40 object-contain sm:h-52 sm:w-52"
+          className="mx-auto h-44 w-44 bg-transparent object-contain shadow-none sm:h-56 sm:w-56"
         />
         <p className="mt-4 text-xs font-semibold tracking-[0.22em] text-[var(--lp-emerald-bright)] uppercase">Non-custodial</p>
-        <h1 className="mt-2 font-[family-name:var(--font-fraunces)] text-3xl text-white sm:text-4xl">Monero wallet</h1>
-        <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-white/75">
+        <h1 className="mt-2 font-[family-name:var(--font-fraunces)] text-3xl text-[var(--ink)] sm:text-4xl">Monero wallet</h1>
+        <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[var(--ink-muted)]">
           Create, restore, receive, and send Monero in this browser. The seed, keys, and password never leave this device. There is no account and no
           server-side wallet.
         </p>
