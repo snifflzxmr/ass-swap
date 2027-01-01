@@ -91,6 +91,6 @@ test('the proof pages show the fingerprint, the files, and the verification comm
   assert.match(verify, /\[canary\.txt\]\(\/canary\.txt\)/)
   assert.match(verify, /\[pgp-key\.txt\]\(\/\.well-known\/pgp-key\.txt\)/)
   assert.match(verify, /\/privacy-proof#canary/)
-  assert.match(verify, /January 16, 2027/)
+  assert.match(verify, /February 1, 2027/)
   assert.equal(verify.split('snifflzxmr').length, 1)
 })
