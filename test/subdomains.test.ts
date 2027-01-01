@@ -159,7 +159,7 @@ test('status and pay hrefs keep preview query parameters', () => {
 })
 
 test('retired Social URLs redirect to the swap homepage', async () => {
-  const onion = 'leprecha4x6re2nyn4vsdj6st6kontreavrrkrgxr3tgi2pzouteq6ad.onion'
+  const onion = 'asswap45a2rpxopzg3cxnzlnagbued2mhurof4jrphde5v7rlupjqoqd.onion'
   assert.equal(
     retiredSocialTarget({
       requestHost: 'www.ass-swap.io',
@@ -215,7 +215,7 @@ test('retired Social URLs redirect to the swap homepage', async () => {
 })
 
 test('retired Bazaar URLs redirect to the swap homepage', async () => {
-  const onion = 'leprecha4x6re2nyn4vsdj6st6kontreavrrkrgxr3tgi2pzouteq6ad.onion'
+  const onion = 'asswap45a2rpxopzg3cxnzlnagbued2mhurof4jrphde5v7rlupjqoqd.onion'
   assert.equal(
     retiredBazaarTarget({
       requestHost: 'www.ass-swap.io',
@@ -271,7 +271,7 @@ test('retired Bazaar URLs redirect to the swap homepage', async () => {
 })
 
 test('X-Leprechaun-Onion keeps section paths on the mirror when Vercel overwrites forwarded host', async () => {
-  const onion = 'leprecha4x6re2nyn4vsdj6st6kontreavrrkrgxr3tgi2pzouteq6ad.onion'
+  const onion = 'asswap45a2rpxopzg3cxnzlnagbued2mhurof4jrphde5v7rlupjqoqd.onion'
   const sections = ['/pay', '/node']
   for (const path of sections) {
     const marked = await proxy(
@@ -317,7 +317,7 @@ test('X-Leprechaun-Onion keeps section paths on the mirror when Vercel overwrite
 })
 
 test('an onion visitor stays on path routes even when the mirror forwards a clearnet Host', async () => {
-  const onion = 'leprecha4x6re2nyn4vsdj6st6kontreavrrkrgxr3tgi2pzouteq6ad.onion'
+  const onion = 'asswap45a2rpxopzg3cxnzlnagbued2mhurof4jrphde5v7rlupjqoqd.onion'
   const sections = ['/pay', '/paper-wallet', '/signals', '/node', '/status', '/developers', '/guides', '/pools', '/time-machine', '/track', '/rescue', '/verify']
   for (const path of sections) {
     const direct = await proxy(request(`http://${onion}${path}`, { host: onion }))

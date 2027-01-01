@@ -3,7 +3,7 @@
 // NEXT_PUBLIC_ so the button and the response header use the same value.
 // The address is not a secret.
 
-export const ONION_HOST_DEFAULT = 'leprecha4x6re2nyn4vsdj6st6kontreavrrkrgxr3tgi2pzouteq6ad.onion'
+export const ONION_HOST_DEFAULT = 'asswap45a2rpxopzg3cxnzlnagbued2mhurof4jrphde5v7rlupjqoqd.onion'
 
 const ONION_HOST_PATTERN = /^[a-z2-7]{56}\.onion$/
 

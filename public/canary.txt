@@ -6,7 +6,7 @@ ASS-SWAP WARRANT CANARY
 Date: January 1, 2027 (2027-01-01)
 Next scheduled update: On or before February 1, 2027 (2027-02-01)
 Domain: https://www.ass-swap.io
-Onion: http://leprecha4x6re2nyn4vsdj6st6kontreavrrkrgxr3tgi2pzouteq6ad.onion
+Onion: http://asswap45a2rpxopzg3cxnzlnagbued2mhurof4jrphde5v7rlupjqoqd.onion
 
 Freshness proof (recent blockchain block headers):
 - - Bitcoin block 982649: 000000000000000000000a5f9c17d47b4c9fa4fe75ea353d08a9444bd1f6e69a
@@ -21,8 +21,8 @@ As of the date above, ass-swap states that:
 This canary is re-signed monthly. If this message is missing, fails PGP signature verification, or is not updated past the next scheduled update date, assume the statements above may no longer hold.
 -----BEGIN PGP SIGNATURE-----
 
-iHUEARYKAB0WIQTQXxdGkWb/rf1WzqIVAM89uecMGAUCazf3UAAKCRAVAM89uecM
-GEbuAQDcfw5qewhxxVFayPK55ytc45v8JXyjpnBz7JgY1f2UCQEA2AU8dgWju9ww
-x30/4wKvX7u3htbV3cCMt0cDl+UvNw4=
-=DgBw
+iHUEARYKAB0WIQTQXxdGkWb/rf1WzqIVAM89uecMGAUCazgG/gAKCRAVAM89uecM
+GKzYAQDb3MMOnR4cVqFWXzERjU9gsHkFDJj0j6h91NisM6qFsAEAlq+QuwD36jRy
+Sfon9DgLxZKqWTTsF7T/ueZiVd8/iQI=
+=aOkq
 -----END PGP SIGNATURE-----

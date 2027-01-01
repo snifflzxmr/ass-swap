@@ -31,7 +31,7 @@ test('the mobile menu config lists every site section', () => {
 })
 
 test('section hrefs stay absolute on clearnet and path-based on onion and localhost', () => {
-  const onion = 'leprecha4x6re2nyn4vsdj6st6kontreavrrkrgxr3tgi2pzouteq6ad.onion'
+  const onion = 'asswap45a2rpxopzg3cxnzlnagbued2mhurof4jrphde5v7rlupjqoqd.onion'
   for (const section of SITE_NAV_SECTIONS) {
     const clearnet = siteHref(section.path, { requestHost: 'www.ass-swap.io', routingHost: 'www.ass-swap.io', previewName: null })
     if (section.path === '/') assert.equal(clearnet, '/')

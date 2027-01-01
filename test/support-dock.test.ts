@@ -8,8 +8,8 @@ const pay = { requestHost: 'pay.ass-swap.io', routingHost: 'pay.ass-swap.io', pr
 const track = { requestHost: 'track.ass-swap.io', routingHost: 'track.ass-swap.io', previewName: null }
 const developers = { requestHost: 'developers.ass-swap.io', routingHost: 'developers.ass-swap.io', previewName: null }
 const onion = {
-  requestHost: 'leprecha4x6re2nyn4vsdj6st6kontreavrrkrgxr3tgi2pzouteq6ad.onion',
-  routingHost: 'leprecha4x6re2nyn4vsdj6st6kontreavrrkrgxr3tgi2pzouteq6ad.onion',
+  requestHost: 'asswap45a2rpxopzg3cxnzlnagbued2mhurof4jrphde5v7rlupjqoqd.onion',
+  routingHost: 'asswap45a2rpxopzg3cxnzlnagbued2mhurof4jrphde5v7rlupjqoqd.onion',
   previewName: null
 }
 
