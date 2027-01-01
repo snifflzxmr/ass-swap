@@ -195,7 +195,7 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
     { label: t('monero'), imageSrc: '/monero-symbol.svg', framed: true, href: hrefFor('/monero'), onClick: closeMenu, delay: 100 },
     { label: t('noJs'), imageSrc: '/menu-nojs.svg', href: hrefFor('/nojs'), onClick: closeMenu, delay: 104 },
     { label: t('pairs'), imageSrc: '/menu-pairs.svg', href: hrefFor('/swap'), onClick: closeMenu, delay: 108 },
-    { label: home('aboutEyebrow'), imageSrc: '/about-tile.webp', imageFallback: '/about-tile.png', href: hrefFor('/leprechaun'), onClick: closeMenu, delay: 112 },
+    { label: home('aboutEyebrow'), imageSrc: '/about-tile-ass.webp', imageFallback: '/about-tile-ass.png', href: hrefFor('/leprechaun'), onClick: closeMenu, delay: 112 },
     { label: t('faq'), imageSrc: '/menu-faq.svg', href: hrefFor('/faq'), onClick: closeMenu, delay: 116 },
     { label: footer('privacyProof'), imageSrc: '/menu-proof.svg', href: hrefFor('/privacy-proof'), onClick: closeMenu, delay: 120 }
   ]
