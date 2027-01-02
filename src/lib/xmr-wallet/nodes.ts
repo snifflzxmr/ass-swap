@@ -11,7 +11,10 @@ export type NodePreset = {
 export const MAINNET_NODE_DEFAULT = 'https://xmr-node.cakewallet.com:18081'
 export const STAGENET_NODE_DEFAULT = 'https://xmr.nodely.dev:38089'
 
+export const ASS_NODE_ONION_URI = 'http://t26mmhgdixsjxtsivsbyn2v67jdkh65dgfcbokquhco45rxudndv6myd.onion:18089'
+
 export const NODE_PRESETS: readonly NodePreset[] = [
+  { id: 'ass-node-tor', label: 'Ass Node (Tor)', uri: ASS_NODE_ONION_URI, network: 'mainnet', onion: true },
   { id: 'cake', label: 'Cake Wallet', uri: MAINNET_NODE_DEFAULT, network: 'mainnet', onion: false },
   { id: 'seth', label: 'Seth for Privacy', uri: 'https://node.sethforprivacy.com', network: 'mainnet', onion: false },
   {
@@ -21,20 +24,21 @@ export const NODE_PRESETS: readonly NodePreset[] = [
     network: 'mainnet',
     onion: true
   },
-  {
-    id: 'leprechaun-tor',
-    label: 'Ass Node (Tor)',
-    uri: 'http://t26mmhgdixsjxtsivsbyn2v67jdkh65dgfcbokquhco45rxudndv6myd.onion:18089',
-    network: 'mainnet',
-    onion: true
-  },
   { id: 'nodely-stagenet', label: 'Nodely stagenet', uri: STAGENET_NODE_DEFAULT, network: 'stagenet', onion: false }
 ]
 
 export const NODE_STORAGE_KEY = 'leprechaun-xmr-wallet-node'
 
-export function defaultNodeUri(network: WalletNetwork): string {
-  return network === 'stagenet' ? STAGENET_NODE_DEFAULT : MAINNET_NODE_DEFAULT
+/**
+ * Ass Node is the default wherever the browser can reach it: on the onion
+ * mirror, served over plain HTTP by Tor Browser. A clearnet HTTPS page cannot
+ * call an HTTP onion node (mixed content), so there the default stays a public
+ * HTTPS node and Ass Node is offered for Tor Browser users of the onion site.
+ */
+export function defaultNodeUri(network: WalletNetwork, hostname?: string): string {
+  if (network === 'stagenet') return STAGENET_NODE_DEFAULT
+  const host = hostname ?? (typeof window === 'undefined' ? '' : window.location.hostname)
+  return host.endsWith('.onion') ? ASS_NODE_ONION_URI : MAINNET_NODE_DEFAULT
 }
 
 export function presetsForNetwork(network: WalletNetwork): NodePreset[] {

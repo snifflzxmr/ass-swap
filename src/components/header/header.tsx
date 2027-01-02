@@ -42,8 +42,8 @@ export function Header() {
         <div className="site-header-inner site-masthead-inner">
           <a href={logoHref()} className="site-brand">
             <Image
-              src={current === 'node' ? MONERO_NODE_LOGO_PNG : sectionLogo ? sectionLogo.src512 : '/logo-mark.png'}
-              alt={current === 'node' ? 'Ass Node' : sectionLogo ? sectionLogo.alt : 'ass-swap'}
+              src={current === 'wallet' ? '/ass-wallet/logo-256.png' : current === 'node' ? MONERO_NODE_LOGO_PNG : sectionLogo ? sectionLogo.src512 : '/logo-mark.png'}
+              alt={current === 'wallet' ? 'Ass Wallet' : current === 'node' ? 'Ass Node' : sectionLogo ? sectionLogo.alt : 'ass-swap'}
               width={256}
               height={256}
               sizes="104px"

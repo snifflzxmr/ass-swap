@@ -242,7 +242,7 @@ Generate, import, encrypt, decrypt, sign, and verify OpenPGP keys in the browser
 - Page: ${canonicalUrl('/tools/pgp')}
 `
 
-const walletMarkdown = `# Monero wallet — ass-swap
+const walletMarkdown = `# Ass Wallet — ass-swap
 
 A non-custodial Monero wallet that runs in the browser. Create a wallet, restore from a 25-word seed, or restore a view-only wallet. The seed, keys, and password stay in this browser. The encrypted wallet is stored locally. Nothing is uploaded.
 

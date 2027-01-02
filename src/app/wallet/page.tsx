@@ -5,12 +5,30 @@ import { XmrWalletApp } from '@/components/xmr-wallet/wallet-app'
 import { buildPageMetadata } from '@/lib/page-metadata'
 import { canonicalUrl } from '@/lib/site-hosts'
 
+const base = buildPageMetadata({
+    title: 'Ass Wallet',
+    description: 'Ass Wallet: a non-custodial Monero wallet that runs in this browser. Keys stay on this device. No account.'
+  })
+
+const walletOgImage = {
+  url: `${canonicalUrl('/og-ass-wallet.png')}`,
+  width: 1200,
+  height: 630,
+  alt: 'Ass Wallet',
+  type: 'image/png'
+}
+
 export const metadata: Metadata = {
-  ...buildPageMetadata({
-    title: 'Monero wallet',
-    description: 'A non-custodial Monero wallet that runs in this browser. Keys stay on this device. No account.'
-  }),
-  alternates: { canonical: `${canonicalUrl('/wallet')}` }
+  ...base,
+  alternates: { canonical: `${canonicalUrl('/wallet')}` },
+  openGraph: {
+    ...base.openGraph,
+    images: [walletOgImage]
+  },
+  twitter: {
+    ...base.twitter,
+    images: [walletOgImage]
+  }
 }
 
 export default function WalletPage() {

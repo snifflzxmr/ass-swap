@@ -55,15 +55,15 @@ test('wallet CSP allows WASM and the HTTPS node presets without dropping A+ head
   }
 })
 
-test('the wallet page is part of this app and uses the approved leaf', () => {
+test('the wallet page is part of this app and uses the Ass Wallet logo', () => {
   const page = readFileSync(new URL('../src/app/wallet/page.tsx', import.meta.url), 'utf8')
   const ui = readFileSync(new URL('../src/components/xmr-wallet/wallet-app.tsx', import.meta.url), 'utf8')
   const header = readFileSync(new URL('../src/components/header/header.tsx', import.meta.url), 'utf8')
   assert.match(page, /XmrWalletApp/)
   assert.match(page, /<Header \/>/)
   assert.match(page, /<Footer \/>/)
-  assert.match(ui, /cannabis-leaf-emboss\.png/)
-  assert.equal(ui.includes('cannabis-leaf.png'), false)
+  assert.match(ui, /ass-wallet\/logo-512/)
+  assert.equal(ui.includes('cannabis-leaf'), false)
   assert.match(header, /\/wallet/)
   assert.match(readFileSync(new URL('../src/components/footer/footer.tsx', import.meta.url), 'utf8'), /Powered by/)
   const leaf = readFileSync(new URL('../public/cannabis-leaf-emboss.png', import.meta.url))
