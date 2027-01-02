@@ -1,7 +1,7 @@
 'use client'
 
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { create } from 'qrcode'
+import { qrSvgDataUrl } from '@/lib/deposit-qr'
 import { SiteAnchor } from '@/components/site-link'
 import {
   activeWalletId,
@@ -73,26 +73,10 @@ const ghostBtn =
 const smallBtn =
   'inline-flex min-h-9 items-center justify-center rounded-full border border-[var(--hairline)] px-3 text-xs font-medium text-[var(--ink)] hover:border-[var(--lp-emerald-bright)]'
 
+// SVG, not canvas: Tor Browser blocks canvas.toDataURL (fingerprinting protection),
+// which left the receive QR blank on the onion mirror.
 async function qrDataUrl(text: string): Promise<string> {
-  const canvas = document.createElement('canvas')
-  const symbol = create(text, { errorCorrectionLevel: 'M' })
-  const quiet = 2
-  const dim = symbol.modules.size + quiet * 2
-  const scale = 8
-  canvas.width = dim * scale
-  canvas.height = dim * scale
-  const ctx = canvas.getContext('2d')
-  if (!ctx) return ''
-  ctx.fillStyle = '#ffffff'
-  ctx.fillRect(0, 0, canvas.width, canvas.height)
-  ctx.fillStyle = '#141414'
-  for (let row = 0; row < symbol.modules.size; row++) {
-    for (let col = 0; col < symbol.modules.size; col++) {
-      if (!symbol.modules.get(row, col)) continue
-      ctx.fillRect((col + quiet) * scale, (row + quiet) * scale, scale, scale)
-    }
-  }
-  return canvas.toDataURL('image/png')
+  return qrSvgDataUrl(text)
 }
 
 function errorMessage(error: unknown): string {
