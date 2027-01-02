@@ -11,7 +11,7 @@ export const CARD_HEIGHT = 630
 
 const LOGO_W = 252
 const LOGO_H = LOGO_W
-const MONERO_SIZE = 152
+const MONERO_SIZE = 140
 
 type Assets = {
   logo: string
@@ -62,7 +62,7 @@ function sparkline(values: number[], color: string) {
   const high = Math.max(...values)
   const span = high - low || 1
   return (
-    <div style={{ display: 'flex', alignItems: 'flex-end', height: 84, width: 680 }}>
+    <div style={{ display: 'flex', alignItems: 'flex-end', height: 84, width: 600 }}>
       {values.map((value, index) => {
         const height = Math.max(6, Math.round(((value - low) / span) * 78))
         return (
@@ -70,7 +70,7 @@ function sparkline(values: number[], color: string) {
             key={index}
             style={{
               display: 'flex',
-              width: 12,
+              width: 10,
               marginRight: index === values.length - 1 ? 0 : 4,
               height,
               borderRadius: 3,
@@ -121,7 +121,7 @@ export async function renderSignalCard(model: CardModel, policy: CdnPolicy, asse
             height={LOGO_H}
             style={{ width: LOGO_W, height: LOGO_H, borderRadius: 24, objectFit: 'contain' }}
           />
-          <div style={{ display: 'flex', flexDirection: 'column', marginLeft: 36, width: 700 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', marginLeft: 36, flex: 1, minWidth: 0 }}>
             <div style={{ display: 'flex', fontFamily: 'Fraunces', fontSize: 108, fontWeight: 700, color: palette.call, lineHeight: 1 }}>{call}</div>
             <div style={{ display: 'flex', alignItems: 'flex-end', marginTop: 6 }}>
               <div style={{ display: 'flex', fontSize: 54, fontWeight: 700 }}>{model.scoreLabel}</div>
