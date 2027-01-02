@@ -12,7 +12,7 @@
 .site-header.site-masthead {
   display: flex;
   align-items: center;
-  height: 4.6rem;
+  height: 7.25rem;
   background-color: transparent;
 }
 
@@ -38,8 +38,8 @@
 }
 
 .site-brand-mark {
-  width: 3.8rem;
-  height: 3.8rem;
+  width: 6.5rem;
+  height: 6.5rem;
   flex: none;
   object-fit: contain;
   border-radius: 12px;
@@ -748,12 +748,12 @@ button.swap-cta:disabled,
   }
 
   .site-header.site-masthead {
-    height: 5.05rem;
+    height: 7.25rem;
   }
 
   .site-brand-mark {
-    width: 4.35rem;
-    height: 4.35rem;
+    width: 6.5rem;
+    height: 6.5rem;
   }
 }
 
@@ -968,13 +968,13 @@ button.swap-cta:disabled,
     flex-direction: column;
     align-items: stretch;
     height: auto;
-    min-height: 3.55rem;
+    min-height: 5.25rem;
   }
 
   .site-masthead-inner {
     grid-template-columns: auto minmax(2.8rem, 1fr) auto;
     gap: 0.16rem;
-    height: 3.55rem;
+    height: 5.25rem;
     padding: 0 0.28rem;
   }
 
@@ -984,8 +984,8 @@ button.swap-cta:disabled,
   }
 
   .site-brand-mark {
-    width: 3.3rem;
-    height: 3.3rem;
+    width: 4.75rem;
+    height: 4.75rem;
     flex: none;
   }
 

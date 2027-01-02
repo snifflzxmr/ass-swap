@@ -44,7 +44,7 @@ export function Header() {
               alt="ass-swap"
               width={256}
               height={256}
-              sizes="70px"
+              sizes="104px"
               quality={80}
               priority
               className="site-brand-mark"
