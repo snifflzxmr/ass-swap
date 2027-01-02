@@ -86,9 +86,9 @@ function MenuSvg({ imageSrc, frame }: { imageSrc: string; frame: boolean }) {
 function MenuTile({ label, subtitle, imageSrc, imageFallback, framed, href, current, onClick, delay, external, torBadge, title }: TileProps) {
   const frame = Boolean(imageFallback || framed)
   const mark = imageFallback ? (
-    <picture className={imageSrc === MONERO_NODE_LOGO_WEBP ? 'block size-full' : undefined}>
+    <picture className={(imageSrc === MONERO_NODE_LOGO_WEBP || imageSrc === '/explorer/ass-explorer-logo-256.webp') ? 'block size-full' : undefined}>
       <source srcSet={imageSrc} type="image/webp" />
-      <img src={imageFallback} alt="" width={512} height={512} className={imageSrc === MONERO_NODE_LOGO_WEBP ? 'block size-full object-cover object-center' : 'size-full object-cover'} />
+      <img src={imageFallback} alt="" width={512} height={512} className={(imageSrc === MONERO_NODE_LOGO_WEBP || imageSrc === '/explorer/ass-explorer-logo-256.webp') ? 'block size-full object-cover object-center' : 'size-full object-cover'} />
     </picture>
   ) : (
     <MenuSvg imageSrc={imageSrc} frame={frame} />
@@ -180,7 +180,7 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
     {
       label: t('explorer'),
       subtitle: t('explorerDetail'),
-      imageSrc: '/menu-explorer-blocks.svg', framed: true,
+      imageSrc: '/explorer/ass-explorer-logo-256.webp', imageFallback: '/explorer/ass-explorer-logo-256.png', framed: true,
       href: MONERO_EXPLORER_URL,
       onClick: closeMenu,
       delay: 62,
