@@ -191,7 +191,7 @@ A matching proof shows paid or not paid, the amount received, and the confirmati
 This page never asks for a seed phrase, a private spend key, or a view key.
 `
 
-const getPaidMarkdown = `# Get paid in Monero — ass-swap
+const getPaidMarkdown = `# Ass Paid — ass-swap
 
 Create a payment request for a mainnet Monero address. Share the link or the QR code. The payer opens the link and lands on a swap pre-filled to settle in Monero to that address. No account. The address, amount, and label stay in the URL fragment after #, so this server does not receive them. The link carries no secret.
 

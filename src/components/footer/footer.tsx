@@ -85,6 +85,7 @@ export function FooterContent({ className, createdOn = 'Created on' }: { classNa
 
 export async function Footer({ node = false }: { node?: boolean } = {}) {
   const t = await getTranslations('footer')
+  const menu = await getTranslations('menu')
   const href = {
     home: await requestSiteHref('/'),
     swap: await requestSiteHref('/swap'),
@@ -121,8 +122,8 @@ export async function Footer({ node = false }: { node?: boolean } = {}) {
       links: [
         { href: href.home, label: 'Swap' },
         { href: href.swap, label: 'Pairs' },
-        { href: href.track, label: 'Track' },
-        { href: href.rescue, label: 'Rescue' },
+        { href: href.track, label: menu('track') },
+        { href: href.rescue, label: menu('rescue') },
         { href: href.pay, label: t('pay') },
         { href: href.getPaid, label: t('getPaid') },
         { href: href.paper, label: t('paperWallet') },
@@ -133,7 +134,7 @@ export async function Footer({ node = false }: { node?: boolean } = {}) {
         { href: href.node, label: t('moneroNode') },
         { href: MONERO_EXPLORER_URL, label: t('explorer'), external: true },
         { href: href.time, label: 'Time machine' },
-        { href: href.nojs, label: t('noJs') },
+        { href: href.nojs, label: menu('noJs') },
         { href: href.faq, label: 'FAQ' }
       ]
     },
@@ -150,7 +151,7 @@ export async function Footer({ node = false }: { node?: boolean } = {}) {
     {
       title: 'Developers',
       links: [
-        { href: href.developers, label: 'Developer portal' },
+        { href: href.developers, label: t('developers') },
         { href: '/embed', label: 'Embed' },
         { href: href.quickstart, label: 'Quickstart' },
         { href: href.api, label: 'REST API' },
@@ -164,7 +165,7 @@ export async function Footer({ node = false }: { node?: boolean } = {}) {
       links: [
         { href: href.privacy, label: 'Privacy' },
         { href: href.proof, label: t('privacyProof') },
-        { href: href.verify, label: 'Verify build' },
+        { href: href.verify, label: menu('verify') },
         { href: href.terms, label: 'Terms' },
         { href: href.contact, label: 'Contact' }
       ]
@@ -222,7 +223,7 @@ export async function Footer({ node = false }: { node?: boolean } = {}) {
           <div className="flex flex-wrap items-center gap-3">
             <OnionSiteButton tone="footer" />
             <a href={href.nojs} className="underline-offset-2 hover:underline">
-              {t('noJs')}
+              {menu('noJs')}
             </a>
             {officialChannels.map(channel =>
               channel.name === 'Telegram' ? (

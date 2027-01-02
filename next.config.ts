@@ -135,6 +135,9 @@ const nextConfig: NextConfig = {
     const socialHost = [{ type: 'host' as const, value: 'social.ass-swap.io' }]
     const marketHost = [{ type: 'host' as const, value: 'market.ass-swap.io' }]
     return [
+      { source: '/ass-paid', destination: '/get-paid', permanent: false },
+      { source: '/ass-paid.md', destination: '/get-paid.md', permanent: false },
+      { source: '/nojs/ass-paid', destination: '/nojs/get-paid', permanent: false },
       // Retired Social and Bazaar hosts and paths go to the swap homepage.
       // Onion requests keep a relative / so the Tor mirror stays on its own homepage.
       { source: '/', has: socialHost, destination: `https://${PRIMARY_HOST}/`, permanent: true },

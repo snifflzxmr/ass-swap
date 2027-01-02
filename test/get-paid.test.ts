@@ -41,7 +41,7 @@ test('the get-paid pages stay stateless, linked, and free of request logs', asyn
   assert.match(read('src/hooks/use-url-params.ts'), /\/get-paid/)
   assert.match(read('src/components/swap/swap-recipient.tsx'), /usePaymentRequest/)
   const html = renderGetPaidDocument({ theme: 'monero', origin: 'https://www.ass-swap.io' })
-  assert.match(html, /Get paid in Monero/)
+  assert.match(html, /Ass Paid/)
   assert.match(html, /method="post"/)
   const form = new FormData()
   form.set('address', STANDARD)

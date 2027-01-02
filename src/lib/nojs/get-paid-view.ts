@@ -36,11 +36,11 @@ ${request.label ? `<dt>Label</dt><dd>${escapeHtml(request.label)}</dd>` : ''}
     : ''
 
   const body = `<header class="top">
-<a class="brand" href="/nojs/get-paid?theme=${theme}"><small>ass-swap</small><strong>Get paid in Monero</strong></a>
+<a class="brand" href="/nojs/get-paid?theme=${theme}"><small>ass-swap</small><strong>Ass Paid</strong></a>
 ${themeLinks(theme, '/nojs/get-paid')}
 </header>
 <main class="card">
-<h1>Get paid in Monero</h1>
+<h1>Ass Paid</h1>
 <p class="lede">Enter an amount and a Monero receive address. The site returns a shareable link and a QR code. No account. This site does not hold funds.</p>
 ${error}
 <form method="post" action="/nojs/get-paid?theme=${theme}">
@@ -63,7 +63,7 @@ ${created}
 </main>`
 
   return documentPage({
-    title: 'Get paid in Monero — ass-swap',
+    title: 'Ass Paid — ass-swap',
     description,
     canonical: `${AppConfig.baseUrl}/nojs/get-paid`,
     theme,

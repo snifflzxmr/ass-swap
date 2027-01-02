@@ -275,17 +275,17 @@ function footer(theme: NojsTheme, note?: string): string {
 <span class="created">Created on <img src="/cannabis-leaf.png" alt="" aria-hidden="true" width="20" height="20"></span>
 ${scanRow()}
 <div class="links">
-<a href="/nojs?theme=${theme}">No-JavaScript swap</a>
-<a href="/nojs/status?theme=${theme}">Track a transaction</a>
+<a href="/nojs?theme=${theme}">No-JS / Tor Safest</a>
+<a href="/nojs/status?theme=${theme}">Track a swap</a>
 <a href="/nojs/signals?theme=${theme}">Signals</a>
-<a href="/nojs/pools?theme=${theme}">Pool stats</a>
-<a href="/nojs/monero?theme=${theme}">Monero status</a>
+<a href="/nojs/pools?theme=${theme}">Pools</a>
+<a href="/nojs/monero?theme=${theme}">Monero</a>
 <a href="/nojs/node?theme=${theme}">${escapeHtml(MONERO_NODE_NAME)}</a>
-<a href="${escapeHtml(MONERO_EXPLORER_URL)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(MONERO_EXPLORER_OPEN_HINT)}">Explorer</a>
+<a href="${escapeHtml(MONERO_EXPLORER_URL)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(MONERO_EXPLORER_OPEN_HINT)}">Ass Explorer</a>
 <a href="/nojs/time-machine?theme=${theme}">Time machine</a>
 <a href="/nojs/rescue?theme=${theme}">Stuck swap rescue</a>
 <a href="/nojs/pay?theme=${theme}">Monero pay link</a>
-<a href="/nojs/get-paid?theme=${theme}">Get paid in Monero</a>
+<a href="/nojs/get-paid?theme=${theme}">Ass Paid</a>
 <a href="/tools">Privacy tools</a>
 <a href="/">Swap</a>
 <a href="/privacy">Privacy</a>

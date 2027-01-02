@@ -36,7 +36,7 @@ export type SectionLogo = {
 const ALT: Record<SectionLogoKey, string> = {
   swap: 'ass-swap logo: donkey smoking a joint holding a swap sign',
   pay: 'ass-pay logo: donkey smoking a joint holding a payment terminal',
-  getPaid: 'get-paid logo: donkey smoking a joint holding a coin',
+  getPaid: 'ass-paid logo: donkey smoking a joint holding a handful of coins',
   track: 'ass-track logo: donkey smoking a joint with binoculars',
   status: 'ass-status logo: donkey smoking a joint with a status clipboard',
   guides: 'ass-guides logo: donkey smoking a joint reading a book',
@@ -57,10 +57,11 @@ const ALT: Record<SectionLogoKey, string> = {
 }
 
 export function sectionLogo(key: SectionLogoKey): SectionLogo {
+  const version = key === 'getPaid' ? 'v2' : 'v1'
   return {
     key,
-    src: `/menu-logos/${key}-v1.webp`,
-    src512: `/menu-logos/${key}-v1-512.webp`,
+    src: `/menu-logos/${key}-${version}.webp`,
+    src512: `/menu-logos/${key}-${version}-512.webp`,
     alt: ALT[key]
   }
 }
