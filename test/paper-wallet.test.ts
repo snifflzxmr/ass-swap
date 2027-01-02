@@ -224,7 +224,7 @@ test('the offline runtime derives the published mainnet vector', async () => {
             setPointerCapture() {}
           }
         }
-        return { textContent: '', className: '', value: 'leprechaun', onclick: null, onchange: null, oninput: null, onmousemove: null, style: {} }
+        return { textContent: '', className: '', value: 'reserve', onclick: null, onchange: null, oninput: null, onmousemove: null, style: {} }
       }
     },
     TextEncoder,
@@ -245,7 +245,7 @@ test('the offline runtime derives the published mainnet vector', async () => {
   ctx.window = ctx
   createContext(ctx)
   runInContext(OFFLINE_RUNTIME_SOURCE, ctx)
-  const walletApi = (ctx.window as { LeprechaunWallet: { walletFromSpendKey: (hex: string) => { address: string; privateViewKey: string; mnemonic: string } } }).LeprechaunWallet
+  const walletApi = (ctx.window as { AssSwapWallet: { walletFromSpendKey: (hex: string) => { address: string; privateViewKey: string; mnemonic: string } } }).AssSwapWallet
   const wallet = walletApi.walletFromSpendKey('af6082af29108abda69cc385dfed2102b892a871695367cb22a4b9b6df8b3206')
   assert.equal(wallet.address, '46HSxE7KoiDaxWFWR1wmJfcrunNj4TLiPJqiCJkQn345A4JJzgBNhUvbkrYWJX4EVJZS4kJGfGj7CTW8GEUHsbEZCEupMt6')
   assert.equal(wallet.privateViewKey, '157874dc4e2961c872f87aaf4346146d0f596e2f116a51fbac01b693a8e3020a')
@@ -300,8 +300,8 @@ test('paper wallet plate and logo assets are present for every theme', () => {
   const files = [
     'us-mint-classic-front.webp',
     'us-mint-classic-back.webp',
-    'leprechaun-reserve-front.webp',
-    'leprechaun-reserve-back.webp',
+    'ass-swap-reserve-front.webp',
+    'ass-swap-reserve-back.webp',
     'monero-obsidian-front.webp',
     'monero-obsidian-back.webp',
     'tor-sovereign-front.webp',
@@ -321,7 +321,7 @@ test('paper wallet plate and logo assets are present for every theme', () => {
   }
   const frontHashes = {
     'us-mint-classic-front.webp': 'f37a2c381491d1053151bdf1aa7fb2832837bb4ecc8a1b4746fe16eecf0ee1b5',
-    'leprechaun-reserve-front.webp': 'c97c915e5759354309d429bc8c60eb73ac2596a7c4434f94eddf20e30781a839',
+    'ass-swap-reserve-front.webp': 'bccefc95a80627465d35870c837525bcee1ce64d9404e2f1f40e5de4529399f4',
     'monero-obsidian-front.webp': 'f47ffcce82670ebfc02341cb7ca01a6f12c5df1e715910660c553d7f6c62a081',
     'tor-sovereign-front.webp': '99fcdb298982bb1143cc7620fbb186c5904f9a87b3d10e1cf296f176ab2c7699'
   }

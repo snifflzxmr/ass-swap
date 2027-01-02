@@ -82,7 +82,7 @@ export const RESTORE_POS = { x: 1050, restoreY: 668, heightY: 686, valueY: 724 }
 
 export const PLATE_FILES = {
   classic: { front: 'us-mint-classic-front.webp', back: 'us-mint-classic-back.webp' },
-  leprechaun: { front: 'leprechaun-reserve-front.webp', back: 'leprechaun-reserve-back.webp' },
+  reserve: { front: 'ass-swap-reserve-front.webp', back: 'ass-swap-reserve-back.webp' },
   obsidian: { front: 'monero-obsidian-front.webp', back: 'monero-obsidian-back.webp' },
   tor: { front: 'tor-sovereign-front.webp', back: 'tor-sovereign-back.webp' }
 } as const

@@ -128,7 +128,7 @@ function generateWallet(extra) {
   return walletFromSeed(seed)
 }
 
-window.LeprechaunWallet = { walletFromSeed, walletFromMnemonic: text => walletFromSeed(seedFromMnemonic(text)), walletFromSpendKey: hexKey => {
+window.AssSwapWallet = { walletFromSeed, walletFromMnemonic: text => walletFromSeed(seedFromMnemonic(text)), walletFromSpendKey: hexKey => {
   const bytes = fromHex(hexKey)
   if (!bytes) throw new Error('Spend key must be 64 hex characters')
   return walletFromSeed(bytes)

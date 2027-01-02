@@ -57,7 +57,7 @@ export function buildOfflineHtml(assets: OfflineAssetMap): string {
       <button id="revealFoil">Reveal All</button>
       <button id="resealFoil">Re-Seal Foil</button>
       <select id="theme">
-        <option value="leprechaun">ass-swap Reserve</option>
+        <option value="reserve">ass-swap Reserve</option>
         <option value="obsidian">Monero Obsidian</option>
         <option value="tor">Tor Sovereign</option>
         <option value="classic">US Mint Classic</option>

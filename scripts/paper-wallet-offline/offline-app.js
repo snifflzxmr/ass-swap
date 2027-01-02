@@ -15,7 +15,7 @@
   const denomFitCache = new Map()
 
   const THEMES = {
-    leprechaun: { ink: '#e6c86a', muted: '#c6b57a', gold: '#f3d77a', qrDark: '#0b2418', dark: true },
+    reserve: { ink: '#ece7df', muted: '#e0b08e', gold: '#ff9955', qrDark: '#111111', dark: true },
     obsidian: { ink: '#ece7df', muted: '#b7aea4', gold: '#f0c36a', qrDark: '#111111', dark: true },
     tor: { ink: '#4a2f78', muted: '#6b4f96', gold: '#b8860b', qrDark: '#2a1848', dark: false },
     classic: { ink: '#1d3b28', muted: '#3f5c45', gold: '#b8860b', qrDark: '#1d3b28', dark: false }
@@ -519,10 +519,10 @@
 
   function drawFrontIntaglio(theme, denom) {
     const fieldAlpha = theme.dark ? 0.09 : 0.08
-    const leprechaun = $('theme').value === 'leprechaun'
+    const reserve = $('theme').value === 'reserve'
     drawGuillocheRosette(292, 268, 46, theme.ink, fieldAlpha)
     drawGuillocheRosette(1768, 268, 46, theme.ink, fieldAlpha)
-    if (!leprechaun) {
+    if (!reserve) {
       drawGuillocheRosette(300, 530, 52, theme.ink, fieldAlpha)
       drawGuillocheRosette(1760, 530, 52, theme.ink, fieldAlpha)
     } else {
@@ -559,7 +559,7 @@
   }
 
   function drawQr(text, x, y, size, dark) {
-    const symbol = window.LeprechaunQr.create(text)
+    const symbol = window.AssSwapQr.create(text)
     const n = symbol.modules.size
     const quiet = 2
     const dim = n + quiet * 2
@@ -631,7 +631,7 @@
     ctx.font = font('PaperCinzel', 800, 11)
     drawArcText('SERIES 2026', 1636, 400, 56, Math.PI * 0.78, Math.PI * 0.22, true)
 
-    if ($('theme').value === 'leprechaun') {
+    if ($('theme').value === 'reserve') {
       drawImageBox(images.cannabis, 187, 325, 135, 134)
       drawImageBox(images.cannabis, 1763, 337, 137, 136)
     }
@@ -735,14 +735,14 @@
 
   function draw() {
     const themeId = $('theme').value
-    const theme = THEMES[themeId] || THEMES.leprechaun
+    const theme = THEMES[themeId] || THEMES.reserve
     const denom = normalizeDenom($('denom').value)
     const side = $('side').value
     const plate = images.plates[themeId + '-' + side]
     ctx.clearRect(0, 0, W, H)
     if (plate) ctx.drawImage(plate, 0, 0, W, H)
     else {
-      ctx.fillStyle = theme.dark ? '#0b2418' : '#efe6c9'
+      ctx.fillStyle = theme.dark ? '#141414' : '#efe6c9'
       ctx.fillRect(0, 0, W, H)
     }
     if (side === 'front') {
@@ -972,7 +972,7 @@
   if ($('resealFoil')) $('resealFoil').onclick = resealFoil
 
   $('generate').onclick = () => {
-    wallet = window.LeprechaunWallet.generateWallet(extra.length ? new Uint8Array(extra) : null)
+    wallet = window.AssSwapWallet.generateWallet(extra.length ? new Uint8Array(extra) : null)
     extra = []
     resealFoil()
     draw()
@@ -980,7 +980,7 @@
   $('inspect').onclick = () => {
     try {
       const seed = $('inspectIn').value.trim()
-      wallet = seed.length === 64 ? window.LeprechaunWallet.walletFromSpendKey(seed) : window.LeprechaunWallet.walletFromMnemonic(seed)
+      wallet = seed.length === 64 ? window.AssSwapWallet.walletFromSpendKey(seed) : window.AssSwapWallet.walletFromMnemonic(seed)
       $('inspectOut').textContent = wallet.address
       resealFoil()
       draw()

@@ -1,4 +1,4 @@
-window.LeprechaunQr = (function() {
+window.AssSwapQr = (function() {
   var modules = {
   "./alignment-pattern.js": function(module, exports, require) {
 /**

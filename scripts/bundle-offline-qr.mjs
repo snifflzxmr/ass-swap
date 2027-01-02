@@ -53,7 +53,7 @@ const modules = files
   ])
   .join(',\n')
 
-const bundle = `window.LeprechaunQr = (function() {
+const bundle = `window.AssSwapQr = (function() {
   var modules = {
 ${modules}
   };

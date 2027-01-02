@@ -137,7 +137,7 @@ export function PaperWalletStudio() {
     const y = event.clientY - rect.top
     const ctx = canvas.getContext('2d')
     if (ctx) {
-      ctx.fillStyle = document.documentElement.classList.contains('monero') ? '#ff6600' : '#1f4d32'
+      ctx.fillStyle = document.documentElement.classList.contains('monero') ? '#ff6600' : '#ff9955'
       ctx.beginPath()
       ctx.arc(x, y, 2.2, 0, Math.PI * 2)
       ctx.fill()
@@ -230,7 +230,7 @@ export function PaperWalletStudio() {
         <p className="text-sm text-[var(--ink-muted)]">For a funded cold bill, disconnect from the internet or use the offline HTML download first.</p>
       </div>
 
-      <section className="bill-hero rounded-[2rem] border border-[var(--gold-edge)] bg-[radial-gradient(circle_at_top,rgba(243,234,210,0.12),transparent_42%),linear-gradient(180deg,#10160f,#070b08)] monero:bg-[radial-gradient(circle_at_top,rgba(255,102,0,0.16),transparent_42%),linear-gradient(180deg,#1e1e1e,#141414)] px-4 py-8 sm:px-8">
+      <section className="bill-hero rounded-[2rem] border border-[var(--gold-edge)] bg-[radial-gradient(circle_at_top,rgba(255,102,0,0.16),transparent_42%),linear-gradient(180deg,#1e1e1e,#141414)] monero:bg-[radial-gradient(circle_at_top,rgba(255,102,0,0.16),transparent_42%),linear-gradient(180deg,#1e1e1e,#141414)] px-4 py-8 sm:px-8">
         <div className={`bill-flip mx-auto max-w-6xl ${flipped ? 'is-flipped' : ''}`}>
           <div className="bill-flip-inner">
             <canvas ref={frontRef} className="bill-canvas bill-face bill-front w-full" />
@@ -408,7 +408,7 @@ export function PaperWalletStudio() {
             </div>
             <div className="space-y-3 text-sm text-[var(--ink-muted)]">
               <p>The front is the public deposit side. The back holds the 25-word seed and private keys. Anyone who sees the vault side can spend the coins.</p>
-              <p>US Mint Classic is the default steel-engraved plate: cotton-ivory rag paper, forest-black intaglio, official Monero and Tor seals, and no serial numbers.</p>
+              <p>ass-swap Reserve is the default steel-engraved plate: charcoal and orange, the ass-swap logo, official Monero and Tor seals, and no serial numbers.</p>
             </div>
           </div>
         )}

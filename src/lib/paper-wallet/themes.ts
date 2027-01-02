@@ -1,4 +1,4 @@
-export const BILL_THEMES = ['classic', 'leprechaun', 'obsidian', 'tor'] as const
+export const BILL_THEMES = ['reserve', 'obsidian', 'tor', 'classic'] as const
 export type BillThemeId = (typeof BILL_THEMES)[number]
 
 export const DENOMINATIONS = ['0.1', '1', '5', '10', '25', '50', '100', '500', '1000', '∞'] as const
@@ -15,14 +15,14 @@ export type BillTheme = {
 }
 
 export const THEME_PRESETS: Record<BillThemeId, BillTheme> = {
-  leprechaun: {
-    id: 'leprechaun',
+  reserve: {
+    id: 'reserve',
     name: 'ass-swap Reserve',
-    ink: '#e6c86a',
-    muted: '#c6b57a',
-    accent: '#d4af37',
-    gold: '#f3d77a',
-    qrDark: '#0b2418',
+    ink: '#ece7df',
+    muted: '#e0b08e',
+    accent: '#ff6600',
+    gold: '#ff9955',
+    qrDark: '#111111',
     dark: true
   },
   obsidian: {
@@ -89,7 +89,7 @@ export type BillDesign = {
 
 export function defaultDesign(): BillDesign {
   return {
-    theme: 'classic',
+    theme: 'reserve',
     denomination: '1',
     fields: { ...DEFAULT_FIELDS }
   }

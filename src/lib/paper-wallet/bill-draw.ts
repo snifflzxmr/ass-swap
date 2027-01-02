@@ -349,11 +349,11 @@ function drawPanelFiligree(
   ctx.restore()
 }
 
-function drawFrontIntaglio(ctx: CanvasRenderingContext2D, theme: (typeof THEME_PRESETS)[BillThemeId], denom: string, leprechaun: boolean) {
+function drawFrontIntaglio(ctx: CanvasRenderingContext2D, theme: (typeof THEME_PRESETS)[BillThemeId], denom: string, reserve: boolean) {
   const fieldAlpha = theme.dark ? 0.09 : 0.08
   drawGuillocheRosette(ctx, 292, 268, 46, theme.ink, fieldAlpha)
   drawGuillocheRosette(ctx, 1768, 268, 46, theme.ink, fieldAlpha)
-  if (!leprechaun) {
+  if (!reserve) {
     drawGuillocheRosette(ctx, 300, 530, 52, theme.ink, fieldAlpha)
     drawGuillocheRosette(ctx, 1760, 530, 52, theme.ink, fieldAlpha)
   } else {
@@ -428,13 +428,13 @@ export function drawBillSide(
   ctx.clearRect(0, 0, BILL_WIDTH, BILL_HEIGHT)
   if (plate) ctx.drawImage(plate, 0, 0, BILL_WIDTH, BILL_HEIGHT)
   else {
-    ctx.fillStyle = theme.dark ? '#0b2418' : '#efe6c9'
+    ctx.fillStyle = theme.dark ? '#141414' : '#efe6c9'
     ctx.fillRect(0, 0, BILL_WIDTH, BILL_HEIGHT)
   }
 
   const denom = normalizeDenomination(design.denomination)
   if (side === 'front') {
-    drawFrontIntaglio(ctx, theme, denom, design.theme === 'leprechaun')
+    drawFrontIntaglio(ctx, theme, denom, design.theme === 'reserve')
     drawFront(ctx, design, payload, images, theme, denom)
   } else {
     drawBackIntaglio(ctx, theme)
@@ -477,7 +477,7 @@ function drawFront(
   ctx.font = billFont(FONT_FAMILY.cinzel, 800, 11)
   drawArcText(ctx, 'SERIES 2026', TOR_SEAL.cx, TOR_SEAL.cy, SEAL_ARC_RADIUS, Math.PI * 0.78, Math.PI * 0.22, true)
 
-  if (design.theme === 'leprechaun') {
+  if (design.theme === 'reserve') {
     drawImageBox(ctx, images.cannabis, CANNABIS_LEFT.x, CANNABIS_LEFT.y, CANNABIS_LEFT.w, CANNABIS_LEFT.h)
     drawImageBox(ctx, images.cannabis, CANNABIS_RIGHT.x, CANNABIS_RIGHT.y, CANNABIS_RIGHT.w, CANNABIS_RIGHT.h)
   }
