@@ -2,6 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { create } from 'qrcode'
+import { SiteAnchor } from '@/components/site-link'
 import {
   activeWalletId,
   addAddressBook,
@@ -1383,9 +1384,9 @@ export function XmrWalletApp() {
                   <h3 className="font-semibold text-[var(--ink)]">Check this wallet&apos;s code</h3>
                   <p className="mt-2 text-sm text-[var(--ink-muted)]">
                     Compares the JavaScript this page loaded, including the Monero engine, with the SHA-256 hashes in the published build manifest. See{' '}
-                    <a className="underline underline-offset-2" href="/verify">
+                    <SiteAnchor className="underline underline-offset-2" href="/verify">
                       Verify this build
-                    </a>{' '}
+                    </SiteAnchor>{' '}
                     to rebuild the manifest from source.
                   </p>
                   <button className={ghostBtn + ' mt-3'} type="button" onClick={() => void onCheckBundle()}>
