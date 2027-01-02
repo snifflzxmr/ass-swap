@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { formatXmr, parseXmrAmount } from '../src/lib/xmr-wallet/amount.ts'
-import { defaultNodeUri, isOnionNodeUri, NODE_PRESETS, onionNodeBlockedReason } from '../src/lib/xmr-wallet/nodes.ts'
+import { ASS_NODE_DIRECT_ONION_URI, ASS_NODE_ONION_URI, defaultNodeUri, isOnionNodeUri, migrateStoredNodeUri, NODE_PRESETS, onionNodeBlockedReason } from '../src/lib/xmr-wallet/nodes.ts'
 import { isMoneroReceiveUri, moneroReceiveUri } from '../src/lib/xmr-wallet/uri.ts'
 import { contentSecurityPolicy } from '../src/lib/security-headers.ts'
 
@@ -32,13 +32,15 @@ test('node presets include the requested remotes and onion nodes stay blocked on
     true
   )
   assert.equal(
-    NODE_PRESETS.some(preset => preset.uri === 'http://t26mmhgdixsjxtsivsbyn2v67jdkh65dgfcbokquhco45rxudndv6myd.onion:18089'),
+    NODE_PRESETS.some(preset => preset.uri === ASS_NODE_ONION_URI),
     true
   )
   const onion = 'http://t26mmhgdixsjxtsivsbyn2v67jdkh65dgfcbokquhco45rxudndv6myd.onion:18089'
   assert.equal(isOnionNodeUri(onion), true)
   assert.match(onionNodeBlockedReason(onion, 'https:', 'www.ass-swap.io') ?? '', /Tor/)
   assert.equal(onionNodeBlockedReason(onion, 'http:', 'example.onion'), null)
+  assert.equal(migrateStoredNodeUri(ASS_NODE_DIRECT_ONION_URI, 'asswap45a2rpxopzg3cxnzlnagbued2mhurof4jrphde5v7rlupjqoqd.onion'), ASS_NODE_ONION_URI)
+  assert.equal(migrateStoredNodeUri(ASS_NODE_DIRECT_ONION_URI, 'www.ass-swap.io'), ASS_NODE_DIRECT_ONION_URI)
 })
 
 test('wallet CSP allows WASM and the HTTPS node presets without dropping A+ headers', () => {
