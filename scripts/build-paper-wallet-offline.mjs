@@ -48,7 +48,7 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Leprechaun Monero Paper Wallet — Offline</title>
+<title>ass-swap Monero Paper Wallet — Offline</title>
 <style>
   :root { color-scheme: dark; }
   body { margin: 0; font-family: Georgia, serif; background: #06140e; color: #f4e6b3; }
@@ -71,7 +71,7 @@ const html = `<!DOCTYPE html>
 </head>
 <body>
 <header>
-  <h1>Leprechaun Monero Paper Wallet</h1>
+  <h1>ass-swap Monero Paper Wallet</h1>
   <p>Air-gapped studio. Real mainnet keys. Nothing leaves this file.</p>
   <div id="net" class="badge">Checking network…</div>
 </header>
@@ -87,7 +87,7 @@ const html = `<!DOCTYPE html>
       <button id="revealFoil">Reveal All</button>
       <button id="resealFoil">Re-Seal Foil</button>
       <select id="theme">
-        <option value="leprechaun">Leprechaun Reserve</option>
+        <option value="leprechaun">ass-swap Reserve</option>
         <option value="obsidian">Monero Obsidian</option>
         <option value="tor">Tor Sovereign</option>
         <option value="classic">US Mint Classic</option>

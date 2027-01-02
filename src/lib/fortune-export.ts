@@ -4,7 +4,7 @@
 export const FORTUNE_SHARE_HOST = 'https://www.ass-swap.io'
 
 export function fortuneFileName(theme: string): string {
-  return `leprechaun-fortune-${theme}.png`
+  return `ass-swap-fortune-${theme}.png`
 }
 
 export function fortuneShareText(input: {

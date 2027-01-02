@@ -17,7 +17,7 @@ export type BillTheme = {
 export const THEME_PRESETS: Record<BillThemeId, BillTheme> = {
   leprechaun: {
     id: 'leprechaun',
-    name: 'Leprechaun Reserve',
+    name: 'ass-swap Reserve',
     ink: '#e6c86a',
     muted: '#c6b57a',
     accent: '#d4af37',

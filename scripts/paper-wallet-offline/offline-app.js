@@ -613,7 +613,7 @@
     ctx.fillStyle = theme.ink
     ctx.font = font('PaperPinyon', 400, 50)
     fillInkCentered('M. Reserve', 470, 195)
-    fillInkCentered('Leprechaun', 1630, 225)
+    fillInkCentered('ass-swap', 1630, 225)
     ctx.font = font('PaperBaskerville', 700, 12)
     fillInkCentered('RESERVE KEEPER', 470, 228, 1.5)
     fillInkCentered('PRIVACY MINT', 1630, 258, 1.5)
@@ -1004,7 +1004,7 @@
   $('print').onclick = () => window.print()
   $('png').onclick = () => {
     const link = document.createElement('a')
-    link.download = 'leprechaun-monero-bill.png'
+    link.download = 'ass-swap-monero-bill.png'
     link.href = canvas.toDataURL('image/png')
     link.click()
   }

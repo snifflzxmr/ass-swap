@@ -212,7 +212,7 @@ export function PaperWalletStudio() {
         cannabis: imageToDataUrl(loaded.cannabis),
         fonts: { ...OFFLINE_FONT_DATA }
       }),
-      'leprechaun-monero-paper-wallet-offline.html',
+      'ass-swap-monero-paper-wallet-offline.html',
       'text/html'
     )
     setStatus('Offline HTML downloaded. Open it from file:// on an air-gapped computer.')

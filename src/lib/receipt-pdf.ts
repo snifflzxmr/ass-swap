@@ -74,6 +74,6 @@ export function downloadReceiptPdf(input: ReceiptPdfInput) {
   const url = `data:application/pdf;base64,${btoa(binary)}`
   const link = document.createElement('a')
   link.href = url
-  link.download = 'leprechaun-swap-receipt.pdf'
+  link.download = 'ass-swap-receipt.pdf'
   link.click()
 }

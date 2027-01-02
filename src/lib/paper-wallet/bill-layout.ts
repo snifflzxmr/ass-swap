@@ -36,7 +36,7 @@ export const SEAL_ARC_RADIUS = 56
 export const SIGNATURES = {
   leftName: { text: 'M. Reserve', x: 470, y: 195, size: 50 },
   leftRole: { text: 'RESERVE KEEPER', x: 470, y: 228, size: 12 },
-  rightName: { text: 'Leprechaun', x: 1630, y: 225, size: 50 },
+  rightName: { text: 'ass-swap', x: 1630, y: 225, size: 50 },
   rightRole: { text: 'PRIVACY MINT', x: 1630, y: 258, size: 12 }
 }
 

@@ -44,7 +44,7 @@ test('share text and filenames stay free of addresses', () => {
   })
   assert.match(text, /ass-swap\.io/)
   assert.equal(text.includes('bc1'), false)
-  assert.equal(fortuneFileName('tor'), 'leprechaun-fortune-tor.png')
+  assert.equal(fortuneFileName('tor'), 'ass-swap-fortune-tor.png')
   assert.equal(isShareAbort({ name: 'AbortError' }), true)
   assert.equal(isShareAbort(new Error('nope')), false)
 })

@@ -25,7 +25,7 @@ export async function downloadBillPng(
   images: BillImages
 ) {
   const blob = await renderBillPng(side, design, payload, images)
-  downloadPng(blob, `leprechaun-monero-${side}.png`)
+  downloadPng(blob, `ass-swap-monero-${side}.png`)
 }
 
 export function downloadTextFile(contents: string, filename: string, type: string) {
