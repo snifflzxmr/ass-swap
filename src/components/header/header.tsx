@@ -49,7 +49,6 @@ export function Header() {
               priority
               className="site-brand-mark"
             />
-            <span className="site-brand-name footer-name">ass-swap</span>
           </a>
 
           <div className="site-masthead-price">

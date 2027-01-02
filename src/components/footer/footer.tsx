@@ -180,13 +180,12 @@ export async function Footer() {
       <div className="footer-brand mx-auto flex w-full max-w-[1240px] items-center gap-3 px-4 pt-12">
         <Image
           src={AppConfig.logo}
-          alt=""
+          alt="ass-swap"
           width={1152}
           height={1152}
           priority
           className="size-[5.25rem] shrink-0 rounded-[12px] object-contain shadow-[0_12px_28px_-16px_rgba(0,0,0,0.55)]"
         />
-        <p className="footer-name text-txt-high-contrast text-2xl leading-none">ass-swap</p>
       </div>
       <div className="footer-columns mx-auto grid w-full max-w-[1240px] grid-cols-2 gap-8 px-4 py-10 sm:grid-cols-2 md:py-12 lg:grid-cols-4">
         {columns.map(column => (
