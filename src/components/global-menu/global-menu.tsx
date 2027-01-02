@@ -254,9 +254,6 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
                   priority
                   className="w-menu-logo"
                 />
-                <span className="hidden text-base leading-none font-semibold tracking-[0.06em] text-white md:inline-flex min-[62rem]:text-xl">
-                  ass-swap
-                </span>
               </a>
 
               <div className="flex items-center gap-2.5">
