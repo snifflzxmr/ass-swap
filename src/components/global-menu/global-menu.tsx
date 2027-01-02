@@ -20,6 +20,7 @@ import { useDialog } from '@/components/global-dialog'
 import { useSiteHost } from '@/components/site-host'
 import { siteHref } from '@/lib/site-hosts'
 import { currentSiteSection } from '@/lib/site-nav'
+import { sectionLogo } from '@/lib/section-logos'
 import { lockPageScroll, unlockPageScroll } from '@/lib/scroll-lock'
 import { MONERO_NODE_LOGO_PNG, MONERO_NODE_LOGO_WEBP } from '@/lib/monero-node'
 
@@ -57,6 +58,7 @@ interface TileProps {
   subtitle?: string
   imageSrc: string
   imageFallback?: string
+  imageAlt?: string
   framed?: boolean
   href: string
   current?: boolean
@@ -83,12 +85,12 @@ function MenuSvg({ imageSrc, frame }: { imageSrc: string; frame: boolean }) {
   /* eslint-enable @next/next/no-img-element */
 }
 
-function MenuTile({ label, subtitle, imageSrc, imageFallback, framed, href, current, onClick, delay, external, torBadge, title }: TileProps) {
+function MenuTile({ label, subtitle, imageSrc, imageFallback, imageAlt, framed, href, current, onClick, delay, external, torBadge, title }: TileProps) {
   const frame = Boolean(imageFallback || framed)
   const mark = imageFallback ? (
-    <picture className={(imageSrc === MONERO_NODE_LOGO_WEBP || imageSrc === '/explorer/ass-explorer-logo-256.webp') ? 'block size-full' : undefined}>
+    <picture className={(imageSrc === MONERO_NODE_LOGO_WEBP || imageSrc === '/explorer/ass-explorer-logo-256.webp' || imageSrc.startsWith('/menu-logos/')) ? 'block size-full' : undefined}>
       <source srcSet={imageSrc} type="image/webp" />
-      <img src={imageFallback} alt="" width={512} height={512} className={(imageSrc === MONERO_NODE_LOGO_WEBP || imageSrc === '/explorer/ass-explorer-logo-256.webp') ? 'block size-full object-cover object-center' : 'size-full object-cover'} />
+      <img src={imageFallback} alt={imageAlt ?? ''} width={512} height={512} className={(imageSrc === MONERO_NODE_LOGO_WEBP || imageSrc === '/explorer/ass-explorer-logo-256.webp' || imageSrc.startsWith('/menu-logos/')) ? 'block size-full object-cover object-center' : 'size-full object-cover'} />
     </picture>
   ) : (
     <MenuSvg imageSrc={imageSrc} frame={frame} />
@@ -172,10 +174,10 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
   }, [isOpen, onOpenChange])
 
   const tiles: TileProps[] = [
-    { label: t('swap'), imageSrc: '/menu-swap-arrows.svg', framed: true, href: hrefFor('/'), current: current === 'swap', onClick: closeMenu, delay: 40 },
-    { label: t('pay'), imageSrc: '/menu-pay-link-share.svg', framed: true, href: hrefFor('/pay'), current: current === 'pay', onClick: closeMenu, delay: 52 },
-    { label: t('getPaid'), imageSrc: '/menu-get-paid-hand.svg', framed: true, href: hrefFor('/get-paid'), current: current === 'get-paid', onClick: closeMenu, delay: 54 },
-    { label: t('track'), imageSrc: '/menu-track-route.svg', framed: true, href: hrefFor('/track'), current: current === 'track', onClick: closeMenu, delay: 56 },
+    { label: t('swap'), imageSrc: sectionLogo('swap').src, imageFallback: sectionLogo('swap').src512, imageAlt: sectionLogo('swap').alt, framed: true, href: hrefFor('/'), current: current === 'swap', onClick: closeMenu, delay: 40 },
+    { label: t('pay'), imageSrc: sectionLogo('pay').src, imageFallback: sectionLogo('pay').src512, imageAlt: sectionLogo('pay').alt, framed: true, href: hrefFor('/pay'), current: current === 'pay', onClick: closeMenu, delay: 52 },
+    { label: t('getPaid'), imageSrc: sectionLogo('getPaid').src, imageFallback: sectionLogo('getPaid').src512, imageAlt: sectionLogo('getPaid').alt, framed: true, href: hrefFor('/get-paid'), current: current === 'get-paid', onClick: closeMenu, delay: 54 },
+    { label: t('track'), imageSrc: sectionLogo('track').src, imageFallback: sectionLogo('track').src512, imageAlt: sectionLogo('track').alt, framed: true, href: hrefFor('/track'), current: current === 'track', onClick: closeMenu, delay: 56 },
     { label: t('node'), imageSrc: MONERO_NODE_LOGO_WEBP, imageFallback: MONERO_NODE_LOGO_PNG, href: hrefFor('/node'), framed: true, current: current === 'node', onClick: closeMenu, delay: 60 },
     {
       label: t('explorer'),
@@ -188,24 +190,24 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
       torBadge: true,
       title: onion('open') || MONERO_EXPLORER_OPEN_HINT
     },
-    { label: t('status'), imageSrc: '/menu-status-pulse.svg', framed: true, href: hrefFor('/status'), current: current === 'status', onClick: closeMenu, delay: 64 },
-    { label: t('guides'), imageSrc: '/menu-guides-book.svg', framed: true, href: hrefFor('/guides'), current: current === 'guides', onClick: closeMenu, delay: 68 },
-    { label: t('pools'), imageSrc: '/menu-pools-droplet.svg', framed: true, href: hrefFor('/pools'), current: current === 'pools', onClick: closeMenu, delay: 72 },
-    { label: t('paperWallet'), imageSrc: '/menu-paper-wallet-qr.svg', framed: true, href: hrefFor('/paper-wallet'), current: current === 'paper', onClick: closeMenu, delay: 76 },
+    { label: t('status'), imageSrc: sectionLogo('status').src, imageFallback: sectionLogo('status').src512, imageAlt: sectionLogo('status').alt, framed: true, href: hrefFor('/status'), current: current === 'status', onClick: closeMenu, delay: 64 },
+    { label: t('guides'), imageSrc: sectionLogo('guides').src, imageFallback: sectionLogo('guides').src512, imageAlt: sectionLogo('guides').alt, framed: true, href: hrefFor('/guides'), current: current === 'guides', onClick: closeMenu, delay: 68 },
+    { label: t('pools'), imageSrc: sectionLogo('pools').src, imageFallback: sectionLogo('pools').src512, imageAlt: sectionLogo('pools').alt, framed: true, href: hrefFor('/pools'), current: current === 'pools', onClick: closeMenu, delay: 72 },
+    { label: t('paperWallet'), imageSrc: sectionLogo('paperWallet').src, imageFallback: sectionLogo('paperWallet').src512, imageAlt: sectionLogo('paperWallet').alt, framed: true, href: hrefFor('/paper-wallet'), current: current === 'paper', onClick: closeMenu, delay: 76 },
     { label: t('xmrWallet'), imageSrc: '/menu-wallet-bifold.svg', framed: true, href: hrefFor('/wallet'), current: current === 'wallet', onClick: closeMenu, delay: 77 },
-    { label: t('privacyTools'), imageSrc: '/menu-privacy-toolbox.svg', framed: true, href: hrefFor('/tools'), current: current === 'tools', onClick: closeMenu, delay: 78 },
-    { label: t('signals'), imageSrc: '/menu-signals-candles.svg', framed: true, href: hrefFor('/signals'), current: current === 'signals', onClick: closeMenu, delay: 80 },
-    { label: t('timeMachine'), imageSrc: '/menu-time-machine-hourglass.svg', framed: true, href: hrefFor('/time-machine'), current: current === 'time-machine', onClick: closeMenu, delay: 84 },
-    { label: t('rescue'), imageSrc: '/menu-rescue-lifebuoy.svg', framed: true, href: hrefFor('/rescue'), current: current === 'rescue', onClick: closeMenu, delay: 88 },
-    { label: t('verify'), imageSrc: '/menu-verify-shield.svg', framed: true, href: hrefFor('/verify'), current: current === 'verify', onClick: closeMenu, delay: 92 },
-    { label: footer('developers'), imageSrc: '/menu-developers-terminal.svg', framed: true, href: hrefFor('/developers'), current: current === 'developers', onClick: closeMenu, delay: 96 },
-    { label: 'Embed', imageSrc: '/menu-embed-window.svg', framed: true, href: hrefFor('/embed'), onClick: closeMenu, delay: 98 },
-    { label: t('monero'), imageSrc: '/menu-monero-mark.svg', framed: true, href: hrefFor('/monero'), onClick: closeMenu, delay: 100 },
-    { label: t('noJs'), imageSrc: '/menu-nojs-disabled.svg', framed: true, href: hrefFor('/nojs'), onClick: closeMenu, delay: 104 },
-    { label: t('pairs'), imageSrc: '/menu-pairs-assets.svg', framed: true, href: hrefFor('/swap'), onClick: closeMenu, delay: 108 },
+    { label: t('privacyTools'), imageSrc: sectionLogo('privacyTools').src, imageFallback: sectionLogo('privacyTools').src512, imageAlt: sectionLogo('privacyTools').alt, framed: true, href: hrefFor('/tools'), current: current === 'tools', onClick: closeMenu, delay: 78 },
+    { label: t('signals'), imageSrc: sectionLogo('signals').src, imageFallback: sectionLogo('signals').src512, imageAlt: sectionLogo('signals').alt, framed: true, href: hrefFor('/signals'), current: current === 'signals', onClick: closeMenu, delay: 80 },
+    { label: t('timeMachine'), imageSrc: sectionLogo('timeMachine').src, imageFallback: sectionLogo('timeMachine').src512, imageAlt: sectionLogo('timeMachine').alt, framed: true, href: hrefFor('/time-machine'), current: current === 'time-machine', onClick: closeMenu, delay: 84 },
+    { label: t('rescue'), imageSrc: sectionLogo('rescue').src, imageFallback: sectionLogo('rescue').src512, imageAlt: sectionLogo('rescue').alt, framed: true, href: hrefFor('/rescue'), current: current === 'rescue', onClick: closeMenu, delay: 88 },
+    { label: t('verify'), imageSrc: sectionLogo('verify').src, imageFallback: sectionLogo('verify').src512, imageAlt: sectionLogo('verify').alt, framed: true, href: hrefFor('/verify'), current: current === 'verify', onClick: closeMenu, delay: 92 },
+    { label: footer('developers'), imageSrc: sectionLogo('developers').src, imageFallback: sectionLogo('developers').src512, imageAlt: sectionLogo('developers').alt, framed: true, href: hrefFor('/developers'), current: current === 'developers', onClick: closeMenu, delay: 96 },
+    { label: 'Embed', imageSrc: sectionLogo('embed').src, imageFallback: sectionLogo('embed').src512, imageAlt: sectionLogo('embed').alt, framed: true, href: hrefFor('/embed'), onClick: closeMenu, delay: 98 },
+    { label: t('monero'), imageSrc: sectionLogo('monero').src, imageFallback: sectionLogo('monero').src512, imageAlt: sectionLogo('monero').alt, framed: true, href: hrefFor('/monero'), onClick: closeMenu, delay: 100 },
+    { label: t('noJs'), imageSrc: sectionLogo('noJs').src, imageFallback: sectionLogo('noJs').src512, imageAlt: sectionLogo('noJs').alt, framed: true, href: hrefFor('/nojs'), onClick: closeMenu, delay: 104 },
+    { label: t('pairs'), imageSrc: sectionLogo('pairs').src, imageFallback: sectionLogo('pairs').src512, imageAlt: sectionLogo('pairs').alt, framed: true, href: hrefFor('/swap'), onClick: closeMenu, delay: 108 },
     { label: home('aboutEyebrow'), imageSrc: '/about-tile-ass.webp', imageFallback: '/about-tile-ass.png', href: hrefFor('/leprechaun'), onClick: closeMenu, delay: 112 },
-    { label: t('faq'), imageSrc: '/menu-faq-chat.svg', framed: true, href: hrefFor('/faq'), onClick: closeMenu, delay: 116 },
-    { label: footer('privacyProof'), imageSrc: '/menu-privacy-proof-eye.svg', framed: true, href: hrefFor('/privacy-proof'), onClick: closeMenu, delay: 120 }
+    { label: t('faq'), imageSrc: sectionLogo('faq').src, imageFallback: sectionLogo('faq').src512, imageAlt: sectionLogo('faq').alt, framed: true, href: hrefFor('/faq'), onClick: closeMenu, delay: 116 },
+    { label: footer('privacyProof'), imageSrc: sectionLogo('privacyProof').src, imageFallback: sectionLogo('privacyProof').src512, imageAlt: sectionLogo('privacyProof').alt, framed: true, href: hrefFor('/privacy-proof'), onClick: closeMenu, delay: 120 }
   ]
 
   const legal = [

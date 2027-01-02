@@ -18,6 +18,7 @@ import { logoHref } from '@/lib/onion'
 import { useSiteHost, useSiteHref } from '@/components/site-host'
 import { currentSiteSection } from '@/lib/site-nav'
 import { MONERO_NODE_LOGO_PNG } from '@/lib/monero-node'
+import { headerSectionLogo } from '@/lib/section-logos'
 
 export function Header() {
   const t = useTranslations('header')
@@ -29,6 +30,9 @@ export function Header() {
   const trackHref = useSiteHref('/track')
   const walletHref = useSiteHref('/wallet')
   const swap = current === 'swap'
+  // Each section shows its own donkey logo in the top-left; Ass Node keeps its
+  // dedicated logo, and the home page keeps the main ass-swap logo.
+  const sectionLogo = current === 'node' ? null : headerSectionLogo({ pathname, routingHost: site.routingHost, previewName: site.previewName })
 
   return (
     <>
@@ -38,8 +42,8 @@ export function Header() {
         <div className="site-header-inner site-masthead-inner">
           <a href={logoHref()} className="site-brand">
             <Image
-              src={current === 'node' ? MONERO_NODE_LOGO_PNG : '/logo-mark.png'}
-              alt={current === 'node' ? 'Ass Node' : 'ass-swap'}
+              src={current === 'node' ? MONERO_NODE_LOGO_PNG : sectionLogo ? sectionLogo.src512 : '/logo-mark.png'}
+              alt={current === 'node' ? 'Ass Node' : sectionLogo ? sectionLogo.alt : 'ass-swap'}
               width={256}
               height={256}
               sizes="104px"
