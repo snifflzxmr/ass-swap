@@ -10,6 +10,7 @@ import { TelegramSupportButton } from '@/components/telegram-support-button'
 import { AppConfig, officialChannels } from '@/config'
 import { MONERO_EXPLORER_OPEN_HINT, MONERO_EXPLORER_URL } from '@/lib/monero-explorer'
 import { requestSiteHref } from '@/lib/site-href'
+import { MONERO_NODE_LOGO_PNG } from '@/lib/monero-node'
 
 function FooterCredit({ createdOn }: { createdOn: string }) {
   return (
@@ -82,7 +83,7 @@ export function FooterContent({ className, createdOn = 'Created on' }: { classNa
   )
 }
 
-export async function Footer() {
+export async function Footer({ node = false }: { node?: boolean } = {}) {
   const t = await getTranslations('footer')
   const href = {
     home: await requestSiteHref('/'),
@@ -179,8 +180,8 @@ export async function Footer() {
     <SiteFooter>
       <div className="footer-brand mx-auto flex w-full max-w-[1240px] items-center gap-3 px-4 pt-12">
         <Image
-          src={AppConfig.logo}
-          alt="ass-swap"
+          src={node ? MONERO_NODE_LOGO_PNG : AppConfig.logo}
+          alt={node ? 'Ass Node' : 'ass-swap'}
           width={1152}
           height={1152}
           priority

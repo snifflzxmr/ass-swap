@@ -6,8 +6,7 @@ import { NodePanel } from '@/components/monero/node-panel'
 import { NonceScript } from '@/components/nonce-script'
 import { AppConfig } from '@/config'
 import { jsonForInlineScript } from '@/lib/json-script'
-import { moneroNodeLogo } from '@/lib/monero-node-logo'
-import { MONERO_NODE_LOGO_ALT, MONERO_NODE_NAME, loadMoneroNodeStatus } from '@/lib/monero-node'
+import { MONERO_NODE_CARD, MONERO_NODE_NAME, loadMoneroNodeStatus } from '@/lib/monero-node'
 import { requestCanonicalUrl } from '@/lib/site-href'
 
 const description =
@@ -16,25 +15,31 @@ const description =
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
-  const logo = moneroNodeLogo()
-  const image = logo ? `${AppConfig.baseUrl}${logo.png}` : `${AppConfig.baseUrl}/og-ass-swap.png`
+  const image = AppConfig.baseUrl + MONERO_NODE_CARD
   return {
     title: MONERO_NODE_NAME,
     description,
     alternates: { canonical: `${await requestCanonicalUrl('/node')}` },
+    icons: {
+      icon: [
+        { url: '/node/ass-node-favicon-32.png', sizes: '32x32', type: 'image/png' },
+        { url: '/node/ass-node-favicon-64.png', sizes: '64x64', type: 'image/png' }
+      ],
+      apple: [{ url: '/node/ass-node-logo-180.png', sizes: '180x180', type: 'image/png' }]
+    },
     openGraph: {
       title: MONERO_NODE_NAME,
       description,
       url: `${await requestCanonicalUrl('/node')}`,
       siteName: AppConfig.appName,
       type: 'website',
-      images: [{ url: image, width: logo ? 512 : 1200, height: logo ? 512 : 630, alt: logo ? MONERO_NODE_LOGO_ALT : MONERO_NODE_NAME }]
+      images: [{ url: image, width: 1200, height: 630, alt: 'Ass Node — full Monero node over Tor', type: 'image/png' }]
     },
     twitter: {
       card: 'summary_large_image',
       title: MONERO_NODE_NAME,
       description,
-      images: [image]
+      images: [{ url: image, alt: 'Ass Node — full Monero node over Tor' }]
     }
   }
 }
@@ -69,7 +74,7 @@ export default async function NodePage() {
         <NonceScript type="application/ld+json" html={jsonForInlineScript(jsonLd)} />
         <NodePanel status={status} trademark={trademark} />
       </div>
-      <Footer />
+      <Footer node />
     </main>
   )
 }

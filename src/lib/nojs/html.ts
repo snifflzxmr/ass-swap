@@ -176,18 +176,15 @@ a.scan:hover { color: var(--ink); }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); vertical-align: top; white-space: nowrap; }
 th { color: var(--muted); font-weight: 600; }
-.node-head { display: flex; align-items: center; gap: 14px; }
-.node-head picture {
-  display: flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box;
-  width: 6.25rem; height: 6.25rem; aspect-ratio: 1;
-  padding: 8px; border-radius: 18px; background: var(--inset);
-}
-.node-head img {
+.node-brand { display: flex; flex: none; width: 104px; height: 104px; border-radius: 12px; overflow: hidden; }
+.node-brand img {
   display: block; width: 100%; height: 100%; max-width: none; aspect-ratio: 1;
   object-fit: contain; object-position: center;
 }
-@media (min-width: 24rem) {
-  .node-head picture { width: min(168px, 42vw); height: min(168px, 42vw); }
+.node-brand picture { display: flex; width: 100%; height: 100%; }
+.node-head { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+@media (max-width: 639px) {
+  .node-brand { width: 76px; height: 76px; }
 }
 @media (max-width: 640px) {
   .row { grid-template-columns: 1fr; }

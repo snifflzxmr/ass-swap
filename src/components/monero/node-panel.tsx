@@ -23,7 +23,7 @@ export function NodePanel({ status, trademark }: { status: MoneroNodeStatus | nu
 
   return (
     <article className="xmr-panel">
-      <div className="flex items-center gap-4">
+      <div className="flex flex-col items-start gap-3">
         {logo ? (
           <span className="node-mark">
             <picture>

@@ -17,6 +17,7 @@ import { XmrTicker } from '@/components/xmr-ticker'
 import { logoHref } from '@/lib/onion'
 import { useSiteHost, useSiteHref } from '@/components/site-host'
 import { currentSiteSection } from '@/lib/site-nav'
+import { MONERO_NODE_LOGO_PNG } from '@/lib/monero-node'
 
 export function Header() {
   const t = useTranslations('header')
@@ -36,12 +37,9 @@ export function Header() {
       <header className="site-header site-masthead sticky inset-x-0 top-0 z-50">
         <div className="site-header-inner site-masthead-inner">
           <a href={logoHref()} className="site-brand">
-            {/* The file is the full poster (mascot plus wordmark, 1152×1712).
-                The bar shows the top square — the mascot — so the face matches
-                the control size. The name sits beside it as text. */}
             <Image
-              src="/logo-mark.png"
-              alt="ass-swap"
+              src={current === 'node' ? MONERO_NODE_LOGO_PNG : '/logo-mark.png'}
+              alt={current === 'node' ? 'Ass Node' : 'ass-swap'}
               width={256}
               height={256}
               sizes="104px"

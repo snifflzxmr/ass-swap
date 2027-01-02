@@ -86,9 +86,9 @@ function MenuSvg({ imageSrc, frame }: { imageSrc: string; frame: boolean }) {
 function MenuTile({ label, subtitle, imageSrc, imageFallback, framed, href, current, onClick, delay, external, torBadge, title }: TileProps) {
   const frame = Boolean(imageFallback || framed)
   const mark = imageFallback ? (
-    <picture>
+    <picture className={imageSrc === MONERO_NODE_LOGO_WEBP ? 'block size-full' : undefined}>
       <source srcSet={imageSrc} type="image/webp" />
-      <img src={imageFallback} alt="" width={512} height={512} className="size-full object-cover" />
+      <img src={imageFallback} alt="" width={512} height={512} className={imageSrc === MONERO_NODE_LOGO_WEBP ? 'block size-full object-cover object-center' : 'size-full object-cover'} />
     </picture>
   ) : (
     <MenuSvg imageSrc={imageSrc} frame={frame} />
@@ -176,7 +176,7 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
     { label: t('pay'), imageSrc: '/menu-pay-link-share.svg', framed: true, href: hrefFor('/pay'), current: current === 'pay', onClick: closeMenu, delay: 52 },
     { label: t('getPaid'), imageSrc: '/menu-get-paid-hand.svg', framed: true, href: hrefFor('/get-paid'), current: current === 'get-paid', onClick: closeMenu, delay: 54 },
     { label: t('track'), imageSrc: '/menu-track-route.svg', framed: true, href: hrefFor('/track'), current: current === 'track', onClick: closeMenu, delay: 56 },
-    { label: t('node'), imageSrc: MONERO_NODE_LOGO_WEBP, imageFallback: MONERO_NODE_LOGO_PNG, href: hrefFor('/node'), current: current === 'node', onClick: closeMenu, delay: 60 },
+    { label: t('node'), imageSrc: MONERO_NODE_LOGO_WEBP, imageFallback: MONERO_NODE_LOGO_PNG, href: hrefFor('/node'), framed: true, current: current === 'node', onClick: closeMenu, delay: 60 },
     {
       label: t('explorer'),
       subtitle: t('explorerDetail'),
@@ -251,17 +251,29 @@ export function GlobalMenu({ isOpen, onOpenChange }: SendMemoMenuProps) {
               <a
                 href={logoHref()}
                 className="flex items-center gap-2.5 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--menu-gold)]"
-                aria-label="ass-swap"
+                aria-label={current === 'node' ? 'Ass Node' : 'ass-swap'}
               >
-                <Image
-                  src={AppConfig.logo}
-                  alt=""
-                  width={1152}
-                  height={1152}
-                  sizes="(min-width: 62rem) 132px, 84px"
-                  priority
-                  className="w-menu-logo"
-                />
+                {current === 'node' ? (
+                  <Image
+                    src="/node/ass-node-logo-256.png"
+                    alt=""
+                    width={256}
+                    height={256}
+                    sizes="104px"
+                    priority
+                    className="site-brand-mark"
+                  />
+                ) : (
+                  <Image
+                    src={AppConfig.logo}
+                    alt=""
+                    width={1152}
+                    height={1152}
+                    sizes="(min-width: 62rem) 132px, 84px"
+                    priority
+                    className="w-menu-logo"
+                  />
+                )}
               </a>
 
               <div className="flex items-center gap-2.5">

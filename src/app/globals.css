@@ -4784,22 +4784,18 @@ h2 {
   padding: 1.25rem 1.15rem 1.4rem;
 }
 
-/* The node mark is a square picture. The frame, not the image, owns the
-   size, so a flex row cannot squash one axis. Equal padding keeps the
-   rounded corners off the artwork. */
+/* The node mark matches the site header: 104px on desktop, 76px on mobile. */
 .node-mark {
   display: flex;
   flex: none;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: 5.5rem;
-  height: 5.5rem;
+  width: 6.5rem;
+  height: 6.5rem;
   aspect-ratio: 1;
-  padding: 0.45rem;
   overflow: hidden;
-  border-radius: 1rem;
-  background: color-mix(in oklab, var(--inset) 82%, transparent);
+  border-radius: 12px;
 }
 
 .node-mark picture,
@@ -4813,17 +4809,10 @@ h2 {
   object-position: center;
 }
 
-@media (min-width: 24rem) {
+@media (max-width: 639px) {
   .node-mark {
-    width: 8rem;
-    height: 8rem;
-  }
-}
-
-@media (min-width: 40rem) {
-  .node-mark {
-    width: 10rem;
-    height: 10rem;
+    width: 4.75rem;
+    height: 4.75rem;
   }
 }
 

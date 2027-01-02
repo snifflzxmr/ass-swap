@@ -2,7 +2,7 @@ import { AppConfig } from '@/config'
 import { moneroNodeLogo } from '@/lib/monero-node-logo'
 import {
   MONERO_FAIL_HOME,
-  MONERO_NODE_LOGO_ALT,
+  MONERO_NODE_CARD,
   MONERO_NODE_NAME,
   MONERO_NODE_RPC_PORT,
   formatCheckedAt,
@@ -33,10 +33,10 @@ export function renderNodeDocument(input: { theme: NojsTheme; status: MoneroNode
 
   const logo = moneroNodeLogo()
   const heading = logo
-    ? `<div class="node-head"><picture><source srcset="${escapeHtml(logo.webp)}" type="image/webp"><img src="${escapeHtml(logo.png)}" alt="${escapeHtml(MONERO_NODE_LOGO_ALT)}" width="512" height="512"></picture><div><p class="fine">Full, unpruned node · Tor</p><h1>${escapeHtml(MONERO_NODE_NAME)}</h1></div></div>`
+    ? `<div class="node-head"><h1>${escapeHtml(MONERO_NODE_NAME)}</h1></div>`
     : `<p class="fine">Full, unpruned node · Tor</p><h1>${escapeHtml(MONERO_NODE_NAME)}</h1>`
   const body = `<header class="top">
-<a class="brand" href="/nojs/node?theme=${theme}"><small>ass-swap</small><strong>${escapeHtml(MONERO_NODE_NAME)}</strong></a>
+${logo ? `<a class="brand node-brand" href="/nojs/node?theme=${theme}"><picture><source srcset="${escapeHtml(logo.webp)}" type="image/webp"><img src="${escapeHtml(logo.png)}" alt="Ass Node" width="104" height="104"></picture></a>` : `<a class="brand" href="/nojs/node?theme=${theme}"><strong>${escapeHtml(MONERO_NODE_NAME)}</strong></a>`}
 ${themeLinks(theme, '/nojs/node')}
 </header>
 <main class="card">
@@ -70,7 +70,8 @@ ${reading}
     title: `${MONERO_NODE_NAME} — ass-swap`,
     description,
     canonical: `${AppConfig.baseUrl}/nojs/node`,
-    image: logo ? `${AppConfig.baseUrl}${logo.png}` : undefined,
+    image: AppConfig.baseUrl + MONERO_NODE_CARD,
+    head: `<link rel="icon" href="/node/ass-node-favicon-32.png" sizes="32x32" type="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">`,
     theme,
     body,
     refreshSeconds: 300,

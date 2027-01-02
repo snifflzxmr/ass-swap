@@ -10,12 +10,11 @@ export const MONERO_NODE_RPC_PORT = 18089
 
 export const MONERO_FAIL_HOME = 'https://monero.fail'
 
-// Logo slot for the ass-swap donkey logo, wordmark ASS NODE.
-// Drop a 512px WebP and a PNG fallback at these public paths. The page shows
-// them when both files are present.
-export const MONERO_NODE_LOGO_WEBP = '/node/ass-swap-node.webp'
-export const MONERO_NODE_LOGO_PNG = '/node/ass-swap-node.png'
-export const MONERO_NODE_LOGO_ALT = 'Donkey smoking a joint on an orange Monero badge. Wordmark: ass-swap.io.'
+// The dedicated Ass Node logo. The page shows it when both files are present.
+export const MONERO_NODE_LOGO_WEBP = '/node/ass-node-logo-256.webp'
+export const MONERO_NODE_LOGO_PNG = '/node/ass-node-logo-256.png'
+export const MONERO_NODE_LOGO_ALT = 'Donkey smoking a joint resting on a Monero server. Wordmark: ass-node.'
+export const MONERO_NODE_CARD = '/node/ass-node-card.png'
 
 const MONERO_FAIL_NODES = 'https://monero.fail/api/v1/nodes/'
 

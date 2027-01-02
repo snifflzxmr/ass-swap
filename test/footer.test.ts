@@ -33,7 +33,7 @@ test('regular pages share the full site footer', () => {
   assert.ok(footerUsers.length > 0)
   for (const file of footerUsers) {
     assert.equal(file.source.includes('<Footer minimal'), false, `${file.path} still uses the compact footer`)
-    assert.match(file.source, /<Footer\s*\/>/, `${file.path} should render the shared Footer`)
+    assert.match(file.source, file.path.endsWith('/src/app/node/page.tsx') ? /<Footer node\s*\/>/ : /<Footer\s*\/>/, `${file.path} should render the shared Footer`)
   }
 
   const widget = read('src/app/widget/page.tsx')

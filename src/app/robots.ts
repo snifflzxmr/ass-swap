@@ -23,7 +23,8 @@ export default function robots(): MetadataRoute.Robots {
           '/monero/card',
           '/node',
           '/og-image.png',
-          '/og-ass-swap.png'
+          '/og-ass-swap.png',
+          '/node/ass-node-card.png'
         ]
       }
     ],
