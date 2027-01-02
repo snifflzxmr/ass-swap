@@ -42,7 +42,7 @@ test('the menu tile, footer, and no-JavaScript pages link the explorer', () => {
 
   assert.match(menu, /MONERO_EXPLORER_URL/)
   assert.match(menu, /t\('explorer'\)/)
-  assert.match(menu, /t\('explorerDetail'\)/)
+  assert.doesNotMatch(menu, /t\('explorerDetail'\)/)
   assert.match(menu, /\/explorer\/ass-explorer-logo-256\.webp/)
   assert.match(menu, /torBadge/)
   assert.match(menu, /target=\{external \? '_blank'/)
