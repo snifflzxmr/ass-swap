@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<title>Guides</title>
+<defs>
+<linearGradient id="menu-guides-book-green" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f4f4f4"/><stop offset="0.5" stop-color="#dcdcdc"/><stop offset="1" stop-color="#bdbdbd"/></linearGradient>
+<linearGradient id="menu-guides-book-orange" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb066"/><stop offset="1" stop-color="#ff6600"/></linearGradient>
+
+</defs>
+<g fill="none" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+<path d="M128 72c-24-20-54-26-90-22v142c36-4 66 2 90 22 24-20 54-26 90-22V50c-36-4-66 2-90 22z" stroke="url(#menu-guides-book-green)" />
+<path d="M128 72v142" stroke="url(#menu-guides-book-green)" />
+<path d="M156 56v66l18-14 18 14V54" stroke="url(#menu-guides-book-orange)" />
+<path d="M66 98c14 0 26 4 36 10M66 132c14 0 26 4 36 10" stroke="url(#menu-guides-book-green)" />
+</g>
+</svg>

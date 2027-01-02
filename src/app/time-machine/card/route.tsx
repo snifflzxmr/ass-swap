@@ -37,8 +37,8 @@ function bars(points: PathPoint[]) {
     <div style={{ display: 'flex', alignItems: 'flex-end', width: 1072, height: 140, marginTop: 18 }}>
       {points.map(point => (
         <div key={point.date} style={{ display: 'flex', flex: 1, alignItems: 'flex-end', justifyContent: 'center', height: 140, gap: 2 }}>
-          <div style={{ width: 6, height: heightOf(point.holdUsd), background: '#9fbfb0' }} />
-          <div style={{ width: 6, height: heightOf(point.swapUsd), background: '#f0c85a' }} />
+          <div style={{ width: 6, height: heightOf(point.holdUsd), background: '#d0d0d0' }} />
+          <div style={{ width: 6, height: heightOf(point.swapUsd), background: '#ff6600' }} />
         </div>
       ))}
     </div>
@@ -54,8 +54,8 @@ function card(lines: { kicker: string; title: string; detail: string; accent: st
           height: '100%',
           display: 'flex',
           flexDirection: 'column',
-          background: '#06110d',
-          color: '#f4fbf6',
+          background: '#141414',
+          color: '#f4f4f4',
           padding: '48px 64px',
           fontFamily: 'sans-serif'
         }}
@@ -66,16 +66,16 @@ function card(lines: { kicker: string; title: string; detail: string; accent: st
             // eslint-disable-next-line @next/next/no-img-element
             <img src={mark} alt="" width={108} height={108} style={{ width: 108, height: 108, borderRadius: 18, objectFit: 'contain' }} />
           ) : null}
-          <div style={{ display: 'flex', marginLeft: mark ? 16 : 0, color: '#f0c85a', fontSize: 22, letterSpacing: 2 }}>ASS-SWAP</div>
+          <div style={{ display: 'flex', marginLeft: mark ? 16 : 0, color: '#ff6600', fontSize: 22, letterSpacing: 2 }}>ASS-SWAP</div>
         </div>
-        <div style={{ display: 'flex', fontSize: 26, color: '#9fbfb0', marginTop: 22 }}>{lines.kicker}</div>
+        <div style={{ display: 'flex', fontSize: 26, color: '#d0d0d0', marginTop: 22 }}>{lines.kicker}</div>
         <div style={{ display: 'flex', fontSize: 60, fontWeight: 700, marginTop: 4 }}>{lines.title}</div>
-        <div style={{ display: 'flex', fontSize: 30, marginTop: 8, color: '#f0c85a' }}>{lines.detail}</div>
-        <div style={{ display: 'flex', fontSize: 30, marginTop: 6, color: '#9fbfb0' }}>{lines.accent}</div>
+        <div style={{ display: 'flex', fontSize: 30, marginTop: 8, color: '#ff6600' }}>{lines.detail}</div>
+        <div style={{ display: 'flex', fontSize: 30, marginTop: 6, color: '#d0d0d0' }}>{lines.accent}</div>
         {points && points.length > 1 ? bars(points) : <div style={{ display: 'flex', flex: 1 }} />}
         <div style={{ display: 'flex', flex: 1 }} />
-        <div style={{ display: 'flex', fontSize: 22, color: '#f0c85a' }}>{lines.foot}</div>
-        <div style={{ display: 'flex', fontSize: 20, color: '#9fbfb0', marginTop: 8 }}>ass-swap.io/time-machine</div>
+        <div style={{ display: 'flex', fontSize: 22, color: '#ff6600' }}>{lines.foot}</div>
+        <div style={{ display: 'flex', fontSize: 20, color: '#d0d0d0', marginTop: 8 }}>ass-swap.io/time-machine</div>
       </div>
     ),
     {

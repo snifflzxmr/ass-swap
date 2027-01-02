@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<title>Get paid in Monero</title>
+<defs>
+<linearGradient id="menu-get-paid-hand-green" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f4f4f4"/><stop offset="0.5" stop-color="#dcdcdc"/><stop offset="1" stop-color="#bdbdbd"/></linearGradient>
+<linearGradient id="menu-get-paid-hand-orange" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb066"/><stop offset="1" stop-color="#ff6600"/></linearGradient>
+
+</defs>
+<g fill="none" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="134" cy="64" r="34" stroke="url(#menu-get-paid-hand-orange)" />
+<path d="M120 78V51l14 14 14-14v27" stroke="url(#menu-get-paid-hand-orange)" stroke-width="11"/>
+<path d="M70 60v30m-12-12 12 12 12-12M198 60v30m-12-12 12 12 12-12" stroke="url(#menu-get-paid-hand-orange)" stroke-width="12"/>
+<path d="M34 158h28v56H34z" stroke="url(#menu-get-paid-hand-green)" />
+<path d="M62 166l42-24c10-6 20-4 28 3l12 11c6 6 2 14-8 14h-18l92-12c14-2 20 12 8 20l-62 36c-12 6-22 6-34 4l-60-8" stroke="url(#menu-get-paid-hand-green)" />
+</g>
+</svg>

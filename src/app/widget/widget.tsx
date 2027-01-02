@@ -12,7 +12,7 @@ function useHostTheme(initial?: WidgetTheme) {
   const { setTheme } = useTheme()
 
   useEffect(() => {
-    if (initial) setTheme('dark')
+    if (initial) setTheme('monero')
   }, [initial, setTheme])
 
   useEffect(() => {
@@ -26,7 +26,7 @@ function useHostTheme(initial?: WidgetTheme) {
         return
       }
       if (data.type !== 'theme') return
-      if (data.theme === 'light' || data.theme === 'dark' || data.theme === 'system') setTheme('dark')
+      if (data.theme === 'light' || data.theme === 'dark' || data.theme === 'system') setTheme('monero')
     }
 
     window.addEventListener('message', onMessage)

@@ -227,7 +227,7 @@ test('the displayed tip address and QR payload are the owner address', () => {
   assert.equal(decodeQr(qrCells(TIP_URI)), OWNER_URI)
 
   const page = renderSignalsDocument({
-    theme: 'forest',
+    theme: 'monero',
     currency: 'usd',
     timeframe: 'swing',
     market: null,
@@ -286,9 +286,9 @@ test('the share card query is the reading, not the planner', () => {
   const query = parseCardQuery(params)
   assert.deepEqual(query, { currency: 'eur', timeframe: 'scalp', risk: 'aggressive', theme: 'plasma', preview: 'sell' })
   assert.equal('holdings' in query, false)
-  assert.equal(fixtureCard('buy', 'forest').signal, 'BUY')
+  assert.equal(fixtureCard('buy', 'monero').signal, 'BUY')
   assert.equal(fixtureCard('sell', 'plasma').signal, 'SELL')
-  assert.equal(fixtureCard('hold', 'forest').signal, 'HOLD')
+  assert.equal(fixtureCard('hold', 'monero').signal, 'HOLD')
   assert.equal(cardStamp('SELL', -62.2, 338.54), 'SELL--62-33854')
   assert.equal(sparkBars([1, 2, 3, 4], 2).length, 2)
   assert.equal(cardOrigin({ get: () => 'evil.example' }), 'https://www.ass-swap.io')
@@ -567,7 +567,7 @@ test('zano is a signal coin and zec stays out', () => {
   assert.match(text, /not a THORChain swap/)
   assert.equal(/swaps are live/i.test(text), false)
   const page = renderSignalsDocument({
-    theme: 'forest',
+    theme: 'monero',
     currency: 'usd',
     timeframe: 'swing',
     market: null,

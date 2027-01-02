@@ -215,8 +215,8 @@ test('the no-JavaScript page carries the instructions and does not offer a swap'
   assert.equal(html.includes('tor-onion-logo'), false)
   assert.equal(/swaps are live/i.test(html), false)
 
-  const down = renderNodeDocument({ theme: 'forest', status: null, notice: 'Too many requests. Wait a moment and reload.' })
-  assert.match(down, /class="dark"/)
+  const down = renderNodeDocument({ theme: 'monero', status: null, notice: 'Too many requests. Wait a moment and reload.' })
+  assert.match(down, /class="monero"/)
   assert.match(down, /Status unavailable/)
   assert.match(down, /Too many requests/)
   assert.match(down, /ass-swap-node\.webp/)

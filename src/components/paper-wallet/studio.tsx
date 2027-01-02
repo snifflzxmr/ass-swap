@@ -137,7 +137,7 @@ export function PaperWalletStudio() {
     const y = event.clientY - rect.top
     const ctx = canvas.getContext('2d')
     if (ctx) {
-      ctx.fillStyle = '#1f4d32'
+      ctx.fillStyle = document.documentElement.classList.contains('monero') ? '#ff6600' : '#1f4d32'
       ctx.beginPath()
       ctx.arc(x, y, 2.2, 0, Math.PI * 2)
       ctx.fill()
@@ -224,13 +224,13 @@ export function PaperWalletStudio() {
   return (
     <div className="paper-studio space-y-8">
       <div className="print-hide flex flex-wrap items-center gap-3">
-        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${online ? 'bg-red-950 text-red-100' : 'bg-emerald-950 text-emerald-100'}`}>
+        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${online ? 'bg-red-950 text-red-100' : 'bg-emerald-950 text-emerald-100 monero:bg-[#262626] monero:text-[#ffd2b8]'}`}>
           {online ? 'Online' : 'Offline'}
         </span>
         <p className="text-sm text-[var(--ink-muted)]">For a funded cold bill, disconnect from the internet or use the offline HTML download first.</p>
       </div>
 
-      <section className="bill-hero rounded-[2rem] border border-[var(--gold-edge)] bg-[radial-gradient(circle_at_top,rgba(243,234,210,0.12),transparent_42%),linear-gradient(180deg,#10160f,#070b08)] px-4 py-8 sm:px-8">
+      <section className="bill-hero rounded-[2rem] border border-[var(--gold-edge)] bg-[radial-gradient(circle_at_top,rgba(243,234,210,0.12),transparent_42%),linear-gradient(180deg,#10160f,#070b08)] monero:bg-[radial-gradient(circle_at_top,rgba(255,102,0,0.16),transparent_42%),linear-gradient(180deg,#1e1e1e,#141414)] px-4 py-8 sm:px-8">
         <div className={`bill-flip mx-auto max-w-6xl ${flipped ? 'is-flipped' : ''}`}>
           <div className="bill-flip-inner">
             <canvas ref={frontRef} className="bill-canvas bill-face bill-front w-full" />

@@ -123,7 +123,7 @@ export function qrSvg(text: string): string {
       cells.push(`<rect x="${col + margin}" y="${row + margin}" width="1" height="1"/>`)
     }
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}" shape-rendering="crispEdges"><rect width="${dim}" height="${dim}" fill="#ffffff"/><g fill="#06110d">${cells.join('')}</g></svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}" shape-rendering="crispEdges"><rect width="${dim}" height="${dim}" fill="#ffffff"/><g fill="#141414">${cells.join('')}</g></svg>`
 }
 
 export function qrSvgDataUrl(text: string): string {

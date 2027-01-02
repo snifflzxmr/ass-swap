@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<title>Proof of privacy</title>
+<defs>
+<linearGradient id="menu-privacy-proof-eye-green" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f4f4f4"/><stop offset="0.5" stop-color="#dcdcdc"/><stop offset="1" stop-color="#bdbdbd"/></linearGradient>
+<linearGradient id="menu-privacy-proof-eye-orange" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb066"/><stop offset="1" stop-color="#ff6600"/></linearGradient>
+<mask id="menu-privacy-proof-eye-mask1" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><rect width="256" height="256" fill="white"/><g fill="none" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"><path d="M50 206 206 50" stroke="black" stroke-width="16"/></g></mask>
+</defs>
+<g fill="none" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+<g mask="url(#menu-privacy-proof-eye-mask1)"><path d="M32 128s36-62 96-62 96 62 96 62-36 62-96 62-96-62-96-62z" stroke="url(#menu-privacy-proof-eye-green)" /><circle cx="128" cy="128" r="28" stroke="url(#menu-privacy-proof-eye-green)" /></g>
+<path d="M50 206 206 50" stroke="url(#menu-privacy-proof-eye-orange)" stroke-width="16"/>
+</g>
+</svg>

@@ -91,7 +91,8 @@ const PALETTES: Record<FortuneThemeName, Palette> = {
 
 export function fortuneTheme(theme: string | undefined): FortuneThemeName {
   if (theme === 'tor' || theme === 'monero' || theme === 'cannabis') return theme
-  return 'cannabis'
+  if (theme === 'plasma' || theme === 'psilocybin') return 'cannabis'
+  return 'monero'
 }
 
 export function nextFortuneTheme(theme: FortuneThemeName): FortuneThemeName {

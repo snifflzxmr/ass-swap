@@ -99,7 +99,7 @@ function assertQuiet(report: LaunchReport) {
   const blob = [
     JSON.stringify(report),
     launchShareText(report, launchShareUrl(ORIGIN, report.stamp)),
-    JSON.stringify(moneroCardModel(report, 'forest')),
+    JSON.stringify(moneroCardModel(report, 'monero')),
     JSON.stringify(moneroCardModel(report, 'plasma'))
   ].join('\n')
   for (const phrase of LIVE_PHRASES) assert.equal(blob.includes(phrase), false, phrase)
@@ -131,7 +131,7 @@ function assertHtmlQuiet(html: string) {
   assert.match(html, /http-equiv="refresh" content="60"/)
 }
 
-function htmlFor(report: LaunchReport, theme: 'forest' | 'plasma' = 'forest') {
+function htmlFor(report: LaunchReport, theme: 'monero' | 'plasma' = 'monero') {
   const shareUrl = launchShareUrl(ORIGIN, report.stamp)
   return renderMoneroDocument({
     theme,
@@ -413,7 +413,7 @@ test('stage 5 follows the existing swap gate and the page may offer a swap', () 
     report.ctas.map(cta => cta.href),
     ['/sell-XMR-buy-BTC', '/sell-BTC-buy-XMR']
   )
-  assert.equal(moneroCardModel(report, 'forest').headline, 'Swaps are live')
+  assert.equal(moneroCardModel(report, 'monero').headline, 'Swaps are live')
   const html = htmlFor(report, 'plasma')
   assert.match(html, /Monero swaps are live/)
   assert.match(html, /href="\/sell-XMR-buy-BTC"/)
@@ -588,7 +588,7 @@ test('the page, card, nav, and markdown stay honest and wired to the gate', asyn
   assert.match(card, /public\/monero-symbol\.png/)
   assert.match(card, /CARD_WIDTH = 1200/)
   assert.match(card, /CARD_HEIGHT = 630/)
-  assert.match(card, /#06110d/)
+  assert.match(card, /#141414/)
   assert.match(card, /#100c09/)
   assert.match(route, /theme/)
   assert.equal(corpForPath('/monero/card', false), 'cross-origin')
@@ -616,11 +616,11 @@ test('the page, card, nav, and markdown stay honest and wired to the gate', asyn
   assert.doesNotMatch(md!, /Monero swaps are live/)
 
   const limited = renderMoneroDocument({
-    theme: 'forest',
+    theme: 'monero',
     report: assessMoneroLaunch({ now: NOW, env: SHUT }),
     shareUrl: launchShareUrl(ORIGIN, 'unavailable'),
     intentUrl: 'https://x.com/intent/post?text=wait',
-    cardUrl: launchCardPath(ORIGIN, 'unavailable', 'forest'),
+    cardUrl: launchCardPath(ORIGIN, 'unavailable', 'monero'),
     notice: 'Too many requests. Wait a moment and reload.'
   })
   assertHtmlQuiet(limited)

@@ -11,7 +11,7 @@ function isWidgetPath(pathname: string | null): boolean {
 
 // next-themes writes localStorage, which is per hostname. Mirror a real choice
 // into the Domain=.ass-swap.io cookie so the next section host paints the
-// same theme. The widget forces forest for the embedder and must not overwrite
+// same theme. The widget forces Monero for the embedder and must not overwrite
 // the visitor's site theme. A same-origin widget iframe shares localStorage, so
 // a storage event for `theme` is ignored and the cookie choice is put back.
 export function ThemeCookieSync() {
@@ -19,6 +19,10 @@ export function ThemeCookieSync() {
   const pathname = usePathname()
 
   useEffect(() => {
+    if (theme === 'dark' || theme === 'light' || theme === 'system') {
+      setTheme(isWidgetPath(pathname) ? 'monero' : (readThemeCookie(document.cookie) ?? 'monero'))
+      return
+    }
     if (isWidgetPath(pathname)) return
     const next = parseThemePreference(theme)
     if (!next) return
@@ -31,7 +35,7 @@ export function ThemeCookieSync() {
       // Storage can be disabled. The cookie write below is still the choice.
     }
     writeThemePreference(next)
-  }, [pathname, theme])
+  }, [pathname, theme, setTheme])
 
   useEffect(() => {
     if (isWidgetPath(pathname)) return

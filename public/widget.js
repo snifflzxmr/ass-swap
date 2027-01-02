@@ -212,7 +212,7 @@
     button.style.cssText =
       'position:fixed;' + horizontal + ':24px;' + vertical + ':24px;z-index:2147483647;' +
       'padding:14px 24px;border:0;border-radius:9999px;cursor:pointer;' +
-      'background:#33ff99;color:#0b0f0e;font:600 16px/1 system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.2);'
+      'background:#ff6600;color:#0b0f0e;font:600 16px/1 system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.2);'
 
     var instance = register(options, document.body, function (theme) {
       panel.style.background = CHROME[theme].panel

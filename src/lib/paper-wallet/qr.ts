@@ -21,7 +21,7 @@ export function drawQr(
   x: number,
   y: number,
   size: number,
-  dark = '#06110d',
+  dark = '#141414',
   light = '#ffffff'
 ) {
   const grid = qrGrid(text)
@@ -39,7 +39,7 @@ export function drawQr(
   }
 }
 
-export function qrSvg(text: string, dark = '#06110d', light = '#ffffff'): string {
+export function qrSvg(text: string, dark = '#141414', light = '#ffffff'): string {
   const grid = qrGrid(text)
   const quiet = 2
   const dim = grid.size + quiet * 2

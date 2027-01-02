@@ -8,7 +8,7 @@ import type { CardTheme } from '@/lib/signals/card'
 import { shareLines, sharePageUrl, xPostText, type ShareView } from '@/lib/signals/share'
 
 function themeNow(): CardTheme {
-  return document.documentElement.classList.contains('plasma') ? 'plasma' : 'forest'
+  return document.documentElement.classList.contains('plasma') ? 'plasma' : 'monero'
 }
 
 async function cardFile(view: ShareView, theme: CardTheme): Promise<File> {
@@ -51,7 +51,7 @@ function postedPageUrl(view: ShareView): string {
 
 export function ShareActions({ view }: { view: ShareView }) {
   const [note, setNote] = useState('')
-  const [theme, setTheme] = useState<CardTheme>('forest')
+  const [theme, setTheme] = useState<CardTheme>('monero')
   const [canFileShare, setCanFileShare] = useState(false)
   const [preview, setPreview] = useState('')
 

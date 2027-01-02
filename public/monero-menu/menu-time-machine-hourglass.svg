@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<title>Time machine</title>
+<defs>
+<linearGradient id="menu-time-machine-hourglass-green" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f4f4f4"/><stop offset="0.5" stop-color="#dcdcdc"/><stop offset="1" stop-color="#bdbdbd"/></linearGradient>
+<linearGradient id="menu-time-machine-hourglass-orange" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb066"/><stop offset="1" stop-color="#ff6600"/></linearGradient>
+
+</defs>
+<g fill="none" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+<path d="M62 38h132M62 218h132" stroke="url(#menu-time-machine-hourglass-green)" />
+<path d="M78 38v24c0 30 22 46 50 66-28 20-50 36-50 66v24" stroke="url(#menu-time-machine-hourglass-green)" />
+<path d="M178 38v24c0 30-22 46-50 66 28 20 50 36 50 66v24" stroke="url(#menu-time-machine-hourglass-green)" />
+<path d="M106 66h44M104 192c8-12 16-18 24-24 8 6 16 12 24 24z" stroke="url(#menu-time-machine-hourglass-orange)" stroke-width="12"/>
+</g>
+</svg>

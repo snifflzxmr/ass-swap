@@ -29,7 +29,7 @@ export async function signalMetadata(assetId: SignalAssetId, requested: string |
   const asset = signalAsset(assetId)
   const feeds = signalFeedPaths(assetId)
   const origin = cardOrigin(headerStore)
-  const query = { currency: 'usd' as const, timeframe: 'swing' as const, risk: 'normal' as const, theme: 'forest' as const, preview: null }
+  const query = { currency: 'usd' as const, timeframe: 'swing' as const, risk: 'normal' as const, theme: 'monero' as const, preview: null }
   // Live price and score stay on the page and the card PNG. Metadata must not
   // wait on the market read, or every /signals HTML response pays that TTFB.
   const page = requested ? sharePageUrl(origin, requested, assetId) : publicAbsoluteUrl(asset.pagePath, origin)

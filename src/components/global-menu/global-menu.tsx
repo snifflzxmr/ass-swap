@@ -67,6 +67,22 @@ interface TileProps {
   title?: string
 }
 
+function MenuSvg({ imageSrc, frame }: { imageSrc: string; frame: boolean }) {
+  const className = cn('size-full', frame ? 'object-cover' : 'origin-center scale-125 object-contain')
+  /* SVG marks stay unoptimized so the vectors are not resampled. */
+  /* eslint-disable @next/next/no-img-element */
+  if (!imageSrc.startsWith('/menu-') || !imageSrc.endsWith('.svg')) {
+    return <img src={imageSrc} alt="" width={256} height={256} className={className} />
+  }
+  return (
+    <>
+      <img src={'/monero-menu' + imageSrc} alt="" width={256} height={256} className={cn(className, 'menu-icon-monero')} />
+      <img src={imageSrc} alt="" width={256} height={256} loading="lazy" className={cn(className, 'menu-icon-other')} />
+    </>
+  )
+  /* eslint-enable @next/next/no-img-element */
+}
+
 function MenuTile({ label, subtitle, imageSrc, imageFallback, framed, href, current, onClick, delay, external, torBadge, title }: TileProps) {
   const frame = Boolean(imageFallback || framed)
   const mark = imageFallback ? (
@@ -75,15 +91,7 @@ function MenuTile({ label, subtitle, imageSrc, imageFallback, framed, href, curr
       <img src={imageFallback} alt="" width={512} height={512} className="size-full object-cover" />
     </picture>
   ) : (
-    // SVG marks stay unoptimized so the vectors are not resampled.
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={imageSrc}
-      alt=""
-      width={256}
-      height={256}
-      className={cn('size-full', frame ? 'object-cover' : 'origin-center scale-125 object-contain')}
-    />
+    <MenuSvg imageSrc={imageSrc} frame={frame} />
   )
   return (
     <a

@@ -204,8 +204,8 @@ test('quote page shows the swap warnings, memo, and inline svg', async () => {
   assert.match(qr, /<rect /)
   assert.equal(qr.includes(address), false)
   assert.equal(noScriptTag(qr), true)
-  const html = renderQuote({ theme: 'forest', quote: sampleQuote(), qr })
-  assert.match(html, /class="dark"/)
+  const html = renderQuote({ theme: 'monero', quote: sampleQuote(), qr })
+  assert.match(html, /class="monero"/)
   assert.ok(html.includes(SEND_EXACT))
   assert.ok(html.includes(LOSS_OF_FUNDS))
   assert.ok(html.includes(MEMO_REQUIRED))
@@ -218,7 +218,7 @@ test('quote page shows the swap warnings, memo, and inline svg', async () => {
 
 test('an expired quote does not show the deposit address', () => {
   const html = renderQuote({
-    theme: 'forest',
+    theme: 'monero',
     quote: sampleQuote({ expiresAt: Math.floor(Date.now() / 1000) - 5, inboundAddress: 'bc1qsecretvault' }),
     qr: '<svg></svg>'
   })
@@ -230,8 +230,8 @@ test('an expired quote does not show the deposit address', () => {
 test('the no-js observatory badge uses the cached letter or view scan', async () => {
   resetObservatoryGradeCache()
   try {
-    const cold = renderForm({ theme: 'forest', assets: [sell, buy] })
-    assert.match(cold, /class="dark"/)
+    const cold = renderForm({ theme: 'monero', assets: [sell, buy] })
+    assert.match(cold, /class="monero"/)
     assert.match(cold, /Mozilla Observatory <span>view scan<\/span>/)
     assert.equal(noScriptTag(cold), true)
     await getObservatoryGrade({
@@ -255,14 +255,14 @@ test('the no-js observatory badge uses the cached letter or view scan', async ()
 
 test('html text is escaped', () => {
   assert.equal(escapeHtml(`<a href="x">&`), '&lt;a href=&quot;x&quot;&gt;&amp;')
-  const html = renderQuote({ theme: 'forest', error: '<script>alert(1)</script>' })
+  const html = renderQuote({ theme: 'monero', error: '<script>alert(1)</script>' })
   assert.ok(html.includes('&lt;script&gt;'))
   assert.equal(noScriptTag(html), true)
 })
 
 test('a private order that is still waiting says so and does not show a deposit', () => {
   const html = renderStatus({
-    theme: 'forest',
+    theme: 'monero',
     hash: 'ord-sol-xmr',
     refresh: true,
     lookup: {

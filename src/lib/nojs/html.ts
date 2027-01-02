@@ -4,10 +4,10 @@ import { MONERO_EXPLORER_OPEN_HINT, MONERO_EXPLORER_URL } from '@/lib/monero-exp
 import { MONERO_NODE_NAME } from '@/lib/monero-node'
 import { cachedObservatoryGrade, securityScanBadges } from '@/lib/security-scans'
 
-export type NojsTheme = 'forest' | 'plasma'
+export type NojsTheme = 'monero' | 'plasma'
 
 export function parseTheme(value: string | undefined): NojsTheme {
-  return value === 'plasma' ? 'plasma' : 'forest'
+  return value === 'plasma' ? 'plasma' : 'monero'
 }
 
 export function escapeHtml(value: string): string {
@@ -20,22 +20,22 @@ export function escapeHtml(value: string): string {
 }
 
 const CSS = `
-:root, html.dark {
+:root, html.monero {
   color-scheme: dark;
-  --bg: #06110d;
-  --bg-2: #0a1a14;
-  --card: #10261d;
-  --inset: #0c1f18;
-  --ink: #f4fbf6;
-  --muted: #9fbfb0;
-  --gold: #f0c85a;
-  --line: rgba(240, 200, 90, 0.32);
-  --accent: #1fbf78;
-  --accent-ink: #042116;
+  --bg: #141414;
+  --bg-2: #1a1a1a;
+  --card: #1e1e1e;
+  --inset: #262626;
+  --ink: #f4f4f4;
+  --muted: #d0d0d0;
+  --gold: #ff8533;
+  --line: rgba(255, 102, 0, 0.45);
+  --accent: #ff6600;
+  --accent-ink: #1a1a1a;
   --danger: #ffb4ae;
   --danger-bg: rgba(255, 120, 100, 0.12);
-  --warn-bg: rgba(240, 200, 90, 0.12);
-  --ok: #8dface;
+  --warn-bg: rgba(255, 133, 51, 0.12);
+  --ok: #ffd2b8;
   --shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
 }
 html.plasma {
@@ -197,7 +197,7 @@ th { color: var(--muted); font-weight: 600; }
 `
 
 function themeClass(theme: NojsTheme): string {
-  return theme === 'plasma' ? 'plasma' : 'dark'
+  return theme === 'plasma' ? 'plasma' : 'monero'
 }
 
 export function documentPage(input: {
@@ -238,6 +238,7 @@ export function documentPage(input: {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="${input.theme === 'plasma' ? '#100c09' : '#141414'}">
 <meta name="referrer" content="no-referrer">
 ${robots}
 ${refresh}
@@ -312,7 +313,7 @@ export function themeLinks(theme: NojsTheme, path: string): string {
   const href = (next: NojsTheme) => `${path}${path.includes('?') ? '&' : '?'}theme=${next}`
   return `<nav class="themes" aria-label="Site">
 <a href="/">Swap</a>
-<a href="${href('forest')}" ${theme === 'forest' ? 'aria-current="true"' : ''}>Forest</a>
+<a href="${href('monero')}" ${theme === 'monero' ? 'aria-current="true"' : ''}>Monero</a>
 <a href="${href('plasma')}" ${theme === 'plasma' ? 'aria-current="true"' : ''}>Plasma</a>
 </nav>`
 }

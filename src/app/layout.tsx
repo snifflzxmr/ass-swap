@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { DM_Sans, Fraunces, Noto_Sans_Runic } from 'next/font/google'
 import { ThemeProvider } from 'next-themes'
 import { NextIntlClientProvider } from 'next-intl'
@@ -26,7 +26,7 @@ import { NonceScript } from '@/components/nonce-script'
 import { ThemeCookieSync } from '@/components/theme-cookie-sync'
 import { jsonForInlineScript } from '@/lib/json-script'
 import { themeInitScript } from '@/lib/theme-init'
-import { parseThemePreference, THEME_COOKIE } from '@/lib/theme-preference'
+import { DEFAULT_THEME, parseThemePreference, THEME_COOKIE } from '@/lib/theme-preference'
 import { WIDGET_THEME_STORAGE_KEY } from '@/app/widget/theme'
 import { torInitScript } from '@/lib/tor-context'
 import { getLangDir, type Locale } from '@/i18n/config'
@@ -34,6 +34,7 @@ import { clientMessagesForPath } from '@/i18n/client-messages'
 import './globals.css'
 import './swap-instrument.css'
 
+export const viewport: Viewport = { themeColor: '#141414' }
 export const metadata: Metadata = {
   metadataBase: new URL(AppConfig.baseUrl),
   title: AppConfig.title,
@@ -50,7 +51,6 @@ export const metadata: Metadata = {
     title: AppConfig.appName,
     statusBarStyle: 'black-translucent'
   },
-  themeColor: '#06110d',
   openGraph: {
     title: AppConfig.title,
     description: AppConfig.description,
@@ -185,7 +185,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const widgetPage = pathname === '/widget' || pathname.startsWith('/widget/') || pathname === '/embed' || pathname.startsWith('/embed/')
 
   return (
-    <html lang={locale as Locale} dir={getLangDir(locale as Locale)} data-brand={AppConfig.id} className={themeClass ?? undefined} suppressHydrationWarning>
+    <html lang={locale as Locale} dir={getLangDir(locale as Locale)} data-brand={AppConfig.id} className={widgetPage ? DEFAULT_THEME : (themeClass ?? DEFAULT_THEME)} suppressHydrationWarning>
       <head>
         <NonceScript id="theme-init" html={themeInitScript} />
         <NonceScript id="onion-host" html={torInitScript} />
@@ -205,7 +205,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <ReactQueryProvider>
           <SiteHostProvider value={siteHost}>
           <NextIntlClientProvider locale={locale} messages={clientMessages}>
-            <ThemeProvider nonce={nonce} attribute="class" defaultTheme="dark" enableSystem={false} themes={['dark', 'plasma', 'tor', 'monero', 'cannabis', 'psilocybin']} storageKey={widgetPage ? WIDGET_THEME_STORAGE_KEY : 'theme'}>
+            <ThemeProvider nonce={nonce} attribute="class" defaultTheme="monero" enableSystem={false} themes={['plasma', 'tor', 'monero', 'cannabis', 'psilocybin']} storageKey={widgetPage ? WIDGET_THEME_STORAGE_KEY : 'theme'}>
               <ThemeCookieSync />
               <FallingLeaves />
               <FallingMushrooms />

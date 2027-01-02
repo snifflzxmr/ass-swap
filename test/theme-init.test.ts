@@ -4,7 +4,7 @@ import vm from 'node:vm'
 import { readFileSync } from 'node:fs'
 import { themeInitScript } from '../src/lib/theme-init.ts'
 import { widgetThemeScript } from '../src/app/widget/theme.ts'
-import { parseThemePreference, readThemeCookie, themeCookieDomain, themeCookieHeader } from '../src/lib/theme-preference.ts'
+import { DEFAULT_THEME, THEME_NAMES, parseThemePreference, readThemeCookie, themeCookieDomain, themeCookieHeader } from '../src/lib/theme-preference.ts'
 import { resolveLookup } from '../src/lib/swap-status-model.ts'
 
 const layout = readFileSync(new URL('../src/app/layout.tsx', import.meta.url), 'utf8')
@@ -13,7 +13,7 @@ const widget = readFileSync(new URL('../src/app/widget/theme.ts', import.meta.ur
 const widgetUi = readFileSync(new URL('../src/app/widget/widget.tsx', import.meta.url), 'utf8')
 const sync = readFileSync(new URL('../src/components/theme-cookie-sync.tsx', import.meta.url), 'utf8')
 
-test('theme script defaults to forest and keeps a saved choice', () => {
+test('theme script defaults to Monero and keeps a saved choice', () => {
   assert.match(themeInitScript, /localStorage\.getItem\('theme'\)/)
   assert.match(themeInitScript, /document\.cookie/)
   assert.match(themeInitScript, /Domain=\.ass-swap\.io/)
@@ -31,7 +31,7 @@ test('theme script defaults to forest and keeps a saved choice', () => {
 
 test('the root layout boots that script and remembers a choice via next-themes', () => {
   assert.match(layout, /id="theme-init"/)
-  assert.match(layout, /defaultTheme="dark"/)
+  assert.match(layout, /defaultTheme="monero"/)
   assert.match(layout, /enableSystem=\{false\}/)
   assert.match(layout, /storageKey=\{widgetPage \? WIDGET_THEME_STORAGE_KEY : 'theme'\}/)
   assert.match(layout, /WIDGET_THEME_STORAGE_KEY/)
@@ -57,7 +57,7 @@ test('the widget embed does not write the shared theme key or cookie', () => {
   assert.equal(widget.includes("localStorage.setItem('theme'"), false)
   assert.equal(widget.includes('localStorage.setItem("theme"'), false)
   assert.match(widget, /widget-theme/)
-  assert.match(widgetUi, /setTheme\('dark'\)/)
+  assert.match(widgetUi, /setTheme\('monero'\)/)
   assert.match(themeInitScript, /\/widget/)
   assert.match(sync, /addEventListener\('storage'/)
   assert.match(sync, /stopImmediatePropagation/)
@@ -66,7 +66,8 @@ test('the widget embed does not write the shared theme key or cookie', () => {
 
 test('theme cookie helpers keep only a theme name and the site domain', () => {
   assert.equal(parseThemePreference('cannabis'), 'cannabis')
-  assert.equal(parseThemePreference('light'), 'dark')
+  assert.equal(parseThemePreference('light'), 'monero')
+  assert.equal(DEFAULT_THEME, 'monero')
   assert.equal(parseThemePreference('nope'), null)
   assert.equal(themeCookieDomain('www.ass-swap.io'), '.ass-swap.io')
   assert.equal(themeCookieDomain('pay.ass-swap.io'), '.ass-swap.io')
@@ -79,8 +80,8 @@ test('theme cookie helpers keep only a theme name and the site domain', () => {
   assert.match(header, /Domain=\.ass-swap\.io/)
   assert.match(header, /SameSite=Lax/)
   assert.match(header, /Secure/)
-  assert.equal(themeCookieHeader('dark', 'localhost', 'http:').includes('Domain='), false)
-  assert.equal(themeCookieHeader('dark', 'localhost', 'http:').includes('Secure'), false)
+  assert.equal(themeCookieHeader('monero', 'localhost', 'http:').includes('Domain='), false)
+  assert.equal(themeCookieHeader('monero', 'localhost', 'http:').includes('Secure'), false)
 })
 
 function applyTheme(options: {
@@ -148,26 +149,26 @@ function applyTheme(options: {
 const firefox = 'Mozilla/5.0 (Windows NT 10.0; rv:128.0) Gecko/20100101 Firefox/128.0'
 const chrome = 'Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36'
 
-test('an onion host with no saved theme starts on Tor and stores that choice', () => {
+test('an onion host with no saved theme starts on Monero and stores that choice', () => {
   const result = applyTheme({ hostname: 'example.onion', userAgent: chrome, rtc: true, protocol: 'http:' })
-  assert.deepEqual(result.classes, ['tor'])
-  assert.equal(result.saved, 'tor')
+  assert.deepEqual(result.classes, ['monero'])
+  assert.equal(result.saved, 'monero')
   assert.equal(result.colorScheme, 'dark')
   assert.equal(result.writes.some(value => value.includes('Domain=')), false)
   assert.equal(result.writes.some(value => value.includes('Secure')), false)
-  assert.match(result.cookie, /^theme=tor$/)
+  assert.match(result.cookie, /^theme=monero$/)
 })
 
-test('a saved forest theme wins on Tor Browser', () => {
+test('a saved forest theme migrates to Monero on Tor Browser', () => {
   const result = applyTheme({ hostname: 'www.ass-swap.io', userAgent: firefox, rtc: false, saved: 'dark' })
-  assert.deepEqual(result.classes, ['dark'])
-  assert.equal(result.saved, 'dark')
+  assert.deepEqual(result.classes, ['monero'])
+  assert.equal(result.saved, 'monero')
 })
 
-test('clearnet with no choice uses the forest theme even when the OS is light', () => {
+test('clearnet with no choice uses the Monero theme even when the OS is light', () => {
   const result = applyTheme({ hostname: 'www.ass-swap.io', userAgent: chrome, rtc: true, dark: false })
-  assert.deepEqual(result.classes, ['dark'])
-  assert.equal(result.saved, 'dark')
+  assert.deepEqual(result.classes, ['monero'])
+  assert.equal(result.saved, 'monero')
   assert.equal(result.colorScheme, 'dark')
 })
 
@@ -204,7 +205,7 @@ test('a cookie set on www is enough for track with empty localStorage', () => {
   assert.equal(result.saved, 'cannabis')
 })
 
-test('the widget path paints forest and leaves the parent theme key and cookie alone', () => {
+test('the widget path paints Monero and leaves the parent theme key and cookie alone', () => {
   const result = applyTheme({
     hostname: 'www.ass-swap.io',
     userAgent: chrome,
@@ -213,7 +214,7 @@ test('the widget path paints forest and leaves the parent theme key and cookie a
     cookie: 'cannabis',
     pathname: '/widget'
   })
-  assert.deepEqual(result.classes, ['dark'])
+  assert.deepEqual(result.classes, ['monero'])
   assert.equal(result.saved, 'cannabis')
   assert.equal(result.writes.length, 0)
   assert.match(result.cookie, /^theme=cannabis$/)
@@ -243,7 +244,7 @@ test('the widget paint script does not change a saved site theme', () => {
   vm.runInContext(widgetThemeScript('light'), context)
   assert.equal(store.theme, 'plasma')
   assert.equal(context.document.cookie, 'theme=plasma')
-  assert.deepEqual([...classes], ['dark'])
+  assert.deepEqual([...classes], ['monero'])
 })
 
 test('a saved psilocybin theme is kept', () => {
@@ -253,11 +254,33 @@ test('a saved psilocybin theme is kept', () => {
   assert.equal(result.colorScheme, 'dark')
 })
 
-test('a saved light theme is rewritten to forest', () => {
+test('a saved light theme is rewritten to Monero', () => {
   const result = applyTheme({ hostname: 'www.ass-swap.io', userAgent: chrome, rtc: true, saved: 'light', dark: false })
-  assert.deepEqual(result.classes, ['dark'])
-  assert.equal(result.saved, 'dark')
+  assert.deepEqual(result.classes, ['monero'])
+  assert.equal(result.saved, 'monero')
   assert.equal(result.colorScheme, 'dark')
+})
+
+test('retired preferences in cookies and localStorage migrate to Monero', () => {
+  assert.deepEqual([...THEME_NAMES], ['plasma', 'tor', 'monero', 'cannabis', 'psilocybin'])
+  for (const legacy of ['dark', 'light', 'system']) {
+    assert.equal(parseThemePreference(legacy), 'monero')
+    assert.equal(readThemeCookie('theme=' + legacy), 'monero')
+    for (const options of [
+      { cookie: legacy, saved: 'plasma' },
+      { saved: legacy },
+      { cookie: legacy, hostname: 'example.onion' }
+    ]) {
+      const result = applyTheme({ hostname: 'www.ass-swap.io', userAgent: chrome, rtc: true, ...options })
+      assert.deepEqual(result.classes, ['monero'])
+      assert.equal(result.saved, 'monero')
+      assert.equal(result.cookie, 'theme=monero')
+    }
+  }
+  for (const kept of THEME_NAMES) {
+    const result = applyTheme({ hostname: 'example.onion', userAgent: firefox, rtc: false, cookie: kept })
+    assert.deepEqual(result.classes, [kept])
+  }
 })
 
 test('a short non-hash on auto is a format error, not a private lookup', () => {

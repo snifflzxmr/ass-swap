@@ -31,7 +31,7 @@ export type SignalAsset = {
   logo: string
   /** Raster used by the share-card image. */
   cardLogo: string
-  /** Plasma spark. Forest stays the site palette. */
+  /** Plasma spark. The default is the Monero site palette. */
   plasmaSpark: string
   /** Pair named in the counted hit-rate sentence. */
   pairLabel: string

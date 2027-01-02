@@ -231,7 +231,7 @@ test('a failed live fetch keeps the last saved Zano reading', async () => {
 test('a No data card is private no-store and does not poison the PNG cache', async () => {
   resetSignalMarketCache()
   resetSignalCardCache()
-  const path = '/signals/zano/card?currency=usd&timeframe=swing&risk=normal&theme=forest&v=NONE-na-na'
+  const path = '/signals/zano/card?currency=usd&timeframe=swing&risk=normal&theme=monero&v=NONE-na-na'
   await withFetch(() => json({ error: 'down' }, 503), async () => {
     const failed = await handleSignalCard(request(path, '203.0.113.40'), 'zano')
     assert.equal(failed.status, 200)
@@ -326,7 +326,7 @@ test('the share card reading matches the market snapshot for Zano, BTC, and XMR'
         asset
       })
       assert.ok(reading)
-      const card = await loadCardModel({ currency: 'usd', timeframe: 'swing', risk: 'normal', theme: 'forest', preview: null }, asset)
+      const card = await loadCardModel({ currency: 'usd', timeframe: 'swing', risk: 'normal', theme: 'monero', preview: null }, asset)
       assert.equal(card.signal === 'NONE', false)
       assert.equal(card.priceLabel, formatPrice(market.price, 'usd'))
       assert.equal(card.stamp.endsWith(`-${Math.round(market.price * 100)}`), true)
@@ -415,7 +415,7 @@ test('the on-page card renderer draws the posted reading', async () => {
         currency: 'usd',
         timeframe: 'swing',
         risk: 'normal',
-        theme: 'forest',
+        theme: 'monero',
         signal: 'SELL',
         score: -41,
         price: 2.05,

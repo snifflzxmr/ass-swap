@@ -119,7 +119,7 @@ test('the pay page is linked, explained without JavaScript, and does not log pro
   assert.equal(read('src/app/api/pay/tx/route.ts').includes('tx_key'), true)
   assert.equal(read('src/app/api/pay/tx/route.ts').includes('console.'), false)
   assert.equal(read('src/lib/pay/tx.ts').includes('console.'), false)
-  const html = renderPayDocument({ theme: 'forest' })
+  const html = renderPayDocument({ theme: 'monero' })
   assert.match(html, /check_tx_key/)
   assert.match(html, /seed phrase/)
   assert.match(html, /#/)

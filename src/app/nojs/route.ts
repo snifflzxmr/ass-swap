@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
   await getObservatoryGrade()
   const retryAfter = rateLimit(req, 'nojs-form', 120)
   if (retryAfter !== null) {
-    return htmlResponse(renderForm({ theme: 'forest', assets: [], error: 'Too many requests. Wait a moment and try again.' }), 429, {
+    return htmlResponse(renderForm({ theme: 'monero', assets: [], error: 'Too many requests. Wait a moment and try again.' }), 429, {
       'Retry-After': String(retryAfter)
     })
   }

@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
   const price = typeof body.price === 'number' ? body.price : null
   const confidence = typeof body.confidence === 'number' ? body.confidence : null
   const spark = asSpark(body.spark)
-  const theme: CardTheme = body.theme === 'plasma' ? 'plasma' : 'forest'
+  const theme: CardTheme = body.theme === 'plasma' ? 'plasma' : 'monero'
   if (!asset || !currency || !signalAsset(asset).currencies.includes(currency) || !timeframe || !risk || !signal || score === null || price === null || confidence === null || !spark) {
     return bad('The card request was not usable.')
   }

@@ -21,17 +21,17 @@ export function buildOfflineHtml(assets: OfflineAssetMap): string {
 <title>ass-swap Monero Paper Wallet — Offline</title>
 <style>
   :root { color-scheme: dark; }
-  body { margin: 0; font-family: Georgia, serif; background: #06140e; color: #f4e6b3; }
+  body { margin: 0; font-family: Georgia, serif; background: #141414; color: #f4f4f4; }
   header, main { max-width: 1100px; margin: 0 auto; padding: 20px; }
   h1 { margin: 0 0 8px; }
   .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font: 600 12px sans-serif; }
   .online { background: #5a1d1d; color: #ffd0d0; }
-  .offline { background: #143d28; color: #b8f0cc; }
-  .warn { background: #2a2110; border: 1px solid #d4af37; padding: 12px; border-radius: 12px; }
+  .offline { background: #262626; color: #ffd2b8; }
+  .warn { background: #262626; border: 1px solid #b8531a; padding: 12px; border-radius: 12px; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-  button, select, input, textarea { font: 14px sans-serif; padding: 8px 10px; border-radius: 8px; border: 1px solid #d4af37; background: #0b2418; color: #f4e6b3; }
+  button, select, input, textarea { font: 14px sans-serif; padding: 8px 10px; border-radius: 8px; border: 1px solid #b8531a; background: #242424; color: #f4f4f4; }
   canvas { width: 100%; max-width: 1050px; height: auto; background: #000; border-radius: 12px; }
-  #entropy { height: 90px; border: 1px dashed #d4af37; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+  #entropy { height: 90px; border: 1px dashed #b8531a; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
   code, .mono { font-family: ui-monospace, monospace; word-break: break-all; }
   .bill-wrap { position: relative; max-width: 1050px; }
   .bill-wrap canvas { width: 100%; max-width: 1050px; height: auto; background: #000; border-radius: 12px; }

@@ -60,7 +60,7 @@ async function qrDataUrl(text: string): Promise<string> {
   if (!ctx) return ''
   ctx.fillStyle = '#ffffff'
   ctx.fillRect(0, 0, canvas.width, canvas.height)
-  ctx.fillStyle = '#06110d'
+  ctx.fillStyle = '#141414'
   for (let row = 0; row < symbol.modules.size; row++) {
     for (let col = 0; col < symbol.modules.size; col++) {
       if (!symbol.modules.get(row, col)) continue

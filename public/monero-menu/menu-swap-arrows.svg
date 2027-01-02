@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="sa-green" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f4f4f4"/>
+      <stop offset="0.5" stop-color="#dcdcdc"/>
+      <stop offset="1" stop-color="#bdbdbd"/>
+    </linearGradient>
+    <linearGradient id="sa-orange" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffb066"/>
+      <stop offset="1" stop-color="#ff6600"/>
+    </linearGradient>
+  </defs>
+  <!-- top arrow: left to right -->
+  <path d="M52 96h140" fill="none" stroke="url(#sa-green)" stroke-width="16" stroke-linecap="round"/>
+  <path d="M160 60l38 36-38 36" fill="none" stroke="url(#sa-green)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- bottom arrow: right to left -->
+  <path d="M204 160H64" fill="none" stroke="url(#sa-orange)" stroke-width="16" stroke-linecap="round"/>
+  <path d="M96 124l-38 36 38 36" fill="none" stroke="url(#sa-orange)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<title>Monero</title>
+<defs>
+<linearGradient id="menu-monero-mark-green" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f4f4f4"/><stop offset="0.5" stop-color="#dcdcdc"/><stop offset="1" stop-color="#bdbdbd"/></linearGradient>
+<linearGradient id="menu-monero-mark-orange" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb066"/><stop offset="1" stop-color="#ff6600"/></linearGradient>
+
+</defs>
+<g fill="none" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+<path d="M40.8 116A88 88 0 1 1 215.2 116" stroke="url(#menu-monero-mark-green)" />
+<path d="M46 160A88 88 0 0 0 210 160" stroke="url(#menu-monero-mark-green)" />
+<path d="M32 138h42V84l54 52 54-52v54h42" stroke="url(#menu-monero-mark-orange)" />
+</g>
+</svg>

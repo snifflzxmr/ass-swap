@@ -8,7 +8,7 @@ import { PsilocybinMushroom } from '@/components/psilocybin-mushroom'
 import { TorOnionLogo } from '@/components/tor-onion-logo'
 import { cn } from '@/lib/utils'
 
-const THEMES = ['dark', 'plasma', 'tor', 'monero', 'cannabis', 'psilocybin'] as const
+const THEMES = ['plasma', 'tor', 'monero', 'cannabis', 'psilocybin'] as const
 type ThemeName = (typeof THEMES)[number]
 
 function ThemeGlyph({ name }: { name: Exclude<ThemeName, 'monero'> }) {
@@ -34,11 +34,7 @@ function ThemeGlyph({ name }: { name: Exclude<ThemeName, 'monero'> }) {
   if (name === 'psilocybin') {
     return <PsilocybinMushroom className="size-5" />
   }
-  return (
-    <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
-      <path d="M16.5 14.2A6.2 6.2 0 0 1 9.8 6 6.4 6.4 0 1 0 16.5 14.2Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-    </svg>
-  )
+  return null
 }
 
 function MoneroMark({ className }: { className?: string }) {
@@ -70,7 +66,7 @@ export const ThemeSwitchButton = ({ tone = 'default' }: { tone?: 'default' | 'on
     }
   }, [open])
 
-  const current: ThemeName = mounted && (THEMES as readonly string[]).includes(theme ?? '') ? (theme as ThemeName) : 'dark'
+  const current: ThemeName = mounted && (THEMES as readonly string[]).includes(theme ?? '') ? (theme as ThemeName) : 'monero'
   const labelFor = (name: ThemeName) =>
     name === 'plasma'
       ? t('themePlasma')
@@ -82,7 +78,7 @@ export const ThemeSwitchButton = ({ tone = 'default' }: { tone?: 'default' | 'on
             ? t('themeCannabis')
             : name === 'psilocybin'
               ? t('themePsilocybin')
-              : t('themeForest')
+              : t('themeMonero')
 
   return (
     <div className="relative" ref={root}>
@@ -91,7 +87,7 @@ export const ThemeSwitchButton = ({ tone = 'default' }: { tone?: 'default' | 'on
         className={cn(
           'focus-visible:ring-menu-gold inline-flex size-10 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-offset-2',
           tone === 'onDark'
-            ? 'border border-menu-gold/80 bg-transparent text-white hover:bg-white/10 focus-visible:ring-offset-[#06140f]'
+            ? 'border border-menu-gold/80 bg-transparent text-white hover:bg-white/10 focus-visible:ring-offset-[var(--menu-canvas)]'
             : 'bg-btn-small-default text-txt-btn-small-default hover:bg-btn-small-hover focus-visible:ring-offset-body'
         )}
         aria-label={t('themeMenu')}
@@ -99,9 +95,6 @@ export const ThemeSwitchButton = ({ tone = 'default' }: { tone?: 'default' | 'on
         aria-expanded={open}
         onClick={() => setOpen(value => !value)}
       >
-        <span className="theme-icon theme-icon-dark">
-          <ThemeGlyph name="dark" />
-        </span>
         <span className="theme-icon theme-icon-plasma">
           <ThemeGlyph name="plasma" />
         </span>

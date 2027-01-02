@@ -28,5 +28,5 @@ const GLOW: Record<string, string> = {
 
 export function coinGlow(ticker?: string, chain?: string): string {
   const key = (ticker || chain || '').toUpperCase()
-  return GLOW[key] || GLOW[(chain || '').toUpperCase()] || '#3EE6A2'
+  return GLOW[key] || GLOW[(chain || '').toUpperCase()] || '#FF6600'
 }

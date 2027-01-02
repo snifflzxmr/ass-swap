@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<title>Verify</title>
+<defs>
+<linearGradient id="menu-verify-shield-green" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f4f4f4"/><stop offset="0.5" stop-color="#dcdcdc"/><stop offset="1" stop-color="#bdbdbd"/></linearGradient>
+<linearGradient id="menu-verify-shield-orange" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb066"/><stop offset="1" stop-color="#ff6600"/></linearGradient>
+
+</defs>
+<g fill="none" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+<path d="M128 34l80 30v58c0 48-30 80-80 100-50-20-80-52-80-100V64z" stroke="url(#menu-verify-shield-green)" />
+<path d="M90 128l26 26 52-56" stroke="url(#menu-verify-shield-orange)" stroke-width="16"/>
+</g>
+</svg>

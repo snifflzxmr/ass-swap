@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<title>XMR wallet</title>
+<defs>
+<linearGradient id="menu-wallet-bifold-green" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f4f4f4"/><stop offset="0.5" stop-color="#dcdcdc"/><stop offset="1" stop-color="#bdbdbd"/></linearGradient>
+<linearGradient id="menu-wallet-bifold-orange" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb066"/><stop offset="1" stop-color="#ff6600"/></linearGradient>
+<mask id="menu-wallet-bifold-mask1" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><rect width="256" height="256" fill="white"/><g fill="none" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"><path d="M216 124h-46c-14 0-24 10-24 24s10 24 24 24h46z" stroke="black" /></g></mask>
+</defs>
+<g fill="none" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+<g mask="url(#menu-wallet-bifold-mask1)"><path d="M194 78V54c0-12-10-18-22-16L60 60c-12 2-20 12-20 24v112c0 12 10 22 22 22h140c10 0 18-8 18-18V96c0-10-8-18-18-18H60c-12 0-20-8-20-18" stroke="url(#menu-wallet-bifold-green)" /></g>
+<path d="M216 124h-46c-14 0-24 10-24 24s10 24 24 24h46z" stroke="url(#menu-wallet-bifold-orange)" />
+<circle cx="174" cy="148" r="7" fill="url(#menu-wallet-bifold-orange)" stroke="none"/>
+</g>
+</svg>

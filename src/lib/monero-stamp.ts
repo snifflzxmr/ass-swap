@@ -2,7 +2,7 @@
 // without pulling THORNode or the swap SDK into the client bundle.
 
 export type StageState = 'done' | 'current' | 'waiting' | 'unknown'
-export type CardTheme = 'forest' | 'plasma'
+export type CardTheme = 'monero' | 'plasma'
 
 const STAMP =
   /^(?:unavailable|live|(?:nodes|vote|vault|scan|pool)(?:\.(?:nodes|vote|vault|scan|pool)){0,4}-(?:nodes|vote|vault|scan|pool|halted|flag|waiting))$/
@@ -26,13 +26,13 @@ export function launchShareUrl(origin: string, stamp: string): string {
   return `${base}/monero?${new URLSearchParams({ s: safe }).toString()}`
 }
 
-export function launchCardPath(origin: string, stamp: string, theme: CardTheme = 'forest'): string {
+export function launchCardPath(origin: string, stamp: string, theme: CardTheme = 'monero'): string {
   const params = new URLSearchParams({ theme, v: safeLaunchStamp(stamp) ?? 'unavailable' })
   return `${origin.replace(/\/$/, '')}/monero/card?${params.toString()}`
 }
 
 export function parseCardTheme(value: string | null | undefined): CardTheme {
-  return value === 'plasma' ? 'plasma' : 'forest'
+  return value === 'plasma' ? 'plasma' : 'monero'
 }
 
 export function launchShareText(

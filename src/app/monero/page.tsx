@@ -36,7 +36,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   // or the HTML response pays that read before the first byte.
   const stamp = requested ?? 'unavailable'
   const page = launchShareUrl(canonical, requested ?? '')
-  const image = launchCardPath(canonical, stamp, 'forest')
+  const image = launchCardPath(canonical, stamp, 'monero')
   const title = 'Monero'
   const description = 'Live THORChain status for native Monero on ass-swap. No launch date is promised.'
   const alt = 'Monero status on ass-swap.'

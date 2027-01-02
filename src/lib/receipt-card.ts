@@ -32,10 +32,10 @@ export function drawReceipt(ctx: CanvasRenderingContext2D, parts: ReceiptParts, 
   ctx.clearRect(0, 0, RECEIPT_WIDTH * RECEIPT_DPR, RECEIPT_HEIGHT * RECEIPT_DPR)
   ctx.setTransform(RECEIPT_DPR, 0, 0, RECEIPT_DPR, 0, 0)
 
-  ctx.fillStyle = '#143028'
+  ctx.fillStyle = '#1e1e1e'
   ctx.fillRect(0, 0, RECEIPT_WIDTH, RECEIPT_HEIGHT)
 
-  ctx.fillStyle = '#e2b657'
+  ctx.fillStyle = '#ff6600'
   ctx.fillRect(0, 0, RECEIPT_WIDTH, 8)
 
   if (mascot) ctx.drawImage(mascot, 56, 24, 144, 144)
@@ -48,17 +48,17 @@ export function drawReceipt(ctx: CanvasRenderingContext2D, parts: ReceiptParts, 
 
   ctx.font = '600 64px sans-serif'
   ctx.fillText(`${parts.amount} ${parts.from}`, 72, 240)
-  ctx.fillStyle = '#e2b657'
+  ctx.fillStyle = '#ff6600'
   ctx.fillText('→', 72, 328)
   ctx.fillStyle = '#f4efe4'
   ctx.fillText(parts.to, 150, 328)
 
-  ctx.fillStyle = '#d5ebe0'
+  ctx.fillStyle = '#d0d0d0'
   ctx.font = '500 28px sans-serif'
   const meta = [parts.minutes, parts.kyc].filter(Boolean).join('  ·  ')
   ctx.fillText(meta, 72, 430)
 
-  ctx.strokeStyle = '#245443'
+  ctx.strokeStyle = '#4c4c4c'
   ctx.lineWidth = 2
   ctx.beginPath()
   ctx.moveTo(72, 486)

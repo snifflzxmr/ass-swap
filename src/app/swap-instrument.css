@@ -603,7 +603,7 @@ button.swap-cta:disabled,
 }
 
 .swap-side-coin-copy p.is-up {
-  color: #8fdfb0;
+  color: var(--default-8fdfb0, #8fdfb0);
 }
 
 .swap-side-coin-copy p.is-down {

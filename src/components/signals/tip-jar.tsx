@@ -24,7 +24,7 @@ export function TipJar() {
         <div className="mx-auto w-44 rounded-2xl bg-white p-2">
           <svg viewBox={`0 0 ${dim} ${dim}`} role="img" aria-label="Monero QR code for the tip address" shapeRendering="crispEdges" className="h-auto w-full">
             <rect width={dim} height={dim} fill="#ffffff" />
-            <g fill="#06110d">{cells}</g>
+            <g fill="#141414">{cells}</g>
           </svg>
         </div>
         <div className="min-w-0">

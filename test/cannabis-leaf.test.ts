@@ -31,7 +31,7 @@ test('every cannabis leaf surface uses the logo coin leaf PNG', () => {
 test('the no-JS footer draws the logo coin leaf PNG', () => {
   const sell: NojsAsset = { id: 'LTC.LTC', chain: Chain.Litecoin, ticker: 'LTC', chainLabel: 'Litecoin' }
   const buy: NojsAsset = { id: 'BTC.BTC', chain: Chain.Bitcoin, ticker: 'BTC', chainLabel: 'Bitcoin' }
-  const html = renderForm({ theme: 'forest', assets: [sell, buy] })
+  const html = renderForm({ theme: 'monero', assets: [sell, buy] })
   assert.match(html, /Created on/)
   assert.match(html, /<img src="\/cannabis-leaf\.png" alt="" aria-hidden="true" width="20" height="20">/)
 })

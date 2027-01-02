@@ -6,14 +6,16 @@
 
 export const THEME_COOKIE = 'theme'
 
-export const THEME_NAMES = ['dark', 'plasma', 'tor', 'monero', 'cannabis', 'psilocybin'] as const
+export const THEME_NAMES = ['plasma', 'tor', 'monero', 'cannabis', 'psilocybin'] as const
+
+export const DEFAULT_THEME = 'monero' as const
 
 export type ThemeName = (typeof THEME_NAMES)[number]
 
 const ONE_YEAR = 60 * 60 * 24 * 365
 
 export function parseThemePreference(value: string | null | undefined): ThemeName | null {
-  if (value === 'light' || value === 'system') return 'dark'
+  if (value === 'dark' || value === 'light' || value === 'system') return DEFAULT_THEME
   return (THEME_NAMES as readonly string[]).includes(value ?? '') ? (value as ThemeName) : null
 }
 

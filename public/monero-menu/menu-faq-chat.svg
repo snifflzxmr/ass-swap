@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<title>FAQ</title>
+<defs>
+<linearGradient id="menu-faq-chat-green" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f4f4f4"/><stop offset="0.5" stop-color="#dcdcdc"/><stop offset="1" stop-color="#bdbdbd"/></linearGradient>
+<linearGradient id="menu-faq-chat-orange" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb066"/><stop offset="1" stop-color="#ff6600"/></linearGradient>
+
+</defs>
+<g fill="none" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+<path d="M56 42h144c12 0 20 8 20 20v104c0 12-8 20-20 20h-90l-46 34v-34H56c-12 0-20-8-20-20V62c0-12 8-20 20-20z" stroke="url(#menu-faq-chat-green)" />
+<path d="M106 94c0-16 10-24 24-24s24 8 24 22c0 12-8 16-16 22-6 4-8 8-8 16" stroke="url(#menu-faq-chat-orange)" />
+<circle cx="130" cy="158" r="8" fill="url(#menu-faq-chat-orange)" stroke="none"/>
+</g>
+</svg>

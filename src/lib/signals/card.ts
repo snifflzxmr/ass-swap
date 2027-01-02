@@ -23,7 +23,7 @@ import type { SignalSide } from '@/lib/signals/types'
 
 export { cardStamp, sparkBars } from '@/lib/signals/share'
 
-export type CardTheme = 'forest' | 'plasma'
+export type CardTheme = 'monero' | 'plasma'
 export type CardPreview = 'buy' | 'sell' | 'hold'
 
 export type CardQuery = {
@@ -63,17 +63,17 @@ export type CardPalette = {
   spark: string
 }
 
-const FOREST: CardPalette = {
-  bg: '#06110d',
-  wash: '#123528',
-  ink: '#f4fbf6',
-  muted: '#9fbfb0',
-  gold: '#f0c85a',
-  line: '#245443',
-  call: '#f0c85a',
-  up: '#3ee6a2',
+const MONERO: CardPalette = {
+  bg: '#141414',
+  wash: '#2a2a2a',
+  ink: '#f4f4f4',
+  muted: '#d0d0d0',
+  gold: '#ff6600',
+  line: '#4c4c4c',
+  call: '#ff6600',
+  up: '#ff8533',
   down: '#ff6b7a',
-  spark: '#f0c85a'
+  spark: '#ff6600'
 }
 
 const PLASMA: CardPalette = {
@@ -90,7 +90,7 @@ const PLASMA: CardPalette = {
 }
 
 export function cardPalette(theme: CardTheme, signal: CardModel['signal'], asset: SignalAssetId = 'xmr'): CardPalette {
-  const baseTheme = theme === 'plasma' ? PLASMA : FOREST
+  const baseTheme = theme === 'plasma' ? PLASMA : MONERO
   const spark = theme === 'plasma' ? signalAsset(asset).plasmaSpark : baseTheme.spark
   const base = { ...baseTheme, spark }
   const call = signal === 'BUY' ? base.up : signal === 'SELL' ? base.down : signal === 'HOLD' ? base.gold : base.ink
@@ -105,7 +105,7 @@ export function parseCardQuery(params: URLSearchParams): CardQuery {
     currency: parseCurrency(params.get('currency')) ?? 'usd',
     timeframe: parseTimeframe(params.get('timeframe')) ?? 'swing',
     risk: parseRisk(params.get('risk')) ?? 'normal',
-    theme: params.get('theme') === 'plasma' ? 'plasma' : 'forest',
+    theme: params.get('theme') === 'plasma' ? 'plasma' : 'monero',
     preview
   }
 }

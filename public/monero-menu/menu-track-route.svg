@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<title>Track a swap</title>
+<defs>
+<linearGradient id="menu-track-route-green" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f4f4f4"/><stop offset="0.5" stop-color="#dcdcdc"/><stop offset="1" stop-color="#bdbdbd"/></linearGradient>
+<linearGradient id="menu-track-route-orange" x1="30" y1="20" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffb066"/><stop offset="1" stop-color="#ff6600"/></linearGradient>
+<mask id="menu-track-route-mask1" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><rect width="256" height="256" fill="white"/><g fill="none" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"><circle cx="160" cy="146" r="53" fill="black" stroke="black" stroke-width="2"/><path d="M188 174l28 28" stroke="black" /></g></mask>
+</defs>
+<g fill="none" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+<g mask="url(#menu-track-route-mask1)"><path d="M44 68l60-32 60 32v62l-60 32-60-32z" stroke="url(#menu-track-route-green)" /><path d="M44 68l60 32 60-32M104 100v62M74 52l60 32v24" stroke="url(#menu-track-route-green)" /></g>
+<path d="M44 172v16c0 14 10 24 24 24h64" stroke="url(#menu-track-route-green)" stroke-dasharray="0.1 28"/>
+<circle cx="160" cy="146" r="38" stroke="url(#menu-track-route-orange)" /><path d="M188 174l28 28" stroke="url(#menu-track-route-orange)" stroke-width="18"/>
+</g>
+</svg>

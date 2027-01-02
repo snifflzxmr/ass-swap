@@ -21,15 +21,15 @@ type Palette = {
   call: string
 }
 
-// Same forest and plasma inks as the signals share card.
-const FOREST: Palette = {
-  bg: '#06110d',
-  wash: '#123528',
-  ink: '#f4fbf6',
-  muted: '#9fbfb0',
-  gold: '#f0c85a',
-  line: '#245443',
-  call: '#f0c85a'
+// Same Monero and plasma inks as the signals share card.
+const MONERO: Palette = {
+  bg: '#141414',
+  wash: '#2a2a2a',
+  ink: '#f4f4f4',
+  muted: '#d0d0d0',
+  gold: '#ff6600',
+  line: '#4c4c4c',
+  call: '#ff6600'
 }
 
 const PLASMA: Palette = {
@@ -74,7 +74,7 @@ function pipColor(state: StageState, palette: Palette): string {
 
 export async function renderMoneroCard(model: MoneroCardModel, policy: CdnPolicy): Promise<ImageResponse> {
   const { logo, monero, medium, bold, display } = await loadAssets()
-  const palette = model.theme === 'plasma' ? PLASMA : FOREST
+  const palette = model.theme === 'plasma' ? PLASMA : MONERO
   const headlineSize = model.headline.length > 16 ? 58 : 84
 
   return new ImageResponse(

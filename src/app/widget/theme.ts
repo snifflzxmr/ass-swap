@@ -10,11 +10,11 @@ export const parseWidgetTheme = (value: string | string[] | undefined): WidgetTh
 export const WIDGET_THEME_STORAGE_KEY = 'widget-theme'
 
 // Runs after the root theme script and before the first paint. The site no longer
-// has a light theme, so an embed always paints the forest theme. Do not write
+// has a light theme, so an embed always paints the Monero theme. Do not write
 // localStorage `theme` or the shared theme cookie.
 export const widgetThemeScript = (theme: WidgetTheme) => `(function(t){try{
 var e=document.documentElement
 e.classList.remove('light','dark','plasma','tor','monero','cannabis','psilocybin')
-e.classList.add('dark')
+e.classList.add('monero')
 e.style.colorScheme='dark'
 }catch(e){}})(${JSON.stringify(theme)})`
