@@ -668,7 +668,7 @@ export function loadBillImages(): Promise<BillImages> {
     for (const theme of Object.keys(PLATE_FILES) as BillThemeId[]) {
       for (const side of ['front', 'back'] as BillSide[]) {
         jobs.push(
-          loadImage(`/paper-wallet/${PLATE_FILES[theme][side]}`).then(image => {
+          loadImage(`/paper-wallet/${PLATE_FILES[theme][side]}?v=ass-swap-2`).then(image => {
             plates[`${theme}-${side}`] = image
           })
         )
